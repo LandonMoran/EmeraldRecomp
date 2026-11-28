@@ -277,7 +277,12 @@ void log_line(const std::string& text, int interrupt) {
     while (g_log.size() > kLogSize) g_log.pop_front();
 }
 
-void say(std::string text, bool interrupt) {
+// allow_repeat: say it even if these exact words were the last thing said. The
+// default drops an identical sentence repeated inside 90 frames so a line that
+// is refreshed every frame does not stutter; a caller passing true is saying
+// the fact has just become true again (you walked back up to the ledge, you fell
+// in the same pit twice) and the repeat is the point.
+void say(std::string text, bool interrupt, bool allow_repeat = false) {
     std::string out;
     bool space = false;
     for (char ch : text) {
@@ -302,7 +307,9 @@ void say(std::string text, bool interrupt) {
                    (static_cast<unsigned char>(out.back()) & 0xC0) == 0x80)
                 out.pop_back();
     }
-    if (!interrupt && out == g_last_spoken && g_frame - g_last_said_frame < 90) return;
+    if (!interrupt && !allow_repeat && out == g_last_spoken &&
+        g_frame - g_last_said_frame < 90)
+        return;
     g_last_spoken = out;
     g_last_said_frame = g_frame;
     log_line(out, interrupt ? 1 : 0);
@@ -1324,11 +1331,18 @@ void nav_frame(Core& c, const SceneState& s) {
 }
 
 // A pad direction means two different things depending on where you are.
-// In a menu it nudges the cursor one place, which is a single-frame tap. In
-// the field the game latches a walk from a *held* key and ignores a one-frame
-// tap (it only turns you in place), so a pad direction there is a step
-// request: hold long enough for one tile, then release. That is also what a
-// blind player expects from a swipe -- one gesture, one tile.
+// In a menu it nudges the cursor one place. In the field the game latches a
+// walk from a *held* key and ignores a one-frame tap (it only turns you in
+// place), so a pad direction there is a step request: hold long enough for one
+// tile, then release. That is also what a blind player expects from a swipe --
+// one gesture, one tile.
+//
+// A one-frame menu tap is not enough either: Emerald samples the pad once per
+// frame and drops a press that lands between two samples of the same key, so a
+// short tap moved nothing in the battle menu and a doubled battle loop could
+// sit on a move it never selected. Four frames is one poll plus margin, and
+// still far short of the menu's own auto-repeat, so one action is one place.
+constexpr int kMenuPressFrames = 4;
 constexpr int kStepPressFrames = 16;
 // A step that begins by turning spends the turn before it can walk: holding
 // only long enough for the walk left the player facing the right way and still
@@ -1358,7 +1372,7 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
         queued.swap(g_actions);
     }
     const bool step = field_step_scene(s);
-    const int dir_press = step ? kStepPressFrames : 1;
+    const int dir_press = step ? kStepPressFrames : kMenuPressFrames;
     const int dir_release = step ? kStepReleaseFrames : 2;
     for (const auto& [raw, arg] : queued) {
         note_action(raw);   // A/B start an interaction; text (or silence) resolves it
@@ -1380,8 +1394,8 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             case Action::Cancel: c.synth.tap(k::kGbaKeyB, 2, 2); break;
             case Action::Start: c.synth.tap(k::kGbaKeyStart, 2, 2); break;
             case Action::SelectItem: start_nav(s, m, arg); break;
-            case Action::NextItem: c.synth.tap(k::kGbaKeyDown, 1, 2); break;
-            case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, 1, 2); break;
+            case Action::NextItem: c.synth.tap(k::kGbaKeyDown, kMenuPressFrames, 2); break;
+            case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, kMenuPressFrames, 2); break;
             case Action::ReadStatus: {
                 // Scene + selection, plus the text the game last printed when
                 // there is no surface to read (dialogue, cutscene lines): the
@@ -1741,8 +1755,8 @@ void install_sink(SpeakFn speak, void (*stop)(), void (*rate)(float)) {
     if (g_rate_fn) g_rate_fn(g_rate);
 }
 
-void speak_now(const char* text, bool interrupt) {
-    if (text) say(text, interrupt);
+void speak_now(const char* text, bool interrupt, bool allow_repeat) {
+    if (text) say(text, interrupt, allow_repeat);
 }
 
 const char* controller_hotkeys_help() {

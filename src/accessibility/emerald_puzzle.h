@@ -27,49 +27,12 @@
 #include <cstdint>
 #include <string>
 
+#include "accessibility/emerald_terrain.h"
 #include "touch/emerald_guest.h"
 
 namespace emerald::touch { struct SceneState; }
 
 namespace emerald::accessibility {
-
-// Terrain classes that change how the player can move. Each value maps from the
-// engine's metatile behavior byte (include/constants/metatile_behaviors.h),
-// never from a map id.
-enum class Terrain : int {
-    Plain = 0,
-    Ice,              // MB_ICE
-    ThinIce,          // MB_THIN_ICE: breaks under you
-    CrackedIce,       // MB_CRACKED_ICE
-    SlideEast,        // MB_SLIDE_*: stepping on it slides you that way
-    SlideWest,
-    SlideNorth,
-    SlideSouth,
-    CrackedFloor,     // MB_CRACKED_FLOOR (Sky Pillar)
-    CrackedFloorHole, // MB_CRACKED_FLOOR_HOLE: already open
-    WarpPanel,        // Mossdeep gym warp panels, Trick House floors
-    Pit,              // MB_LAVARIDGE_GYM_1F_WARP: the floor gives way
-    Vent,             // MB_LAVARIDGE_GYM_B1F_WARP: steam throws you back up
-    ArrowWarp,        // directional warp arrows
-    GymDoor,          // MB_PETALBURG_GYM_DOOR
-    SealedDoor,       // closed Sootopolis / Sky Pillar / Trick House puzzle door
-    MuddySlope,       // Mach Bike
-    BumpySlope,
-    Rail,
-    DeepWater,
-    Waterfall,
-    Current,
-    TrashCan,
-    Sand,
-    Ash,
-    HotSprings,
-    Count
-};
-
-const char* terrain_name(Terrain t);
-
-// One sentence, spoken when the tile becomes the one you face or stand on.
-const char* terrain_speech(Terrain t);
 
 struct PuzzleState {
     bool ok = false;
@@ -94,6 +57,11 @@ struct PuzzleState {
     // route a maze without guessing and without reading anything the player
     // cannot hear.
     bool openN = false, openE = false, openS = false, openW = false;
+
+    // Neighbouring tiles that are ledges: bit 0 north, 1 east, 2 south, 3 west.
+    // A ledge is blocked to walk into but crossable by jumping, so it is the
+    // one blocked direction the read key must not call a wall.
+    int ledgeMask = 0;
 
     // The grid those answers came from, and the raw blocks, for diagnosing a
     // read that disagrees with the game.

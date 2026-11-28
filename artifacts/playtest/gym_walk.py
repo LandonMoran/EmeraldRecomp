@@ -34,7 +34,10 @@ REPORTS = os.path.join(HERE, "reports")
 DECOMP = os.path.join(HERE, "..", "..", "third_party", "pokeemerald")
 
 DIRS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
-BATTLE_PRESS_LIMIT = 160
+# A double battle is twice the text of a single one and the Mossdeep leaders
+# carry four Pokémon and two Hyper Potions, so one call has to be able to see
+# the whole fight through: 600 presses ran out three-quarters of the way in.
+BATTLE_PRESS_LIMIT = 1600
 
 
 class ProgressLog(list):
@@ -108,6 +111,7 @@ def fight_if_needed(p, tag, log):
     """
     presses = 0
     idle = 0
+    pp_hop = 0
     last_text = p.status().get("last_print")
     for_text = 0
     while presses < BATTLE_PRESS_LIMIT and idle < 80:
@@ -132,8 +136,25 @@ def fight_if_needed(p, tag, log):
             # throw away the test stat block mid-battle, so re-apply it before
             # each press. Cheap, and only while a battle or its text owns the
             # game; nothing about the puzzle is touched.
-            if scene == "battle":
-                party.boost(p)
+            # Stats are boosted before the battle starts, never during: writing
+            # the party while the battle controller holds its own copy
+            # desynchronises the two and the battle stops advancing.
+            if text and "no PP" in text:
+                # The cursor sits on a move with no PP left, and the game has put
+                # up "There's no PP left for this move!" over the list. That box
+                # owns the pad: a direction press now goes nowhere, which is how
+                # this loop used to sit on the same empty move for a whole
+                # battle. Dismiss the box with A first, and only then walk the
+                # list; when every move is empty the game falls back to Struggle.
+                p.confirm(34)
+                p.flush_speech(f"{tag}-ppmsg")
+                p.action("down", 24)
+                p.confirm(34)
+                p.flush_speech(f"{tag}-pp")
+                presses += 1
+                for_text = 0
+                idle = 0
+                continue
             p.confirm(40)
             p.flush_speech(f"{tag}-{presses}")
             presses += 1
