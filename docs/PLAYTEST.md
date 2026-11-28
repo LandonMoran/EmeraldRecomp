@@ -66,6 +66,21 @@ field box's text after every battle message).
 | Repeated announcements | removed: a thing is described when it becomes what you face or stand next to, and nothing repeats on a timer |
 | Off-screen objects | no longer announced as people (`invisible`/`offScreen` bits both filtered) |
 
+### Walking to a tile from the harness
+
+`emerald_touch_walk` with `x`/`y` arms the same planner the touch overlay uses,
+so a script can route on the game's own step model — live collision, metatile
+behaviour, ledges, people — instead of a static collision bitmap:
+
+```
+{"cmd":"emerald_touch_walk","x":5,"y":18}
+```
+
+`emerald_touch_field` then reports `active`, `destination`, `remaining` and the
+step ring (`steps`/`mismatches`), which is what a harness polls to know the
+route finished. Routes are planned inside one map region, so a gym whose floor
+is split by puzzle warps still needs the puzzle itself walked.
+
 ## Input model: one pad direction is one tile
 
 The runtime re-latches `KEYINPUT` every frame from the mod's own per-frame hook
@@ -347,8 +362,7 @@ are never touched. State blobs are build-specific and are not committed; the
 sidecars are.
 
 The puzzle results, what the mod says during each one, and the status rule live
-in [GYM_PUZZLE_PLAYTEST.md](GYM_PUZZLE_PLAYTEST.md) and
-[ENVIRONMENT_PUZZLE_PLAYTEST.md](ENVIRONMENT_PUZZLE_PLAYTEST.md).
+in [PUZZLE_PLAYTEST.md](PUZZLE_PLAYTEST.md).
 
 ### A party for the gyms
 
@@ -381,8 +395,9 @@ labelled as such wherever it is reported.
 matching experience value (which lives encrypted inside the data substructs)
 leaves the two disagreeing, and the post-battle EXP bar computes
 `exp - gExperienceTables[level]` in u32: it underflows, the bar never finishes,
-and the game never leaves the battle. See
-`artifacts/playtest/reports/mauville-trainer-battle-hang.md` for the full trace.
+and the game never leaves the battle. The probe table and the two-party
+proof are in
+[the Mauville section of PUZZLE_PLAYTEST.md](PUZZLE_PLAYTEST.md#why-a-won-battle-once-hung).
 A level-up recalculates stats from IVs anyway, so a fight that levels the test
 Pokémon up throws the block away; `gym_walk.fight_if_needed` re-applies it before
 each press while a battle runs.

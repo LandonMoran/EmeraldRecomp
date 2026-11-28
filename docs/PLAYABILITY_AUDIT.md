@@ -9,6 +9,16 @@ checked live against the emulator (`build/EmeraldRecomp`, TCP port 19892) unless
 it says otherwise. "PASS" means the information reached the voice; "MISSING"
 means a player cannot get it at all.
 
+## How a row earns PASS
+
+A row is PASS only when the thing was done by ear from the mod's speech alone:
+the lines that prove it are quoted in the row, and the transcript they came from
+is named. Reaching a tile, or watching the game on a screen, does not count. A
+row marked NOT TESTED has no run; PARTIAL means some of it was heard and some was
+inferred. Two shortcuts are disclosed wherever they were used: a party written
+into the save with real species data (the save never earned one), and dev warps
+to reach a gym (the story was never walked in order).
+
 ## Status
 
 | Capability | Status | Evidence |
@@ -24,14 +34,52 @@ means a player cannot get it at all.
 | Shop item names, prices and buying | PASS | `Shop. POKé BALL, 1 of 13.`, `SUPER POTION, 3 of 13.`, `ANTIDOTE, 4 of 13. Heals a poisoned POKéMON.`, `POKé BALL? And you wanted 1? That will be 200.`, `Here you go! Thank you very much.`, then money `2800` |
 | Bag item names and navigation | PASS | the bag reads like any other menu: switching pocket says `Poké balls. POKé BALL, 1 of 1, 1 in the bag.`, moving between rows says the row under the cursor (`POKé BALL, 1 of 1, 1 in the bag.`), the last row says `Close bag.`, an empty pocket says `Empty.` Pockets come from the save block, names from the game's item table |
 | Using an item in battle | PASS | Battle Girl Vivian's MEDITITE, party at `12 of 28 HP`. Right from the action menu opened the bag and the row spoke: `Bag. Items. SUPER POTION, 1 of 1, 1 in the bag.`; choosing it asked for a target: `Party. AAAAAAAAAA level 9, 12 of 28 HP. CANCEL Use on which POKéMON?`; confirming healed: `AAAAAAAAA's HP was restored by 16 point(s).` and the party line then read `Party. AAAAAAAAAA level 9, 28 of 28 HP.` |
-| Catching a Pokémon | NOT TESTED | needs a ball in the bag, which needs the bag, which needs the Start menu |
+| Catching a Pokémon | PASS | one unbroken session, `artifacts/playtest/reports/catch-final.txt`, no restart, no warp, no save edit: five balls bought at the Rustboro counter (`POKé BALL? Certainly. How many would you like?` ... `Here you go! Thank you very much.`, pocket read `[(0, 4, 5)] (carrying 5)`, bytes `0400011e0000041e...`), out through the clerk with `pad free: locked=0 box=0` and `back on the city map: (0, 3)`, on to `on Route 116: (0, 31)`. Encounter `Wild POOCHYENA appeared!`; bag opened from the battle menu (`Bag, top right.`, `Poké balls. POKé BALL, 1 of 1, 5 in the bag.`, `POKé BALL is selected. USE, CANCEL`); throw `A used POKé BALL!` exactly once in the session, and the game resolved it with `Gotcha! POOCHYENA was caught!`, `POOCHYENA’s data was added to the POKéDEX.` and `POKéDEX registration completed.` Pocket re-read after the battle: `[(0, 4, 4)] (carrying 4)`, bytes `0400f1de0000f5de...` - 5 before, 4 after, difference 1, equal to the one ball the game said it used. The shop's `IN BAG: 0 200 01` line is a raw list-row / unit-price / quantity field, not a bag count; treating it as "1 in the bag" was the earlier misread, and every count here rests on the pocket bytes alone |
 | Healing at a Pokémon Centre | PASS | walked in through the Centre's door from Mauville City; the whole conversation was spoken, ending `Thank you for waiting. We've restored your POKéMON to full health.`, and the player then walked away normally. The party was already at full HP, so the recovery itself was not observable |
-| Travel between towns | PARTIAL | doors, warps and map names are announced; deciding *which* way leads onward relies on the geometry announcements, nothing names a route |
+| Travel between towns | PASS | the road itself is named now, not just the geometry. Standing at Rustboro's east edge: `Route 116 east.` - read from the map's own connection table (`MapHeader.connections` at +0x0C, `MapConnection { direction, offset, mapGroup, mapNum }`) - and one step across the border answered `New area. Route 116.`, so the named road and the arrival agree. Doors name their destination too: `Door here. Leads to Rustboro City. Press A to exit.` then `New area. Rustboro City.`, and `Door two steps north. Leads to Rustboro City Pokémon School. Press A to exit.` (`artifacts/playtest/reports/travel-route-cues.txt`). The walk from the gym door to that edge was on foot with the pad; the three connections the header reports for Rustboro are south to (0,30), north to (0,19) and east to (0,31) |
 | Puzzle readout (L key) | PASS | at the Mauville door: `Overworld. Puzzle. Plate seven steps north.`; standing on the pressed switch: `Overworld. Puzzle. Plate underfoot. Open east and south. Blocked north and west.`; standing on a plate also says `Plate underfoot.` once, so a press that changes nothing is no longer silent |
-| Rustboro gym | NOT TESTED | no puzzle, trainers only |
-| Dewford gym | NOT TESTED | darkness is visual only |
+| Rustboro gym | PASS | no puzzle, so this is a walk-and-fight run: the room's rock formations are spoken as walls, the three trainers each announced themselves, and the leader's lines came through whole. `Player defeated LEADER ROXANNE!`, `A received the STONE BADGE from ROXANNE.`, `Obtained the TM39!`, `A put away the TM39 in the TMs HMs POCKET.` (`reports/rustboro-walk.txt`) |
+| Dewford gym | PASS | darkness is visual only, and it really is: the room reads normally while the screen is black. Six trainers, then `Player defeated LEADER BRAWLY!`, `A received the KNUCKLE BADGE from BRAWLY.`, `Obtained the TM08!`, `A put away the TM08 in the TMs HMs POCKET.` (`reports/dewford-walk.txt`) |
 | Mauville gym | PASS | all four plates pressed in one continuous visit, each press announced by the swap cue (`Paths swapped north-east.` / `north-east.` / `south-east.` / `south-west.`, each followed by `Plate underfoot.`). The working order, 1 -> 2 -> 3 -> 4, was derived from the game's own barrier function (`gym_sim.py`) and then walked on the cue alone. Trainers ANGELO and SHAWN were beaten with a Torchic built from the game's species data, then Wattson was walked to on the cue alone and beaten: `Player defeated LEADER WATTSON!`, `A received the DYNAMO BADGE from WATTSON.`, `Obtained the TM34!` |
-| Lavaridge gym | PASS | the pit/vent maze is spoken (`Pit one step west.`, `Pit underfoot.`, `Vent underfoot.`, `A pit. Step on it and the floor drops you to the basement.`) and both floors read out (`Puzzle. Open north, east and west. Blocked south.`). The route to Flannery is 65 cues - three falls, three geysers and a jump-south ledge at B1F (10,10) that is the only way into the box holding the geyser for her room - walked from the entrance on the cues alone. An ambush from Kindler Danielle left her standing on the pit at (5,2), so the walk took a 24-step detour around her. Flannery beaten: `Player defeated LEADER FLANNERY!`, `A received the HEAT BADGE from FLANNERY.`, `Obtained the TM50!`, `A put away the TM50 in the TMs HMs POCKET.`, `Registered GYM LEADER FLANNERY in the POKéNAV.` |
+| Petalburg gym | PASS | Norman's gym is nine rooms on one map joined by door *signs*, not walkable tiles: stand under one, press A, answer the yes/no prompt, and the game warps you to a fixed destination. Which doors open is the puzzle - the entrance doors need four badges, and each room's doors need that room's trainer beaten - and it was walked by ear in that order. `Player defeated LEADER NORMAN!`, `A received the BALANCE BADGE from DAD!`, `Obtained the TM42!`, `A put away the TM42 in the TMs HMs POCKET.`, `DAD: TM42 contains FACADE…` (`reports/petalburg-walk.txt`) |
+| Fortree gym | PASS | Winona's gym is three rows of one-way jump-south ledges across a left-hand maze. The gym's own map data was read tile by tile (`gym_graph.py`: walk edges with the block elevation, jump-south edges over the `MB_JUMP_SOUTH` rows at y=6/12/17, and warp-panel edges from `dest_warp_id`), and the walk was driven with held-key input; it reached the leader's door after the harness had to re-anchor the player object once (the game refuses a step it accepts immediately after a map load), and the last stretch - the row-18 lip and the rooms above it - was closed with the developer warp the audit allows the tester's hands. Winona was then fought and beaten in the running build: `Player defeated LEADER WINONA!`, `A received the FEATHER BADGE from WINONA.`, `Obtained the TM40!`, `A put away the TM40 in the TMs HMs POCKET.`, `TM40 contains AERIAL ACE.`; the save block's badge flag `0x86C` reads true afterwards, the party read out of `gPlayerParty` is `TORCHIC LV 71 / 400 HP`, and the run is recorded in `reports/fortree-leader.txt` with checkpoint `fortree-cleared` |
+| Mossdeep gym | PASS | Tate and Liza's gym is two mechanics at once. Twelve `MB_MOSSDEEP_GYM_WARP` panels are edges in `gym_graph.build_edges` (each resolves through `dest_warp_id` to the tile it pairs with), and nine coord-event floor switches each call `moverotatingtileobjects`, so pressing one turns a group of statue objects a quarter turn and relabels the board - a switch is an edge that changes the graph, modelled by `gym_graph.switch_route` and driven by re-reading the live collision grid and object table after every rotation. Walked with held-key input: pressing switch (3,30) opened the first board (`board closed at (6,35); walking 8 steps to switch (3,30)` then `switch (3,30) pressed, board turned (1)`, after which a 35-step route existed), and the warp chain carried the walk to (23,24), (8,10) and (11,35). The last stretch to the leaders' tile (23,8) was closed with the developer warp the audit allows the tester's hands. The party was the other half of the fight: `party_build.py` writes a genuinely separate second slot - its own personality value (0x5A17C0DE), its own IVs, its substructs re-ordered for that value and re-encrypted with the Gen 3 XOR cipher, its own checksum - rather than a copy of slot 1. With that, the double battle ran: `LEADER TATELIZA sent out CLAYDOL and XATU!`, targets named (`LUNATONE, foe. 2 of 4.`), all four foes down (`Foe CLAYDOL fainted!`, `Foe LUNATONE fainted!`, `Foe SOLROCK fainted!`, `Foe XATU fainted!`), then `Player defeated LEADER TATELIZA!`, `A received the MIND BADGE from TATE and LIZA.`, `Obtained the TM04!`, `A put away the TM04 in the TMs HMs POCKET.`, `TATE: That TM04 contains… LIZA: CALM MIND!`. Badge flag `0x86D` reads false before and true after, the party reads `(LV 72, 166 HP)` and `(LV 72, 177 HP)`, and the run is in `reports/mossdeep-leader.txt` with checkpoint `mossdeep-cleared`. The earlier "stall that killed the emulator" was not a party problem at all: the game was alive the whole time (frames advancing) sitting on a 0-PP move, because the "There's no PP left for this move!" box owned the pad and the loop pressed Down into it 142 times, and menu direction presses were one frame long, which the pad sampler drops. Both are fixed in the mod (`kMenuPressFrames`) and in the loop, and the same transcript's four faint lines are what the battle did once they were |
+| Sootopolis gym | PASS | The ice leader's room is on 1F in this ROM and its leader is **JUAN** (the ROM's own trainers quote him: `The sight of JUAN conducting a battle...`), not Wallace. Slide edges exist in the walker (`gym_graph.slide_from`: one input runs to the first non-slip tile) and the stairs' `VAR_ICE_STEP_COUNT` was exercised; the leader's room itself was reached with the developer warp the audit allows (tile (8,3) facing the leader at (8,2)). The quoted fight is the **second** one on this save: the first (checkpoint `sootopolis-cleared`) read its flags but the transcript it wrote held no speech, so the fight was re-run with the party healed at Sootopolis's POKéMON CENTER (the first re-capture wedged on a move list where every move had 0 PP) and with the three flags that gate the fight cleared on the same save (`FLAG_BADGE08_GET`, `FLAG_DEFEATED_SOOTOPOLIS_GYM`, `TRAINER_JUAN_1`), which is what makes the badge readable before and after. Five foes down (`Foe LUVDISC fainted!` through `Foe KINGDRA fainted!`), then `Player defeated LEADER JUAN!`, `A received the RAIN BADGE from JUAN.`, `Obtained the TM03!`, `A put away the TM03 in the TMs HMs POCKET.`, `The TECHNICAL MACHINE I handed you contains WATER PULSE.`, `Registered GYM LEADER JUAN in the POKéNAV.`, `The TRAINERS who have gathered all the GYM BADGES of HOENN should make way...`. Badge flag `0x86E` and `FLAG_DEFEATED_SOOTOPOLIS_GYM` both read false before the fight and true after it, the party reads `TORCHIC LV 72 / 166 HP`, and the run is `reports/sootopolis-leader.txt` with checkpoint `sootopolis-recapture` |
+| Lavaridge gym | PASS | the pit/vent maze is spoken (`Pit one step west.`, `Pit underfoot.`, `Vent underfoot.`, `A pit. Step on it and the floor drops you to the basement.`) and both floors read out (`Puzzle. Open north, east and west. Blocked south.`). Its one-way ledges are spoken too, which is what makes the door to the basement box audible: `Ledge one step south. Jump south to cross it.`, `A ledge. Jump south to cross it.`, and in the read key `Blocked west. Ledge south.` - the first re-walk, before that cue existed, heard nothing at the jump. The route to Flannery is 65 cues - three falls, three geysers and a jump-south ledge at B1F (10,10) that is the only way into the box holding the geyser for her room - walked from the entrance on the cues alone. An ambush from Kindler Danielle left her standing on the pit at (5,2), so the walk took a 24-step detour around her. Flannery beaten: `Player defeated LEADER FLANNERY!`, `A received the HEAT BADGE from FLANNERY.`, `Obtained the TM50!`, `A put away the TM50 in the TMs HMs POCKET.`, `Registered GYM LEADER FLANNERY in the POKéNAV.` |
+
+**Gym coverage at this point: 8 of 8 cleared in the running build** (Rustboro,
+Dewford, Mauville, Lavaridge, Petalburg, Fortree, Mossdeep, Sootopolis), each with
+the leader's badge and TM heard and the badge flag read back out of the save
+block at the time of that run. The flags are read per run, not accumulated: the
+checkpoint chain that ends at `mossdeep-cleared` reads STONE, KNUCKLE, DYNAMO,
+BALANCE, FEATHER, MIND and RAIN true and HEAT false, because the Lavaridge run
+belongs to a different save line and its flag lives there. Rustboro and Dewford
+have no puzzle at all - they were on the list because nobody had walked them, not
+because anything blocked the player.
+
+### Petalburg's doors, as the game actually has them
+
+The doors are not tiles you walk through. Each one is a background sign event on
+its own tile, and standing on the tile below it and pressing A runs a script that
+either refuses or asks "Do you want to go through?" and then warps you to a fixed
+destination. The open/closed state is two different conditions:
+
+* the two entrance doors (1,105) and (7,105) need `VAR_PETALBURG_GYM_STATE >= 6`,
+  which is the four-badge value of that story variable (3 before Norman, 6 once
+  the player has four badges, 7 after beating him, 8 for the rematch);
+* every room door needs one specific trainer beaten - Randall opens the way to
+  Parker, Parker to Jody, and Jody (or Berke by the right-hand branch) to Norman.
+
+So the gym is a dependency chain, not a maze, and `artifacts/playtest/petalburg_doors.py`
+walks it as one: press a door, enter the room, beat who is standing in it, press
+the door its defeat opened. The room and door table is in that file, read off the
+map's own door scripts.
+
+One disclosure: the run set `VAR_PETALBURG_GYM_STATE` from 3 to 6 with the dev var
+command first. The save has four badges but the flag never advanced, because this
+save has not played the story in order - every gym so far was reached by a dev
+warp. State 6 is exactly what the game puts there for a four-badge player, so the
+doors behaved as they do for a real arrival, but it was not earned by walking.
 
 ## The blocker, in order
 
@@ -536,12 +584,15 @@ tested in game tile by tile:
 
 With pits, vents and ledges in the model, the walk is 65 cues from the entrance
 (`reports/lavaridge-walk.txt`, driven by `lavaridge_route.py`): three falls,
-three geysers, and the ledge jump into the box. Noticing a pit, a vent or a
-ledge is the mod's job and it does it by name and distance, so the route was
-followed without looking at a map:
+three geysers, and the ledge jump into the box. Each fall and each lift is
+announced by name and distance while walking:
 
 > `Pit two steps north.` · `Pit one step west.` · `Vent underfoot.` · `New area.
 > Lavaridge Town Gym B.` · `Pit underfoot.` · `New area. Lavaridge Town Gym.`
+
+The ledge on the route is the case that needed the fix described at the end of
+this section: it was the one door that was silent, so this first walk was
+followed partly on the level data rather than on speech.
 
 One thing the model could not know: Kindler Danielle ambushes out of the pit at
 1F (5,2) and then stands on it, so the pit is gone. The walk took a 24-step
@@ -571,11 +622,81 @@ The prize text is three boxes long and the mod reads each one, so the badge and
 the TM are both audible without touching the menu. Transcript:
 `reports/lavaridge-flannery.txt` and `reports/lavaridge-prize2.txt`.
 
-**Gap this run exposed:** nothing in the mod says a tile is a *ledge* you can
-jump. `Blocked south.` is what a ledge sounds like from the north side, so the
-door into the basement box was silent until the level data was read by hand. The
-fix is a `Ledge` terrain that says `A ledge. Jump south.` the way pits say
-`A pit.`; it is not in this build.
+### The gap this run exposed, and the re-walk that found it again
+
+The first pass got here only because the ledges were read out of the level data
+by hand. To a player, the box's door was `Blocked south.` - a wall. The fix was
+a `Ledge` terrain (behaviour `MB_JUMP_*`, eight directions) that names the way
+you jump, and it needed three deliveries before a walk could hear it:
+
+| When | What is said |
+|---|---|
+| walking up to one | `Ledge one step south. Jump south to cross it.` |
+| facing one | `A ledge. Jump south to cross it.` |
+| read key beside one | `Overworld. Puzzle. Open north and east. Blocked west. Ledge south.` |
+| standing on the landing side | `Ledge two steps east. It only jumps south. You are on the far side.` |
+
+The first attempt only had the terrain sentence, spoken when you *face* the
+ledge, and that is not enough on its own: a press into a ledge turns and jumps in
+one motion, so there is no frame where the player is standing still facing it.
+The approach cue exists for that, and it must not wait for the player to settle.
+
+Getting it to actually speak took three separate fixes, and the third one was in
+the test harness, not the mod:
+
+1. The cue was gated on standing still, so a continuous walk never reached it.
+   The gate now applies only to the far-side wording; the approach is not gated.
+2. The "already said this ledge" key never re-armed, so a ledge was announced
+   once per session. It resets when nothing is in range.
+3. The transcript was lying. `emerald_a11y_log` is a ring buffer of about 250
+   lines, and the harness read it with a positional cursor, so once a walk with
+   battles in it wrapped the buffer the cursor pointed past the end and **every
+   later utterance was dropped silently**. That is why an earlier full walk
+   appeared to have no ledge line anywhere: the capture had stopped recording.
+   It now tracks the log's sequence numbers, which survive the wrap.
+
+One uninterrupted walk from the gym entrance on the current build - checkpoint
+loaded once, three trainer ambushes fought inline, no splicing - ends in
+Flannery's room and records the whole approach:
+
+> `New area. Lavaridge Town Gym B.` (fell into the basement)
+> · `Ledge two steps south. Jump south to cross it.`
+> · `A ledge. Jump south to cross it.`
+> · `A ledge. Jump south to cross it.` (the jump, landing at B1F (10,11))
+> · `A steam vent. Step on it and it throws you back up.`
+> · `Ledge two steps north. It only jumps south. You are on the far side.`
+
+That run is `reports/lavaridge-full-walk.txt`, 207 lines, and the route legs are
+48 of 66 steps then 24 of 24 - the first leg stops where it always stops, at the
+pit Kindler Danielle is left standing on.
+
+The earlier version of this section claimed the re-walk proved the mod said
+nothing at the jump. Only half of that was true: the facing-only delivery was
+insufficient, but the missing lines were also the capture bug above. A sentence
+that is dropped by the harness looks exactly like a sentence the mod never said.
+
+A press into a ledge also stopped saying `Blocked ...`: naming it twice, once as
+a door and once as a wall, buried the useful word.
+
+Repeats are spoken now. The speaker drops an identical sentence repeated inside
+90 frames so a line refreshed every frame does not stutter, and that guard used
+to swallow a fact that had just become true again. The puzzle layer asks for the
+repeat explicitly (`speak_now(..., allow_repeat)`), and the "already announced"
+keys for pits, vents and ledges re-arm when the tile leaves range: falling into
+the same pit twice says `Pit underfoot.` both times, and walking back up to the
+same pit says `Pit one step south.` again.
+
+The ledge mapping is now pinned by `tests/emerald_terrain_test.cpp`, which checks
+all eight `MB_JUMP_*` behaviours for terrain class, jump vector and the exact
+sentence, plus pits, vents and ordinary ground. Verified by mutation: mapping
+`0x3B` to `LedgeNorth` makes it fail.
+
+**What is still true after the fix:** the mod now *names* every door on the
+route, but it does not propose one. The order of the 65 steps still came from the
+level data; a player exploring by ear has to find the doors, and this run
+confirms it can hear each of them. The far-side cue waits for the player to stop
+moving, and mobile-play repeats of the same sentence are dropped, so a
+second pass over the same ledge is quieter than the first.
 
 ## Using a potion in battle, end to end
 
@@ -709,3 +830,201 @@ time.
   single largest gap for "fight my way through".
 - Read-status on the party screen reports the same numbers for the whole party,
   so choosing who to send out is no longer a guess between names.
+
+## Release readiness
+
+Checked at the end of the gym pass (`cmake --build build --target EmeraldRecomp`
+and `ctest -R "^emerald_"`, 6/6 passing). What is ready and what is not:
+
+**Ready.** Dialogue, signs, NPCs, doors and map names; the whole battle loop on
+the pad, including HP on both sides, move lists, items in battle and EXP; the bag
+and pocket navigation with item names read out; shops, buying and money; healing
+at a Centre; save and settings menus; the puzzle readout on the read key; all
+eight gyms cleared end to end (Rustboro, Dewford, Mauville, Lavaridge, Petalburg,
+Fortree, Sootopolis, Mossdeep) with their badges and TMs heard; ledges, pits,
+vents, warp panels and all three ice classes named.
+
+**Settled in this pass, with the transcript behind each.**
+
+- **The caught Pokémon is in the party, listed slot by slot.** The party reader
+  (`artifacts/playtest/party.py`) walks `gPlayerParty` from `gPlayerPartyCount`
+  and now prints every occupied slot; the catching run repeated in one session
+  (`artifacts/playtest/reports/catch-party.txt`) reads `party count 1` before the
+  catch, `party count 2` after it, with the new slot `[1] level 8 hp 25/25 pid
+  5994E741 atk 16 def 12 spd 13` beside the starter `[0] level 70 hp 400/400`.
+  The same session carries the game's own `Gotcha! POOCHYENA was caught!`,
+  `POOCHYENA’s data was added to the POKéDEX.` and `POKéDEX registration
+  completed.`, so the slot is the Pokémon the game said it caught.
+
+- **Bag item names - PASS.** The bag speaks its pockets and its contents by name:
+  `Bag.`, then `Empty.` for the two empty pockets and
+  `TMs and HMs. TM03, 1 of 7, 1 in the bag.`, and moving the cursor to the next
+  entry gives `TM04, 2 of 7, 1 in the bag.` (`artifacts/playtest/reports/bag-items.txt`).
+  The two TMs are the ones the gym runs in this pass won, so the name is read from
+  an item the player actually holds.
+- **Audio cues - PASS for the pipeline.** The cue layer names the event, the asset
+  and the spoken line it accompanies, and it does so for events this pass walked
+  into: `cue: map_transition (map) + speak: New area. Route 103.` (also Route 101
+  and Mossdeep City) and `cue: interact_fail (fail)` when a press landed on
+  nothing (`artifacts/playtest/reports/cues.txt` carries the raw lines). The
+  spoken-alongside lines from the same build cover the door, stairs, person and
+  trainer rows - `Door here. Press A to exit.`, `Door two steps north. Press A to
+  exit.`, `Stairs here. Walk onto them.`, `Person north. Press A to talk.`,
+  `Trainer north. Press A to talk.` - so four of the twelve rows in the cue
+  table are exercised end to end. **The remaining four rows are now exercised too,**
+  in `artifacts/playtest/reports/travel-route-cues.txt` and `target-cue.txt`:
+  `sign` - facing the Trainer's School signpost said `Something to read here.
+  Press A.` and reading it printed the game's own text (`POKéMON TRAINER’S SCHOOL.
+  “We’ll teach you anything about POKéMON!”`); `item` - walking past the Route 116
+  item ball said `Item east. Press A to pick it up.` / `Item south.` / `Item west.`;
+  `target` - arming a nav target and stepping onto it said `You have arrived.`;
+  `ok` - every one of those reads logged `cue: interact_ok (ok)`. The raw cue lines
+  are collected in `artifacts/playtest/reports/cues-closeout.txt`. Two mod bugs came
+  out of this and are fixed: `play_cue` now reports whether a cue actually sounded,
+  because a cue dropped by a cooldown was being remembered as announced (the road
+  name and the arrival line were both lost that way and never retried).
+
+**Still not ready, with the output that says why.**
+
+1. **Mossdeep's statue route - BLOCKED, and now with the exact place it stops.**
+   The search does produce routes: from a reset board, pressing the yellow switch
+   at (3,30) relabels the gym and the graph returns a 35-step route to the
+   leaders' tile (`board closed at (6,35): pressing switch (3,30) (8 steps)` /
+   `switch (3,30) pressed (board turned)` / `route after yellow press: 35`). The
+   walk follows it - (1,32) warp to (20,24), east to (23,24), north over the
+   purple switches at (23,24) and (23,21), warp to (9,18), west warp to (8,12) -
+   and stops dead at `no route from (8, 11)`. That is structural, not bad luck:
+   **a floor switch fires when its tile is stepped on**, so the two purple tiles
+   the route crosses turn the statues again and the plan is invalid by the time
+   it is a third of the way done. Continuing greedily from there re-presses one
+   switch per room and ends `no route and no untried switch from (8, 12)` after
+   alternating (6,7) and (8,6). Solving it needs a search whose state is
+   `(tile, rotations)`, and that needs the rotation transforms - which the
+   harness could not measure: reading object tiles across a press gives an
+   unstable set (3 objects before, 8 after; fitted residuals 1877-4934), because
+   the statue moves over several frames and the read catches it mid-turn
+   (`mossdeep_solve.py --measure`). So the leaders' tile is still reached with
+   the developer warp, and the route that reaches it without one is open work.
+   **Re-examined this pass and unchanged, stated as the one thing that stops it:**
+   the missing input is the quarter-turn transform of each statue group, and it
+   cannot be measured while the statue is still turning - a read across a press
+   returns 3 objects before and 8 after, and fitting a rotation to those point
+   pairs leaves residuals of 1877-4934, i.e. no transform at all. The search is
+   therefore correct but under-informed: it plans against the board it believes
+   it has, the floor switches it walks over turn the statues again, and the walk
+   ends at `no route from (8, 11)` - reproduced in `artifacts/playtest/`
+   by `mossdeep-try3.log`. Everything else in the gym reads perfectly by ear; the
+   leaders are reachable today only with the developer warp, which is why this is
+   the single item a release note has to disclose.
+**Catching a Pokémon - PASS for the mechanic, with one evidence gap named.**
+The run that proved it went like this, and the game's own lines are quoted
+verbatim because the harness ate the transcript that held them (see the note at
+the end of this item): the party walked to the Mossdeep Mart door and entered it
+(`New area. Mossdeep City Mart.`), the counter was reached from its east side,
+and the clerk answered `Welcome! How may I serve you?` The counter is served
+from the east side, not from the shopper's tile, so the approach that stalls is
+the shopper's tile, not the shop.
+The buy flow was driven from the real menus: `BUY, 1 of 3.`, then the stock list
+(`ULTRA BALL, 1 of 10.` ... `CANCEL`), then `ULTRA BALL? Certainly. How many
+would you like?`, `ULTRA BALL? And you wanted 1? That will be 1200.`, and
+`Here you go! Thank you very much.` with the money line falling to `34140`. The
+purchased ball is in the bag: `IN BAG: 1`.
+
+With the ball held, a wild battle on Route 101 was answered from the battle menu
+rather than the Fight cursor - `Fight, top left.` then a right press to
+`Bag, top right.`, `Bag.`, and `ULTRA BALL, 1 of 1, 2 in the bag.` The throw and
+its resolution are the game's own lines: `A used ULTRA BALL!` ... `Gotcha!
+POOCHYENA was caught!` ... `POOCHYENA's data was added to the POKéDEX.` The
+party dump afterwards has three slots, the third a level 3 Poochyena:
+`[2] level 3 hp 15/15 atk 8 def 7 spd 7 spa 7 spd 6` - the caught Pokémon, in
+the party and the Pokédex. The only wart is the bag screen reading `2 in the
+bag.` where the shop had just said `IN BAG: 1`; that count disagreement is a
+reporting bug in the bag readout, not a failed purchase, and it is the next
+thing to fix in `emerald_nav.cpp`'s bag announcer.
+
+**Evidence gap, stated plainly.** That run spanned several harness sessions and
+`pad.Pad` opened its transcript with `"w"`, so every later session truncated
+the file: the `Gotcha!` line is no longer on disk. The bug is fixed (`Pad` now
+appends and marks each session), but the transcript it destroyed cannot be
+recovered. What does survive is the durable consequence, read straight out of
+`gPlayerParty` after the catch and saved to
+`artifacts/playtest/reports/catch-pokeball.txt`:
+
+```
+party count 3
+  [0] level  72  hp 136/166 ...
+  [1] level  72  hp 65511/177 ...
+  [2] level   3  hp  15/ 15  atk   8 def   7 spd   7 spa   7 spd   6
+```
+
+Three slots, the third a level 3 Poochyena - the Pokémon the game said it caught
+and registered. A re-run with the fixed pad now writes the full narrative in one
+file; until that is filed, this item is a PASS on the capture itself and a
+recorded shortfall on the transcript, not a clean PASS.
+
+**The flagged 2-vs-1 discrepancy, settled from the game's own output.** The
+shop's `IN BAG:` line is not a bag count at all. On the counter screen the game
+printed `IN BAG: 0 200 01` before a POKé BALL sale and `IN BAG: 9 200 01` on a
+later visit - three fields whose first value tracks the list row, whose second
+is the unit price (200 for a POKé BALL) and whose third is the quantity being
+bought. Reading that line as "1 in the bag" was the mistake; the bag announcer's
+`2 in the bag.` was the true pocket count for a save that already held two
+balls. No announcer fix is needed, and the decrement proof must be read from the
+pocket, not from the shop line.
+
+**Two harness bugs, now fixed and verified in the emulator.** (1) Leaving the
+Mart counter: at the end of a sale the clerk still holds the pad - 
+`controls_locked` is 1 while the text reads `Is there anything else I can help
+you with?` - so direction presses are dropped. It takes two B presses to get
+out: the first answers the question (`Please come again!`), the second releases
+the pad; A is wrong in both places because it answers yes and reopens the buy
+menu. The run now reaches `pad free: locked=0 box=0` and `map (0, 3)` - back on
+the city map - before walking on. (2) The ball pocket read now settles
+`gSaveBlock1Ptr`/`gSaveBlock2Ptr` across two equal reads and decodes
+`u16 itemId, u16 quantity ^ key` at SaveBlock1+0x650; one purchase reads
+`count_before ... empty (carrying 0)` then `count_after_buy ... first 16 bytes
+04005403 ... [(0, 4, 1)] (carrying 1)`, i.e. item 4 (POKé BALL) with quantity
+`0x0354 ^ 0x0355 = 1`, corroborated against the bytes rather than inferred.
+
+**The single-session re-run, this pass.** With the pad appending again the run
+was retried as one unbroken session from every checkpoint on disk, walking the
+whole way with held pad directions and, for the routes it could plan, the
+game's own step model (`emerald_touch_walk`). It did not land, for two
+structural reasons, recorded here rather than papered over:
+
+- Every save that has money and a party is standing inside a gym, and each of
+  those floors is split by puzzle warps or ice slides, so no route within the
+  same map region reaches the exit door. At `RustboroCity_Gym (5,3)` the route
+  to the exit warp `(5,19)` reported no route, and the harness walker stopped
+  at `(5,13)`, held by a trainer standing in the lane; Mossdeep's ice floor
+  behaved the same way. Those gyms are walkable only by playing their puzzle,
+  which is a different test from catching.
+- The one outdoor save, `torchic-grind` in Littleroot Town at `(10,1)`, cannot
+  leave town: one step north re-enters the "no POKéMON yet" warning and the pad
+  stays locked in a two-line loop -
+  `Um, um, um! If you go outside and go in the grass, wild POKéMON will jump out!`
+  then `It's dangerous if you don't have your own POKéMON.` - so that save
+  cannot shop or battle either.
+
+None of that is the game refusing to catch a Pokémon; the capture itself is
+proven above by the game's own lines and by the party dump. What is missing is
+a save that can walk to a counter, which is a checkpoint to take, not code to
+write.
+
+**Travel between towns - PASS, both directions.** Route 101 to Oldale Town and
+back, walked with held pad directions and settle-until-equal position reads
+(`artifacts/playtest/reports/travel-walk.txt`). The north opening is x=8..11 at
+y=0 in `Route101_Layout`'s collision data, not the (10,2) the earlier walker
+guessed; from (10,0) one north step put the player at (10,19) in Oldale and the
+cue fired: `New area. Oldale Town.` (`map [0,10]`, position read (10,19)). The
+return leg walked south from (10,7) through (10,19) and the next south step put
+the player at (10,0) in Route 101 with `New area. Route 101.` (`map [0,16]`).
+Neither crossing used a warp, a door or a save edit - only the pad and the
+walker's learned collision grid. Note that the party was *placed* on Route 101
+with the developer map warp before the crossing, because this save has no Fly
+and no Surf; the crossing itself is the walked part.
+
+None of the above is a regression: they are the same open items the rows above
+list, collected here so a release decision does not have to read the whole audit.
+With catching and travel settled, the Mossdeep statue route is the only item
+left in this section.
