@@ -213,6 +213,43 @@ class Pad:
                      struct.unpack("<h", e[0x12:0x14])[0]))
         return out
 
+    def statue_tiles(self, settle=6):
+        """Statue tiles on this map, off-screen ones included.
+
+        `npc_tiles` has to drop off-screen objects because it answers "who is
+        next to me", but a statue leaving the camera sets that flag too, so the
+        same filter makes the statue set depend on where the player is looking
+        rather than on the board. Mossdeep's switches move these objects, so the
+        set has to be read whole - and twice in agreement, because a statue that
+        is mid-slide reports the tile it is passing over.
+        """
+        out = None
+        for _ in range(settle):
+            tiles = set()
+            me = self.pid()
+            mg, mn = self.obj()["map_group"], self.obj()["map_num"]
+            for i in range(16):
+                if i == me:
+                    continue
+                e = rd(self.s, "read_ewram", GOBJ + 0x24 * i, 0x24)
+                if not (e[0] & 0x01):        # not active
+                    continue
+                if e[1] & 0x20:              # invisible (offscreen is fine here)
+                    continue
+                if e[2] & 0x01:              # the player
+                    continue
+                if e[9] != mn or e[10] != mg:
+                    continue
+                if e[5] != 224:              # OBJ_EVENT_GFX_TRICK_HOUSE_STATUE
+                    continue
+                tiles.add((struct.unpack("<h", e[0x10:0x12])[0] - 7,
+                           struct.unpack("<h", e[0x12:0x14])[0] - 7))
+            if tiles == out:
+                return tiles
+            out = tiles
+            self.frames(24)
+        return out or set()
+
     # ── harness scaffolding ──────────────────────────────────────────────
     def force_map(self, group, num, x, y, settle=240):
         """Harness-only: make the game load a map from a chosen location.

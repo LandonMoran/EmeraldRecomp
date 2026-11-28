@@ -58,6 +58,20 @@ struct PuzzleState {
     // cannot hear.
     bool openN = false, openE = false, openS = false, openW = false;
 
+    // Neighbouring tiles that an object event stands on: bit 0 north, 1 east,
+    // 2 south, 3 west. An object is not in the map grid, so a passability read
+    // alone calls its tile open while the game refuses the step - and in
+    // Mossdeep the objects ARE the maze, because a switch slides the statues.
+    // `statueMask` is the subset whose graphics is the gym/Trick House statue.
+    int objectMask = 0;
+    int statueMask = 0;
+
+    // Sootopolis's ice. `var ICE_STEP_COUNT` counts the steps walked on the ice
+    // slab and the map script opens a staircase at 8, 28 and 67; before this the
+    // player could not tell how close the next one was.
+    int iceSteps = 0;     // 0 when this map has no ice counter running
+    int iceNext = 0;      // the next staircase age (8/28/67), 0 past the last
+
     // Neighbouring tiles that are ledges: bit 0 north, 1 east, 2 south, 3 west.
     // A ledge is blocked to walk into but crossable by jumping, so it is the
     // one blocked direction the read key must not call a wall.

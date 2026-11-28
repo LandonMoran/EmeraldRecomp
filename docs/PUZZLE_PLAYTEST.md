@@ -400,6 +400,35 @@ before walking the move list), and the double battle above is what followed.
 and `(LV 72, 177 HP)`; transcript `reports/mossdeep-leader.txt`; checkpoint
 `mossdeep-cleared`.
 
+**Correction (2026-11-28): the statues translate, they do not rotate.** The
+mechanic above was read from the map's switch scripts and the wrong way round.
+`MoveRotatingTileObjects` moves **each statue one tile along the arrow metatile it
+stands on**, and a switch fires when its tile is **stepped on** - so a press is a
+translation of every statue on that colour, not a quarter turn of a group, and the
+statue set read across a press looked unstable only because several statues were
+caught mid-slide on different arrows. `artifacts/playtest/mossdeep_arrows.py`
+models that from the map data (arrow table at `0x250`, row width 8, 21 statues on
+arrows, 8 switch tiles paired through `dest_warp_id`) and solves the walk from the
+door to the leaders' tile in **40 steps**, with the presses at (23,24)/(23,21)
+(purple) and the panel (1,33)->(20,24) as the only warp used.
+
+**What the mod says now.** The read key names the statues and the people around
+the player and counts both as obstacles (`Statue north.`, `Person east.`), so a
+blocked tile in this gym is no longer a silent wall, and a press announces
+`Statues moved.` once the slide settles. Before this, a press said nothing: the
+statues are objects and rewrite no metatiles, so the tile read reported an
+unchanged room.
+
+**Where the by-ear walk stopped (2026-11-28).** Walked in the running build from
+the gym door: the first corridor's trainer, the panel at (1,33) to (20,24), east
+to the purple switch at (23,24) and north over (23,21), all spoken
+(`reports/mossdeep-route.txt`, 44 `Statues moved.` lines). It stopped at
+`refused east at (24, 23)`: the walk's tracked board and the game's disagreed for
+the last ten steps, because a statue it believed had slid was still on (25,23).
+The leaders below were therefore still reached with the developer warp the audit
+allows, and the remaining work is the walker's board tracking, not the mod -
+the route itself is solved exactly now.
+
 ## Sootopolis City Gym — 15 / 0 and 15 / 1
 
 **Verified mechanic:** ice. `OnTransition` sets `VAR_ICE_STEP_COUNT = 1`,
@@ -411,8 +440,15 @@ cracked-ice variants), all of which are in the terrain table.
 slide until something stops you."), and a slide is a forced move, announced as
 "You were moved N tiles <direction>."
 
-**Missing:** the step counter is not spoken, so the player cannot tell how close
-the next staircase is. This is the clearest remaining gap in the eight gyms.
+**What the mod says now (2026-11-28).** The counter is spoken: the read key on
+this floor answers `Ice. <n> steps, next staircase at <m>.` from
+`VAR_ICE_STEP_COUNT` (0x13E0) against the map's own thresholds, and each opening
+announces itself as `First staircase open.`, `Second staircase open.` or `Third
+staircase open.` at 9, 29 and 68 steps (the scripts' 8 / 28 / 67 plus the step
+that fires them). That closes the gap this section used to name; the lines were
+built and compile-checked with the rest of the change, and the ice floor itself
+was walked in the run below, but no transcript yet contains the counter spoken on
+ice - that is the one check left on this floor.
 
 **Result (2026-11-28).** The leader's room is on **1F** in this ROM and the
 leader is **JUAN**, not Wallace - the gym's own trainers say `The sight of JUAN
@@ -446,13 +482,17 @@ and true after it; party `TORCHIC LV 72 / 166 HP`; transcript
    draw the room, so a route still comes from the map's own data
    (`gym_graph.py`, `gym_sim.py`, `plan_gym.py`). Every door on those routes is
    spoken; the order of the steps is not proposed by the mod.
-2. **Terrain that depends on more than the tile.** Sootopolis's ice step counter
-   (how close the next staircase is), Sky Pillar's speed check and which way a
-   Strength boulder will move are all still silent.
-3. **Mossdeep's statue route.** The one gym mechanic that is modelled and
-   exercised but not solved without the developer warp; the audit's Mossdeep row
-   says exactly where the search stops and why, and it is the single item a
-   release note has to disclose.
+2. **Terrain that depends on more than the tile.** Sky Pillar's speed check and
+   which way a Strength boulder will move are still silent. Sootopolis's ice step
+   counter is no longer on this list: it is spoken as a count to the next
+   staircase.
+3. **Mossdeep's statue route.** The mechanic is solved exactly now - statues
+   translate one tile along the arrows they stand on, and
+   `mossdeep_arrows.py` has the 40-step route - and the mod speaks the statues,
+   the people and the slide itself. What is not done is the walker's board
+   tracking: in-game the walk reached the leaders' room and stopped at (24,23)
+   with one statue out of place, so the audited fight still uses the developer
+   warp. That is the single item a release note has to disclose.
 
 ## Environment puzzles
 

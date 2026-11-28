@@ -56,7 +56,11 @@ wherever it matters.
 | [`navwalk.py`](navwalk.py) | Walk loop with refused-edge learning, pad and battle guards |
 | [`maps.py`](maps.py) | `map.bin` blocks, collision, object tiles, path finding |
 | [`party.py`](party.py) | Reads `gPlayerParty` slot by slot; boosts stats for test parties and never the level byte |
-| [`mossdeep_solve.py`](mossdeep_solve.py) | The Mossdeep statue model and search (see the audit for where it stops) |
+| [`mossdeep_solve.py`](mossdeep_solve.py) | The first Mossdeep model, kept for the record: it measured a rotation that is not there |
+| [`mossdeep_arrows.py`](mossdeep_arrows.py) | The Mossdeep model that matches the engine - statues translate along their arrows, switches fire underfoot - and its 40-step solver |
+| [`mossdeep_run.py`](mossdeep_run.py) | Solved walker for Mossdeep with live collision reads; wanders between rooms when the board changes, see the audit |
+| [`mossdeep_go.py`](mossdeep_go.py) | Walks the modelled route and fights Tate & Liza, with the board tracked and re-read on a refusal |
+| [`mossdeep_walk.py`](mossdeep_walk.py) | Earlier resumable variant of the same walk; superseded by `mossdeep_go.py` |
 | [`sootopolis_refight.py`](sootopolis_refight.py) | Re-fights Juan on the healed party so the badge, TM and Pokénav lines land in the transcript (the first capture wrote no speech) |
 | [`checkpoints.py`](checkpoints.py) | Save-state checkpoints (`checkpoints/*.json` + `.state`) used to start runs near a puzzle |
 

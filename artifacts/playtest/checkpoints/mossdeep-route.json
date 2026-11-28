@@ -1,0 +1,83 @@
+{
+ "name": "mossdeep-route",
+ "note": "after the purple switch at (23, 24)",
+ "saved_at": "2026-11-28T20:49:40Z",
+ "map": [
+  14,
+  0
+ ],
+ "pos": [
+  1,
+  32
+ ],
+ "location": {
+  "map": [
+   14,
+   0
+  ],
+  "x": 6,
+  "y": 35,
+  "warp_id": 255
+ },
+ "object": {
+  "x": 8,
+  "y": 39,
+  "map": [
+   14,
+   0
+  ],
+  "facing": "south",
+  "elevation": 0
+ },
+ "puzzle": {
+  "ok": true,
+  "map": [
+   14,
+   0
+  ],
+  "x": 1,
+  "y": 32,
+  "underfoot": "plain",
+  "facing": "warp_panel",
+  "triggers": 9,
+  "trigger_dist": 4,
+  "trigger_dx": 2,
+  "trigger_dy": -2,
+  "changed": 0,
+  "opened": 0,
+  "closed": 0,
+  "changes": 0,
+  "last_move": 2,
+  "puzzle_map": true,
+  "open": {
+   "n": true,
+   "e": false,
+   "s": true,
+   "w": false
+  },
+  "grid": [
+   41,
+   50,
+   33760024
+  ],
+  "blocks": [
+   521,
+   13832,
+   12816,
+   13832
+  ]
+ },
+ "state": {
+  "var:VAR_MAUVILLE_GYM_STATE": 3,
+  "var:VAR_PETALBURG_GYM_STATE": 7,
+  "flag:FLAG_MAUVILLE_GYM_BARRIERS_STATE": true,
+  "flag:FLAG_DEFEATED_MAUVILLE_GYM": true,
+  "flag:FLAG_DEFEATED_PETALBURG_GYM": true,
+  "flag:FLAG_DEFEATED_FORTREE_GYM": false,
+  "flag:FLAG_DEFEATED_MOSSDEEP_GYM": false,
+  "flag:FLAG_DEFEATED_SOOTOPOLIS_GYM": false,
+  "flag:FLAG_DEFEATED_LAVARIDGE_GYM": false,
+  "flag:FLAG_DEFEATED_DEWFORD_GYM": true,
+  "flag:FLAG_DEFEATED_RUSTBORO_GYM": true
+ }
+}

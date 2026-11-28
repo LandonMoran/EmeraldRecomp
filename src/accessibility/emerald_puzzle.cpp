@@ -56,6 +56,17 @@ constexpr std::uint32_t kLayoutSecondary = 0x14;
 constexpr std::uint32_t kTilesetAttributes = 0x10;
 constexpr int kPrimaryMetatiles = 512;
 
+constexpr std::uint32_t kEventSize = 0x24;      // struct ObjectEvent
+constexpr std::uint32_t kEventCoords = 0x10;
+constexpr std::uint32_t kEventGraphics = 0x05;
+constexpr std::uint32_t kEventMapNum = 0x09;
+constexpr std::uint32_t kEventMapGroup = 0x0A;
+constexpr int kEventCount = 16;
+constexpr int kStatueGraphics = 224;            // OBJ_EVENT_GFX_TRICK_HOUSE_STATUE
+
+// SaveBlock1.vars[VAR_ICE_STEP_COUNT - VAR_0x4000]: 0x139C + 0x22 * 2.
+constexpr std::uint32_t kVarIceStepCount = 0x13E0;
+
 constexpr std::uint32_t kCoordEventSize = 16;
 constexpr int kCoordEventMax = 64;
 
@@ -141,6 +152,7 @@ bool passable_block(std::uint16_t block) {
     return (block & 0x0C00) == 0;
 }
 
+
 // Metatile behavior of a map tile, through the map's own tilesets. Returns
 // MB_NORMAL when the layout is not readable (before the first map load).
 int behavior_at(const Mem& m, int x, int y) {
@@ -192,6 +204,36 @@ Player read_player(const Mem& m) {
     }
     p.ok = true;
     return p;
+}
+
+// Objects on the four tiles next to the player. Only active, on-screen, non-
+// player objects on this map count; their coords are map tiles + MAP_OFFSET.
+struct Objects {
+    int mask = 0;      // bit 0 north, 1 east, 2 south, 3 west
+    int statue = 0;
+};
+
+Objects neighbour_objects(const Mem& m, const Player& p) {
+    Objects o;
+    for (int i = 0; i < kEventCount; ++i) {
+        const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
+        if ((m.u8(e) & 0x01) == 0) continue;       // inactive slot
+        if ((m.u8(e + 1) & 0x60) != 0) continue;   // invisible / off-screen
+        if ((m.u8(e + 2) & 0x01) != 0) continue;   // the player
+        if (m.u8(e + kEventMapNum) != p.mapNum) continue;
+        if (m.u8(e + kEventMapGroup) != p.mapGroup) continue;
+        const int dx = m.s16(e + kEventCoords) - kMapOffset - p.x;
+        const int dy = m.s16(e + kEventCoords + 2) - kMapOffset - p.y;
+        int bit = -1;
+        if (dx == 0 && dy == -1) bit = 0;
+        else if (dx == 1 && dy == 0) bit = 1;
+        else if (dx == 0 && dy == 1) bit = 2;
+        else if (dx == -1 && dy == 0) bit = 3;
+        if (bit < 0) continue;
+        o.mask |= 1 << bit;
+        if (m.u8(e + kEventGraphics) == kStatueGraphics) o.statue |= 1 << bit;
+    }
+    return o;
 }
 
 // ── Triggers (coord events) ──────────────────────────────────────────────
@@ -254,6 +296,10 @@ struct Tracker {
     int last_opened = 0, last_closed = 0, last_changed = 0;
     int total_changes = 0;   // room changes seen on this map (diagnostics)
     int last_move_tiles = 0;
+    unsigned stone_hash = 0;         // statue tiles, so a switch that moves only
+    bool have_stone = false;         // them is still audible
+    int stone_frame = -1000;
+    int ice_steps = -1;
 
     // Refused steps: a press that ends without the player leaving the tile.
     bool press_active = false;
@@ -296,6 +342,10 @@ void reset_map_state() {
     g_t.underfoot_notice_x = g_t.underfoot_notice_y = -999;
     g_t.last_opened = g_t.last_closed = g_t.last_changed = 0;
     g_t.last_move_tiles = 0;
+    g_t.stone_hash = 0;
+    g_t.have_stone = false;
+    g_t.stone_frame = -1000;
+    g_t.ice_steps = -1;
     g_t.press_active = false;
     g_t.press_moved = false;
     g_t.block_dx = g_t.block_dy = 0;
@@ -378,6 +428,28 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
                 p.ledgeMask |= 1 << i;
         }
     }
+    // An object event is not a map block: a statue, a person or a boulder stands
+    // on a tile the grid calls walkable, and the step is refused anyway. Without
+    // this a Mossdeep switch (which only slides statues) reads as nothing having
+    // happened, and the read key promises a way the game will not take.
+    const Objects objs = neighbour_objects(m, pl);
+    p.objectMask = objs.mask;
+    p.statueMask = objs.statue;
+    if (objs.mask & 0x1) p.openN = false;
+    if (objs.mask & 0x2) p.openE = false;
+    if (objs.mask & 0x4) p.openS = false;
+    if (objs.mask & 0x8) p.openW = false;
+
+    // Sootopolis's ice counter, from the save block's var bank.
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 >= 0x02000000u && sb1 < 0x02040000u) {
+        const int steps = m.u16(sb1 + kVarIceStepCount);
+        if (steps > 0 && steps < 1000) {
+            p.iceSteps = steps;
+            p.iceNext = steps < 8 ? 8 : (steps < 28 ? 28 : (steps < 67 ? 67 : 0));
+        }
+    }
+
     p.lastMoveTiles = g_t.last_move_tiles;
     p.openedBlocks = g_t.last_opened;
     p.closedBlocks = g_t.last_closed;
@@ -472,6 +544,73 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         g_t.announced_facing_y = p.y + fy;
         if (const char* line = terrain_speech(facing); line && *line)
             speak_now(line, false);
+    }
+
+    // ── Statues, and Sootopolis's ice ────────────────────────────────────
+    // A Mossdeep switch moves statue objects and rewrites no metatile, so the
+    // room diff below cannot see it: the statues *are* the room. Their tiles are
+    // hashed and a change is spoken, because a player who cannot see them move
+    // has no way to know the switch did anything at all. The debounce keeps a
+    // statue that walks over several frames to one sentence.
+    {
+        unsigned hash = 2166136261u;
+        int stones = 0;
+        for (int i = 0; i < kEventCount; ++i) {
+            const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
+            if ((m.u8(e) & 0x01) == 0) continue;
+            if ((m.u8(e + 1) & 0x60) != 0) continue;
+            if ((m.u8(e + 2) & 0x01) != 0) continue;
+            if (m.u8(e + kEventGraphics) != kStatueGraphics) continue;
+            if (m.u8(e + kEventMapNum) != p.mapNum) continue;
+            if (m.u8(e + kEventMapGroup) != p.mapGroup) continue;
+            const int ox = m.s16(e + kEventCoords) - kMapOffset;
+            const int oy = m.s16(e + kEventCoords + 2) - kMapOffset;
+            hash = (hash ^ static_cast<unsigned>(ox * 131 + oy)) * 16777619u;
+            ++stones;
+        }
+        if (stones > 0) {
+            // The object table only holds the statues near the camera, so the
+            // set changes when the player walks even though no statue moved.
+            // A statue slide happens while the player stands still on the
+            // switch, which is exactly when this is allowed to speak.
+            const bool walked = g_t.have_pos &&
+                                (p.x != g_t.last_x || p.y != g_t.last_y);
+            if (!g_t.have_stone) {
+                g_t.have_stone = true;
+                g_t.stone_hash = hash;
+            } else if (hash != g_t.stone_hash) {
+                g_t.stone_hash = hash;
+                if (!walked && g_t.frame - g_t.stone_frame > 90) {
+                    g_t.stone_frame = g_t.frame;
+                    speak_now("Statues moved.", false, true);
+                }
+            }
+        } else {
+            g_t.have_stone = false;
+        }
+    }
+
+    // Sootopolis's staircase opens at 8, 28 and 67 ice steps, and the map script
+    // adds one to the counter as it does, so the value crossing those ages is
+    // the moment the floor changes under the player.
+    {
+        const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+        if (sb1 >= 0x02000000u && sb1 < 0x02040000u) {
+            const int steps = m.u16(sb1 + kVarIceStepCount);
+            if (steps > 0 && steps < 1000) {
+                if (g_t.ice_steps < 0) {
+                    g_t.ice_steps = steps;
+                } else if (steps != g_t.ice_steps) {
+                    g_t.ice_steps = steps;
+                    if (steps == 9)
+                        speak_now("First staircase open.", false, true);
+                    else if (steps == 29)
+                        speak_now("Second staircase open.", false, true);
+                    else if (steps == 68)
+                        speak_now("Third staircase open.", false, true);
+                }
+            }
+        }
     }
 
     // ── Movement: did the player ask for it? ─────────────────────────────
@@ -862,8 +1001,22 @@ void append_directions(std::string* out, const bool open[4]) {
 }  // namespace
 
 std::string puzzle_context_speech(const PuzzleState& p) {
-    if (!p.ok || !p.puzzleMap) return std::string();
-    std::string out = "Puzzle.";
+    // Ice is its own paragraph: the step counter matters on a map whose room has
+    // not changed yet, which is exactly when `puzzleMap` is still false.
+    if (!p.ok || (!p.puzzleMap && p.iceSteps == 0)) return std::string();
+    std::string out;
+    if (p.iceSteps > 0) {
+        out = "Ice. ";
+        out += std::to_string(p.iceSteps);
+        out += p.iceSteps == 1 ? " step" : " steps";
+        if (p.iceNext > 0) {
+            out += ", next staircase at ";
+            out += std::to_string(p.iceNext);
+        }
+        out += '.';
+    } else {
+        out = "Puzzle.";
+    }
     if (p.onTrigger) {
         out += " Plate underfoot.";
     } else if (p.triggerDist > 0 && p.triggerDist <= 9) {
@@ -883,8 +1036,18 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     for (int i = 0; i < 4; ++i) ledge[i] = ((p.ledgeMask >> i) & 1) != 0;
     // A ledge is blocked to walk into but is not a wall: it is reported on its
     // own line so "Blocked south." never stands where the only door is.
-    bool blocked[4] = {!p.openN && !ledge[0], !p.openE && !ledge[1],
-                       !p.openS && !ledge[2], !p.openW && !ledge[3]};
+    // A statue or a person is not a wall: it is a thing that may move, so it is
+    // named on its own line instead of being folded into "Blocked" - which is
+    // the whole difference between a Mossdeep statue maze and a solid room.
+    bool statue[4], person[4];
+    for (int i = 0; i < 4; ++i) {
+        statue[i] = ((p.statueMask >> i) & 1) != 0;
+        person[i] = (((p.objectMask & ~p.statueMask) >> i) & 1) != 0;
+    }
+    bool blocked[4] = {!p.openN && !ledge[0] && !statue[0] && !person[0],
+                       !p.openE && !ledge[1] && !statue[1] && !person[1],
+                       !p.openS && !ledge[2] && !statue[2] && !person[2],
+                       !p.openW && !ledge[3] && !statue[3] && !person[3]};
     int open_count = 0;
     for (int i = 0; i < 4; ++i) open_count += open[i] ? 1 : 0;
     if (open_count == 0) {
@@ -914,6 +1077,16 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     if (ledge_count > 0) {
         out += " Ledge ";
         append_directions(&out, ledge);
+        out += '.';
+    }
+    if (p.statueMask) {
+        out += " Statue ";
+        append_directions(&out, statue);
+        out += '.';
+    }
+    if ((p.objectMask & ~p.statueMask) != 0) {
+        out += " Person ";
+        append_directions(&out, person);
         out += '.';
     }
     return out;
