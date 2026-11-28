@@ -1021,7 +1021,10 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                 if (d > 2) continue;
                 const Terrain t =
                     terrain_of_behavior(behavior_at(m, p.x + dx, p.y + dy));
-                const int k = t == Terrain::Pit ? 1 : (t == Terrain::Vent ? 2 : 0);
+                const int k = t == Terrain::Pit ? 1
+                              : t == Terrain::Vent ? 2
+                              : t == Terrain::Hole ? 3
+                                                   : 0;
                 if (k == 0) continue;
                 if (d < best) { best = d; bx = dx; by = dy; kind = k; }
             }
@@ -1042,13 +1045,17 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     // allow_repeat: falling into the same pit twice is two
                     // events, and the second must not be swallowed because the
                     // first said the same words.
-                    speak_now(kind == 1 ? "Pit underfoot." : "Vent underfoot.", false,
-                              true);
+                    speak_now(kind == 1 ? "Pit underfoot."
+                              : kind == 3 ? "Hole underfoot. You will fall through."
+                                          : "Vent underfoot.",
+                              false, true);
                 }
             } else if (g_t.hazard_x != p.x + bx || g_t.hazard_y != p.y + by) {
                 g_t.hazard_x = p.x + bx;
                 g_t.hazard_y = p.y + by;
-                speak_now((std::string(kind == 1 ? "Pit " : "Vent ") +
+                speak_now((std::string(kind == 1 ? "Pit "
+                                        : kind == 3   ? "Hole "
+                                                      : "Vent ") +
                            (best == 1 ? "one step " : "two steps ") +
                            compass(bx, by) + ".").c_str(), false, true);
             }

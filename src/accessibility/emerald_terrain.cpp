@@ -47,6 +47,7 @@ constexpr int kMbWestArrowWarp = 0x63;
 constexpr int kMbNorthArrowWarp = 0x64;
 constexpr int kMbSouthArrowWarp = 0x65;
 constexpr int kMbCrackedFloorHole = 0x66;
+constexpr int kMbMtPyreHole = 0x0F;   // MB_MT_PYRE_HOLE
 constexpr int kMbAquaHideoutWarp = 0x67;
 constexpr int kMbLavaridge1FWarp = 0x68;
 constexpr int kMbWaterSouthArrowWarp = 0x6D;
@@ -98,6 +99,9 @@ Terrain terrain_of_behavior(int behavior) {
         // Lavaridge's two are not panels you choose to use: one drops you to
         // the basement and one throws you back up, and the gym is a maze of
         // them. They keep their own names so the cue can say which is which.
+        // Mt Pyre's open graves. The hole is terrain and the fall is a forced
+        // move, so it needs a name before the step, not after it.
+        case kMbMtPyreHole: return Terrain::Hole;
         case kMbLavaridge1FWarp: return Terrain::Pit;
         case kMbLavaridgeB1FWarp: return Terrain::Vent;
         // Ledges block movement like a wall but are crossable from the far
@@ -185,6 +189,7 @@ const char* terrain_name(Terrain t) {
         case Terrain::Sand: return "sand";
         case Terrain::Ash: return "ash";
         case Terrain::HotSprings: return "hot_springs";
+        case Terrain::Hole: return "hole";
         default: return "plain";
     }
 }
@@ -231,6 +236,8 @@ const char* terrain_speech(Terrain t) {
         case Terrain::Sand: return "Soft sand. You will walk slowly.";
         case Terrain::Ash: return "Deep ash. You will walk slowly.";
         case Terrain::HotSprings: return "Hot spring water.";
+        case Terrain::Hole:
+            return "A hole. Step on it and you fall to the floor below.";
         default: return "";
     }
 }

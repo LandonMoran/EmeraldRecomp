@@ -381,6 +381,27 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
             out, a11y::read_puzzle(m, &pz) ? a11y::puzzle_context_speech(pz)
                                            : std::string());
         out += "}";
+    } else if (cmd == "emerald_dev_probe") {
+        // Why a read came back silent: the raw terrain numbers the speech is
+        // built from, so a blank line can be told from a wrong one.
+        const Mem m = Mem::current();
+        a11y::PuzzleState pz;
+        const bool ok = a11y::read_puzzle(m, &pz);
+        out = "{\"ok\":true,\"read\":";
+        out += ok ? "true" : "false";
+        out += ",\"pos\":[" + std::to_string(pz.x) + "," + std::to_string(pz.y) + "]";
+        out += ",\"underfoot\":" + std::to_string(static_cast<int>(pz.underfoot));
+        out += ",\"facing\":" + std::to_string(static_cast<int>(pz.facing));
+        out += ",\"bike\":" + std::to_string(pz.bike);
+        out += ",\"triggers\":" + std::to_string(pz.coordEventCount);
+        // The layout the engine actually loaded, so a move that wrote the save
+        // block without loading the map is visible.
+        char layout[24];
+        std::snprintf(layout, sizeof layout, "0x%08X",
+                      m.u32(addr::gMapHeader + 0x00));
+        out += ",\"layout\":\"";
+        out += layout;
+        out += "\"}";
     } else if (cmd == "emerald_dev_reset") {
         g_warp = WarpJob{};
         out = "{\"ok\":true}";

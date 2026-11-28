@@ -49,6 +49,10 @@ enum class Terrain : int {
     Sand,
     Ash,
     HotSprings,
+    // MB_MT_PYRE_HOLE: the open graves on Mt Pyre. Added last so no existing
+    // value shifts; a fall through one is a forced move the player cannot see
+    // coming, and the tile was reading as plain ground.
+    Hole,
     Count
 };
 

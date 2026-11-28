@@ -63,6 +63,7 @@ wherever it matters.
 | [`mossdeep_go.py`](mossdeep_go.py) | Earlier attempt with a tracked board; superseded by `mossdeep_board.py` |
 | [`sootopolis_ice.py`](sootopolis_ice.py) | Walks the ice floor's seven-tile pocket to the first staircase (1 + 7 = 8) and captures the counter speaking |
 | [`field_cues.py`](field_cues.py) | Faces a Strength boulder from three sides in Trick House puzzle 4 and reads the Trick House and Sky Pillar rooms out of the build |
+| [`field_rooms.py`](field_rooms.py) | Loads each untested field room (Seafloor Cavern, Victory Road, Mt Pyre, New Mauville, Shoal Cave, Abandoned Ship, Sootopolis B1F) and asks the build what it says there |
 | [`sootopolis_ice_route.py`](sootopolis_ice_route.py) | Simulates the ice rule from the map's behaviors; kept for the counter/search work |
 | [`mossdeep_walk.py`](mossdeep_walk.py) | Earlier resumable variant of the same walk; superseded by `mossdeep_go.py` |
 | [`sootopolis_refight.py`](sootopolis_refight.py) | Re-fights Juan on the healed party so the badge, TM and Pokénav lines land in the transcript (the first capture wrote no speech) |

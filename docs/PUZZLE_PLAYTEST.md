@@ -557,7 +557,7 @@ python3 tools/puzzle_inventory.py --decomp ../pokeemerald --out artifacts/puzzle
 | Seafloor Cavern | `SeafloorCavern_Room1..9` | Strength boulders gate the currents | PARTIAL | NOT TESTED |
 | Victory Road | `VictoryRoad_*` | boulders, rocks, ledges | PARTIAL | NOT TESTED |
 | Shoal Cave | `ShoalCave_*` | tide, Strength boulder (low tide) | PARTIAL | NOT TESTED |
-| Mt Pyre | `MtPyre_2F..Summit` | hole warps (`CaveHole_*`) | NOT TESTED | NOT TESTED |
+| Mt Pyre | `MtPyre_2F..Summit` | hole warps (`CaveHole_*`) | PARTIAL (holes named and announced) | NOT TESTED |
 | New Mauville | `NewMauville_*` | switches, electric floors | NOT TESTED | NOT TESTED |
 | Aqua / Magma Hideout | `AquaHideout_*`, `MagmaHideout_*` | warp panels, boulders | NOT TESTED | NOT TESTED |
 | Trick House | `Route110_TrickHousePuzzle1..8` | eight separate puzzles | NOT TESTED | NOT TESTED |
@@ -655,10 +655,16 @@ is *crossed* at, not on the bike being ridden, so a Mach Bike at walking pace is
 still a guess; the line narrows the failure to "on foot is wrong here" and no
 further.
 
-**Status:** the speech is implemented and exercised through `emerald_dev_speech`
-for the Trick House and Sootopolis, but Sky Pillar 1F itself has not been walked
-and the harness's `force_map` did not load it in this pass - the line there is
-unverified.
+**Open bug found while verifying this.** On Sky Pillar the terrain read is wrong:
+`force_map` loads the map (the layout pointer changes per floor) but **every
+tile reads plain** - `emerald_dev_probe` reports `underfoot 0` at (10,5) on 2F,
+which the ROM layout marks `MB_CRACKED_FLOOR` (0xD2). Lavaridge's pit (11) and
+Mossdeep's warp arrows (21) read correctly on the same build, so the tileset or
+layout lookup fails only here. The tower also selects a `_CLEAN` layout through
+`VAR_SKY_PILLAR_STATE < 2`, which is why the first reads were blank; setting the
+var to 2 gets the pre-collapse layout and still reads plain, so this is a real
+read bug and not the map choice. The bike line itself cannot be trusted until it
+is fixed, and the room stays NOT TESTED.
 
 ## Seafloor Cavern
 
@@ -704,9 +710,18 @@ been solved end to end, so this stays NOT TESTED.
 
 - **Mt Pyre 2F-6F** use `CaveHole_CheckFallDownHole` / `CaveHole_FixCrackedGround`
   with `MAP_SCRIPT_ON_FRAME` / `ON_RESUME`, and `MB_MT_PYRE_HOLE` (0x0F). The
-  hole is terrain, the fall is a forced move. NOT TESTED.
+  hole is terrain, the fall is a forced move. **This was silent**: `0x0F` was
+  not in the terrain table at all, so a hole read as plain ground right up to
+  the step that dropped you. It is a terrain class of its own now, with its own
+  words, and the approach/distance cue reuses the pit path. Captured on 2F at
+  (11,9) from one tile south: `Hole one step north.` then, facing it, `A hole.
+  Step on it and you fall to the floor below.` and standing in it `Hole
+  underfoot. You will fall through.` (`reports/field-rooms.txt`). The rooms
+  themselves are still un-walked, so this stays PARTIAL rather than PASS.
 - **New Mauville** has switches and electric flooring; the switch tiles are
-  coord events like a gym's, so the plate guidance applies indoors. NOT TESTED.
+  coord events like a gym's, so the plate guidance applies indoors. Read in the
+  build (`reports/field-rooms.txt`): `Puzzle. Plate five steps south-west. Open
+  south and west. Blocked north and east.` The room is not solved yet.
 - **Aqua Hideout / Magma Hideout** use `MB_AQUA_HIDEOUT_WARP` and boulders, both
   covered by terrain and object naming. NOT TESTED.
 - **Shoal Cave** changes with the tide; the Strength boulder only exists at low
