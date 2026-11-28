@@ -960,6 +960,16 @@ vents, warp panels and all three ice classes named.
    and carries 44 `Statues moved.` lines from the presses. The only harness
    hand-over is `force_map` to the gym door, which is the tester's hands; no
    warp, teleport or memory write touched the route or the room.
+
+   One more gate was wrong and is fixed: the whole puzzle paragraph was gated on
+   `puzzleMap` (the room's floor changed), and Mossdeep's switches slide statue
+   objects and rewrite no metatile, so the statue and person obstruction lines
+   could never be spoken there - the gym read as an ordinary room with silent
+   walls. A map with coord-event triggers now counts as a puzzle from the start,
+   and a walked capture shows the lines: `Puzzle. Plate two steps north-east.
+   Open east and west. Blocked south. Statue north.` and `Puzzle. Plate one step
+   east. Open east and south. Statue west. Person north.`
+   (`reports/mossdeep-statue-speech.txt`).
 **Catching a Pokémon - PASS for the mechanic, with one evidence gap named.**
 The run that proved it went like this, and the game's own lines are quoted
 verbatim because the harness ate the transcript that held them (see the note at

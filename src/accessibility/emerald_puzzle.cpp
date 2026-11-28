@@ -1043,7 +1043,15 @@ void append_directions(std::string* out, const bool open[4]) {
 std::string puzzle_context_speech(const PuzzleState& p) {
     // Ice is its own paragraph: the step counter matters on a map whose room has
     // not changed yet, which is exactly when `puzzleMap` is still false.
-    if (!p.ok || (!p.puzzleMap && p.iceSteps == 0)) return std::string();
+    //
+    // `puzzleMap` alone is not enough to call a room a puzzle: Mossdeep's
+    // switches slide statue *objects* and rewrite no metatile, so the diff never
+    // fires there and the statues read as ordinary walls - silence on the one
+    // map whose whole maze is those statues. A map with coord-event triggers is
+    // a puzzle even before its floor changes.
+    if (!p.ok) return std::string();
+    const bool puzzle_here = p.puzzleMap || p.iceSteps > 0 || p.coordEventCount > 0;
+    if (!puzzle_here) return std::string();
     std::string out;
     if (p.iceSteps > 0) {
         out = "Ice. ";

@@ -441,6 +441,17 @@ BADGE from TATE and LIZA.`, `Obtained the TM04!`. Badge flag `0x86D` and
 `reports/mossdeep-door-route.txt`; checkpoint `mossdeep-door-cleared`. No warp,
 teleport or memory write was used to reach the room.
 
+**The obstruction lines needed their own fix.** The read key names a statue or a
+person instead of folding it into "Blocked" - but the whole puzzle paragraph was
+gated on `puzzleMap`, the "this room's floor has changed" flag, and Mossdeep's
+switches slide statue *objects* and rewrite no metatile, so that flag never
+went true and the gym read as an ordinary room with silent walls. A map with
+coord-event triggers now counts as a puzzle before its floor ever changes, and
+the in-gym capture shows the result: `Puzzle. Plate two steps north-east. Open
+east and west. Blocked south. Statue north.` and `Puzzle. Plate one step east.
+Open east and south. Statue west. Person north.` (`reports/mossdeep-statue-speech.txt`,
+from a walked run).
+
 ## Sootopolis City Gym — 15 / 0 and 15 / 1
 
 **Verified mechanic:** ice. `OnTransition` sets `VAR_ICE_STEP_COUNT = 1`,

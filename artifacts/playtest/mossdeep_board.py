@@ -86,7 +86,10 @@ def main():
         party_build.add_second(p)
         note("second party slot written: count %d" % party.count(p))
     party_build.restore_pp(p)
-    party.boost(p)
+    # The gym's trainers are fought on the way, so the harness party is armed
+    # hard enough that a stray critical hit cannot white the run out mid-walk.
+    party.boost(p, hp=900, attack=999, defense=999, speed=999,
+                sp_attack=999, sp_defense=999)
     note("party: %s" % ([lvl for lvl, _hp in party_levels(p)],))
     if args.enter:
         p.force_map(GROUP, NUM, MA.ENTRANCE[0], MA.ENTRANCE[1])
@@ -150,6 +153,9 @@ def main():
                     note("refused %s at %s (closing %s)"
                          % (step["dir"], pos, tuple(step["to"])))
                     refused_tiles.add(tuple(step["to"]))
+                    p.ask(cmd="emerald_a11y_action", action="read_status")
+                    p.frames(22)
+                    p.flush_speech("blocked%d" % steps)
                     p.frames(45)
                     pos = settled(p)
                     stones = board()
@@ -159,6 +165,14 @@ def main():
                 if stones != before:
                     note("switch: board changed at %s (%d -> %d statues)"
                          % (pos, len(before), len(stones)))
+                # A player presses the read key; the transcript is what that
+                # key says, so the walk presses it too - every fourth step and
+                # whenever a step is refused, which is exactly where the statue
+                # and person obstruction lines matter.
+                if (i + 1) % 4 == 0:
+                    p.ask(cmd="emerald_a11y_action", action="read_status")
+                    p.frames(22)
+                    p.flush_speech("read%d" % steps)
                 if (i + 1) % 5 == 0:
                     note("at %s after %d steps" % (pos, steps))
         note("walk ended at %s after %d steps" % (settled(p), steps))
