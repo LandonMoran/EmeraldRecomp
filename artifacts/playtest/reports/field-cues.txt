@@ -1,0 +1,17 @@
+# /workspace/chats/9b49acab2e2770c2c211f4e5/artifacts/playtest/reports/field-cues.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (12,24)
+[face-boulder-south1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[face-boulder-south1 f344543] Ledge two steps south-west. Jump south to cross it.
+[face-boulder-south1 f344543] Boulder north. Push north: open. You need Strength.
+[face-boulder-south1 f344567] Overworld.
+[face-boulder-south] blocked at (12,24) facing 2
+[scaffold] force_map -> [29, 6] at (12,22)
+[face-boulder-north1 f344887] Boulder south. Push south: open. You need Strength.
+[face-boulder-north] blocked at (12,22) facing 1
+[scaffold] force_map -> [29, 6] at (11,23)
+[face-boulder-west1 f345231] Ledge two steps south. Jump south to cross it.
+[face-boulder-west1 f345231] Boulder east. Push east: open. You need Strength.
+[face-boulder-west] blocked at (11,23) facing 4
+[scaffold] force_map -> [24, 79] at (14,14)
+[scaffold] force_map -> [29, 3] at (14,27)

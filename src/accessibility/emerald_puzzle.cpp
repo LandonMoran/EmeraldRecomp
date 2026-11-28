@@ -163,6 +163,22 @@ bool passable_block(std::uint16_t block) {
     return (block & 0x0C00) == 0;
 }
 
+// Two hole behaviors matter to a boulder: Mt Pyre's open hole and the hole a
+// cracked Sky Pillar tile leaves behind. Both drop whatever steps on them.
+constexpr int kMbMtPyreHole = 0x0F;
+constexpr int kMbCrackedFloorHole = 0x66;
+
+// SaveBlock1's variable block. VAR_xxxx is a u16 at kVarBase + (id & 0x3FFF)*2
+// - the same arithmetic the engine's VarGet uses.
+constexpr std::uint32_t kVarBase = 0x139C;
+int var_u16(const Mem& m, int id) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 >= 0x02040000u) return 0;
+    const std::uint32_t at =
+        sb1 + kVarBase + static_cast<std::uint32_t>((id & 0x3FFF) * 2);
+    return m.u16(at);
+}
+
 
 // Metatile behavior of a map tile, through the map's own tilesets. Returns
 // MB_NORMAL when the layout is not readable (before the first map load).
@@ -398,6 +414,29 @@ int puzzle_statues(const Mem& m, int* xs, int* ys, int max) {
     return n;
 }
 
+bool map_tile_open(const Mem& m, int x, int y) {
+    const Grid g = grid_of(m);
+    return passable_block(block_at(m, g, x, y));
+}
+
+bool map_tile_hole(const Mem& m, int x, int y) {
+    const int b = behavior_at(m, x, y);
+    return b == kMbMtPyreHole || b == kMbCrackedFloorHole;
+}
+
+bool bag_has_tmhm(const Mem& m, int itemId) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 >= 0x02040000u) return false;
+    for (int i = 0; i < 64; ++i) {
+        const std::uint32_t slot =
+            sb1 + addr::kBagTmHm + static_cast<std::uint32_t>(i) * 4;
+        const int id = m.u16(slot);
+        if (id == 0) break;   // the pocket is a fixed array, ITEM_NONE ends it
+        if (id == itemId) return true;
+    }
+    return false;
+}
+
 bool read_puzzle(const Mem& m, PuzzleState* out) {
     if (!out) return false;
     PuzzleState& p = *out;
@@ -410,6 +449,17 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     p.x = pl.x;
     p.y = pl.y;
     p.underfoot = terrain_of_behavior(behavior_at(m, pl.x, pl.y));
+    // gPlayerAvatar.flags bit 1 is the Mach Bike, bit 2 the Acro Bike, bit 3
+    // surfing, bit 4 diving; the engine sets exactly one of them.
+    const int avatar_flags = m.u8(addr::gPlayerAvatar);
+    p.bike = (avatar_flags & 0x02) ? 1
+             : (avatar_flags & 0x04) ? 2
+             : (avatar_flags & 0x08) ? 3
+             : (avatar_flags & 0x10) ? 4
+                                    : 0;
+    p.trickState = (p.mapGroup == 29 && p.mapNum >= 3 && p.mapNum <= 10)
+                       ? var_u16(m, 0x40AB + (p.mapNum - 3))
+                       : 0;
     int fx = 0, fy = 0;
     facing_step(pl.facing, &fx, &fy);
     p.facing = terrain_of_behavior(behavior_at(m, pl.x + fx, pl.y + fy));
@@ -1041,8 +1091,8 @@ void append_directions(std::string* out, const bool open[4]) {
 }  // namespace
 
 std::string puzzle_context_speech(const PuzzleState& p) {
-    // Ice is its own paragraph: the step counter matters on a map whose room has
-    // not changed yet, which is exactly when `puzzleMap` is still false.
+    // Ice is its own paragraph: the step counter matters on a map whose room
+    // has not changed yet, which is exactly when `puzzleMap` is still false.
     //
     // `puzzleMap` alone is not enough to call a room a puzzle: Mossdeep's
     // switches slide statue *objects* and rewrite no metatile, so the diff never
@@ -1050,7 +1100,21 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     // map whose whole maze is those statues. A map with coord-event triggers is
     // a puzzle even before its floor changes.
     if (!p.ok) return std::string();
-    const bool puzzle_here = p.puzzleMap || p.iceSteps > 0 || p.coordEventCount > 0;
+    // A cracked floor or a bike rail is a floor the ride decides: Sky Pillar
+    // has no trigger, no ice counter and no geometry change until a tile
+    // breaks, so the speed fact is what makes that room readable at all.
+    // The Trick House is eight separate puzzles behind one door, each with its
+    // own state variable; the corridor and the door speak for themselves, but
+    // inside a puzzle the only fact worth having is which one you are in and
+    // whether it has been touched.
+    const bool trick_house = p.mapGroup == 29 && p.mapNum >= 3 && p.mapNum <= 10;
+    const bool speed_matters =
+        p.underfoot == Terrain::CrackedFloor || p.facing == Terrain::CrackedFloor ||
+        p.underfoot == Terrain::Rail || p.facing == Terrain::Rail ||
+        p.underfoot == Terrain::MuddySlope || p.facing == Terrain::MuddySlope ||
+        p.underfoot == Terrain::BumpySlope || p.facing == Terrain::BumpySlope;
+    const bool puzzle_here = p.puzzleMap || p.iceSteps > 0 ||
+                             p.coordEventCount > 0 || speed_matters || trick_house;
     if (!puzzle_here) return std::string();
     std::string out;
     if (p.iceSteps > 0) {
@@ -1062,6 +1126,13 @@ std::string puzzle_context_speech(const PuzzleState& p) {
             out += std::to_string(p.iceNext);
         }
         out += '.';
+    } else if (trick_house) {
+        out = "Trick House, puzzle ";
+        out += std::to_string(p.mapNum - 2);
+        out += '.';
+    } else if (!p.puzzleMap && p.coordEventCount == 0) {
+        // Terrain-only: a cracked floor or a rail, with no switchboard under it.
+        out = "Floor.";
     } else {
         out = "Puzzle.";
     }
@@ -1136,6 +1207,22 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         out += " Person ";
         append_directions(&out, person);
         out += '.';
+    }
+    // How the player is moving, when the floor cares. Sky Pillar's cracked
+    // tiles break under a slow step and its rails answer only the Mach Bike, so
+    // naming the floor without naming the ride is half the fact.
+    if (trick_house) {
+        // VAR_TRICK_HOUSE_PUZZLE_1_STATE .. 8_STATE are consecutive.
+        out += (p.trickState == 0 ? " Untouched." : " In progress.");
+    }
+    if (speed_matters) {
+        switch (p.bike) {
+            case 1: out += " Riding the Mach Bike."; break;
+            case 2: out += " Riding the Acro Bike."; break;
+            case 3: out += " Surfing."; break;
+            case 4: out += " Diving."; break;
+            default: out += " On foot."; break;
+        }
     }
     return out;
 }

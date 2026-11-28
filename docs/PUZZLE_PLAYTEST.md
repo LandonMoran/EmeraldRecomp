@@ -589,13 +589,36 @@ Smash. The mod now names both graphics ids wherever the object announcer runs,
 so no map is special-cased. That is a code change verified by reading the ROM
 tables and the graphics constants, not by a playtest.
 
-**Still missing (why PARTIAL):**
+**Spoken now (was the whole PARTIAL).** The boulder line carries the three
+facts a sighted player reads off the screen before deciding to push: which way
+it will go, what is on the tile it would move onto, and whether the HM is in the
+bag.
 
-- Which way a boulder will move, and whether it is already against a wall or
-  another boulder. A sighted player reads that from the tiles behind it.
-- Whether the boulder is on a hole (Strength puzzles in Seafloor Cavern and
-  Victory Road depend on pushing boulders into holes).
-- Rock Smash availability is not checked before inviting the player to use it.
+- **Direction.** A boulder is pushed away from the player, so the compass point
+  is also the push: `Boulder north. Push north: open.` From the other side the
+  same boulder answers `Boulder south. Push south: open.`
+- **What is behind it**, from the map grid and the object table: open ground, a
+  wall, another object (a second boulder is not a map block, so the grid alone
+  called it open), or a hole (`MB_MT_PYRE_HOLE`, `MB_CRACKED_FLOOR_HOLE`).
+- **The HM**, by scanning the bag's own TM/HM pocket: `You have Strength.` or
+  `You need Strength.` `HM04` is item 342, `HM06` Rock Smash is 344, and a rock
+  gets the same treatment.
+
+Captured from the build in Trick House puzzle 4, which holds ten boulders and no
+trainers, faced from three sides (`reports/field-cues.txt`):
+
+```
+Boulder north. Push north: open. You need Strength.
+Boulder south. Push south: open. You need Strength.
+Boulder east. Push east: open. You need Strength.
+```
+
+`You need Strength` is this save's own truth - it has no HM04 - so the line is
+the bag answering, not a fixed string.
+
+**Still missing:** whether the boulder is already on a hole it would fall into
+(rather than the hole being one tile ahead), and the Strength puzzles' visual
+"this boulder is already home" state.
 
 **Starting save, coordinates:** none yet. The generated plans cover the eight
 gyms; dungeon plans are the next step (`tools/puzzle_inventory.py` already emits
@@ -621,11 +644,21 @@ floor. It will break if you step on it.", "A rail. The Mach Bike rides it." or
 "A door that is shut." A fall is a forced move and is announced as "You were
 moved N tiles <direction>."
 
-**Still missing:** the mod cannot tell you *whether you are fast enough* — the
-crack depends on speed, not terrain. There is no bike-state announcement
-(Mach/Acro/on foot), which is the actual failure mode on this floor.
+**Spoken now:** the read key names the ride whenever a cracked floor, a rail or
+a slope is underfoot or faced - `Riding the Mach Bike.`, `Riding the Acro Bike.`,
+`On foot.` - read from `gPlayerAvatar.flags` (bit 1 Mach, 2 Acro, 3 surf, 4
+dive), the engine's own movement mode. A room with no trigger, no ice and no
+geometry change now still reads: `Floor. Open north. On foot.`
 
-**Status:** NOT TESTED.
+**Still missing:** "fast enough" itself. The crack depends on the speed the tile
+is *crossed* at, not on the bike being ridden, so a Mach Bike at walking pace is
+still a guess; the line narrows the failure to "on foot is wrong here" and no
+further.
+
+**Status:** the speech is implemented and exercised through `emerald_dev_speech`
+for the Trick House and Sootopolis, but Sky Pillar 1F itself has not been walked
+and the harness's `force_map` did not load it in this pass - the line there is
+unverified.
 
 ## Seafloor Cavern
 
@@ -652,10 +685,20 @@ Progress lives in `VAR_TRICK_HOUSE_PUZZLE_N_STATE` (e.g. puzzle 1 = 0x40AB) with
 the level in `VAR_TRICK_HOUSE_LEVEL` (0x4044).
 
 The doors are announced as "A door that is shut." and a room change is heard
-when a puzzle advances. That is enough to know a door answered you; it is not
-enough to describe any individual puzzle, and none has been run.
+when a puzzle advances. Inside a puzzle room the read key now says which one it
+is and whether it has been touched, from that room's own variable
+(`VAR_TRICK_HOUSE_PUZZLE_1_STATE` 0x40AB .. `8_STATE` 0x40B2, consecutive):
 
-**Status:** NOT TESTED.
+```
+Trick House, puzzle 4. Open east and west. Blocked south. Person north. Untouched.
+Trick House, puzzle 1. Untouched.
+```
+
+`Untouched.` is state 0; anything else reads `In progress.` - the variables are
+per-puzzle counters, not a yes/no, so the raw number is not spoken.
+
+**Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
+been solved end to end, so this stays NOT TESTED.
 
 ## Other mandatory environments
 

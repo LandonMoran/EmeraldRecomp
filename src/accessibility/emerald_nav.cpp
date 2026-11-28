@@ -26,6 +26,8 @@
 
 #include "emerald_nav.h"
 
+#include "emerald_puzzle.h"   // map_tile_open / map_tile_hole / bag_has_tmhm
+
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -175,6 +177,59 @@ const char* compass(int dx, int dy) {
     if (dy == 0) return dx > 0 ? "east" : "west";
     if (dx > 0) return dy > 0 ? "south-east" : "north-east";
     return dy > 0 ? "south-west" : "north-west";
+}
+
+// A Strength boulder is an object event, not a map block, so the push is not a
+// collision question alone: the boulder goes one tile away from the player, and
+// what is on that tile (open ground, a hole, a wall, another object) is what a
+// sighted player reads off the screen before deciding to push. A boulder behind
+// another object looks open in the grid, so the object table is consulted too.
+static bool object_at(const Mem& m, int x, int y, int group, int num) {
+    for (int i = 0; i < kEventCount; ++i) {
+        const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
+        if ((m.u8(e + 0) & 0x01) == 0) continue;          // active
+        if ((m.u8(e + 1) & 0x60) != 0) continue;          // invisible / off-screen
+        if ((m.u8(e + 2) & 0x01) != 0) continue;          // isPlayer
+        if (m.u8(e + kEventMapNum) != num) continue;
+        if (m.u8(e + kEventMapGroup) != group) continue;
+        if (m.s16(e + kEventCoords) == x && m.s16(e + kEventCoords + 2) == y)
+            return true;
+    }
+    return false;
+}
+
+// 342 is HM04 Strength and 344 is HM06 Rock Smash, the two field moves an object
+// puzzle needs; the bag's TM/HM pocket is the game's own answer to "do I have
+// it", so the press is never invited when it cannot work.
+static std::string boulder_line(const Mem& m, const NavState& n, int bx, int by,
+                                int dx, int dy) {
+    const char* dir = compass(dx, dy);
+    const int px = dx > 0 ? 1 : dx < 0 ? -1 : 0;
+    const int py = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+    std::string s = "Boulder ";
+    s += dir;
+    s += ". Push ";
+    s += dir;
+    s += ": ";
+    if (map_tile_hole(m, bx + px, by + py)) {
+        s += "a hole in the floor.";
+    } else if (object_at(m, bx + px, by + py, n.mapGroup, n.mapNum)) {
+        s += "another object is in the way.";
+    } else if (!map_tile_open(m, bx + px, by + py)) {
+        s += "a wall.";
+    } else {
+        s += "open.";
+    }
+    s += bag_has_tmhm(m, 342) ? " You have Strength." : " You need Strength.";
+    return s;
+}
+
+static std::string rock_line(const Mem& m, int dx, int dy) {
+    std::string s = "Cracked rock ";
+    s += compass(dx, dy);
+    s += bag_has_tmhm(m, 344) ? ". You have Rock Smash."
+                              : ". You need Rock Smash.";
+    return s;
 }
 
 bool read_nav(const Mem& m, NavState* out) {
@@ -583,9 +638,16 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 break;
             case LookObject:
                 if (n.lookGraphics == kPushableBoulderGraphics) {
-                    play_cue(Cue::Object, "Boulder here. Face it and use Strength to push it.");
+                    int fx = 0, fy = 0;
+                    facing_step(n.facing, &fx, &fy);
+                    const std::string say =
+                        boulder_line(m, n, n.lookX, n.lookY, fx, fy);
+                    play_cue(Cue::Object, say.c_str());
                 } else if (n.lookGraphics == kBreakableRockGraphics) {
-                    play_cue(Cue::Object, "Cracked rock here. Use Rock Smash on it.");
+                    int fx = 0, fy = 0;
+                    facing_step(n.facing, &fx, &fy);
+                    const std::string say = rock_line(m, fx, fy);
+                    play_cue(Cue::Object, say.c_str());
                 } else {
                     play_cue(Cue::Object, "Object here. Press A.");
                 }
@@ -664,10 +726,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             const std::string say = join("Box ", where + ". Press A.", "");
             play_cue(Cue::Object, say.c_str());
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
-            const std::string say = join("Boulder ", where + ". Face it and use Strength to push it.", "");
+            const std::string say =
+                boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
             play_cue(Cue::Object, say.c_str());
         } else if (n.npcGraphics == kBreakableRockGraphics) {
-            const std::string say = join("Cracked rock ", where + ". Use Rock Smash on it.", "");
+            const std::string say = rock_line(m, n.npcDx, n.npcDy);
             play_cue(Cue::Object, say.c_str());
         } else {
             const std::string say = join("Person ", where + ". Press A to talk.", "");

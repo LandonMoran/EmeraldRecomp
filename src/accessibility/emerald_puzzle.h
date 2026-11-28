@@ -72,6 +72,16 @@ struct PuzzleState {
     int iceSteps = 0;     // 0 when this map has no ice counter running
     int iceNext = 0;      // the next staircase age (8/28/67), 0 past the last
 
+    // How the player is moving: 0 on foot, 1 Mach Bike, 2 Acro Bike, 3 surfing,
+    // 4 diving. Sky Pillar's cracked floor breaks under a slow step and its
+    // rails only answer the Mach Bike, so on that map the ride is half the fact
+    // and the floor alone cannot say whether a step will be survived.
+    int bike = 0;
+
+    // Trick House puzzle maps (group 29, nums 3..10) and the raw state of
+    // that puzzle's own VAR_TRICK_HOUSE_PUZZLE_N_STATE; 0 means untouched.
+    int trickState = 0;
+
     // Neighbouring tiles that are ledges: bit 0 north, 1 east, 2 south, 3 west.
     // A ledge is blocked to walk into but crossable by jumping, so it is the
     // one blocked direction the read key must not call a wall.
@@ -92,6 +102,14 @@ bool read_puzzle(const emerald::guest::Mem& m, PuzzleState* out);
 // only holds what is near the camera, so reading that made a switch look like it
 // moved statues that never moved, and hid the ones that did.
 int puzzle_statues(const emerald::guest::Mem& m, int* xs, int* ys, int max);
+
+// Probes for the object puzzles. A Strength boulder or a Rock Smash rock is an
+// object event, not a map block, so what will happen to it is read from the
+// tiles around it and from the bag: whether the tile behind it is open, a hole
+// or a wall, and whether the HM that acts on it is carried.
+bool map_tile_open(const emerald::guest::Mem& m, int x, int y);
+bool map_tile_hole(const emerald::guest::Mem& m, int x, int y);
+bool bag_has_tmhm(const emerald::guest::Mem& m, int itemId);
 
 // Full state as one JSON object (dev diagnostics; not spoken).
 std::string puzzle_json(const PuzzleState& p);

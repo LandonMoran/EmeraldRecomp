@@ -371,6 +371,16 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
             out += "[" + std::to_string(xs[i]) + "," + std::to_string(ys[i]) + "]";
         }
         out += "]}";
+    } else if (cmd == "emerald_dev_speech") {
+        // The exact string the read key would say here, built by the same
+        // function, so a capture can check the words without a text printer.
+        const Mem m = Mem::current();
+        a11y::PuzzleState pz;
+        out = "{\"ok\":true,\"speech\":";
+        gbarecomp::json::append_quoted(
+            out, a11y::read_puzzle(m, &pz) ? a11y::puzzle_context_speech(pz)
+                                           : std::string());
+        out += "}";
     } else if (cmd == "emerald_dev_reset") {
         g_warp = WarpJob{};
         out = "{\"ok\":true}";
