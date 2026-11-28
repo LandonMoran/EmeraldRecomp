@@ -1,0 +1,113 @@
+# artifacts/playtest/reports/sootopolis-ice.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [15, 0] at (15,27)
+[enter f357286] Trainer here. Press A to talk.
+[enter f357370] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f357490] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f357533] Blocked north.
+[enter f357687] Blocked east.
+[enter f357818] Trainer here. Press A to talk.
+[enter f357902] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f358022] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f358065] Blocked north.
+[enter f358219] Blocked east.
+[enter f358350] Trainer here. Press A to talk.
+[enter f358434] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f358554] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f358597] Blocked north.
+[enter f358751] Blocked east.
+[enter f358882] Trainer here. Press A to talk.
+[enter f358966] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f359086] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f359129] Blocked north.
+[enter f359283] Blocked east.
+[enter f359414] Trainer here. Press A to talk.
+[enter f359498] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f359618] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f359661] Blocked north.
+[enter f359815] Blocked east.
+[enter f359946] Trainer here. Press A to talk.
+[enter f360030] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f360150] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f360193] Blocked north.
+[enter f360347] Blocked east.
+[enter f360478] Trainer here. Press A to talk.
+[enter f360562] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f360682] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f360725] Blocked north.
+[enter f360879] Blocked east.
+[enter f361010] Trainer here. Press A to talk.
+[enter f361094] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f361214] Overworld. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f349466] New area. Sootopolis City Gym.
+[enter f349896] Overworld. Ice. 1 step, next staircase at 8. Open north and south. Blocked east and west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f349920] Thin ice. It may break under you.
+[enter f349934] Cracked ice.
+[enter f349934] The room changed here.
+[enter f349988] Overworld. Ice. 2 steps, next staircase at 8. Open north, south and west. Blocked east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350028] Overworld. Ice. 2 steps, next staircase at 8. Open north, south and west. Blocked east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350068] Overworld. Ice. 2 steps, next staircase at 8. Open north, south and west. Blocked east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350108] Overworld. Ice. 2 steps, next staircase at 8. Open north, south and west. Blocked east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350132] Thin ice. It may break under you.
+[enter f350138] Cracked ice.
+[enter f350138] The room changed here.
+[enter f350200] Overworld. Ice. 3 steps, next staircase at 8. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350240] Overworld. Ice. 3 steps, next staircase at 8. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350280] Overworld. Ice. 3 steps, next staircase at 8. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350320] Overworld. Ice. 3 steps, next staircase at 8. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350344] Thin ice. It may break under you.
+[enter f350344] A slippery slope. It will slide you south.
+[enter f350350] Cracked ice.
+[enter f350350] The room changed here.
+[enter f350412] Overworld. Ice. 4 steps, next staircase at 8. Open north, east and south. Blocked west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350452] Overworld. Ice. 4 steps, next staircase at 8. Open north, east and south. Blocked west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350492] Overworld. Ice. 4 steps, next staircase at 8. Open north, east and south. Blocked west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f350532] Overworld. Ice. 4 steps, next staircase at 8. Open north, east and south. Blocked west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[enter f349466] The room changed north.
+[enter f349896] Overworld. Ice. 1 step, next staircase at 8. Open north and south. Blocked east and west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f349922] Thin ice. It may break under you.
+[walk1 f349936] Cracked ice.
+[walk1 f349936] The room changed here.
+[walk] (15,26) facing 2
+[r0n f350018] Overworld. Ice. 2 steps, next staircase at 8. Open north, south and west. Blocked east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350044] Thin ice. It may break under you.
+[walk1 f350058] Cracked ice.
+[walk1 f350058] The room changed here.
+[walk] (14,26) facing 3
+[r1w f350140] Overworld. Ice. 3 steps, next staircase at 8. Open north and east. Blocked south and west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350166] Thin ice. It may break under you.
+[walk1 f350180] Cracked ice.
+[walk1 f350180] The room changed here.
+[walk] (14,25) facing 2
+[r2n f350262] Overworld. Ice. 4 steps, next staircase at 8. Open east and south. Blocked north and west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350288] Thin ice. It may break under you.
+[walk1 f350302] Cracked ice.
+[walk1 f350302] The room changed here.
+[walk] (15,25) facing 4
+[r3e f350384] Overworld. Ice. 5 steps, next staircase at 8. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350410] Thin ice. It may break under you.
+[walk1 f350418] A slippery slope. It will slide you south.
+[walk1 f350424] Cracked ice.
+[walk1 f350424] The room changed here.
+[walk] (15,24) facing 2
+[r4n f350506] Overworld. Ice. 6 steps, next staircase at 8. Open north, east and south. Blocked west. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350532] Thin ice. It may break under you.
+[walk1 f350546] Cracked ice.
+[walk1 f350546] The room changed here.
+[walk] (16,24) facing 4
+[r5e f350628] Overworld. Ice. 7 steps, next staircase at 8. Open south and west. Blocked north and east. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[walk1 f350654] Thin ice. It may break under you.
+[walk1 f350663] First staircase open.
+[walk1 f350668] Cracked ice.
+[walk1 f350668] The room changed here.
+[walk] (16,25) facing 1
+[r6s f350705] The room changed north-west.
+[r6s f350750] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[final0 f350824] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[x0 f350850] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[final1 f350874] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[x1 f350900] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[final2 f350924] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[x2 f350950] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[final3 f350974] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.
+[x3 f351000] Overworld. Ice. 9 steps, next staircase at 28. Open north and west. Blocked east and south. The TRAINERS who have gathered all the GYM BADGES of HOENN should make way to the ultimate destination. The POKéMON LEAGUE. Travel to the easternmost reaches of HOENN, to the island EVER GRANDE. There, you shall find the POKéMON LEAGUE.

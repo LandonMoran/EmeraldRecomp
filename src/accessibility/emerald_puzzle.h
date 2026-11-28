@@ -87,6 +87,12 @@ struct PuzzleState {
 // Read terrain, triggers and the local geometry snapshot. Side-effect free.
 bool read_puzzle(const emerald::guest::Mem& m, PuzzleState* out);
 
+// Tile of every statue on the current map, from SaveBlock1's object templates -
+// the array MoveRotatingTileObjects reads and rewrites. The object-event table
+// only holds what is near the camera, so reading that made a switch look like it
+// moved statues that never moved, and hid the ones that did.
+int puzzle_statues(const emerald::guest::Mem& m, int* xs, int* ys, int max);
+
 // Full state as one JSON object (dev diagnostics; not spoken).
 std::string puzzle_json(const PuzzleState& p);
 

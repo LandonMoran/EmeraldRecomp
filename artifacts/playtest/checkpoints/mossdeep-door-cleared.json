@@ -1,32 +1,32 @@
 {
- "name": "mossdeep-route",
- "note": "after the purple switch at (23, 24)",
- "saved_at": "2026-11-28T20:49:40Z",
+ "name": "mossdeep-door-cleared",
+ "note": "Tate and Liza beaten after the door walk",
+ "saved_at": "2026-11-28T22:07:06Z",
  "map": [
   14,
   0
  ],
  "pos": [
-  1,
-  32
+  23,
+  8
  ],
  "location": {
   "map": [
    14,
    0
   ],
-  "x": 6,
-  "y": 35,
-  "warp_id": 255
+  "x": -1,
+  "y": -1,
+  "warp_id": 13
  },
  "object": {
-  "x": 8,
-  "y": 39,
+  "x": 30,
+  "y": 15,
   "map": [
    14,
    0
   ],
-  "facing": "south",
+  "facing": "north",
   "elevation": 0
  },
  "puzzle": {
@@ -35,23 +35,23 @@
    14,
    0
   ],
-  "x": 1,
-  "y": 32,
+  "x": 23,
+  "y": 8,
   "underfoot": "plain",
-  "facing": "warp_panel",
+  "facing": "plain",
   "triggers": 9,
   "trigger_dist": 4,
-  "trigger_dx": 2,
+  "trigger_dx": -2,
   "trigger_dy": -2,
   "changed": 0,
   "opened": 0,
   "closed": 0,
   "changes": 0,
-  "last_move": 2,
+  "last_move": 0,
   "puzzle_map": true,
   "open": {
-   "n": true,
-   "e": false,
+   "n": false,
+   "e": true,
    "s": true,
    "w": false
   },
@@ -61,10 +61,10 @@
    33760024
   ],
   "blocks": [
-   521,
-   13832,
-   12816,
-   13832
+   1561,
+   546,
+   522,
+   1568
   ]
  },
  "state": {
@@ -74,7 +74,7 @@
   "flag:FLAG_DEFEATED_MAUVILLE_GYM": true,
   "flag:FLAG_DEFEATED_PETALBURG_GYM": true,
   "flag:FLAG_DEFEATED_FORTREE_GYM": false,
-  "flag:FLAG_DEFEATED_MOSSDEEP_GYM": false,
+  "flag:FLAG_DEFEATED_MOSSDEEP_GYM": true,
   "flag:FLAG_DEFEATED_SOOTOPOLIS_GYM": false,
   "flag:FLAG_DEFEATED_LAVARIDGE_GYM": false,
   "flag:FLAG_DEFEATED_DEWFORD_GYM": true,

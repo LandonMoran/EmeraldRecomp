@@ -358,6 +358,19 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         command_var(req, &out);
     } else if (cmd == "emerald_dev_flag") {
         command_flag(req, &out);
+    } else if (cmd == "emerald_dev_statues") {
+        // The same board the read key uses, so a harness can route Mossdeep
+        // against the game's own statue positions and not a guess.
+        const Mem m = Mem::current();
+        int xs[64];
+        int ys[64];
+        const int n = emerald::accessibility::puzzle_statues(m, xs, ys, 64);
+        out = "{\"ok\":true,\"count\":" + std::to_string(n) + ",\"tiles\":[";
+        for (int i = 0; i < n; ++i) {
+            if (i) out += ",";
+            out += "[" + std::to_string(xs[i]) + "," + std::to_string(ys[i]) + "]";
+        }
+        out += "]}";
     } else if (cmd == "emerald_dev_reset") {
         g_warp = WarpJob{};
         out = "{\"ok\":true}";

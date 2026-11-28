@@ -1,0 +1,892 @@
+# /workspace/chats/9b49acab2e2770c2c211f4e5/artifacts/playtest/reports/mossdeep-door-route.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [14, 0] at (13,42)
+[walk1 f244403] TORCHIC pretended not to notice!
+[walk1 f244600] Foe GIRAFARIG used ODOR SLEUTH!
+[walk1 f244871] Foe GIRAFARIG identified
+[walk1 f245063] Fight, top left.
+[walk1 f245098] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[walk1 f245136] GIRAFARIG, foe. 2 of 4.
+[walk1 f245183] Fight, top left.
+[walk1 f245224] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[walk1 f245262] GIRAFARIG, foe. 2 of 4.
+[walk1 f245314] Foe KADABRA used ROLE PLAY!
+[walk1 f245452] But it failed!
+[walk1 f245584] used SCRATCH!
+[walk1 f245927] Foe GIRAFARIG fainted!
+[walk1 f246038] TORCHIC gained a boosted 861 EXP. Points!
+[walk1 f246201] gained a boosted 861 EXP. Points!
+[walk1 f246392] grew to LV. 71!
+[walk1 f246605] TORCHIC is paralyzed! It can’t move!
+[walk1 f246868] took the FUTURE SIGHT attack!
+[walk1 f247297] Fight, top left.
+[walk1 f247330] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[walk1 f247368] KADABRA, foe. 4 of 4.
+[walk1 f247415] Fight, top left.
+[walk1 f247456] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f247494] KADABRA, foe. 4 of 4.
+[walk1 f247546] Foe KADABRA used FUTURE SIGHT!
+[walk1 f247783] Foe KADABRA foresaw an attack!
+[walk1 f247968] TORCHIC used SCRATCH!
+[walk1 f248300] Foe KADABRA fainted!
+[walk1 f248408] TORCHIC gained a boosted 837 EXP. Points!
+[walk1 f248571] gained a boosted 837 EXP. Points!
+[walk1 f248759] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN were defeated!
+[walk1 f251559] Ah, you overflow with the power of youth!
+[walk1 f251808] N-nooooo!
+[walk1 f251888] A got 3744 for winning!
+[walk1 f252152] Overworld.
+[walk1 f252266] Person south. Press A to talk.
+[walk1 f252286] Plate underfoot.
+[walk1 f252294] Statues moved.
+[walk1 f252374] Step plate one step south.
+[walk1 f252470] Statues moved.
+[walk1 f252530] Person west. Press A to talk.
+[walk1 f252550] Step plate one step south.
+[walk1 f252646] Statues moved.
+[walk1 f252647] Trainer south. Press A to talk.
+[walk1 f252726] Step plate one step south.
+[walk1 f229340] A warp arrow. Step on it.
+[walk1 f229340] Statues moved.
+[walk1 f229340] Stairs here. Walk onto them.
+[walk1 f229866] New area. Mossdeep City.
+[walk1 f230052] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f230153] A warp arrow. Step on it.
+[walk1 f230153] New area. Mossdeep City Gym.
+[walk1 f230340] New area. Mossdeep City.
+[walk1 f230495] Object here. Press A.
+[walk1 f230526] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f230627] A warp arrow. Step on it.
+[walk1 f230627] New area. Mossdeep City Gym.
+[walk1 f230814] New area. Mossdeep City.
+[walk1 f231000] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f231101] A warp arrow. Step on it.
+[walk1 f231101] New area. Mossdeep City Gym.
+[walk1 f229300] Step plate two steps south-west.
+[walk1 f229701] Trainer north. Press A to talk.
+[walk1 f229340] Stairs here. Walk onto them.
+[walk] (13,41) facing 2
+[walk1 f229877] Person west. Press A to talk.
+[walk] (13,40) facing 2
+[walk] (13,39) facing 2
+[walk] (13,38) facing 2
+[walk] (12,38) facing 3
+[walk1 f230229] Person north. Press A to talk.
+[walk1 f230249] Step plate two steps north-west.
+[walk] (11,38) facing 3
+[walk] (10,38) facing 3
+[walk] (9,38) facing 3
+[walk1 f230493] Trainer north. Press A to talk.
+[walk] (8,38) facing 3
+[b9-0 f230578] Battles hinge on the strength of your spirit! The weak-spirited will never win!
+[b9-4 f233489] Battle.
+[b9-8 f233667] PSYCHIC PRESTON would like to battle!
+[b9-12 f233822] PSYCHIC PRESTON sent out KIRLIA!
+[b9-17 f234048] Go! TORCHIC!
+[b9-22 f234246] Fight, top left.
+[b9-23 f234284] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b9-24 f234332] TORCHIC ignored orders!
+[b9-28 f234488] TORCHIC used EMBER!
+[b9-34 f234843] Foe KIRLIA fainted!
+[b9-36 f234960] TORCHIC gained a boosted 1620 EXP. Points!
+[b9-41 f235162] TORCHIC grew to LV. 71!
+[b9-47 f235420] Player defeated PSYCHIC PRESTON!
+[b9-52 f235631] I lost! I must temper my spirit again!
+[b9-56 f235792] A got 864 for winning!
+[b9-62 f236055] Overworld.
+[walk1 f236169] A warp panel. Step on it.
+[walk] (8,39) facing 1
+[walk1 f236298] A warp panel. Step on it.
+[walk] (27,31) facing 1
+[walk1 f236415] Person north. Press A to talk.
+[walk1 f236435] Step plate two steps east.
+[walk] (28,31) facing 4
+[walk1 f236495] Trainer south. Press A to talk.
+[walk] (29,31) facing 4
+[b13-0 f236580] I may be past my prime, but I suggest you not patronize me.
+[b13-6 f236857] Trainer here. Press A to talk.
+[b13-6 f236861] Let me show you a perfectly awful, horrifying time!
+[b13-12 f237250] Battle.
+[b13-15 f237450] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN want to battle!
+[b13-0 f240202] GENTLEMAN CLIFFORD sent out GIRAFARIG! HEX MANIAC KATHLEEN sent out KADABRA!
+[b13-8 f240662] Go! TORCHIC and
+[b13-15 f240929] Fight, top left.
+[b13-16 f240964] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-17 f241002] GIRAFARIG, foe. 2 of 4.
+[b13-18 f241048] Fight, top left.
+[b13-19 f241090] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-20 f241128] GIRAFARIG, foe. 2 of 4.
+[b13-21 f241180] Foe KADABRA used FUTURE SIGHT!
+[b13-26 f241419] Foe KADABRA foresaw an attack!
+[b13-31 f241609] won’t obey!
+[b13-34 f241745] It hurt itself in its confusion!
+[b13-40 f242003] TORCHIC ignored orders!
+[b13-44 f242165] TORCHIC used GROWL!
+[b13-49 f242382] Foe GIRAFARIG’s ATTACK fell!
+[b13-56 f242645] Foe KADABRA’s ATTACK fell!
+[b13-59 f242822] Foe GIRAFARIG used STOMP!
+[b13-65 f243064] Fight, top left.
+[b13-66 f243094] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-67 f243132] GIRAFARIG, foe. 2 of 4.
+[b13-68 f243179] Fight, top left.
+[b13-69 f243220] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-70 f243258] GIRAFARIG, foe. 2 of 4.
+[b13-71 f243310] Foe KADABRA used RECOVER!
+[b13-74 f243438] Foe KADABRA’s HP is full!
+[b13-78 f243608] ignored orders!
+[b13-81 f243756] used GROWL!
+[b13-86 f243966] Foe GIRAFARIG’s ATTACK fell!
+[b13-93 f244229] Foe KADABRA’s ATTACK fell!
+[b13-96 f244403] TORCHIC pretended not to notice!
+[b13-101 f244600] Foe GIRAFARIG used ODOR SLEUTH!
+[b13-107 f244871] Foe GIRAFARIG identified
+[b13-112 f245063] Fight, top left.
+[b13-113 f245098] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-114 f245136] GIRAFARIG, foe. 2 of 4.
+[b13-115 f245183] Fight, top left.
+[b13-116 f245224] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-117 f245262] GIRAFARIG, foe. 2 of 4.
+[b13-118 f245314] Foe KADABRA used ROLE PLAY!
+[b13-121 f245452] But it failed!
+[b13-124 f245584] used SCRATCH!
+[b13-131 f245927] Foe GIRAFARIG fainted!
+[b13-133 f246038] TORCHIC gained a boosted 861 EXP. Points!
+[b13-137 f246201] gained a boosted 861 EXP. Points!
+[b13-141 f246392] grew to LV. 71!
+[b13-146 f246605] TORCHIC is paralyzed! It can’t move!
+[b13-153 f246868] took the FUTURE SIGHT attack!
+[b13-159 f247297] Fight, top left.
+[b13-159 f247330] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-160 f247368] KADABRA, foe. 4 of 4.
+[b13-161 f247415] Fight, top left.
+[b13-162 f247456] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b13-163 f247494] KADABRA, foe. 4 of 4.
+[b13-164 f247546] Foe KADABRA used FUTURE SIGHT!
+[b13-169 f247783] Foe KADABRA foresaw an attack!
+[b13-174 f247968] TORCHIC used SCRATCH!
+[b13-181 f248300] Foe KADABRA fainted!
+[b13-183 f248408] TORCHIC gained a boosted 837 EXP. Points!
+[b13-187 f248571] gained a boosted 837 EXP. Points!
+[b13-191 f248759] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN were defeated!
+[b13-1 f251559] Ah, you overflow with the power of youth!
+[b13-7 f251808] N-nooooo!
+[b13-9 f251888] A got 3744 for winning!
+[b13-15 f252152] Overworld.
+[walk1 f252266] Person south. Press A to talk.
+[walk1 f252286] Plate underfoot.
+[walk1 f252294] Statues moved.
+[walk] (30,31) facing 4
+[walk1 f252366] Step plate one step west.
+[walk] (31,31) facing 4
+[walk] (31,32) facing 1
+[b16-0 f252523] Trainer here. Press A to talk.
+[b16-0 f252527] You’re not getting through to the end! Not if I can help it!
+[b16-7 f252949] Battle.
+[b16-10 f253127] PSYCHIC MACEY would like to battle!
+[b16-14 f253264] PSYCHIC MACEY sent out NATU!
+[b16-19 f253500] Go! TORCHIC!
+[b16-24 f253696] Fight, top left.
+[b16-25 f253726] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-26 f253775] TORCHIC turned away!
+[b16-29 f253929] Foe NATU used FUTURE SIGHT!
+[b16-35 f254155] Foe NATU foresaw an attack!
+[b16-39 f254335] Fight, top left.
+[b16-40 f254356] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-41 f254405] TORCHIC used SCRATCH!
+[b16-47 f254645] A critical hit!
+[b16-51 f254850] Foe NATU fainted!
+[b16-54 f254954] TORCHIC gained a boosted 843 EXP. Points!
+[b16-59 f255158] Player defeated PSYCHIC MACEY!
+[b16-63 f255331] How could you be so ludicrously strong?
+[b16-67 f255492] A got 864 for winning!
+[b16-73 f255754] Overworld.
+[walk] (31,33) facing 1
+[walk] (31,34) facing 1
+[walk] (31,35) facing 1
+[walk] (31,36) facing 1
+[walk] (31,37) facing 1
+[walk] (31,38) facing 1
+[walk] (30,38) facing 3
+[walk] (30,39) facing 1
+[walk] (29,39) facing 3
+[walk] (29,40) facing 1
+[walk] (28,40) facing 3
+[walk] (28,41) facing 1
+[walk] (27,41) facing 3
+[walk] (26,41) facing 3
+[walk] (25,41) facing 3
+[walk1 f257201] Step plate two steps west.
+[walk] (24,41) facing 3
+[walk] (23,41) facing 3
+[walk1 f257377] Plate underfoot.
+[walk1 f257385] Statues moved.
+[walk] (22,41) facing 3
+[walk1 f257473] Step plate one step west.
+[walk] (23,41) facing 4
+[walk1 f257569] Statues moved.
+[walk] (22,41) facing 3
+[walk1 f257649] Step plate one step west.
+[walk] (23,41) facing 4
+[walk] (24,41) facing 4
+[walk] (25,41) facing 4
+[walk] (26,41) facing 4
+[walk] (27,41) facing 4
+[walk] (28,41) facing 4
+[walk] (28,40) facing 2
+[walk] (29,40) facing 4
+[walk] (29,39) facing 2
+[walk] (30,39) facing 4
+[walk] (30,38) facing 2
+[walk] (31,38) facing 4
+[walk] (31,37) facing 2
+[walk] (31,36) facing 2
+[walk] (31,35) facing 2
+[walk] (31,34) facing 2
+[walk] (31,33) facing 2
+[walk1 f259137] Step plate two steps north-west.
+[walk] (31,32) facing 2
+[walk1 f259205] Person north. Press A to talk.
+[walk] (31,31) facing 2
+[walk1 f259321] Plate underfoot.
+[walk1 f259329] Statues moved.
+[walk] (30,31) facing 3
+[walk1 f259409] Step plate one step south.
+[walk] (30,30) facing 2
+[walk1 f259469] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f259489] Step plate one step north.
+[walk] (30,29) facing 2
+[walk1 f259557] A warp panel. Step on it.
+[walk1 f259577] Plate underfoot.
+[walk1 f259585] Statues moved.
+[walk] (30,28) facing 2
+[walk1 f259645] A warp panel. Step on it.
+[walk1 f259665] Step plate one step south.
+[walk1 f259694] A warp panel. Step on it.
+[walk1 f259694] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (16,25) facing 1
+[walk1 f259811] A warp panel. Step on it.
+[walk] (15,25) facing 3
+[walk1 f259891] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f259940] A warp panel. Step on it.
+[walk1 f259940] Step plate two steps north.
+[walk] (15,19) facing 1
+[walk] (15,18) facing 2
+[walk1 f260157] Plate underfoot.
+[walk1 f260165] Statues moved.
+[walk] (15,17) facing 2
+[walk1 f260225] Trainer west. Press A to talk.
+[walk1 f260245] Step plate one step south.
+[walk] (15,16) facing 2
+[b65-0 f260310] Let me see your talent!
+[b65-4 f260503] Trainer here. Press A to talk.
+[b65-4 f260507] Hohoho. You need me to show you how tenacious the PSYCHIC type can be.
+[b65-4 f263431] Battle.
+[b65-9 f263633] PSYCHIC VIRGIL and GENTLEMAN NATE want to battle!
+[b65-14 f263848] PSYCHIC VIRGIL sent out RALTS! GENTLEMAN NATE sent out SPOINK!
+[b65-24 f264317] Go! TORCHIC and
+[b65-31 f264592] Fight, top left.
+[b65-32 f264634] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[b65-33 f264672] RALTS, foe. 2 of 4.
+[b65-34 f264719] Fight, top left.
+[b65-35 f264760] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b65-36 f264798] RALTS, foe. 2 of 4.
+[b65-37 f264851] TORCHIC ignored orders!
+[b65-41 f265014] TORCHIC used EMBER!
+[b65-48 f265367] Foe RALTS fainted!
+[b65-50 f265490] TORCHIC gained a boosted 405 EXP. Points!
+[b65-54 f265653] gained a boosted 405 EXP. Points!
+[b65-58 f265843] won’t obey!
+[b65-62 f265979] It hurt itself in its confusion!
+[b65-68 f266268] Foe SPOINK used PSYCHIC!
+[b65-75 f266665] ’s SP. DEF fell!
+[b65-78 f266838] Fight, top left.
+[b65-79 f266848] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[b65-80 f266886] SPOINK, foe. 4 of 4.
+[b65-81 f266933] Fight, top left.
+[b65-82 f266974] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b65-83 f267012] SPOINK, foe. 4 of 4.
+[b65-84 f267065] TORCHIC won’t obey!
+[b65-87 f267209] It hurt itself in its confusion!
+[b65-94 f267499] ignored orders!
+[b65-97 f267644] used EMBER!
+[b65-103 f267893] Foe SPOINK used PSYCHIC!
+[b65-110 f268251] A critical hit!
+[b65-113 f268395] Fight, top left.
+[b65-114 f268438] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[b65-115 f268476] SPOINK, foe. 4 of 4.
+[b65-116 f268523] Fight, top left.
+[b65-117 f268564] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b65-118 f268602] SPOINK, foe. 4 of 4.
+[b65-119 f268656] TORCHIC used SCRATCH!
+[b65-126 f268955] Foe SPOINK fainted!
+[b65-128 f269066] TORCHIC gained a boosted 513 EXP. Points!
+[b65-132 f269229] gained a boosted 513 EXP. Points!
+[b65-136 f269418] PSYCHIC VIRGIL and GENTLEMAN NATE were defeated!
+[b65-143 f269694] You possess spectacular talent!
+[b65-148 f269931] Oh! My, my! Your battle style is fantastic!
+[b65-152 f270095] A got 3744 for winning!
+[b65-158 f270358] Overworld.
+[walk1 f270473] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f270501] Statues moved.
+[walk] (15,17) facing 1
+[walk1 f270561] Person east. Press A to talk.
+[walk1 f270581] Step plate one step south.
+[walk] (15,16) facing 2
+[walk1 f270677] Statues moved.
+[walk] (15,17) facing 1
+[walk1 f270757] Step plate one step south.
+[walk] (15,16) facing 2
+[walk1 f270825] Person west. Press A to talk.
+[walk] (14,16) facing 3
+[walk1 f270913] Trainer west. Press A to talk.
+[walk1 f270933] Step plate two steps north-west.
+[walk] (14,15) facing 2
+[walk] (14,14) facing 2
+[walk1 f271101] Step plate one step east.
+[walk] (14,13) facing 2
+[walk1 f271197] Plate underfoot.
+[walk1 f271205] Statues moved.
+[walk1 f271206] Person west. Press A to talk.
+[walk] (15,13) facing 4
+[walk1 f271285] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f271381] Statues moved.
+[walk] (15,13) facing 1
+[walk1 f271461] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f271557] Statues moved.
+[walk1 f271558] Trainer west. Press A to talk.
+[walk] (15,13) facing 1
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+[walk] blocked at (15,13) facing 3
+# --- new pad session ---
+[walk1 f264672] RALTS, foe. 2 of 4.
+[walk1 f264719] Fight, top left.
+[walk1 f264760] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f264798] RALTS, foe. 2 of 4.
+[walk1 f264851] TORCHIC ignored orders!
+[walk1 f265014] TORCHIC used EMBER!
+[walk1 f265367] Foe RALTS fainted!
+[walk1 f265490] TORCHIC gained a boosted 405 EXP. Points!
+[walk1 f265653] gained a boosted 405 EXP. Points!
+[walk1 f265843] won’t obey!
+[walk1 f265979] It hurt itself in its confusion!
+[walk1 f266268] Foe SPOINK used PSYCHIC!
+[walk1 f266665] ’s SP. DEF fell!
+[walk1 f266838] Fight, top left.
+[walk1 f266848] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[walk1 f266886] SPOINK, foe. 4 of 4.
+[walk1 f266933] Fight, top left.
+[walk1 f266974] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f267012] SPOINK, foe. 4 of 4.
+[walk1 f267065] TORCHIC won’t obey!
+[walk1 f267209] It hurt itself in its confusion!
+[walk1 f267499] ignored orders!
+[walk1 f267644] used EMBER!
+[walk1 f267893] Foe SPOINK used PSYCHIC!
+[walk1 f268251] A critical hit!
+[walk1 f268395] Fight, top left.
+[walk1 f268438] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[walk1 f268476] SPOINK, foe. 4 of 4.
+[walk1 f268523] Fight, top left.
+[walk1 f268564] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f268602] SPOINK, foe. 4 of 4.
+[walk1 f268656] TORCHIC used SCRATCH!
+[walk1 f268955] Foe SPOINK fainted!
+[walk1 f269066] TORCHIC gained a boosted 513 EXP. Points!
+[walk1 f269229] gained a boosted 513 EXP. Points!
+[walk1 f269418] PSYCHIC VIRGIL and GENTLEMAN NATE were defeated!
+[walk1 f269694] You possess spectacular talent!
+[walk1 f269931] Oh! My, my! Your battle style is fantastic!
+[walk1 f270095] A got 3744 for winning!
+[walk1 f270358] Overworld.
+[walk1 f270473] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f270501] Statues moved.
+[walk1 f270561] Person east. Press A to talk.
+[walk1 f270581] Step plate one step south.
+[walk1 f270677] Statues moved.
+[walk1 f270757] Step plate one step south.
+[walk1 f270825] Person west. Press A to talk.
+[walk1 f270913] Trainer west. Press A to talk.
+[walk1 f270933] Step plate two steps north-west.
+[walk1 f271101] Step plate one step east.
+[walk1 f271197] Plate underfoot.
+[walk1 f271205] Statues moved.
+[walk1 f271206] Person west. Press A to talk.
+[walk1 f271285] Step plate one step south.
+[walk1 f271381] Statues moved.
+[walk1 f271461] Step plate one step south.
+[walk1 f271557] Statues moved.
+[walk1 f271558] Trainer west. Press A to talk.
+[walk1 f274111] Person west. Press A to talk.
+[walk1 f274131] Step plate one step south.
+[walk1 f274203] Trainer west. Press A to talk.
+[walk1 f274231] Statues moved.
+[walk1 f274310] Blocked east.
+[walk1 f274495] Step plate one step south.
+[walk] (15,12) facing 2
+[b1-0 f274556] Trainer here. Press A to talk.
+[b1-0 f274560] Even at the risk of life, I will win this battle!
+[b1-7 f274940] Battle.
+[b1-10 f275119] HEX MANIAC SYLVIA would like to battle!
+[b1-14 f275267] HEX MANIAC SYLVIA sent out MEDITITE!
+[b1-20 f275529] Go! TORCHIC!
+[b1-25 f275725] Fight, top left.
+[b1-26 f275771] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b1-27 f275819] TORCHIC won’t obey!
+[b1-30 f275961] It hurt itself in its confusion!
+[b1-36 f276216] Foe MEDITITE used CALM MIND!
+[b1-43 f276512] Foe MEDITITE’s SP. ATK rose!
+[b1-46 f276685] Foe MEDITITE’s SP. DEF rose!
+[b1-50 f276866] Fight, top left.
+[b1-51 f276881] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b1-52 f276929] TORCHIC won’t obey!
+[b1-55 f277071] It hurt itself in its confusion!
+[b1-61 f277328] Foe MEDITITE used CALM MIND!
+[b1-68 f277630] Foe MEDITITE’s SP. ATK rose!
+[b1-71 f277803] Foe MEDITITE’s SP. DEF rose!
+[b1-75 f277983] Fight, top left.
+[b1-76 f277991] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b1-77 f278039] TORCHIC is paralyzed! It can’t move!
+[b1-83 f278286] Foe MEDITITE used HIDDEN POWER!
+[b1-90 f278646] It’s super effective!
+[b1-94 f278810] Fight, top left.
+[b1-95 f278849] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b1-96 f278898] TORCHIC used SCRATCH!
+[b1-103 f279225] Foe MEDITITE fainted!
+[b1-105 f279339] TORCHIC gained a boosted 1053 EXP. Points!
+[b1-110 f279543] Player defeated HEX MANIAC SYLVIA!
+[b1-115 f279758] What you do… It horrifies me…
+[b1-118 f279877] A got 864 for winning!
+[b1-124 f280139] Overworld.
+[walk1 f280282] Statues moved.
+[walk1 f280283] Person west. Press A to talk.
+[walk] (15,13) facing 1
+[walk1 f280362] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f280458] Statues moved.
+[walk] (15,13) facing 1
+[walk1 f280538] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f280634] Statues moved.
+[walk1 f280635] Trainer west. Press A to talk.
+[walk] (15,13) facing 1
+[walk] blocked at (15,13) facing 3
+[walk1 f280915] Person west. Press A to talk.
+[walk1 f280935] Step plate one step south.
+[walk] (15,12) facing 2
+[walk] (15,11) facing 2
+[walk] (14,11) facing 3
+[walk1 f281171] Trainer north. Press A to talk.
+[walk] (13,11) facing 3
+[b11-0 f281256] When you lose to me, don’t be too hard on yourself. It’s not that you’re weak--I’m just too strong!
+[b11-4 f284167] Battle.
+[b11-8 f284346] PSYCHIC HANNAH would like to battle!
+[b11-12 f284500] PSYCHIC HANNAH sent out KIRLIA!
+[b11-17 f284723] Go! TORCHIC!
+[b11-22 f284920] Fight, top left.
+[b11-23 f284962] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b11-24 f285010] TORCHIC is paralyzed! It can’t move!
+[b11-30 f285257] Foe KIRLIA used PSYCHIC!
+[b11-37 f285568] Fight, top left.
+[b11-38 f285592] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b11-39 f285641] TORCHIC used SCRATCH!
+[b11-46 f285976] Foe KIRLIA fainted!
+[b11-48 f286082] TORCHIC gained a boosted 1620 EXP. Points!
+[b11-53 f286289] Player defeated PSYCHIC HANNAH!
+[b11-58 f286501] You’re just too strong!
+[b11-61 f286620] A got 864 for winning!
+[b11-67 f286882] Overworld.
+[walk] (12,11) facing 3
+[walk1 f287085] Person east. Press A to talk.
+[walk] (12,12) facing 1
+[walk1 f287185] Step plate two steps south-east.
+[walk] (12,13) facing 1
+[walk] (11,13) facing 3
+[walk] (11,14) facing 1
+[walk] (11,15) facing 1
+[walk1 f287525] Trainer here. Press A to talk.
+[walk] (12,15) facing 4
+[walk] blocked at (12,15) facing 4
+[walk] (11,15) facing 3
+[walk] (11,14) facing 2
+[walk] (11,13) facing 2
+[walk] (12,13) facing 4
+[walk1 f288178] Trainer here. Press A to talk.
+[walk] (13,13) facing 4
+[walk1 f288294] Plate underfoot.
+[walk1 f288302] Statues moved.
+[walk] (13,14) facing 1
+[walk1 f288382] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f288478] Statues moved.
+[walk] (13,14) facing 1
+[walk1 f288558] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f288654] Statues moved.
+[walk1 f288655] Person south. Press A to talk.
+[walk] (13,14) facing 1
+[walk1 f288714] Trainer east. Press A to talk.
+[walk1 f288734] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f288830] Statues moved.
+[walk] (13,14) facing 1
+[walk1 f288910] Step plate one step west.
+[walk] (14,14) facing 4
+[walk1 f288978] Trainer west. Press A to talk.
+[walk] (14,15) facing 1
+[walk1 f289058] Person west. Press A to talk.
+[walk1 f289078] Step plate two steps south-east.
+[walk] (14,16) facing 1
+[walk] (15,16) facing 4
+[walk1 f289242] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f289262] Plate underfoot.
+[walk1 f289270] Statues moved.
+[walk] (15,17) facing 1
+[walk1 f289350] Step plate one step south.
+[walk] (15,16) facing 2
+[walk1 f289418] Trainer north. Press A to talk.
+[walk] (16,16) facing 4
+[walk1 f289498] Person north. Press A to talk.
+[walk] (17,16) facing 4
+[walk] (18,16) facing 4
+[walk] (18,15) facing 2
+[walk] (18,14) facing 2
+[walk1 f289850] Person east. Press A to talk.
+[walk] (18,13) facing 2
+[walk] (18,12) facing 2
+[walk1 f290026] A warp panel. Step on it.
+[walk] (18,11) facing 2
+[walk1 f290163] A warp panel. Step on it.
+[walk1 f290163] Person north. Press A to talk.
+[walk] (18,42) facing 1
+[walk] (19,42) facing 4
+[walk] (19,41) facing 2
+[walk1 f290476] Step plate two steps east.
+[walk] (20,41) facing 4
+[walk1 f290544] A warp panel. Step on it.
+[walk1 f290544] Person west. Press A to talk.
+[walk] (20,40) facing 2
+[walk1 f290624] A warp panel. Step on it.
+[walk] (28,17) facing 1
+[walk] (28,16) facing 2
+[walk] (29,16) facing 4
+[walk] (30,16) facing 4
+[walk1 f291054] Object here. Press A.
+[walk] (30,15) facing 2
+# --- new pad session ---
+[walk1 f279877] A got 864 for winning!
+[walk1 f280139] Overworld.
+[walk1 f280282] Statues moved.
+[walk1 f280283] Person west. Press A to talk.
+[walk1 f280362] Step plate one step south.
+[walk1 f280458] Statues moved.
+[walk1 f280538] Step plate one step south.
+[walk1 f280634] Statues moved.
+[walk1 f280635] Trainer west. Press A to talk.
+[walk1 f280915] Person west. Press A to talk.
+[walk1 f280935] Step plate one step south.
+[walk1 f281171] Trainer north. Press A to talk.
+[walk1 f281256] When you lose to me, don’t be too hard on yourself. It’s not that you’re weak--I’m just too strong!
+[walk1 f284167] Battle.
+[walk1 f284346] PSYCHIC HANNAH would like to battle!
+[walk1 f284500] PSYCHIC HANNAH sent out KIRLIA!
+[walk1 f284723] Go! TORCHIC!
+[walk1 f284920] Fight, top left.
+[walk1 f284962] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f285010] TORCHIC is paralyzed! It can’t move!
+[walk1 f285257] Foe KIRLIA used PSYCHIC!
+[walk1 f285568] Fight, top left.
+[walk1 f285592] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[walk1 f285641] TORCHIC used SCRATCH!
+[walk1 f285976] Foe KIRLIA fainted!
+[walk1 f286082] TORCHIC gained a boosted 1620 EXP. Points!
+[walk1 f286289] Player defeated PSYCHIC HANNAH!
+[walk1 f286501] You’re just too strong!
+[walk1 f286620] A got 864 for winning!
+[walk1 f286882] Overworld.
+[walk1 f287085] Person east. Press A to talk.
+[walk1 f287185] Step plate two steps south-east.
+[walk1 f287525] Trainer here. Press A to talk.
+[walk1 f288178] Trainer here. Press A to talk.
+[walk1 f288294] Plate underfoot.
+[walk1 f288302] Statues moved.
+[walk1 f288382] Step plate one step south.
+[walk1 f288478] Statues moved.
+[walk1 f288558] Step plate one step south.
+[walk1 f288654] Statues moved.
+[walk1 f288655] Person south. Press A to talk.
+[walk1 f288714] Trainer east. Press A to talk.
+[walk1 f288734] Step plate one step south.
+[walk1 f288830] Statues moved.
+[walk1 f288910] Step plate one step west.
+[walk1 f288978] Trainer west. Press A to talk.
+[walk1 f289058] Person west. Press A to talk.
+[walk1 f289078] Step plate two steps south-east.
+[walk1 f289242] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f289262] Plate underfoot.
+[walk1 f289270] Statues moved.
+[walk1 f289350] Step plate one step south.
+[walk1 f289418] Trainer north. Press A to talk.
+[walk1 f289498] Person north. Press A to talk.
+[walk1 f289850] Person east. Press A to talk.
+[walk1 f290026] A warp panel. Step on it.
+[walk1 f290163] A warp panel. Step on it.
+[walk1 f290163] Person north. Press A to talk.
+[walk1 f290476] Step plate two steps east.
+[walk1 f290544] A warp panel. Step on it.
+[walk1 f290544] Person west. Press A to talk.
+[walk1 f290624] A warp panel. Step on it.
+[walk1 f291054] Object here. Press A.
+[walk1 f291221] Blocked north.
+[walk] blocked at (30,15) facing 2
+[talk0 f291367] TATE: Hehehe… Were you surprised? LIZA: Fufufu… Were you surprised? TATE: That there are two GYM LEADERS? LIZA: That there are two GYM LEADERS? TATE: We’re twins! LIZA: We’re twins! TATE: We don’t need to talk because… LIZA: We can each determine what…. TATE: The other is thinking… LIZA: All in our minds! TATE: This combination of ours… LIZA: Can you beat it?
+[talk14 f293381] Battle.
+[l0-2 f293594] LEADER TATELIZA would like to battle!
+[l0-6 f293746] LEADER TATELIZA sent out CLAYDOL and XATU!
+[l0-14 f294100] Go! TORCHIC and
+[l0-20 f294369] Fight, top left.
+[l0-22 f294418] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[l0-23 f294456] CLAYDOL, foe. 2 of 4.
+[l0-24 f294503] Fight, top left.
+[l0-25 f294544] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[l0-26 f294582] CLAYDOL, foe. 2 of 4.
+[l0-27 f294634] Foe XATU used CONFUSE RAY!
+[l0-34 f295117] became confused!
+[l0-37 f295285] TORCHIC used SCRATCH!
+[l0-44 f295574] is confused!
+[l0-49 f295808] It hurt itself in its confusion!
+[l0-55 f296065] Foe CLAYDOL used EARTHQUAKE!
+[l0-62 f296552] It doesn’t affect Foe XATU…
+[l0-65 f296736] Fight, top left.
+[l0-67 f296788] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-68 f296826] CLAYDOL, foe. 2 of 4.
+[l0-69 f296873] Fight, top left.
+[l0-70 f296914] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[l0-71 f296952] CLAYDOL, foe. 2 of 4.
+[l0-73 f297053] LEADER TATELIZA used HYPER POTION!
+[l0-80 f297356] Foe CLAYDOL’s HYPER POTION restored health!
+[l0-85 f297578] Foe XATU used CALM MIND!
+[l0-92 f297867] Foe XATU’s SP. ATK rose!
+[l0-95 f298027] Foe XATU’s SP. DEF rose!
+[l0-99 f298198] is confused!
+[l0-105 f298439] used SCRATCH!
+[l0-111 f298704] TORCHIC is paralyzed! It can’t move!
+[l0-117 f298959] Fight, top left.
+[l0-118 f298990] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-119 f299028] CLAYDOL, foe. 2 of 4.
+[l0-120 f299075] Fight, top left.
+[l0-121 f299116] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-122 f299154] CLAYDOL, foe. 2 of 4.
+[l0-124 f299255] LEADER TATELIZA used HYPER POTION!
+[l0-131 f299548] Foe CLAYDOL’s HYPER POTION restored health!
+[l0-136 f299776] Foe XATU used CALM MIND!
+[l0-143 f300065] Foe XATU’s SP. ATK rose!
+[l0-146 f300229] Foe XATU’s SP. DEF rose!
+[l0-150 f300400] snapped out of confusion!
+[l0-154 f300585] turned away!
+[l0-158 f300733] TORCHIC turned away!
+[l0-162 f300893] Fight, top left.
+[l0-163 f300940] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-164 f300978] CLAYDOL, foe. 2 of 4.
+[l0-165 f301025] Fight, top left.
+[l0-166 f301066] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-167 f301104] CLAYDOL, foe. 2 of 4.
+[l0-168 f301156] Foe XATU used CALM MIND!
+[l0-175 f301443] Foe XATU’s SP. ATK rose!
+[l0-178 f301603] Foe XATU’s SP. DEF rose!
+[l0-182 f301774] is paralyzed! It can’t move!
+[l0-188 f302014] TORCHIC is paralyzed! It can’t move!
+[l0-193 f302260] Foe CLAYDOL used EARTHQUAKE!
+[l0-200 f302740] It doesn’t affect Foe XATU…
+[l0-203 f302922] Fight, top left.
+[l0-205 f302974] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-206 f303012] CLAYDOL, foe. 2 of 4.
+[l0-207 f303059] Fight, top left.
+[l0-208 f303100] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-209 f303138] CLAYDOL, foe. 2 of 4.
+[l0-210 f303194] Foe XATU used PSYCHIC!
+[l0-217 f303525] TORCHIC won’t obey!
+[l0-220 f303670] won’t obey!
+[l0-223 f303804] It hurt itself in its confusion!
+[l0-229 f304059] Foe CLAYDOL used EARTHQUAKE!
+[l0-236 f304548] It doesn’t affect Foe XATU…
+[l0-239 f304734] Fight, top left.
+[l0-241 f304786] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-242 f304824] CLAYDOL, foe. 2 of 4.
+[l0-243 f304871] Fight, top left.
+[l0-244 f304912] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-245 f304950] CLAYDOL, foe. 2 of 4.
+[l0-246 f305006] Foe XATU used PSYCHIC!
+[l0-253 f305338] TORCHIC won’t obey!
+[l0-256 f305483] used SCRATCH!
+[l0-262 f305750] Foe CLAYDOL used EARTHQUAKE!
+[l0-269 f306233] It doesn’t affect Foe XATU…
+[l0-272 f306420] Fight, top left.
+[l0-274 f306472] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-275 f306510] CLAYDOL, foe. 2 of 4.
+[l0-276 f306557] Fight, top left.
+[l0-277 f306598] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-278 f306636] CLAYDOL, foe. 2 of 4.
+[l0-279 f306688] Foe XATU used CONFUSE RAY!
+[l0-286 f307171] became confused!
+[l0-289 f307338] is confused!
+[l0-295 f307572] is paralyzed! It can’t move!
+[l0-301 f307811] TORCHIC is loafing around!
+[l0-304 f307977] Foe CLAYDOL used EARTHQUAKE!
+[l0-311 f308466] It doesn’t affect Foe XATU…
+[l0-315 f308648] Fight, top left.
+[l0-316 f308686] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-317 f308724] CLAYDOL, foe. 2 of 4.
+[l0-318 f308770] Fight, top left.
+[l0-319 f308812] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-320 f308850] CLAYDOL, foe. 2 of 4.
+[l0-321 f308902] Foe XATU used CONFUSE RAY!
+[l0-328 f309386] TORCHIC became confused!
+[l0-331 f309552] TORCHIC is confused!
+[l0-337 f309794] TORCHIC is paralyzed! It can’t move!
+[l0-343 f310044] is confused!
+[l0-349 f310281] is paralyzed! It can’t move!
+[l0-354 f310527] Foe CLAYDOL used EARTHQUAKE!
+[l0-361 f311016] It doesn’t affect Foe XATU…
+[l0-365 f311198] Fight, top left.
+[l0-366 f311236] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-367 f311274] CLAYDOL, foe. 2 of 4.
+[l0-368 f311321] Fight, top left.
+[l0-369 f311362] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-370 f311400] CLAYDOL, foe. 2 of 4.
+[l0-371 f311452] Foe XATU used CALM MIND!
+[l0-378 f311739] Foe XATU’s SP. ATK rose!
+[l0-381 f311899] Foe XATU’s SP. DEF rose!
+[l0-385 f312070] snapped out of confusion!
+[l0-389 f312254] is paralyzed! It can’t move!
+[l0-395 f312494] TORCHIC snapped out of confusion!
+[l0-399 f312680] TORCHIC is paralyzed! It can’t move!
+[l0-405 f312929] Foe CLAYDOL used EARTHQUAKE!
+[l0-412 f313318] A critical hit!
+[l0-416 f313551] It doesn’t affect Foe XATU…
+[l0-421 f313738] Fight, top left.
+[l0-422 f313768] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-423 f313806] CLAYDOL, foe. 2 of 4.
+[l0-424 f313853] Fight, top left.
+[l0-425 f313894] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-426 f313932] CLAYDOL, foe. 2 of 4.
+[l0-427 f313984] Foe XATU used CALM MIND!
+[l0-434 f314271] Foe XATU’s SP. ATK rose!
+[l0-437 f314431] Foe XATU’s SP. DEF rose!
+[l0-441 f314603] pretended not to notice!
+[l0-445 f314795] TORCHIC ignored orders!
+[l0-449 f314955] TORCHIC used PECK!
+[l0-455 f315219] Foe CLAYDOL fainted!
+[l0-458 f315320] TORCHIC gained a boosted 1243 EXP. Points!
+[l0-462 f315483] gained a boosted 1243 EXP. Points!
+[l0-469 f315773] LEADER TATELIZA sent out LUNATONE!
+[l0-475 f316084] Fight, top left.
+[l0-476 f316101] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-477 f316134] LUNATONE, foe. 2 of 4.
+[l0-478 f316181] Fight, top left.
+[l0-479 f316222] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-480 f316260] LUNATONE, foe. 2 of 4.
+[l0-481 f316316] Foe XATU used PSYCHIC!
+[l0-488 f316657] TORCHIC pretended not to notice!
+[l0-491 f316849] is loafing around!
+[l0-495 f317013] Foe LUNATONE used CALM MIND!
+[l0-502 f317311] Foe LUNATONE’s SP. ATK rose!
+[l0-505 f317488] Foe LUNATONE’s SP. DEF rose!
+[l0-510 f317669] Fight, top left.
+[l0-511 f317716] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-512 f317754] LUNATONE, foe. 2 of 4.
+[l0-513 f317801] Fight, top left.
+[l0-514 f317842] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-515 f317880] LUNATONE, foe. 2 of 4.
+[l0-516 f317932] Foe XATU used CONFUSE RAY!
+[l0-523 f318416] TORCHIC became confused!
+[l0-526 f318582] is paralyzed! It can’t move!
+[l0-532 f318822] TORCHIC is confused!
+[l0-538 f319064] It hurt itself in its confusion!
+[l0-544 f319322] Foe LUNATONE used CALM MIND!
+[l0-551 f319625] Foe LUNATONE’s SP. ATK rose!
+[l0-555 f319799] Foe LUNATONE’s SP. DEF rose!
+[l0-559 f319979] Fight, top left.
+[l0-560 f320014] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[l0-561 f320052] LUNATONE, foe. 2 of 4.
+[l0-562 f320099] Fight, top left.
+[l0-563 f320140] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-564 f320178] LUNATONE, foe. 2 of 4.
+[l0-565 f320234] Foe XATU used PSYCHIC!
+[l0-572 f320579] TORCHIC is confused!
+[l0-577 f320823] TORCHIC used SCRATCH!
+[l0-582 f321063] It’s not very effective…
+[l0-586 f321231] won’t obey!
+[l0-590 f321377] Foe LUNATONE used PSYCHIC!
+[l0-597 f321927] Foe LUNATONE’s SITRUS BERRY restored health!
+[l0-602 f322198] Fight, top left.
+[l0-603 f322215] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-604 f322248] LUNATONE, foe. 2 of 4.
+[l0-605 f322294] Fight, top left.
+[l0-606 f322336] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-607 f322374] LUNATONE, foe. 2 of 4.
+[l0-608 f322430] Foe XATU used PSYCHIC!
+[l0-615 f322801] A critical hit!
+[l0-617 f322940] TORCHIC is confused!
+[l0-623 f323182] It hurt itself in its confusion!
+[l0-629 f323439] ignored orders!
+[l0-633 f323588] used EMBER!
+[l0-638 f323796] It’s not very effective…
+[l0-642 f323962] Foe LUNATONE used PSYCHIC!
+[l0-648 f324302] Fight, top left.
+[l0-648 f324312] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-649 f324348] LUNATONE, foe. 2 of 4.
+[l0-650 f324395] Fight, top left.
+[l0-651 f324436] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-652 f324474] LUNATONE, foe. 2 of 4.
+[l0-653 f324530] Foe XATU used PSYCHIC!
+[l0-660 f324879] used SCRATCH!
+[l0-664 f325090] A critical hit!
+[l0-667 f325214] It’s not very effective…
+[l0-673 f325456] Foe LUNATONE fainted!
+[l0-676 f325586] TORCHIC gained a boosted 1012 EXP. Points!
+[l0-680 f325749] gained a boosted 1012 EXP. Points!
+[l0-687 f326038] LEADER TATELIZA sent out SOLROCK!
+[l0-693 f326368] TORCHIC snapped out of confusion!
+[l0-698 f326554] TORCHIC is paralyzed! It can’t move!
+[l0-704 f326806] Fight, top left.
+[l0-705 f326854] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[l0-706 f326892] SOLROCK, foe. 2 of 4.
+[l0-707 f326939] Fight, top left.
+[l0-708 f326980] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[l0-709 f327018] SOLROCK, foe. 2 of 4.
+[l0-710 f327074] Foe XATU used PSYCHIC!
+[l0-717 f327472] TORCHIC fainted!
+[l0-719 f327581] used SCRATCH!
+[l0-726 f327864] A critical hit!
+[l0-728 f327990] It’s not very effective…
+[l0-734 f328234] Foe SOLROCK fainted!
+[l0-737 f328362] gained a boosted 2025 EXP. Points!
+[l0-742 f328573] Fight, top left.
+[l0-743 f328600] SCRATCH, NORMAL, PP 31 of 35. 1 of 4
+[l0-744 f328653] Foe XATU used PSYCHIC!
+[l0-751 f329003] used SCRATCH!
+[l0-757 f329277] A critical hit!
+[l0-761 f329493] Foe XATU fainted!
+[l0-764 f329616] gained a boosted 2251 EXP. Points!
+[l0-768 f329794] Player defeated LEADER TATELIZA!
+[l0-773 f329989] TATE: What?! Our combination… LIZA: Was shattered! TATE: It can’t be helped. You’ve won… LIZA: So, in recognition, take this.
+[l1-0 f332721] A got 8400 for winning!
+[l1-6 f332981] Overworld.
+[l1-6 f332983] A received the MIND BADGE from TATE and LIZA.
+[l1-13 f333489] TATE: The MIND BADGE enhances the SP. ATK and SP. DEF of POKéMON. LIZA: It also lets you use the HM move DIVE outside of battle. TATE: You should also take this, too.
+[t6 f336768] Obtained the TM04!
+[t7 f336990] A put away the TM04 in the TMs HMs POCKET.
+[t9 f337194] TATE: That TM04 contains… LIZA: CALM MIND! TATE: It raises SP. ATK and… LIZA: It raises SP. DEF! TATE: It’s a move that’s perfect… LIZA: For PSYCHIC POKéMON! … … … … … …
+[t16 f338219] Registered GYM LEADERS TATE LIZA in the POKéNAV.
+[prize0 f338619] TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins. LIZA: You will become even stronger! We’ve battled you, so we know.

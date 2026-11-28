@@ -64,6 +64,17 @@ constexpr std::uint32_t kEventMapGroup = 0x0A;
 constexpr int kEventCount = 16;
 constexpr int kStatueGraphics = 224;            // OBJ_EVENT_GFX_TRICK_HOUSE_STATUE
 
+// SaveBlock1.objectEventTemplates: 64 x 0x18, the array the puzzle itself
+// walks. MoveRotatingTileObjects reads and rewrites *these* x/y values, so this
+// is the board - the object-event table only holds the statues near the camera,
+// which made the spawned set look like the whole puzzle.
+constexpr std::uint32_t kSb1Templates = 0xC70;
+constexpr int kTemplateCount = 64;
+constexpr std::uint32_t kTemplateSize = 0x18;
+constexpr std::uint32_t kTemplateGraphics = 0x01;
+constexpr std::uint32_t kTemplateX = 0x04;
+constexpr std::uint32_t kTemplateY = 0x06;
+
 // SaveBlock1.vars[VAR_ICE_STEP_COUNT - VAR_0x4000]: 0x139C + 0x22 * 2.
 constexpr std::uint32_t kVarIceStepCount = 0x13E0;
 
@@ -208,6 +219,8 @@ Player read_player(const Mem& m) {
 
 // Objects on the four tiles next to the player. Only active, on-screen, non-
 // player objects on this map count; their coords are map tiles + MAP_OFFSET.
+// Statues come from the template array instead (see puzzle_statues), so a
+// statue the camera has not spawned yet is still a wall the read knows about.
 struct Objects {
     int mask = 0;      // bit 0 north, 1 east, 2 south, 3 west
     int statue = 0;
@@ -215,6 +228,21 @@ struct Objects {
 
 Objects neighbour_objects(const Mem& m, const Player& p) {
     Objects o;
+    int sx[kTemplateCount];
+    int sy[kTemplateCount];
+    const int statues = puzzle_statues(m, sx, sy, kTemplateCount);
+    for (int i = 0; i < statues; ++i) {
+        const int dx = sx[i] - p.x;
+        const int dy = sy[i] - p.y;
+        int bit = -1;
+        if (dx == 0 && dy == -1) bit = 0;
+        else if (dx == 1 && dy == 0) bit = 1;
+        else if (dx == 0 && dy == 1) bit = 2;
+        else if (dx == -1 && dy == 0) bit = 3;
+        if (bit < 0) continue;
+        o.mask |= 1 << bit;
+        o.statue |= 1 << bit;
+    }
     for (int i = 0; i < kEventCount; ++i) {
         const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
         if ((m.u8(e) & 0x01) == 0) continue;       // inactive slot
@@ -231,7 +259,6 @@ Objects neighbour_objects(const Mem& m, const Player& p) {
         else if (dx == -1 && dy == 0) bit = 3;
         if (bit < 0) continue;
         o.mask |= 1 << bit;
-        if (m.u8(e + kEventGraphics) == kStatueGraphics) o.statue |= 1 << bit;
     }
     return o;
 }
@@ -357,6 +384,20 @@ void reset_map_state() {
 
 
 
+int puzzle_statues(const Mem& m, int* xs, int* ys, int max) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 >= 0x02040000u) return 0;
+    int n = 0;
+    for (int i = 0; i < kTemplateCount && n < max; ++i) {
+        const std::uint32_t t = sb1 + kSb1Templates + static_cast<std::uint32_t>(i) * kTemplateSize;
+        if (m.u8(t + kTemplateGraphics) != kStatueGraphics) continue;
+        xs[n] = m.s16(t + kTemplateX);
+        ys[n] = m.s16(t + kTemplateY);
+        ++n;
+    }
+    return n;
+}
+
 bool read_puzzle(const Mem& m, PuzzleState* out) {
     if (!out) return false;
     PuzzleState& p = *out;
@@ -440,14 +481,18 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     if (objs.mask & 0x4) p.openS = false;
     if (objs.mask & 0x8) p.openW = false;
 
-    // Sootopolis's ice counter, from the save block's var bank.
+    // Sootopolis's ice counter, from the save block's var bank. The var is held
+    // at 9/29/68 for the rest of the save once a staircase opens, so it only
+    // means anything on the floor whose scripts own it.
     const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
-    if (sb1 >= 0x02000000u && sb1 < 0x02040000u) {
-        const int steps = m.u16(sb1 + kVarIceStepCount);
-        if (steps > 0 && steps < 1000) {
-            p.iceSteps = steps;
-            p.iceNext = steps < 8 ? 8 : (steps < 28 ? 28 : (steps < 67 ? 67 : 0));
-        }
+    if (p.mapGroup == 15 && p.mapNum == 0 &&
+        sb1 >= 0x02000000u && sb1 < 0x02040000u) {
+                    const int steps = m.u16(sb1 + kVarIceStepCount);
+            if (steps > 0 && steps < 1000) {
+                p.iceSteps = steps;
+                // 9/29/68 are 8/28/67 after the unlock script's own `addvar`.
+                p.iceNext = steps < 9 ? 8 : (steps < 29 ? 28 : (steps < 68 ? 67 : 0));
+            }
     }
 
     p.lastMoveTiles = g_t.last_move_tiles;
@@ -466,14 +511,14 @@ std::string puzzle_json(const PuzzleState& p) {
                   "\"underfoot\":\"%s\",\"facing\":\"%s\",\"triggers\":%d,"
                   "\"trigger_dist\":%d,\"trigger_dx\":%d,\"trigger_dy\":%d,"
                   "\"changed\":%d,\"opened\":%d,\"closed\":%d,\"changes\":%d,"
-                  "\"last_move\":%d,\"puzzle_map\":%s,"
+                  "\"last_move\":%d,\"puzzle_map\":%s,\"ice\":[%d,%d],"
                   "\"open\":{\"n\":%s,\"e\":%s,\"s\":%s,\"w\":%s},"
                   "\"grid\":[%d,%d,%lu],\"blocks\":[%lu,%lu,%lu,%lu]}",
                   p.ok ? "true" : "false", p.mapGroup, p.mapNum, p.x, p.y,
                   terrain_name(p.underfoot), terrain_name(p.facing),
                   p.coordEventCount, p.triggerDist, p.triggerDx, p.triggerDy,
                   p.changedBlocks, p.openedBlocks, p.closedBlocks, p.totalChanges,
-                  p.lastMoveTiles, p.puzzleMap ? "true" : "false",
+                  p.lastMoveTiles, p.puzzleMap ? "true" : "false", p.iceSteps, p.iceNext,
                   p.openN ? "true" : "false", p.openE ? "true" : "false",
                   p.openS ? "true" : "false", p.openW ? "true" : "false",
                   p.gridWidth, p.gridHeight, static_cast<unsigned long>(p.gridBlocks),
@@ -553,34 +598,24 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
     // has no way to know the switch did anything at all. The debounce keeps a
     // statue that walks over several frames to one sentence.
     {
+        // The whole board, from the templates the puzzle itself moves. Reading
+        // the spawned object events instead made this hash depend on the
+        // camera: statues leaving the view left the set, so walking "moved"
+        // statues that never moved, and a press in another room changed nothing
+        // here. The template set is complete on every frame of the map.
         unsigned hash = 2166136261u;
-        int stones = 0;
-        for (int i = 0; i < kEventCount; ++i) {
-            const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
-            if ((m.u8(e) & 0x01) == 0) continue;
-            if ((m.u8(e + 1) & 0x60) != 0) continue;
-            if ((m.u8(e + 2) & 0x01) != 0) continue;
-            if (m.u8(e + kEventGraphics) != kStatueGraphics) continue;
-            if (m.u8(e + kEventMapNum) != p.mapNum) continue;
-            if (m.u8(e + kEventMapGroup) != p.mapGroup) continue;
-            const int ox = m.s16(e + kEventCoords) - kMapOffset;
-            const int oy = m.s16(e + kEventCoords + 2) - kMapOffset;
-            hash = (hash ^ static_cast<unsigned>(ox * 131 + oy)) * 16777619u;
-            ++stones;
-        }
+        int sx[kTemplateCount];
+        int sy[kTemplateCount];
+        const int stones = puzzle_statues(m, sx, sy, kTemplateCount);
+        for (int i = 0; i < stones; ++i)
+            hash = (hash ^ static_cast<unsigned>(sx[i] * 131 + sy[i])) * 16777619u;
         if (stones > 0) {
-            // The object table only holds the statues near the camera, so the
-            // set changes when the player walks even though no statue moved.
-            // A statue slide happens while the player stands still on the
-            // switch, which is exactly when this is allowed to speak.
-            const bool walked = g_t.have_pos &&
-                                (p.x != g_t.last_x || p.y != g_t.last_y);
             if (!g_t.have_stone) {
                 g_t.have_stone = true;
                 g_t.stone_hash = hash;
             } else if (hash != g_t.stone_hash) {
                 g_t.stone_hash = hash;
-                if (!walked && g_t.frame - g_t.stone_frame > 90) {
+                if (g_t.frame - g_t.stone_frame > 90) {
                     g_t.stone_frame = g_t.frame;
                     speak_now("Statues moved.", false, true);
                 }
@@ -595,18 +630,23 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
     // the moment the floor changes under the player.
     {
         const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
-        if (sb1 >= 0x02000000u && sb1 < 0x02040000u) {
+        if (p.mapGroup == 15 && p.mapNum == 0 &&
+            sb1 >= 0x02000000u && sb1 < 0x02040000u) {
             const int steps = m.u16(sb1 + kVarIceStepCount);
             if (steps > 0 && steps < 1000) {
                 if (g_t.ice_steps < 0) {
                     g_t.ice_steps = steps;
                 } else if (steps != g_t.ice_steps) {
+                    // Crossing, not equality: the unlock script adds one to the
+                    // var itself, so the read can see 8 or 9 for the same
+                    // staircase depending on which frame it lands on.
+                    const int before = g_t.ice_steps;
                     g_t.ice_steps = steps;
-                    if (steps == 9)
+                    if (before < 8 && steps >= 8)
                         speak_now("First staircase open.", false, true);
-                    else if (steps == 29)
+                    else if (before < 28 && steps >= 28)
                         speak_now("Second staircase open.", false, true);
-                    else if (steps == 68)
+                    else if (before < 67 && steps >= 67)
                         speak_now("Third staircase open.", false, true);
                 }
             }

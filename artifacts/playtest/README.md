@@ -59,7 +59,10 @@ wherever it matters.
 | [`mossdeep_solve.py`](mossdeep_solve.py) | The first Mossdeep model, kept for the record: it measured a rotation that is not there |
 | [`mossdeep_arrows.py`](mossdeep_arrows.py) | The Mossdeep model that matches the engine - statues translate along their arrows, switches fire underfoot - and its 40-step solver |
 | [`mossdeep_run.py`](mossdeep_run.py) | Solved walker for Mossdeep with live collision reads; wanders between rooms when the board changes, see the audit |
-| [`mossdeep_go.py`](mossdeep_go.py) | Walks the modelled route and fights Tate & Liza, with the board tracked and re-read on a refusal |
+| [`mossdeep_board.py`](mossdeep_board.py) | The walk that closed the gym: plans every step off `emerald_dev_statues` (the mod's own board) and fights Tate & Liza |
+| [`mossdeep_go.py`](mossdeep_go.py) | Earlier attempt with a tracked board; superseded by `mossdeep_board.py` |
+| [`sootopolis_ice.py`](sootopolis_ice.py) | Walks the ice floor's seven-tile pocket to the first staircase (1 + 7 = 8) and captures the counter speaking |
+| [`sootopolis_ice_route.py`](sootopolis_ice_route.py) | Simulates the ice rule from the map's behaviors; kept for the counter/search work |
 | [`mossdeep_walk.py`](mossdeep_walk.py) | Earlier resumable variant of the same walk; superseded by `mossdeep_go.py` |
 | [`sootopolis_refight.py`](sootopolis_refight.py) | Re-fights Juan on the healed party so the badge, TM and Pokénav lines land in the transcript (the first capture wrote no speech) |
 | [`checkpoints.py`](checkpoints.py) | Save-state checkpoints (`checkpoints/*.json` + `.state`) used to start runs near a puzzle |

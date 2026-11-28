@@ -80,8 +80,8 @@ missing party). A mechanic PASS does not make the gym PASS.
 | Lavaridge B1F | 4 / 2 | receiving side of the same pit maze, vents and a jump-south ledge box | **PASS** | **PASS**: walked as part of the same run |
 | Petalburg | 8 / 1 | eight door bg-events gated on `VAR_PETALBURG_GYM_STATE` | **PASS** | **PASS**: door chain walked, Norman beaten, `BALANCE BADGE` + `TM42` |
 | Fortree | 12 / 1 | three jump-south ledge rows across a left-hand maze; block elevation decides a step | **PASS** | **PASS**: Winona beaten, `FEATHER BADGE` + `TM40`, flag `0x86C` true |
-| Mossdeep | 14 / 0 | warp panels (`MB_MOSSDEEP_GYM_WARP`), nine floor switches that turn statue groups, leaders need a party of two | **PASS** | **PASS**: Tate & Liza beaten, `MIND BADGE` + `TM04`, flag `0x86D` true; switch and warp edges walked, last stretch by developer warp |
-| Sootopolis 1F | 15 / 0 | ice floor; stairs open at `VAR_ICE_STEP_COUNT` 8 / 28 / 67; JUAN is on this floor | **PASS** | **PASS**: Juan beaten, `RAIN BADGE` + `TM03`, flag `0x86E` true |
+| Mossdeep | 14 / 0 | warp panels (`MB_MOSSDEEP_GYM_WARP`), nine floor switches that slide statues one tile along their arrows, leaders need a party of two | **PASS** | **PASS**: Tate & Liza beaten, `MIND BADGE` + `TM04`, flag `0x86D` true; walked from the gym door with no warp (`reports/mossdeep-door-route.txt`) |
+| Sootopolis 1F | 15 / 0 | ice floor; stairs open at `VAR_ICE_STEP_COUNT` 8 / 28 / 67; JUAN is on this floor | **PASS** | **PASS**: Juan beaten, `RAIN BADGE` + `TM03`, flag `0x86E` true; counter and `First staircase open.` captured on the ice (`reports/sootopolis-ice.txt`) |
 | Sootopolis B1F | 15 / 1 | ice floor, trainers | NOT TESTED | not needed for the badge |
 
 ## Mauville City Gym — 10 / 0
@@ -425,9 +425,21 @@ to the purple switch at (23,24) and north over (23,21), all spoken
 (`reports/mossdeep-route.txt`, 44 `Statues moved.` lines). It stopped at
 `refused east at (24, 23)`: the walk's tracked board and the game's disagreed for
 the last ten steps, because a statue it believed had slid was still on (25,23).
-The leaders below were therefore still reached with the developer warp the audit
-allows, and the remaining work is the walker's board tracking, not the mod -
-the route itself is solved exactly now.
+**Resolved: the walk now reaches them.** The board the walker and the player read
+was the bug - the mod took the statue set from `gObjectEvents`, which only holds
+the statues near the camera, so walking changed the set. It now reads
+`SaveBlock1.objectEventTemplates` (0xC70), the array `MoveRotatingTileObjects`
+itself rewrites, through `puzzle_statues`, and the same function feeds the read
+key and the new `emerald_dev_statues` command. With that, and with two
+map facts the grid does not carry - the switch tile at (8,6) is open only north
+and south, and a person can stand in a lane - the walk went from the gym door
+through the panel (1,33)->(20,24), the purple switches at (23,24)/(23,21), the
+trainer at (22,24) and the blue switch at (8,10) to the leaders' tile (23,8) in
+55 steps, and beat them: `Player defeated LEADER TATELIZA!`, `A received the MIND
+BADGE from TATE and LIZA.`, `Obtained the TM04!`. Badge flag `0x86D` and
+`FLAG_DEFEATED_MOSSDEEP_GYM` both read true afterwards; transcript
+`reports/mossdeep-door-route.txt`; checkpoint `mossdeep-door-cleared`. No warp,
+teleport or memory write was used to reach the room.
 
 ## Sootopolis City Gym — 15 / 0 and 15 / 1
 
@@ -449,6 +461,20 @@ that fires them). That closes the gap this section used to name; the lines were
 built and compile-checked with the rest of the change, and the ice floor itself
 was walked in the run below, but no transcript yet contains the counter spoken on
 ice - that is the one check left on this floor.
+
+**Done on the ice (2026-11-28).** The counter now speaks from the build while
+standing and moving on the floor: `Ice. 1 step, next staircase at 8` through
+`Ice. 7 steps, next staircase at 8`, then the crossing to 9 announces `First
+staircase open.` and the read follows with `Ice. 9 steps, next staircase at 28`.
+The route that reaches 8 is exact, because entering the floor sets the counter to
+1 and the bottom pocket holds exactly seven fresh thin-ice tiles: north, west,
+north, east, north, east, south from (8,20) - 1 + 7 = 8, and the unlock script
+adds the ninth as it opens. Three small gates were also fixed: the counter is
+read only on this floor (the var stays 9/29/68 for the rest of the save), the
+annotations are crossings rather than equalities (the read can see 8 or 9 for the
+same staircase), and the panel's counter/thresholds now come from the map's own
+`CheckSetStairMetatiles` at 8 / 28 / 67. Transcript
+`reports/sootopolis-ice.txt`; the walk is `artifacts/playtest/sootopolis_ice.py`.
 
 **Result (2026-11-28).** The leader's room is on **1F** in this ROM and the
 leader is **JUAN**, not Wallace - the gym's own trainers say `The sight of JUAN
@@ -486,13 +512,11 @@ and true after it; party `TORCHIC LV 72 / 166 HP`; transcript
    which way a Strength boulder will move are still silent. Sootopolis's ice step
    counter is no longer on this list: it is spoken as a count to the next
    staircase.
-3. **Mossdeep's statue route.** The mechanic is solved exactly now - statues
-   translate one tile along the arrows they stand on, and
-   `mossdeep_arrows.py` has the 40-step route - and the mod speaks the statues,
-   the people and the slide itself. What is not done is the walker's board
-   tracking: in-game the walk reached the leaders' room and stopped at (24,23)
-   with one statue out of place, so the audited fight still uses the developer
-   warp. That is the single item a release note has to disclose.
+3. ~~Mossdeep's statue route.~~ **Closed.** Statues translate one tile along the
+   arrows they stand on; the board is read from `SaveBlock1.objectEventTemplates`
+   in the mod and off the same read in the walker, the gym was walked from its
+   door, and Tate & Liza fell with no warp. The 40-step model is
+   `mossdeep_arrows.py`; the run is `reports/mossdeep-door-route.txt`.
 
 ## Environment puzzles
 

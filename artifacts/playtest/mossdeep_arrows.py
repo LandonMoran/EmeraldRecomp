@@ -101,7 +101,13 @@ def warps(data):
 
 
 def static_blocked(grid, data):
-    """Impassable tiles plus every object event that never moves (people)."""
+    """Impassable tiles plus every object event that never moves (people).
+
+    Arrows are NOT walls: stepping east from (24,23) onto the up arrow at
+    (25,23) works in the build. The one refusal seen there came from something
+    that is not in the map data at all - a person wandering into the lane - so
+    the live people list is what the walker feeds in.
+    """
     blocked = set()
     for y in range(grid.h):
         for x in range(grid.w):
@@ -127,6 +133,12 @@ def pressed(pos_of_statues, colour, grid):
     return tuple(sorted(out))
 
 
+def in_bounds(grid, tile):
+    """The map is finite; the grid happily answers outside it, and a route that
+    leaves the gym is not a route through it."""
+    return 0 <= tile[0] < grid.w and 0 <= tile[1] < grid.h
+
+
 def solve(grid, data, start=ENTRANCE, goal=GOAL, stones=None, extra_blocked=()):
     if stones is None:
         stones = statues(data)
@@ -146,7 +158,7 @@ def solve(grid, data, start=ENTRANCE, goal=GOAL, stones=None, extra_blocked=()):
         # Stepping onto a switch tile fires it: that is a press in the same move.
         for direction, (dx, dy) in DIRS.items():
             nxt = (pos[0] + dx, pos[1] + dy)
-            if nxt in blocked or nxt in occupied:
+            if not in_bounds(grid, nxt) or nxt in blocked or nxt in occupied:
                 continue
             if nxt in warp_at:
                 land = warp_at[nxt]

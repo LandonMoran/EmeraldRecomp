@@ -936,6 +936,30 @@ vents, warp panels and all three ice classes named.
    in the audited fight above; what changed is that the route is no longer a
    mystery, and the two speech gaps that made it unsolvable by ear are closed
    (below).
+
+   **Resolved in the running build (2026-11-28): walked door to leaders, no warp.**
+   Two reads were wrong and are fixed. First, the mod took the statue board from
+   `gObjectEvents`, which only holds the statues near the camera, so walking
+   changed the set and a press in another room changed nothing; it now reads
+   `SaveBlock1.objectEventTemplates` (0xC70, 64 x 0x18), the array
+   `MoveRotatingTileObjects` itself rewrites, via `puzzle_statues` - the same
+   function behind the read key and the new `emerald_dev_statues` harness
+   command, so the player and the walker cannot disagree. Second, the walker
+   assumed tiles are what the map grid says: at (8,6) east and west are refused
+   and only north/south is open, the arrow tiles are ordinary floor (east from
+   (24,23) onto the up arrow at (25,23) works), and one refusal at (24,23) was a
+   person in the lane - so the harness now plans around the live people list and
+   learns each refused edge. With those, `artifacts/playtest/mossdeep_board.py`
+   walked from the gym door, through the panel at (1,33)->(20,24), the purple
+   switches at (23,24)/(23,21), the trainer at (22,24) and the blue switch at
+   (8,10), to the leaders' tile (23,8), and then beat them: `Player defeated
+   LEADER TATELIZA!`, `A received the MIND BADGE from TATE and LIZA.`, `Obtained
+   the TM04!`, `Registered GYM LEADERS TATE LIZA in the POKéNAV.`, badge flag
+   `0x86D` true and `FLAG_DEFEATED_MOSSDEEP_GYM` true after the fight, checkpoint
+   `mossdeep-door-cleared`. The transcript is `reports/mossdeep-door-route.txt`
+   and carries 44 `Statues moved.` lines from the presses. The only harness
+   hand-over is `force_map` to the gym door, which is the tester's hands; no
+   warp, teleport or memory write touched the route or the room.
 **Catching a Pokémon - PASS for the mechanic, with one evidence gap named.**
 The run that proved it went like this, and the game's own lines are quoted
 verbatim because the harness ate the transcript that held them (see the note at
