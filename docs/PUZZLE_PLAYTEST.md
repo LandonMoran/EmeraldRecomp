@@ -946,7 +946,16 @@ does not contain the scroll's only neighbour (5,17); the walk stalls on the plat
 at (8,19). The pass also learned that a plate rewires the room, so it drops
 recorded refusals on a switch - but that thrashes ("switch at [8, 19]: dropped 18
 refusals", repeatedly) because the right model is a state per switch
-configuration, not global re-probing. 0x40B1 stayed 0; Puzzle 2 was not driven. The two findings worth keeping: puzzle 3's
+configuration, not global re-probing. 0x40B1 stayed 0; Puzzle 2 was not driven. A seventh pass keyed every learned
+outcome by the plate configuration (edge key `<pressed plates>|<x>,<y>,<dir>`),
+carried walk links across a plate flip as provisional edges, and kept the resume
+file after every step. Two Puzzle 7 runs both ended at the plate (8,19) with 98
+steps, 63 edges (47 in the no-plate state, 16 after the plate), 34 one-tile stair
+warps such as `(7,19) -> (8,19)`, and 0x40B1 still 0 - the scroll's neighbour
+(5,17) is in neither edge set. The room's script writes a single `VAR_TEMP_1`, so
+the true state is the *last* plate pressed rather than the set of them; keying on
+that (five states) is the next change, and no dev flag was set because the graph
+shows an incomplete state model, not a gate. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

@@ -1,89 +1,79 @@
-Trick House, this pass (2026-11-29, sixth pass: resumable observed-map walker)
-============================================================================
+Trick House, this pass (2026-11-29, seventh pass: per-plate-state graphs)
+=======================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
-does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back through
-`emerald_dev_var`.
+does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
-**No room's variable read nonzero this pass.** Puzzle 7 was driven; Puzzle 2 was
-not reached. Both are recorded below with what the game actually did.
+**No room's variable read nonzero this pass.** Puzzle 7 was driven twice; Puzzle 2
+was not reached.
 
-The harness fix that this pass was for
---------------------------------------
-`trick_learn.py` now:
+The change this pass made
+-------------------------
+`trick_learn.py` now keys every learned outcome by the plate configuration:
 
-* persists its observed edge set, current tile, step count, warp list and switch
-  count to `artifacts/playtest/learn_p<N>.json` after **every** step, and resumes
-  from that file on the next invocation without re-probing an edge it recorded;
-* measures at 70 fps emulated and about 0.4 s per pad step (the earlier 12 s per
-  step was this walker's own message-waiting on refusals, now one press and a
-  30-frame settle);
-* drives **100 steps in one command** (51 edges learned), against roughly 20
-  before, so a normal route now fits inside the five-minute limit;
-* re-observes the player's tile after any battle, script, warp or menu, never
-  probes the room's back door, and walks back in with `force_map` if an exit takes
-  it out.
+    edge key = "<pressed plates>|<x>,<y>,<direction>"   ->  ("move"|"warp"|"blocked", tile)
 
-Resumption was demonstrated, not assumed:
-
-    puzzle 7: start at [0, 21], VAR before 0
-      back into the room from [29, 0]
-    explored to [8, 19] after 100 steps, 51 edges, at-scroll False
-    VAR still 0
-
-    puzzle 7: resume at [8, 19] after 100 steps, 51 edges
-    explored to [8, 19] after 100 steps, 51 edges, at-scroll False
-    VAR still 0
-
-The second command read the graph and the player's tile back from disk and
-continued from (8,19) instead of starting over.
+Stepping on a plate grows the configuration, and the walk continues in that
+configuration's own edge set - so a refusal recorded in one plate state is never
+mistaken for a refusal in another, and nothing already recorded is re-probed.
+When the configuration changes, known *walk* links are carried over as provisional
+edges (a tile that was walkable usually still is) and any step that disagrees
+overwrites them with what the game actually did. All of it - edges, configuration,
+current tile, step count, warps - is written to `learn_p<N>.json` after every step
+and resumed by the next invocation.
 
 Puzzle 7 - map 29,9 - NOT COMPLETED (VAR_TRICK_HOUSE_PUZZLE_7_STATE 0x40B1 = 0)
 ------------------------------------------------------------------------------
-What the observed map says. From the entrance the walkable component the pad
-actually allows covers 51 edges and does not include the scroll's neighbours: the
-scroll sits at (6,17) and its only neighbour is (5,17), which is outside everything
-reached in the first switch state. The route stalls on the plate at (8,19), the
-tile that has stalled every attempt:
+Both runs in this pass reached the same place and both ended at the plate:
 
-    `Stairs here. Walk onto them.`                                  (f121107)
-    `Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.` (f106720)
-    `Blocked north.`                                                (f107672)
-    `Blocked east.`                                                 (f109273)
+    puzzle 7: start at [0, 21], VAR before 0
+      back into the room from [29, 0]
+      plate (8, 19) -> config 0
+    steps 98  edges 63  cur [8, 19]  cfg [0]  warps 34
+    VAR still 0
 
-This pass also added the rule that a plate rewires the room: landing on a switch
-tile drops every recorded refusal so those tiles are re-probed in the new state.
-That rule is right in principle and immediately showed the room's real shape:
+The recorded graph, at the point it stalls, holds 47 edges learned with no plate
+pressed and 16 in the state after the plate at (8,19); the scroll's only neighbour
+(5,17) is in neither, and from (8,19) in that state every recorded direction is
+already known, so the frontier is empty and the walk stops there rather than
+guessing.
 
-    switch at [8, 19]: dropped 18 refusals for re-probing
-    switch at [8, 19]: dropped 1 refusals for re-probing
-    back into the room from [1, 1]
-    back into the room from [29, 0]
-    switch at [8, 19]: dropped 19 refusals for re-probing
+The room's floor is not plain walking. Thirty-four "warp" outcomes were recorded,
+and they are short one-tile moves - the room's stairs - e.g.
 
-i.e. the walker keeps returning to the same plate and re-probing the same edges,
-because dropping one refusal at a time is not a model of the switch state. The
-correct model is a *state per switch configuration* (the room has four coloured
-buttons at (8,19), (0,14), (6,6) and (9,7), and the pad links differ in each), so
-the search has to key its edges by `(switch state, tile, direction)` rather than
-dropping refusals globally. That is not implemented, so the room does not fire.
-No dev-flag was set: this is a modelling gap, not a gated room.
+    (1,20) -> (0,20)
+    (1,21) -> (2,20)
+    (6,21) -> (5,21)
+    (7,19) -> (8,19)
+
+with the pad announcing `Stairs here. Walk onto them.` (f121107) and, on the plate,
+`Plate underfoot.` (f26680). The battle the room puts on the chain was won earlier
+in this session (`Player defeated COOLTRAINER KEIRA!` f20161), so the trainer is not
+what stops it.
+
+What stops it is now a modelling question with a specific answer: the four plates
+are not independent bits of passability, they select between pad networks, and a
+tile's *destination* changes with the state (a link can exist in both states with
+different landings). The learner keys outcomes by the set of plates pressed, but the
+room's own script writes a single `VAR_TEMP_1`, so the true state is the last plate
+pressed - not the set. Keying on "last plate" (five states: none, A, B, C, D) is the
+next change, and it would let the walker re-enter a state it has already mapped
+instead of accumulating states it can never leave.
+
+No dev flag was set: the observed graph does not show a gate, it shows an
+incomplete state model.
 
 Puzzle 2 - map 29,4 - NOT DRIVEN (VAR_TRICK_HOUSE_PUZZLE_2_STATE 0x40AC not read)
 --------------------------------------------------------------------------------
-No run happened this pass; the time went to Puzzle 7 and the harness. Its 224-step
-button-order plan and the observed-map walker are both ready, and with the new
-0.4 s/step rate that route is about 90 s plus battles, so it fits in one command.
-Nothing is claimed for this room.
+No run this pass; the budget went to Puzzle 7 and the state-keyed rewrite. Its
+button-order route and the new walker are ready.
 
 Party state
 -----------
-Legal throughout: the emulator runs on `artifacts/playtest/emerald.sav`; the two
-0xFF species slots were repaired with the established `party_build` flow (species
-280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 / PECK 64) and the gates
-were applied through the dev port (`emerald_dev_flag id=2153 set=1` Dynamo Badge,
-`emerald_dev_give item=344` HM06). No HP was written and no SaveBlock address was
-patched. The party won real battles earlier in this session
-(`Player defeated COOLTRAINER KEIRA!` f20161, `Player defeated SCHOOL KID PAUL!` f65581).
+Legal: emulator on `artifacts/playtest/emerald.sav`; 0xFF species slots repaired
+through `party_build` (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 /
+EMBER 52 / PECK 64); gates applied through the dev port
+(`emerald_dev_flag id=2153 set=1` Dynamo Badge, `emerald_dev_give item=344` HM06).
+No HP was written and no SaveBlock address was patched.
 
-The Trick House stays PARTIAL. Nothing in this file claims a completion.
+The Trick House stays PARTIAL. Nothing here claims a completion.
