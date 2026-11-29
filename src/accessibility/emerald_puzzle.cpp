@@ -145,7 +145,8 @@ Grid grid_of(const Mem& m) {
         // rewritten differs in a few tiles, another room differs in most.
         const std::uint32_t rom_map = m.u32(layout + 12);
         int same = 0, seen = 0;
-        if (rom_map >= 0x08000000u && rom_map < 0x0A000000u) {
+        if (g.width > 0 && g.height > 0 && rom_map >= 0x08000000u &&
+            rom_map < 0x0A000000u) {
             for (int i = 0; i < 32; ++i) {
                 const int sx = (i * 7) % g.width;
                 const int sy = (i * 5) % g.height;
