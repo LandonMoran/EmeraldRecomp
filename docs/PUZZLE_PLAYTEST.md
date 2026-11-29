@@ -694,6 +694,26 @@ Doors use `MB_TRICK_HOUSE_PUZZLE_DOOR` (0x8C), puzzle 8's floor is
 Progress lives in `VAR_TRICK_HOUSE_PUZZLE_N_STATE` (e.g. puzzle 1 = 0x40AB) with
 the level in `VAR_TRICK_HOUSE_LEVEL` (0x4044).
 
+## What each of the eight rooms actually asks for
+
+Read from the maps themselves, because a plain walk stops in most of them:
+
+| room | mechanic | grid route |
+|---|---|---|
+| 1 | eleven cuttable trees (HM01) | 43 steps, gated by Cut |
+| 2, 3, 7 | warp chain the collision grid cannot see | none |
+| 4 | ten Strength boulders (HM04) | 41 steps, gated by Strength |
+| 5 | MechaDoll quiz - five dolls, secret code | 33 steps to the first gate |
+| 6 | trainers ("Everything's spinning around and…") | 35 steps to the first trainer |
+| 8 | MechaDoll quiz at the door | 47 steps to the first gate |
+
+Walking 5, 6 and 8 showed this honestly: the plan is right, the room stops the
+player at the first doll or trainer, and the guide's own words say why - puzzle
+8 opens with "CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY,
+THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE." Every one
+of those gates is spoken conversation, so a room is only solvable once the
+harness can press A on a person and answer.
+
 Puzzle 1 is built out of **cuttable trees** - eleven object events with
 `OBJ_EVENT_GFX_CUTTABLE_TREE`, and the room's own guide says "I'll hack and
 slash my way to victory with the CUT we just learned!". Those trees were
@@ -735,11 +755,37 @@ The first attempts looked like the move was not recognised. It was the party:
 the checkpoint had been through the whiteout. A fainted Pokémon cannot use a
 field move. `field_moves.py` now heals first and teaches both slots.
 
-The harness still does not finish the confirmation after that: the log stops at
-the `YES.`/`NO.` items, A leaves the tree standing and re-triggering the same
-question, and the script's own answer is never applied. That is an automation gap
-in the script, not a game or mod one - the prompt is the game asking, with the
-move recognised and the party healthy.
+## Then A itself was broken in the field, and that was a mod bug
+
+Standing on the tile in front of the Petalburg nurse, with her cue saying
+"Person north. Press A to talk.", A produced **no dialogue at all** - and the
+same on a MechaDoll and on the tree. Directions worked, A in menus worked, A in
+the field did nothing.
+
+The cause is in `consume_actions`: a pad direction is held for `kStepPressFrames`
+(16) in the field because Emerald only latches a press it samples, but Confirm,
+Cancel and Start were tapped for **2 frames** - short enough to land between two
+samples and never be seen. They now use the same 16-frame hold the directions
+do. First thing that proved it, captured from the build:
+
+```
+Hello, and welcome to the POKeMON CENTER. We restore your tired POKeMON to full
+health. Would you like to rest your POKeMON?
+```
+
+That is a real conversation with an NPC, which the harness could not have before.
+
+## What is still open: the tree's YES/NO
+
+With A working, the tree asks its question and the mod announces the `YES.` and
+`NO.` items. The answer still never lands: the second press re-runs the
+interaction instead of choosing, so the tree stands. Holding the answer for 4, 8,
+24 and 40 frames all behave the same way, and B and Down change nothing - the
+question box is not live by the time the next press arrives, it has already been
+dismissed by the press that opened it. Next step is to answer within the same
+press (hold A through the box) or to find the frame on which the multichoice
+window is actually live, using the new `keys_seen` probe in `emerald_a11y_status`
+(every key bit the mod handed the game since the last read).
 
 **Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
 been solved end to end, so this stays NOT TESTED.

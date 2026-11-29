@@ -128,6 +128,11 @@ std::vector<PrintEvent> g_prints;
 // is the difference between "the game is silent" and "the hook is dead".
 std::uint64_t g_prints_seen = 0;
 std::string g_last_print;
+// Every key bit the mod handed the game since the last status read. The pad
+// needs this to tell "the game ignored me" from "the tap never arrived", which
+// is exactly the difference that stalled the first tree and the Trick House
+// dolls.
+unsigned g_keys_seen = 0;
 
 // Labels drawn into a menu window, in draw order. The game prints its own
 // option strings (including the player's name in the Start menu), so this is
@@ -1390,9 +1395,21 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             case Action::Right:
                 c.synth.tap(k::kGbaKeyRight, step_press_for(m, step, dir_press, 4), dir_release);
                 break;
-            case Action::Confirm: c.synth.tap(k::kGbaKeyA, 2, 2); break;
-            case Action::Cancel: c.synth.tap(k::kGbaKeyB, 2, 2); break;
-            case Action::Start: c.synth.tap(k::kGbaKeyStart, 2, 2); break;
+            // In the field these have to be held like a direction. A two-frame
+            // tap that starts between two samples of the pad was dropped: standing
+            // on the tile in front of the Petalburg nurse, "Object here. Press A."
+            // followed by A produced no dialogue at all. Sixteen frames is one
+            // step press, and the game only acts on the leading edge, so a tap
+            // this long still means one interaction.
+            case Action::Confirm:
+                c.synth.tap(k::kGbaKeyA, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
+            case Action::Cancel:
+                c.synth.tap(k::kGbaKeyB, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
+            case Action::Start:
+                c.synth.tap(k::kGbaKeyStart, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
             case Action::SelectItem: start_nav(s, m, arg); break;
             case Action::NextItem: c.synth.tap(k::kGbaKeyDown, kMenuPressFrames, 2); break;
             case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, kMenuPressFrames, 2); break;
@@ -1745,6 +1762,7 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
     emerald::dev::frame();
+    if (!swallow_keys) g_keys_seen |= keys;
     return swallow_keys ? 0 : keys;
 }
 
@@ -1935,6 +1953,12 @@ void tcp_status(std::string* out) {
     gbarecomp::json::append_quoted(*out, g_message);
     *out += ",\"last_print\":";
     gbarecomp::json::append_quoted(*out, g_last_print);
+    {
+        char keys[48];
+        std::snprintf(keys, sizeof(keys), ",\"keys_seen\":%u", g_keys_seen);
+        *out += keys;
+        g_keys_seen = 0;
+    }
     *out += ",\"status\":";
     gbarecomp::json::append_quoted(*out, status_text(s, m));
     *out += ",\"items\":[";

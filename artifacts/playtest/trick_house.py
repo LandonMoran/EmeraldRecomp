@@ -29,16 +29,13 @@ PUZZLE_NUM0 = 2
 REPORT = os.path.join(HERE, "reports", "trick-house.txt")
 
 # Entrance and exit tiles, read off each puzzle's own warp events.
-ROOMS = {
-    1: {"entrance": (0, 21), "exit": (13, 1)},
-    2: {"entrance": None, "exit": None},
-    3: {"entrance": None, "exit": None},
-    4: {"entrance": None, "exit": None},
-    5: {"entrance": None, "exit": None},
-    6: {"entrance": None, "exit": None},
-    7: {"entrance": None, "exit": None},
-    8: {"entrance": None, "exit": None},
-}
+# All eight rooms are 15x22 with the same pair of entrance warps on the bottom
+# row and the exit warp at the top. What differs is the mechanic: 1 is cuttable
+# trees, 4 is Strength boulders, 2/3/7 need a warp chain the plain grid cannot
+# see, and 5/6/8 are ordinary mazes whose shortest route the grid computes.
+ROOMS = {n: {"entrance": (0, 21), "exit": (13, 1)} for n in range(1, 9)}
+HM_GATED = {1: "Cut", 4: "Strength"}
+NO_GRID_ROUTE = {2, 3, 7}
 
 
 def say(*args):

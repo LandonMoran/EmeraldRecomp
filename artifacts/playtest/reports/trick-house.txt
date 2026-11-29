@@ -84,3 +84,392 @@
 [scaffold] force_map -> [29, 3] at (17,23)
 [th1-tree1 f345783] Cuttable tree east. You need Cut.
 [th1-tree] blocked at (17,23) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 7] at (7,28)
+[th51 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th51 f344544] Deep water. You need Surf.
+[th51 f344568] Overworld.
+[th51 f344783] New area. Route 110 Trick House Puzzle 1.
+[th51 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[th51 f349187] YES.
+[th51 f349212] NO.
+[th51 f351946] YES.
+[th51 f351989] A warp arrow. Step on it.
+[th51 f351989] New area. Route 110 Trick House Puzzle 5.
+[th5] (7,27) facing 2
+[th51 f352282] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th5] (8,27) facing 4
+[th5] (9,27) facing 4
+[th51 f352406] Step plate two steps north.
+[th5] (9,26) facing 2
+[th5] (9,25) facing 2
+[th51 f352480] Overworld. Trick House, puzzle 5. Plate one step north. Untouched. This tree looks like it can be CUT down! Would you like to CUT it?
+[th51 f352502] Plate underfoot.
+[th5] (9,24) facing 2
+[th51b f352585] Person east. Press A to talk.
+[th51b f352604] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th51 f352948] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th51 f353468] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th51 f353988] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th51 f354508] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th51 f355028] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+[th5] blocked at (9,24) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 8] at (7,28)
+[th61 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th61 f344544] Deep water. You need Surf.
+[th61 f344568] Overworld.
+[th61 f344783] New area. Route 110 Trick House Puzzle 1.
+[th61 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[th61 f349187] YES.
+[th61 f349212] NO.
+[th61 f351946] YES.
+[th61 f351989] A warp arrow. Step on it.
+[th61 f351989] New area. Route 110 Trick House Puzzle 5.
+[th61 f352282] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th61 f352406] Step plate two steps north.
+[th61 f352480] Overworld. Trick House, puzzle 5. Plate one step north. Untouched. This tree looks like it can be CUT down! Would you like to CUT it?
+[th61 f352502] Plate underfoot.
+[th61 f352585] Person east. Press A to talk.
+[th61 f352604] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f352948] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f353468] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f353988] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f354508] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f355028] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f355350] A warp arrow. Step on it.
+[th61 f355350] New area. Route 110 Trick House Puzzle 6.
+[th6] (7,27) facing 2
+[th6] (7,26) facing 2
+[th6] (7,25) facing 2
+[th6] (8,25) facing 4
+[th6] blocked at (8,25) facing 4
+[th61 f355892] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th6] blocked at (8,25) facing 4
+[th6] blocked at (8,25) facing 4
+[th6] blocked at (8,25) facing 4
+[th6] blocked at (8,25) facing 4
+[th6] blocked at (8,25) facing 4
+[th61 f356412] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th6] (8,24) facing 2
+[th61 f356489] Blocked east.
+[th6] blocked at (8,24) facing 4
+[th6] blocked at (8,24) facing 4
+[th6] (8,23) facing 2
+[th61 f356749] Blocked east.
+[th6] blocked at (8,23) facing 4
+[th61 f356828] Overworld. Trick House, puzzle 6. Open north and south. Blocked east and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th6] blocked at (8,23) facing 4
+[th6] blocked at (8,23) facing 4
+[th6] blocked at (8,23) facing 4
+[th6] (8,22) facing 2
+[th61 f357209] Blocked north.
+[th6] blocked at (8,22) facing 2
+[th61 f357296] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th61 f357816] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] blocked at (8,22) facing 2
+[th6] (9,22) facing 4
+[th61 f358284] Overworld. Trick House, puzzle 6. Open east and west. Blocked north and south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th61 f358309] Blocked north.
+[th6] blocked at (9,22) facing 2
+[th6] blocked at (9,22) facing 2
+[th6] blocked at (9,22) facing 2
+[th6] (8,22) facing 3
+[th61 f358673] Blocked north.
+[th6] blocked at (8,22) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 10] at (7,28)
+[th81 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th81 f344544] Deep water. You need Surf.
+[th81 f344568] Overworld.
+[th81 f344783] New area. Route 110 Trick House Puzzle 1.
+[th81 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[th81 f349187] YES.
+[th81 f349212] NO.
+[th81 f351946] YES.
+[th81 f351989] A warp arrow. Step on it.
+[th81 f351989] New area. Route 110 Trick House Puzzle 5.
+[th81 f352282] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th81 f352406] Step plate two steps north.
+[th81 f352480] Overworld. Trick House, puzzle 5. Plate one step north. Untouched. This tree looks like it can be CUT down! Would you like to CUT it?
+[th81 f352502] Plate underfoot.
+[th81 f352585] Person east. Press A to talk.
+[th81 f352604] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f352948] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f353468] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f353988] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f354508] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f355028] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f355350] A warp arrow. Step on it.
+[th81 f355350] New area. Route 110 Trick House Puzzle 6.
+[th81 f355892] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f356412] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f356489] Blocked east.
+[th81 f356749] Blocked east.
+[th81 f356828] Overworld. Trick House, puzzle 6. Open north and south. Blocked east and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f357209] Blocked north.
+[th81 f357296] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f357816] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f358284] Overworld. Trick House, puzzle 6. Open east and west. Blocked north and south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f358309] Blocked north.
+[th81 f358673] Blocked north.
+[th81 f358752] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f358761] A warp arrow. Step on it.
+[th81 f358761] New area. Route 110 Trick House Puzzle 8.
+[th81 f358994] A warp panel. Step on it.
+[th8] (7,27) facing 2
+[th81 f359082] You were moved 2 tiles north.
+[th81 f359086] A warp panel. Step on it.
+[th8] (7,21) facing 2
+[th81 f359098] You were moved 2 tiles north.
+[th81 f359102] A warp panel. Step on it.
+[th81 f359118] A rubbish bin.
+[th8] (7,18) facing 2
+[th81 f359165] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th81 f359254] A rubbish bin.
+[th81 f359277] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th81 f359356] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 4
+[th81 f359462] A rubbish bin.
+[th81 f359485] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th81 f359566] A rubbish bin.
+[th81 f359589] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th81 f359876] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th81 f359878] A rubbish bin.
+[th81 f359901] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th81 f360294] A rubbish bin.
+[th81 f360317] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th81 f360396] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th81 f360606] A rubbish bin.
+[th81 f360629] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th81 f360710] A rubbish bin.
+[th81 f360733] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th81 f360916] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 4
+[th81 f361022] A rubbish bin.
+[th81 f361045] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th81 f361126] A rubbish bin.
+[th81 f361149] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th81 f361230] A rubbish bin.
+[th81 f361253] Blocked north.
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th81 f361436] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 3
+[th8] blocked at (7,18) facing 3
+[th81 f361956] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 3
+[th8] blocked at (7,18) facing 3
+[th8] blocked at (7,18) facing 3
+[th8] blocked at (7,18) facing 3
+[th8] blocked at (7,18) facing 3
+[th81 f362476] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th8] blocked at (7,18) facing 2
+[th81 f362790] A rubbish bin.
+[th81 f362813] Blocked east.
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th81 f362996] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th8] blocked at (7,18) facing 4
+[th81 f363516] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th8] blocked at (7,18) facing 4
+[th81 f363622] A rubbish bin.
+[th81 f363645] Blocked north.
+[th8] blocked at (7,18) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 7] at (12,24)
+[walk1 f352948] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f353468] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f353988] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f354508] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f355028] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f355350] A warp arrow. Step on it.
+[walk1 f355350] New area. Route 110 Trick House Puzzle 6.
+[walk1 f355892] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f356412] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f356489] Blocked east.
+[walk1 f356749] Blocked east.
+[walk1 f356828] Overworld. Trick House, puzzle 6. Open north and south. Blocked east and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f357209] Blocked north.
+[walk1 f357296] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f357816] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358284] Overworld. Trick House, puzzle 6. Open east and west. Blocked north and south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358309] Blocked north.
+[walk1 f358673] Blocked north.
+[walk1 f358752] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358761] A warp arrow. Step on it.
+[walk1 f358761] New area. Route 110 Trick House Puzzle 8.
+[walk1 f358994] A warp panel. Step on it.
+[walk1 f359082] You were moved 2 tiles north.
+[walk1 f359086] A warp panel. Step on it.
+[walk1 f359098] You were moved 2 tiles north.
+[walk1 f359102] A warp panel. Step on it.
+[walk1 f359118] A rubbish bin.
+[walk1 f359165] Blocked north.
+[walk1 f359254] A rubbish bin.
+[walk1 f359277] Blocked east.
+[walk1 f359356] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f359462] A rubbish bin.
+[walk1 f359485] Blocked north.
+[walk1 f359566] A rubbish bin.
+[walk1 f359589] Blocked east.
+[walk1 f359876] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f359878] A rubbish bin.
+[walk1 f359901] Blocked north.
+[walk1 f360294] A rubbish bin.
+[walk1 f360317] Blocked east.
+[walk1 f360396] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f360606] A rubbish bin.
+[walk1 f360629] Blocked north.
+[walk1 f360710] A rubbish bin.
+[walk1 f360733] Blocked east.
+[walk1 f360916] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f361022] A rubbish bin.
+[walk1 f361045] Blocked north.
+[walk1 f361126] A rubbish bin.
+[walk1 f361149] Blocked east.
+[walk1 f361230] A rubbish bin.
+[walk1 f361253] Blocked north.
+[walk1 f361436] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f361956] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f362476] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f362790] A rubbish bin.
+[walk1 f362813] Blocked east.
+[walk1 f362996] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f363516] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f363622] A rubbish bin.
+[walk1 f363645] Blocked north.
+[walk1 f363733] Plate underfoot.
+[walk1 f363733] New area. Route 110 Trick House Puzzle 5.
+[walk1 f363966] Object here. Press A.
+[walk] blocked at (12,24) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 7] at (12,24)
+[walk1 f353468] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f353988] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f354508] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f355028] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, south and west. Person east. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f355350] A warp arrow. Step on it.
+[walk1 f355350] New area. Route 110 Trick House Puzzle 6.
+[walk1 f355892] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f356412] Overworld. Trick House, puzzle 6. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f356489] Blocked east.
+[walk1 f356749] Blocked east.
+[walk1 f356828] Overworld. Trick House, puzzle 6. Open north and south. Blocked east and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f357209] Blocked north.
+[walk1 f357296] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f357816] Overworld. Trick House, puzzle 6. Open east and south. Blocked north and west. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358284] Overworld. Trick House, puzzle 6. Open east and west. Blocked north and south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358309] Blocked north.
+[walk1 f358673] Blocked north.
+[walk1 f358752] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f358761] A warp arrow. Step on it.
+[walk1 f358761] New area. Route 110 Trick House Puzzle 8.
+[walk1 f358994] A warp panel. Step on it.
+[walk1 f359082] You were moved 2 tiles north.
+[walk1 f359086] A warp panel. Step on it.
+[walk1 f359098] You were moved 2 tiles north.
+[walk1 f359102] A warp panel. Step on it.
+[walk1 f359118] A rubbish bin.
+[walk1 f359165] Blocked north.
+[walk1 f359254] A rubbish bin.
+[walk1 f359277] Blocked east.
+[walk1 f359356] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f359462] A rubbish bin.
+[walk1 f359485] Blocked north.
+[walk1 f359566] A rubbish bin.
+[walk1 f359589] Blocked east.
+[walk1 f359876] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f359878] A rubbish bin.
+[walk1 f359901] Blocked north.
+[walk1 f360294] A rubbish bin.
+[walk1 f360317] Blocked east.
+[walk1 f360396] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f360606] A rubbish bin.
+[walk1 f360629] Blocked north.
+[walk1 f360710] A rubbish bin.
+[walk1 f360733] Blocked east.
+[walk1 f360916] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f361022] A rubbish bin.
+[walk1 f361045] Blocked north.
+[walk1 f361126] A rubbish bin.
+[walk1 f361149] Blocked east.
+[walk1 f361230] A rubbish bin.
+[walk1 f361253] Blocked north.
+[walk1 f361436] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f361956] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f362476] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f362790] A rubbish bin.
+[walk1 f362813] Blocked east.
+[walk1 f362996] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f363516] Overworld. Trick House, puzzle 8. Open south. Untouched. CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[walk1 f363622] A rubbish bin.
+[walk1 f363645] Blocked north.
+[walk1 f363733] Plate underfoot.
+[walk1 f363733] New area. Route 110 Trick House Puzzle 5.
+[walk1 f363966] Object here. Press A.
+[walk1 f364528] Object here. Press A.
+[walk] blocked at (12,24) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 0] at (13,13)
