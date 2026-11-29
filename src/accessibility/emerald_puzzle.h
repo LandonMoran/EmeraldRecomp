@@ -72,6 +72,9 @@ struct PuzzleState {
     // `statueMask` is the subset whose graphics is the gym/Trick House statue.
     int objectMask = 0;
     int statueMask = 0;
+    // Which kind of object is in each direction, so the read key can say
+    // boulder / rock / tree / item / trainer instead of calling them all people.
+    int boulderMask = 0, rockMask = 0, treeMask = 0, itemMask = 0, trainerMask = 0;
 
     // Sootopolis's ice. `var ICE_STEP_COUNT` counts the steps walked on the ice
     // slab and the map script opens a staircase at 8, 28 and 67; before this the

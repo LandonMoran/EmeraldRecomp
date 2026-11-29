@@ -972,6 +972,10 @@ frame 405687, on Seafloor Cavern Room 1.)
    array for statues, which the object table drops when they leave the camera).
    The first version counted the grid alone and claimed `Corridor east 2`
    straight through the person standing at (13,7); that tile now ends the run.
+   The adjacency line also names the kind, not just "Person": a boulder, a
+   cracked rock, a cuttable tree, an item ball and a trainer each read as
+   themselves, taken from the object's graphics id and trainer type
+   (`reports/readkey-object-kinds.txt`).
    It still does not list exits it cannot see; a warp more than a screen away is
    not named until it is near.
 5. **A press that seals you in is announced.** If a room change leaves no way

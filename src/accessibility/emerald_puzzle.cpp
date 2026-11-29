@@ -70,6 +70,13 @@ constexpr int kStatueGraphics = 224;            // OBJ_EVENT_GFX_TRICK_HOUSE_STA
 // which made the spawned set look like the whole puzzle.
 constexpr std::uint32_t kSb1Templates = 0xC70;
 constexpr int kTemplateCount = 64;
+// Object graphics the field names by kind. The read key used to fold all of
+// them into "Person", so a boulder in the way read as somebody standing there.
+constexpr int kBoulderGraphics = 87;   // OBJ_EVENT_GFX_PUSHABLE_BOULDER
+constexpr int kRockGraphics = 86;      // OBJ_EVENT_GFX_BREAKABLE_ROCK
+constexpr int kTreeGraphics = 82;      // OBJ_EVENT_GFX_CUTTABLE_TREE
+constexpr int kItemGraphics = 59;      // OBJ_EVENT_GFX_ITEM_BALL
+constexpr std::uint32_t kEventTrainerType = 0x07;
 constexpr std::uint32_t kTemplateSize = 0x18;
 constexpr std::uint32_t kTemplateGraphics = 0x01;
 constexpr std::uint32_t kTemplateX = 0x04;
@@ -267,6 +274,10 @@ Player read_player(const Mem& m) {
 struct Objects {
     int mask = 0;      // bit 0 north, 1 east, 2 south, 3 west
     int statue = 0;
+    // What kind of thing is in each direction. A boulder, a rock, a tree, an
+    // item ball and a trainer are all different offers to the player, so the
+    // read key names them instead of calling every one of them a person.
+    int boulder = 0, rock = 0, tree = 0, item = 0, trainer = 0;
 };
 
 Objects neighbour_objects(const Mem& m, const Player& p) {
@@ -302,6 +313,12 @@ Objects neighbour_objects(const Mem& m, const Player& p) {
         else if (dx == -1 && dy == 0) bit = 3;
         if (bit < 0) continue;
         o.mask |= 1 << bit;
+        const int gfx = m.u8(e + kEventGraphics);
+        if (gfx == kBoulderGraphics) o.boulder |= 1 << bit;
+        else if (gfx == kRockGraphics) o.rock |= 1 << bit;
+        else if (gfx == kTreeGraphics) o.tree |= 1 << bit;
+        else if (gfx == kItemGraphics) o.item |= 1 << bit;
+        else if (m.u8(e + kEventTrainerType) != 0) o.trainer |= 1 << bit;
     }
     return o;
 }
@@ -631,6 +648,11 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     const Objects objs = neighbour_objects(m, pl);
     p.objectMask = objs.mask;
     p.statueMask = objs.statue;
+    p.boulderMask = objs.boulder;
+    p.rockMask = objs.rock;
+    p.treeMask = objs.tree;
+    p.itemMask = objs.item;
+    p.trainerMask = objs.trainer;
     if (objs.mask & 0x1) p.openN = false;
     if (objs.mask & 0x2) p.openE = false;
     if (objs.mask & 0x4) p.openS = false;
@@ -1308,7 +1330,10 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     bool statue[4], person[4];
     for (int i = 0; i < 4; ++i) {
         statue[i] = ((p.statueMask >> i) & 1) != 0;
-        person[i] = (((p.objectMask & ~p.statueMask) >> i) & 1) != 0;
+        const int unnamed = p.objectMask & ~(p.statueMask | p.boulderMask |
+                                            p.rockMask | p.treeMask |
+                                            p.itemMask | p.trainerMask);
+        person[i] = ((unnamed >> i) & 1) != 0;
     }
     bool blocked[4] = {!p.openN && !ledge[0] && !statue[0] && !person[0],
                        !p.openE && !ledge[1] && !statue[1] && !person[1],
@@ -1359,12 +1384,31 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         append_directions(&out, ledge);
         out += '.';
     }
+    // Name each kind of object by what it is, in the order a player would try
+    // them: a statue and a boulder are puzzles, a rock and a tree are HMs, an
+    // item is a pickup, a trainer is a fight, and only then a person.
+    auto say_kind = [&out](const char* name, int mask) {
+        if (!mask) return;
+        bool dirs[4];
+        for (int i = 0; i < 4; ++i) dirs[i] = ((mask >> i) & 1) != 0;
+        out += ' ';
+        out += name;
+        out += ' ';
+        append_directions(&out, dirs);
+        out += '.';
+    };
     if (p.statueMask) {
         out += " Statue ";
         append_directions(&out, statue);
         out += '.';
     }
-    if ((p.objectMask & ~p.statueMask) != 0) {
+    say_kind("Boulder", p.boulderMask);
+    say_kind("Cracked rock", p.rockMask);
+    say_kind("Cuttable tree", p.treeMask);
+    say_kind("Item", p.itemMask);
+    say_kind("Trainer", p.trainerMask);
+    if ((p.objectMask & ~(p.statueMask | p.boulderMask | p.rockMask |
+                          p.treeMask | p.itemMask | p.trainerMask)) != 0) {
         out += " Person ";
         append_directions(&out, person);
         out += '.';

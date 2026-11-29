@@ -1,0 +1,10 @@
+# Read key object kinds - strings produced by emerald_dev_speech,
+# the same function the L key speaks (puzzle_context_speech).
+# boulder east of the player, map 29/6 tile (8, 3)
+Trick House, puzzle 4. Open north and west. Blocked east and south. Corridor west 2. Boulder east. Untouched. Clock 8:09.
+# item ball west of the player, map 29/6 tile (3, 5)
+Trick House, puzzle 4. Open east. Corridor east 4. Item west. Untouched. Clock 8:09.
+# cuttable tree east of the player, map 29/3 tile (10, 16)
+Trick House, puzzle 1. Open north, south and west. Blocked east. Corridor west 5. Cuttable tree east. Untouched. Clock 8:09.
+# trainer east of the player, map 29/6 tile (12, 7)
+Trick House, puzzle 4. Open north, south and west. Blocked east. Corridor west 3. Trainer east. Untouched. Clock 8:09.
