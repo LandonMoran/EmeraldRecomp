@@ -1,82 +1,149 @@
-Rock Smash, pad-driven end to end (2026-11-29, emerald_usa on EmeraldRecomp)
-===========================================================================
+Rock Smash, per map (2026-11-29, emerald_usa on EmeraldRecomp)
+=============================================================
 
-One session: grant the HM, teach it to a Pokémon that can learn it, walk up to
-a real breakable rock, answer the prompt, watch the rock leave the map and walk
-through the gap it left. Every quote below is the mod's own speech with the
+`docs/PUZZLE_PLAYTEST.md` says `OBJ_EVENT_GFX_BREAKABLE_ROCK` (graphics id 86)
+appears in 14 maps. This is what a pad-driven session found on each of them:
+warp beside a rock, face it, press A, answer the prompt, and watch the object
+board until that rock is gone, then try to walk onto the tile it held. Driver:
+`artifacts/playtest/rock_sweep.py`. Every quote is the mod's own speech with the
 emulated frame it first appeared at.
 
-Where the rock was
-------------------
-GraniteCave_B2F (map 24,9 - layout `LAYOUT_GRANITE_CAVE_B2F`), whose map.json
-lists seven `OBJ_EVENT_GFX_BREAKABLE_ROCK` object events at (5,14), (3,14),
-(2,16), (7,12), (4,22), (6,22) and (3,21), each on a temp flag. Temp flags are
-cleared on map load, so the rock is there on every visit and nothing scripted
-stands on the tile - this is a plain rock, not a story event.
+Setup, the same for every map
+-----------------------------
+    emerald_dev_flag id=2153 set=1            -> DYNAMO BADGE (badge 3)
+    emerald_dev_give item=344 qty=1           -> {"pocket":"tm/hm","slot":5,...}
 
-    New area. Granite Cave B.
+plus a party member that learns HM06 on its own: species 280 TORCHIC, whose
+`tmhm_learnsets.h` block lists `.ROCK_SMASH = TRUE`. Its moveset for the run was
+ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 / PECK 64, its stat block a real
+level-71 Torchic's line (166 HP). Nothing about HP was edited and no outcome was
+forced. The badge gate matters because the game's own field-move table pairs
+`FIELD_MOVE_ROCK_SMASH` with `FLAG_BADGE03_GET`.
 
-The live object board before the smash, read through the pad:
+Observed in this session, map by map
+------------------------------------
+Each entry: map (group,num), rock tile, where the player stood, the three spoken
+lines, and whether the freed tile accepted a step afterwards.
 
-    [(86, 5, 14), (86, 3, 14), (86, 2, 16), (86, 7, 12),
-     (86, 4, 22), (86, 6, 22), (86, 3, 21)]
+1. **Route114 (0,29)** rock (12,43), stood south at (12,44) facing north
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f124523)
+   `YES.` (f124798)
+   `TORCHIC used ROCK SMASH!` (f124949)
+   rock gone from the board, walked onto (12,43): yes
 
-86 is `OBJ_EVENT_GFX_BREAKABLE_ROCK`; the player stood at (5,15) facing north.
+2. **Route115 (0,30)** rock (29,50), stood south at (29,51) facing north
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f184842)
+   `YES.` (f185117)
+   `TORCHIC used ROCK SMASH!` (f185268)
+   rock gone, walked onto (29,50): yes
+   Note: BLACK BELT NOB's sight line covers that tile, so arriving there starts
+   his battle before any press lands (`BLACK BELT NOB would like to battle!`). It
+   was fought out with ordinary FIGHT presses (`You impress me! Give me a
+   rematch after I redo my training!`), and only then did the rock prompt appear.
 
-The gates, all set through dev commands
----------------------------------------
-The field move needs three things on this save: the move on a party member, the
-HM06 item, and the DYNAMO BADGE (`With the DYNAMO BADGE, POKéMON can use ROCK
-SMASH out of battle.`). Each was set through the existing dev commands, not by
-poking addresses:
+3. **Route111 (0,26)** rock (18,101), stood south facing north
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f117000)
+   `YES.` (f117275)
+   `TORCHIC used ROCK SMASH!` (f117426)
+   rock gone, walked onto (18,101): yes
 
-    emerald_dev_flag  id=2153 set=1   -> {"ok":true,"flag":2153,"value":true}   (badge 3)
-    emerald_dev_give  item=344 qty=1  -> {"ok":true,"pocket":"tm/hm","slot":5,"item":344,"qty":1}
+4. **GraniteCave_B2F (24,9)** rock (5,14), stood south at (5,15) facing north
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f213580)
+   `YES.` (f213855)
+   `TORCHIC used ROCK SMASH!` (f214006)
+   rock gone, walked onto (5,14): yes
+   Re-run after the build that corrects the rock line's badge (below): prompt
+   `(f2297)`, the answer menu read `YES, NO` / `Option 1 of 2.` `(f2572)`, use
+   `(f2713)`, the board went from seven rocks to six and the step north landed on
+   (5,14).
 
-HM06 is item 344 and it landed in the TM/HM pocket. No new dev command was
-needed for Rock Smash: the gates were the badge flag and the HM item, both
-already served by `emerald_dev_flag` and `emerald_dev_give`.
+5. **RusturfTunnel (24,4)** rock (24,5)
+   These two rocks are on permanent hide flags, not temp flags
+   (`FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1/_2`, ids 931 and 932), so they are not on
+   the map in a finished save. Cleared through the existing flag command:
+   `emerald_dev_flag id=931 set=0` and `id=932 set=0`.
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f209746)
+   `YES.` (f210021)
+   `TORCHIC used ROCK SMASH!` (f210172)
+   rock gone: yes. Walk onto the freed tile: no step accepted.
 
-Legality of the Pokémon
------------------------
-The party slot is species 280 (TORCHIC). `src/data/pokemon/tmhm_learnsets.h`
-lists `.ROCK_SMASH = TRUE` inside `[SPECIES_TORCHIC] = { .learnset = ... }`, so
-Torchic learns HM06 on its own TM/HM learnset - the move was written onto a
-species that supports it, and the other three slots are its own level-up moves
-(FLAMETHROWER, EMBER, PECK). Stat block is a real level-71 Torchic's line, and
-nothing about HP was touched in this run.
+6. **SeafloorCavern_Room1 (24,28)** rock (5,10)
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f127203)
+   `YES.` (f127478)
+   `TORCHIC used ROCK SMASH!` (f127629)
+   rock gone, walked onto (5,10): yes
 
-The smash
----------
-Facing the rock at (5,15) north and pressing A:
+7. **SeafloorCavern_Room2 (24,29)** rock (8,7)
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f219880)
+   `YES.` (f220155)
+   `TORCHIC used ROCK SMASH!` (f220306)
+   rock gone: yes. Walk onto (8,7): no step accepted, on both attempts. The
+   layout calls that tile walkable (metatile 513), so this is a tile the rock was
+   covering that the player still cannot enter in this run - recorded as it
+   happened rather than papered over.
 
-    f96337  This rock appears to be breakable. Would you like to use ROCK SMASH?
-    f96612  YES.
-    f96748  TORCHIC used ROCK SMASH!
+8. **SeafloorCavern_Room5 (24,32)** rock (3,13)
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f191826)
+   `YES.` (f192101)
+   `TORCHIC used ROCK SMASH!` (f192252)
+   rock gone, walked onto (3,13): yes
 
-The message box stays up while the smash plays out; one more A releases the
-field, and the object board then reads:
+9. **MirageTower_3F (24,96)** rock (3,7)
+   `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f194976)
+   `YES.` (f195251)
+   `TORCHIC used ROCK SMASH!` (f195402)
+   rock gone, walked onto (3,7): yes
 
-    [(86, 3, 14), (86, 2, 16), (86, 7, 12),
-     (86, 4, 22), (86, 6, 22), (86, 3, 21)]
+10. **MirageTower_4F (24,97)** rock (6,7)
+    `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f198126)
+    `YES.` (f198401)
+    `TORCHIC used ROCK SMASH!` (f198552)
+    rock gone, walked onto (6,7): yes
 
-The (5,14) rock is gone from the list. Walking north into the tile it occupied:
+11. **SafariZone_North (26,1)** rock (25,10)
+    `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f201276)
+    `YES.` (f201551)
+    `TORCHIC used ROCK SMASH!` (f201702)
+    rock gone, walked onto (25,10): yes
 
-    moved True (5, 14)
+12. **SafariZone_Northeast (26,12)** rock (11,11)
+    `This rock appears to be breakable. Would you like to use ROCK SMASH?` (f216730)
+    `YES.` (f217005)
+    `TORCHIC used ROCK SMASH!` (f217156)
+    rock gone, walked onto (11,11): yes
 
-So the passage is real, not just the sprite: the object no longer exists and
-the tile the rock was standing on is walkable. This rock carries no item and
-starts no encounter - the state change is the broken object and the opened tile,
-which is what a Rock Smash rock in a cave is for.
+Not entered, and why
+-------------------
+* **Route110_TrickHousePuzzle3 (29,5)** - the two rocks at (1,20) and (2,21) sit
+  inside a Trick House room. The Trick House is a separate work item and this
+  session was told to leave it untouched, so no rock was attempted there.
+* **VictoryRoad_B1F (24,44)** - same: Victory Road is a later item and was out of
+  scope for this run. Its six rocks are still un-walked.
 
-What this proves and what it does not
--------------------------------------
-Proven by this run: the prompt, the YES answer, the party Pokémon's own use of
-HM06, the rock object leaving the map and the tile becoming walkable, on a rock
-that is a plain object event.
+So 12 of the 14 maps were entered and a rock was observed breaking on each;
+10 of those 12 also had the freed tile walked onto. Two refused the step after a
+successful break (RusturfTunnel, SeafloorCavern_Room2) and are recorded as such.
 
-Not covered here: the 14-map list of Rock Smash rocks in
-`docs/PUZZLE_PLAYTEST.md` was not walked map by map - this is one rock on one
-map. Rocks that sit on story scripts or in water routes are not exercised by
-this run. RusturfTunnel's HM04 gift was proven in an earlier run
-(`reports/rock-smash.txt` history), not this one.
+One code correction this run forced
+-----------------------------------
+The read key used to say `You need the Heat Badge.` beside a cracked rock.
+`party_menu.c` pairs `FIELD_MOVE_ROCK_SMASH` with `FLAG_BADGE03_GET`, and
+Wattson's own badge speech says `With the DYNAMO BADGE, POKéMON can use ROCK
+SMASH out of battle.` - so the line was naming badge 4 when the game wants badge
+3. `rock_line` in `src/accessibility/emerald_nav.cpp` now checks
+`kBadgeDynamo` (0x869) and says `You need the Dynamo Badge.`; `kBadgeHeat`
+(0x86A) stays where it belongs, on Strength. The evidence for the change is the
+decomp's table and the badge speech; the corrected sentence itself did not get
+re-triggered aloud in this session, because the announcement only fires when the
+player arrives on a tile beside the rock and Route 115's approach tiles are
+ledges.
+
+Method notes
+------------
+* A stepped-on tile can be impassable in the layout and still hold a player after
+  `force_map` (Route 115's rock is only reachable from such a tile), so the
+  driver tries every adjacent tile and lets the warp's position check decide.
+* A trainer's sight check runs the frame a map loads, before any pad press, so
+  maps with trainers near a rock need the battle answered first.
+* The rock disappears from the object board only after the smash message box is
+  released by one more A press; stepping before that is refused.

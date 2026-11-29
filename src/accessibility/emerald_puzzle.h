@@ -144,7 +144,8 @@ bool flag_set(const emerald::guest::Mem& m, int flagId);
 constexpr int kFlagShoalTide = 0x89A;
 // FLAG_BADGE01_GET .. FLAG_BADGE08_GET, consecutive from 0x867.
 constexpr int kBadgeStone = 0x867;   // badge 1, Roxanne: Cut
-constexpr int kBadgeHeat = 0x86A;    // badge 4, Flannery: Strength, Rock Smash
+constexpr int kBadgeDynamo = 0x869;  // badge 3, Wattson: Rock Smash
+constexpr int kBadgeHeat = 0x86A;    // badge 4, Flannery: Strength
 constexpr int kBadgeBalance = 0x86B; // badge 5, Norman: Surf
 constexpr int kBadgeRain = 0x86E;    // badge 8, Juan: Waterfall, Dive
 

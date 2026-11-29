@@ -279,10 +279,15 @@ static std::string cut_line(const Mem& m, int dx, int dy) {
 static std::string rock_line(const Mem& m, int dx, int dy) {
     std::string s = "Cracked rock ";
     s += compass(dx, dy);
+    // party_menu.c's field-move table pairs FIELD_MOVE_ROCK_SMASH with
+    // FLAG_BADGE03_GET, and Wattson's own badge speech says the same ("With the
+    // DYNAMO BADGE, POKéMON can use ROCK SMASH out of battle."). This line used
+    // to name the Heat Badge, so it told a player holding the Dynamo Badge that
+    // they could not smash the rock they in fact could.
     if (!bag_has_tmhm(m, 344))
         s += ". You need Rock Smash.";
-    else if (!has_badge(m, kBadgeHeat))
-        s += ". You need the Heat Badge.";
+    else if (!has_badge(m, kBadgeDynamo))
+        s += ". You need the Dynamo Badge.";
     else
         s += ". You have Rock Smash.";
     return s;
