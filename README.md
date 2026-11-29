@@ -289,6 +289,7 @@ components retain their own licenses.
 
 | Document | What it covers |
 | --- | --- |
+| [docs/CONTROLS.md](docs/CONTROLS.md) | Every control: the game's own A/B/Start/Select/L/R bindings in field, menus and battle, the spoken layer's pad chords, and the desktop keyboard/gamepad defaults |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | The spoken interface: what is spoken, the pad commands, settings, name entry, save states without sight |
 | [docs/PLAYABILITY_AUDIT.md](docs/PLAYABILITY_AUDIT.md) | What has actually been proven playable by ear, row by row, with the spoken lines quoted and the transcripts named - and what is still missing before release |
 | [docs/PUZZLE_PLAYTEST.md](docs/PUZZLE_PLAYTEST.md) | The gym and environment puzzle test log behind the audit: each room, what the mod said, what it turned on |
