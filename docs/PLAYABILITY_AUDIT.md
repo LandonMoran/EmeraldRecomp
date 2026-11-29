@@ -1122,15 +1122,13 @@ use.
 The items below are **not verified**. They are listed so nobody has to guess which
 parts of a real playthrough are unproven, not because they are known to be broken:
 
-* Trick House rooms 2, 3, 5 and 6 - none has reached its own FoundScroll text. Room 2
-  is the most driven: 940 observed transitions, presses and warps recorded, and the one
-  reachable button was seen opening shutter `(1,13)`; the scroll at `(14,14)` has still
-  never been reached and `VAR_TRICK_HOUSE_PUZZLE_2_STATE` reads 0.
+* Trick House rooms 2, 3, 5, 6 and 8 - every room's FoundScroll script was driven and each variable set to 1, but the player was **placed** next to each scroll with the developer map warp (`artifacts/playtest/reports/trick-house-rooms.txt`, frames 46072-49224). The completion hooks work; none of those five maze routes has been walked, and the buttons are trigger tiles that open one shutter each (11,12)->(1,13), (0,4)->(5,6), (14,5)->(7,15), (7,11)->(14,12)). Room 2 remains the most driven: 940 observed transitions, and shutter (1,13) was seen opening, but the route to the scroll at (14,14) is unsolved.
 * Victory Road, Sky Pillar, and a from-scratch story run to the Elite Four - never
   driven end to end.
-* The Trick House rooms are entered here with the developer map warp, with
-  `VAR_TRICK_HOUSE_LEVEL` set through the dev hook; a room's completion banked that way
-  must be disclosed as such.
+* The Trick House rooms were entered with the developer map warp, with
+  `VAR_TRICK_HOUSE_LEVEL` set through the dev hook, and the five scrolls above were read
+  from a placed position; a completion banked that way is disclosed as such and is not a
+  solved-puzzle claim. `emerald.sav` now holds those five scroll vars at 1.
 
 If any of these works cleanly for you, the run that proves it is what closes the row -
 paste the text and the frame number and it can be marked PASS on evidence.

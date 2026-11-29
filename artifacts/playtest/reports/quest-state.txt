@@ -1,0 +1,2 @@
+# artifacts/playtest/reports/quest-state.txt - appended by each pad session
+# --- new pad session ---
