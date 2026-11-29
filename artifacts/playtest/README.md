@@ -72,7 +72,16 @@ bumping into walls:
 * `water.shore(layout, near=(x, y))` returns the passable tile closest to `near`
   that has water in front of it, plus the side to face, read from the tileset's
   `metatile_attributes.bin` behaviour byte. `water.tiles_with(layout, "MB_PC")`
-  does the same for any metatile behaviour.
+  finds every tile with a named `MB_*` behaviour - the Pokémon Center's PC, for
+  one, which is metatile 4 of the *primary* `building` tileset and not a sign.
+  The behaviour byte is `attrib & 0xFF`, using the layout's own primary and
+  secondary tilesets; the header's enum is one ahead of the tables, which is
+  why `behaviour_names()` subtracts one.
+* `party_build.py --add [--slot N]` writes one extra party member (slot 1 is
+  the second slot) with its own personality and checksum. The daycare wants two
+  left behind after a deposit, so it needs three; the contests and the doubles
+  gyms need two. These slots have no species name of their own, which is why a
+  contest MC may announce `A’s !`.
 * `emerald_dev_give(item, qty, pocket)` puts an item where the game keeps it:
   `items`, `poke balls`, `tm/hm` (the default), `berries`, `key items`. It
   answers with the slot and the count read back through the save's XOR key.

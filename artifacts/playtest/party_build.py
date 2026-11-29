@@ -249,14 +249,17 @@ def main():
     ap.add_argument("--port", type=int, default=19892)
     ap.add_argument("--add", action="store_true")
     ap.add_argument("--dump", action="store_true")
+    ap.add_argument("--slot", type=int, default=1,
+                    help="party slot to fill (1 is the second slot)")
     ap.add_argument("--personality", type=lambda v: int(v, 0), default=0x5A17C0DE)
     ap.add_argument("--ivs", type=lambda v: int(v, 0), default=0x3FFFFFFF)
     args = ap.parse_args()
 
     conn = Conn(port=args.port)
     if args.add:
-        info = add_second(conn, personality=args.personality, ivs=args.ivs)
-        print("second slot:", info, "party count", conn_count(conn))
+        info = add_second(conn, index=args.slot, personality=args.personality,
+                          ivs=args.ivs)
+        print("slot %d:" % args.slot, info, "party count", conn_count(conn))
     if args.dump or not args.add:
         n = conn_count(conn)
         print("party count", n)

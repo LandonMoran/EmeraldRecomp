@@ -80,12 +80,17 @@ def behaviour_names():
     """MB_* name -> number, from the decomp's own enum."""
     text = open(f"{ROOT}/include/constants/metatile_behaviors.h").read()
     body = re.search(r"enum\s*\{(.*?)\};", text, re.S).group(1)
-    names = [
-        entry.strip().split("=")[0].strip()
-        for entry in body.split(",")
-        if entry.strip() and not entry.strip().startswith("//")
-    ]
-    return {name: index for index, name in enumerate(names)}
+    names = []
+    for entry in body.split(","):
+        for line in entry.splitlines():
+            line = line.split("//")[0].strip()
+            if line:
+                names.append(line.split("=")[0].strip())
+    # The header's own numbering is one ahead of the attribute bytes: MB_VASE
+    # reads 226 in the Center's data and MB_PC reads 130 in the building
+    # tileset, while counting the enum entries gives 227 and 131. Shifting by
+    # one matches both, so that is what the tables really hold.
+    return {name: index - 1 for index, name in enumerate(names)}
 
 
 def shore(layout_name, near=(0, 0)):
