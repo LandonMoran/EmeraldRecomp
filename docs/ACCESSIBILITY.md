@@ -118,9 +118,15 @@ left where it was put. An unknown value keeps the default, so a typo cannot
 leave a player with no read command. [docs/CONTROLS.md](CONTROLS.md) has the
 full table.
 
-Every command the spoken interface has is one of these pad commands (or the
-save sheet's touch gestures): nothing needs a keyboard, the visual Mods menu or
-TalkBack. A second
+Seven commands exist: read, repeat, stop, save state, load state, next state
+slot and the save-state sheet. The first three are the shipped pad chords above;
+the four state commands are unbound until a player binds them with `save-key`,
+`load-key`, `next-slot-key` and `state-menu-key`. **Every command also has a host
+key** (`read-host`, `stop-host`, ...) that the game never sees, which is how a
+controller's spare paddles can drive speech without pressing a game button - see
+[CONTROLS.md](CONTROLS.md#why-there-are-two-bindings-and-where-the-paddles-go).
+Nothing here needs a keyboard, the visual Mods menu or TalkBack; a keyboard is an
+option for players who have one and want the extra layer. A second
 thumb never reaches L on the same frame as Select, so the chords are told apart
 by **order** and by a **hold**, never by simultaneity:
 

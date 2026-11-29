@@ -55,6 +55,9 @@ add_test(NAME emerald_extended_view_test COMMAND emerald_extended_view_test)
 add_executable(emerald_hotkeys_test tests/hotkeys_test.cpp)
 target_include_directories(emerald_hotkeys_test PRIVATE src "${GBARECOMP_ROOT}/src/runtime")
 add_test(NAME emerald_hotkeys_test COMMAND emerald_hotkeys_test)
+add_executable(emerald_host_keys_test tests/host_keys_test.cpp)
+target_include_directories(emerald_host_keys_test PRIVATE src)
+add_test(NAME emerald_host_keys_test COMMAND emerald_host_keys_test)
 add_executable(emerald_settings_test tests/settings_test.cpp)
 target_include_directories(emerald_settings_test PRIVATE src)
 # Run from the project root so the test can read the shipped mod manifest and
@@ -110,6 +113,7 @@ function(add_gba_variant TARGET NAME PORT WIN_TITLE GAME_NAME ROM_SHA1 ROM_CRC32
             src/accessibility/emerald_nav.cpp
             src/accessibility/emerald_puzzle.cpp
             src/accessibility/emerald_terrain.cpp
+            src/accessibility/emerald_host_keys.cpp
             src/mods/emerald_accessibility_plugin.cpp
             src/touch/emerald_scene.cpp
             src/touch/emerald_touch.cpp

@@ -12,6 +12,11 @@
 //   read-key   L/R/select/start/a/b/none   the pad button that reads the screen
 //   repeat-key L/R/select/start/a/b/none   the pad button that repeats
 //   stop-key   L/R/select/start/a/b/none   held with read to silence at once
+//   save-key / load-key / next-slot-key / state-menu-key   same values, off by
+//                         default: save states from the pad if you want them
+//   *-host     f1..f12/insert/home/end/pageup/pagedown/backspace/tab/none
+//                         a host keyboard key per command - never seen by the
+//                         game, so this is the layer a paddle should drive
 //
 // The C++ spoken-UI core and its Android text-to-speech bridge ship in every
 // Emerald build; this file only arms them when the feature is active.
@@ -38,10 +43,27 @@ void activate_from_options() {
     register_text_probe();
     // The Mods menu's persisted values, adopted into the live settings the pad
     // edits too, so the menu and the pad are one setting rather than two.
-    adopt_options(option(kGameTextOption), option(kDetailOption), option(kRateOption));
-    // The three pad commands are settable the same way, including to nothing.
-    adopt_key_options(option(kReadKeyOption), option(kRepeatKeyOption),
-                      option(kStopKeyOption));
+    // Every option in one struct: speech, the pad button per command, and the
+    // host key per command. Any of the bindings may be "none" (off).
+    SpokenOptionValues values;
+    values.game_text = option(kGameTextOption);
+    values.detail = option(kDetailOption);
+    values.rate = option(kRateOption);
+    values.read_key = option(kReadKeyOption);
+    values.repeat_key = option(kRepeatKeyOption);
+    values.stop_key = option(kStopKeyOption);
+    values.save_key = option(kSaveKeyOption);
+    values.load_key = option(kLoadKeyOption);
+    values.next_slot_key = option(kNextSlotKeyOption);
+    values.state_menu_key = option(kStateMenuKeyOption);
+    values.read_host = option(kReadHostOption);
+    values.repeat_host = option(kRepeatHostOption);
+    values.stop_host = option(kStopHostOption);
+    values.save_host = option(kSaveHostOption);
+    values.load_host = option(kLoadHostOption);
+    values.next_slot_host = option(kNextSlotHostOption);
+    values.state_menu_host = option(kStateMenuHostOption);
+    adopt_options(values);
     // The player is holding a pad, not a TalkBack phone: say how to reach the
     // read/repeat/stop and settings commands before the first menu appears.
     std::string greeting = "Spoken interface on. ";

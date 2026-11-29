@@ -16,6 +16,17 @@ using emerald::accessibility::detail_everything;
 using emerald::accessibility::kDetailOption;
 using emerald::accessibility::kGameTextOption;
 using emerald::accessibility::kReadKeyOption;
+using emerald::accessibility::kSaveKeyOption;
+using emerald::accessibility::kLoadKeyOption;
+using emerald::accessibility::kNextSlotKeyOption;
+using emerald::accessibility::kStateMenuKeyOption;
+using emerald::accessibility::kReadHostOption;
+using emerald::accessibility::kRepeatHostOption;
+using emerald::accessibility::kStopHostOption;
+using emerald::accessibility::kSaveHostOption;
+using emerald::accessibility::kLoadHostOption;
+using emerald::accessibility::kNextSlotHostOption;
+using emerald::accessibility::kStateMenuHostOption;
 using emerald::accessibility::kRepeatKeyOption;
 using emerald::accessibility::kStopKeyOption;
 using emerald::accessibility::kPadL;
@@ -109,6 +120,19 @@ int main() {
         require(manifest_has(manifest, "id", kReadKeyOption), "manifest has read-key");
         require(manifest_has(manifest, "id", kRepeatKeyOption), "manifest has repeat-key");
         require(manifest_has(manifest, "id", kStopKeyOption), "manifest has stop-key");
+        require(manifest_has(manifest, "id", kSaveKeyOption), "manifest has save-key");
+        require(manifest_has(manifest, "id", kLoadKeyOption), "manifest has load-key");
+        require(manifest_has(manifest, "id", kNextSlotKeyOption), "manifest has next-slot-key");
+        require(manifest_has(manifest, "id", kStateMenuKeyOption), "manifest has state-menu-key");
+        require(manifest_has(manifest, "id", kReadHostOption), "manifest has read-host");
+        require(manifest_has(manifest, "id", kRepeatHostOption), "manifest has repeat-host");
+        require(manifest_has(manifest, "id", kStopHostOption), "manifest has stop-host");
+        require(manifest_has(manifest, "id", kSaveHostOption), "manifest has save-host");
+        require(manifest_has(manifest, "id", kLoadHostOption), "manifest has load-host");
+        require(manifest_has(manifest, "id", kNextSlotHostOption), "manifest has next-slot-host");
+        require(manifest_has(manifest, "id", kStateMenuHostOption), "manifest has state-menu-host");
+        for (const char* key : {"f1", "f12", "tab", "pageup", "pagedown", "backspace"})
+            require(manifest_has(manifest, "value", key), "host key is a manifest choice");
         for (const char* key : {"L", "R", "select", "start", "a", "b", "none"})
             require(manifest_has(manifest, "value", key), "pad key is a manifest choice");
         for (const char* value : {"on", "off"})

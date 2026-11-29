@@ -188,6 +188,35 @@ int main() {
         require(frame(u, kB, true) == Hotkey::None, "a custom repeat key waits on naming");
         require(frame(u, 0, true) == Hotkey::Repeat, "and repeats on naming");
     }
+    {   // Save-state commands are off until bound, then fire once per press.
+        HotkeyTracker off;
+        for (int i = 0; i < 5; ++i)
+            require(frame(off, kStart) == Hotkey::None, "save is unbound by default");
+        for (int i = 0; i < 5; ++i)
+            require(frame(off, kA) == Hotkey::None, "load is unbound by default");
+
+        HotkeyTracker t;
+        t.set_binds({kL, kSelect, kSelect, kStart, kA, kB, kR});
+        require(frame(t, kStart) == Hotkey::SaveState, "the save key saves");
+        require(frame(t, kStart) == Hotkey::None, "a held save key saves once");
+        require(frame(t, 0) == Hotkey::None, "release");
+        require(frame(t, kA) == Hotkey::LoadState, "the load key loads");
+        require(frame(t, kB) == Hotkey::NextSlot, "the next-slot key steps");
+        require(frame(t, kR) == Hotkey::StateMenu, "the menu key opens");
+        require(frame(t, kL) == Hotkey::Read, "read still works beside them");
+        require(frame(t, 0) == Hotkey::None, "release");
+    }
+    {   // A pending repeat is not lost when a state key is pressed.
+        HotkeyTracker t;
+        t.set_binds({kL, kSelect, kSelect, emerald::accessibility::kPadA,
+                     emerald::accessibility::kPadNone, emerald::accessibility::kPadNone,
+                     emerald::accessibility::kPadNone});
+        require(frame(t, kSelect) == Hotkey::None, "repeat waits");
+        require(frame(t, kSelect | kA) == Hotkey::SaveState, "the state key fires");
+        require(wait_for(t, kSelect, Hotkey::Repeat, HotkeyTracker::kChordFrames + 1) > 0,
+                "then the held repeat still arrives");
+        require(frame(t, 0) == Hotkey::None, "release is silent");
+    }
     {   // A rebind mid-hold drops the pending repeat instead of firing it later.
         HotkeyTracker t;
         require(frame(t, kSelect) == Hotkey::None, "repeat waits");

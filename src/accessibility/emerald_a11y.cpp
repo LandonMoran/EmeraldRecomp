@@ -24,6 +24,7 @@
 #include "emerald_puzzle.h"  // terrain, room changes, forced moves
 #include "dev/emerald_devtools.h"  // dev-only warp service (compiled out normally)
 #include "emerald_settings.h"  // pad-editable spoken settings
+#include "emerald_host_keys.h"  // host keyboard binds (paddles, no game input)
 
 #include <algorithm>
 #include <cctype>
@@ -1664,6 +1665,14 @@ SpokenSettings g_settings;
 // move to another button or be switched off.
 HotkeyTracker g_hotkeys;
 
+// Host-key binds, in the HostKeyEdges slot order: read, repeat, stop, save,
+// load, next slot, state menu. A host key never reaches the game, so these are
+// the bindings that cannot interfere with play.
+int g_host_codes[HostKeyEdges::kSlots] = {kHostNone, kHostNone, kHostNone,
+                                         kHostNone, kHostNone, kHostNone,
+                                         kHostNone};
+HostKeyEdges g_host_edges;
+
 void apply_settings() {
     set_speak_game_text(g_settings.read_game_text);
     set_verbosity(g_settings.detail_everything ? 1 : 0);
@@ -1672,7 +1681,19 @@ void apply_settings() {
     binds.read = g_settings.read_key;
     binds.repeat = g_settings.repeat_key;
     binds.stop = g_settings.stop_key;
+    binds.save = g_settings.save_key;
+    binds.load = g_settings.load_key;
+    binds.next_slot = g_settings.next_slot_key;
+    binds.state_menu = g_settings.state_menu_key;
     g_hotkeys.set_binds(binds);
+    g_host_codes[0] = g_settings.read_host;
+    g_host_codes[1] = g_settings.repeat_host;
+    g_host_codes[2] = g_settings.stop_host;
+    g_host_codes[3] = g_settings.save_host;
+    g_host_codes[4] = g_settings.load_host;
+    g_host_codes[5] = g_settings.next_slot_host;
+    g_host_codes[6] = g_settings.state_menu_host;
+    g_host_edges.reset();
 }
 
 // ── Controller hotkeys ───────────────────────────────────────────────────
@@ -1700,8 +1721,27 @@ void poll_hotkeys(std::uint16_t host, bool naming) {
         case Hotkey::Read: push_action(Action::ReadStatus); break;
         case Hotkey::Repeat: push_action(Action::Repeat); break;
         case Hotkey::Stop: push_action(Action::StopSpeech); break;
+        case Hotkey::SaveState: push_action(Action::SaveState, 0); break;
+        case Hotkey::LoadState: push_action(Action::LoadState, 0); break;
+        case Hotkey::NextSlot: push_action(Action::NextStateSlot); break;
+        case Hotkey::StateMenu: push_action(Action::StateMenu); break;
         case Hotkey::None: break;
     }
+}
+
+// The interference-free layer: keyboard keys (or paddles that emit them) are
+// read straight from the host, never through the game's pad.
+void poll_host_binds() {
+    bool down[HostKeyEdges::kSlots];
+    for (int i = 0; i < HostKeyEdges::kSlots; ++i) down[i] = host_key_down(g_host_codes[i]);
+    const std::uint32_t edges = g_host_edges.poll(g_host_codes, down);
+    if (edges & (1u << 0)) push_action(Action::ReadStatus);
+    if (edges & (1u << 1)) push_action(Action::Repeat);
+    if (edges & (1u << 2)) push_action(Action::StopSpeech);
+    if (edges & (1u << 3)) push_action(Action::SaveState, 0);
+    if (edges & (1u << 4)) push_action(Action::LoadState, 0);
+    if (edges & (1u << 5)) push_action(Action::NextStateSlot);
+    if (edges & (1u << 6)) push_action(Action::StateMenu);
 }
 
 }  // namespace
@@ -1758,6 +1798,7 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     // that reads Select, so its repeat modifier is R.
     retry_speech_sink_if_needed();
     poll_hotkeys(frame->host_keyinput, s.kind == SceneKind::Naming);
+    poll_host_binds();
     consume_actions(c, s, m);
     watch(s, m);
     poll_state_op();
@@ -1823,17 +1864,8 @@ const char* controller_hotkeys_help() {
     return help.c_str();
 }
 
-void adopt_options(const char* game_text, const char* detail, const char* rate) {
-    g_settings.read_game_text = game_text_on(game_text);
-    g_settings.detail_everything = detail_everything(detail);
-    g_settings.rate = rate_index(rate);
-    apply_settings();
-}
-
-void adopt_key_options(const char* read, const char* repeat, const char* stop) {
-    g_settings.read_key = pad_key(read, kPadL);
-    g_settings.repeat_key = pad_key(repeat, kPadSelect);
-    g_settings.stop_key = pad_key(stop, kPadSelect);
+void adopt_options(const SpokenOptionValues& values) {
+    g_settings = settings_from(values);
     apply_settings();
 }
 

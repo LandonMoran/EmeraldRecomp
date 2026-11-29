@@ -157,6 +157,599 @@ label = "B"
 value = "none"
 label = "None (off)"
 
+[[option]]
+feature = "spoken-ui"
+id = "save-key"
+label = "Save state button"
+description = "Pad button that saves into the current state slot. None leaves save states off the pad."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "load-key"
+label = "Load state button"
+description = "Pad button that loads the current state slot. None leaves load off the pad."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "next-slot-key"
+label = "Next state slot button"
+description = "Pad button that steps to the next save-state slot and says which one. None leaves it off the pad."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "state-menu-key"
+label = "Save-state menu button"
+description = "Pad button that opens or closes the spoken save-state sheet. None leaves it off the pad."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "read-host"
+label = "Read screen key (keyboard)"
+description = "Host keyboard key that reads the screen. A host key never reaches the game, so a controller paddle mapped to this key reads without pressing a game button. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "repeat-host"
+label = "Repeat key (keyboard)"
+description = "Host keyboard key that repeats the last utterance. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "stop-host"
+label = "Stop speech key (keyboard)"
+description = "Host keyboard key that silences speech at once. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "save-host"
+label = "Save state key (keyboard)"
+description = "Host keyboard key that saves the current state slot. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "load-host"
+label = "Load state key (keyboard)"
+description = "Host keyboard key that loads the current state slot. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "next-slot-host"
+label = "Next state slot key (keyboard)"
+description = "Host keyboard key that steps to the next save-state slot. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+[[option]]
+feature = "spoken-ui"
+id = "state-menu-host"
+label = "Save-state menu key (keyboard)"
+description = "Host keyboard key that opens or closes the spoken save-state sheet. Never reaches the game. None turns it off."
+type = "choice"
+default = "none"
+
+[[option.choice]]
+value = "f1"
+label = "F1"
+[[option.choice]]
+value = "f2"
+label = "F2"
+[[option.choice]]
+value = "f3"
+label = "F3"
+[[option.choice]]
+value = "f4"
+label = "F4"
+[[option.choice]]
+value = "f5"
+label = "F5"
+[[option.choice]]
+value = "f6"
+label = "F6"
+[[option.choice]]
+value = "f7"
+label = "F7"
+[[option.choice]]
+value = "f8"
+label = "F8"
+[[option.choice]]
+value = "f9"
+label = "F9"
+[[option.choice]]
+value = "f10"
+label = "F10"
+[[option.choice]]
+value = "f11"
+label = "F11"
+[[option.choice]]
+value = "f12"
+label = "F12"
+[[option.choice]]
+value = "insert"
+label = "Insert"
+[[option.choice]]
+value = "home"
+label = "Home"
+[[option.choice]]
+value = "end"
+label = "End"
+[[option.choice]]
+value = "pageup"
+label = "Page Up"
+[[option.choice]]
+value = "pagedown"
+label = "Page Down"
+[[option.choice]]
+value = "backspace"
+label = "Backspace"
+[[option.choice]]
+value = "tab"
+label = "Tab"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+
 [[plugin]]
 feature = "spoken-ui"
 id = "pokemon-emerald.spoken-ui"
