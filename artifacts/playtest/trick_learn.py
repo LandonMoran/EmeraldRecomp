@@ -94,18 +94,10 @@ class Room:
             with open(path) as fh:
                 self.data.update(json.load(fh))
         if self.ordered and self.switches:
-            # The state key changed from a set of buttons to the ordered sequence of
-            # presses, so every recorded arrival on a button tile means something
-            # different now. Drop those edges so the walker has to re-observe them.
-            sw = {tuple(t) for t in self.switches}
-            stale = [k for k, v in self.data["edges"].items()
-                     if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (list, tuple)) and tuple(v[1]) in sw]
-            for k in stale:
-                del self.data["edges"][k]
-            if stale:
-                say(f"  state key is ordered now: dropped {len(stale)} button arrivals")
-                self.data["closed"] = False
-                self.save()
+            # Arrivals on a button are kept - they are the only path into the pressed
+            # state - and the resulting ordered state is re-observed by the push
+            # action instead of assumed from the arrival.
+            pass
 
     def save(self):
         with open(self.path, "w") as fh:
@@ -181,6 +173,14 @@ def node_untried(room, node):
         # facing is its own action: (tile, facing, state)
         dirs = [f"act{dd}" for dd in DIRS
                 if not room.known(state, (x, y), f"act{dd}")]
+    if room.ordered:
+        # A press that lands on a button again yields a NEW ordered state, so it is
+        # a frontier action even though the move in that direction was already taken:
+        # keyed as (state, tile, push<dir>) so the outcome is recorded, not assumed.
+        pushes = [f"push{dd}" for dd in DIRS
+                  if (x + DIRS[dd][0], y + DIRS[dd][1]) in set(room.switches)
+                  and not room.known(state, (x, y), f"push{dd}")]
+        dirs = pushes + dirs
     return dirs
 
 
@@ -194,7 +194,8 @@ def next_frontier(room, start):
         if path and node_untried(room, node):
             return path
         x, y, state = node
-        for key, (kind, dest) in room.data["edges"].items():
+        for key, val in room.data["edges"].items():
+            kind, dest = val[0], val[1]
             spart, rest = key.split("|")
             if spart != room.skey(state) or kind == "blocked":
                 continue
@@ -253,6 +254,22 @@ def press_a(p, room, action="actN"):
 def step_and_record(p, room, d, want):
     if d.startswith("act"):
         return press_a(p, room, d), "act"
+    if d.startswith("push"):
+        real = d[4:]
+        cur = room.data["cur"]
+        state = room.data["state"]
+        key = room.ekey(state, cur, d)
+        moved, o = p.step(real, settle=SETTLE)
+        landed = [o["x"] - 7, o["y"] - 7] if moved else cur
+        nxt = room.state_for(state, landed)
+        room.data["edges"][key] = ["move" if moved else "blocked",
+                                  landed if moved else None, room.skey(nxt)]
+        room.data["cur"] = landed
+        room.data["state"] = nxt
+        room.data["steps"] += 1
+        room.save()
+        say(f"  push{real} {cur} -> {landed} state {room.skey(nxt)}")
+        return landed, "move" if moved else "blocked"
     cur = room.data["cur"]
     state = room.data["state"]
     key = room.ekey(state, cur, d)
@@ -299,7 +316,15 @@ def explore(p, room, max_steps):
     def h(t):
         return min(abs(t[0] - g[0]) + abs(t[1] - g[1]) for g in goals)
 
+    last_edges, stall = len(room.data["edges"]), 0
     for _ in range(max_steps):
+        if len(room.data["edges"]) != last_edges:
+            last_edges, stall = len(room.data["edges"]), 0
+        else:
+            stall += 1
+            if stall > 260:
+                say(f"  no new edge in {stall} steps: the graph is not expanding")
+                return tuple(room.data["cur"]) in goals, "stalled"
         if p.map_name() != room.data.get("room"):
             say(f"  back into the room from {p.map_name()}")
             p.force_map(29, 2 + room.puzzle, RECOVER[0], RECOVER[1])
@@ -314,17 +339,36 @@ def explore(p, room, max_steps):
         if tuple(cur) in goals:
             return True, False
         free = [d for d in node_untried(room, (cur[0], cur[1], state))
-                if d.startswith("act") or
+                if d.startswith(("act", "push")) or
                 (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]) not in tp.EXITS]
-        if free and all(f.startswith("act") for f in free):
+        if free and all(f.startswith(("act", "push")) for f in free):
             step_and_record(p, room, free[0], cur)
             continue
+        if free:
+            free = [f for f in free if not f.startswith(("act", "push"))]
         if free:
             d = min(free, key=lambda dd: h((cur[0] + DIRS[dd][0], cur[1] + DIRS[dd][1])))
             step_and_record(p, room, d, [cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]])
             continue
         route = next_frontier(room, (cur[0], cur[1], state))
         if not route:
+            # Standing where every recorded action stays on this tile means the walk
+            # cannot reach the rest of the graph; the room's own entrance is the
+            # connected tile, so re-enter there instead of calling the space closed.
+            outs = [k for k, v in room.data["edges"].items()
+                    if k.split("|")[0] == room.skey(state)
+                    and k.split("|")[1].startswith(f"{cur[0]},{cur[1]},")
+                    and v[0] in ("move", "warp") and v[1] and v[1] != list(cur)]
+            if not outs:
+                say(f"  {cur} is a dead end in state {room.skey(state)}: re-entering")
+                p.force_map(29, 2 + room.puzzle, 0, 21)
+                p.frames(120)
+                room.data["cur"] = tile(p)
+                room.data["state"] = []
+                room.data["reentries"] = room.data.get("reentries", 0) + 1
+                room.save()
+                say(f"  re-entered at {room.data['cur']}")
+                continue
             return tuple(room.data["cur"]) in goals, True
         for d, want, nxt_state in route:
             landed, kind = step_and_record(p, room, d, list(want))
