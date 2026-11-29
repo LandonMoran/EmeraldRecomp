@@ -1,0 +1,438 @@
+# artifacts/playtest/reports/fishing.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (50,77)
+[menu f369775] FRAME, CANCEL
+[menu f369776] SLOW, MID, FAST, ON, OFF, SHIFT
+[menu f369777] SET, MONO, STEREO, NORMAL, LR, LA
+[menu f369778] TYPE 1
+[menu f369802] Options.
+[menu f370144] BAG, A
+[menu f370145] SAVE, OPTION
+[menu f370146] EXIT
+[menu f370171] Overworld.
+[menu f370179] Option 4 of 5.
+[menu f370214] Option 5 of 5.
+[menu f370236] Option 1 of 5.
+[menu f370258] Option 2 of 5.
+[menu f370280] Option 3 of 5.
+[menu f370302] Option 4 of 5.
+[menu f370324] Option 5 of 5.
+[menu f370346] Option 1 of 5.
+[menu f370368] Option 2 of 5.
+[menu f370437] NAME: A
+[menu f370438] IDNo.44239
+[menu f370439] MONEY 38384
+[menu f370441] TIME 1 40
+[menu f370458] Trainer card.
+[menu f370830] BAG, A
+[menu f370831] SAVE, OPTION
+[menu f370832] EXIT
+[menu f370857] Overworld.
+[menu f370865] Option 2 of 5.
+[menu f370904] Option 3 of 5.
+[menu f370930] Option 4 of 5.
+[menu f370956] Option 5 of 5.
+[menu f370982] Option 1 of 5.
+[menu f371008] Option 2 of 5.
+[menu f371034] Option 3 of 5.
+[menu f371060] Option 4 of 5.
+[menu f371086] Option 5 of 5.
+[menu f371561] BAG, A
+[menu f371562] SAVE, OPTION
+[menu f371563] EXIT
+[menu f371572] Option 5 of 5.
+[menu f371616] Option 1 of 5.
+[menu f371642] Option 2 of 5.
+[menu f371668] Option 3 of 5.
+[menu f371694] Option 4 of 5.
+[menu f371720] Option 5 of 5.
+[menu f371746] Option 1 of 5.
+[menu f371772] Option 2 of 5.
+[menu f371798] Option 3 of 5.
+[menu f371824] Option 4 of 5.
+[menu f371984] OPTION, 4 of 5.
+[menu f372048] EXIT, 5 of 5.
+[menu f372080] BAG, 1 of 5.
+[menu f372112] A, 2 of 5.
+[menu f372144] SAVE, 3 of 5.
+[menu f372180] ROUTE 104 PLAYER
+[menu f372181] A, BADGES 5 TIME 1:40
+[menu f372182] Would you like to save the game?
+[menu f372311] YES.
+[menu f372732] SAVING… DON’T TURN OFF THE POWER.
+[menu f373042] A saved the game.
+[menu f373561] BAG, A
+[menu f373562] SAVE, OPTION
+[menu f373563] EXIT
+[menu f373572] Option 3 of 5.
+[pos f373626] Option 4 of 5.
+[pos f373654] Option 5 of 5.
+[pos f373682] Option 1 of 5.
+[pos f373710] Option 2 of 5.
+[pos f373738] Option 3 of 5.
+[on f373766] Option 4 of 5.
+[bag f373825] OPTION
+[bag f373827] TEXT SPEED, BATTLE SCENE
+[bag f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[bag f373829] FRAME, CANCEL
+[bag f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[bag f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[bag f373832] TYPE 1
+[bag f373856] Options.
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (50,77)
+[menu f370438] IDNo.44239
+[menu f370439] MONEY 38384
+[menu f370441] TIME 1 40
+[menu f370458] Trainer card.
+[menu f370830] BAG, A
+[menu f370831] SAVE, OPTION
+[menu f370832] EXIT
+[menu f370857] Overworld.
+[menu f370865] Option 2 of 5.
+[menu f370904] Option 3 of 5.
+[menu f370930] Option 4 of 5.
+[menu f370956] Option 5 of 5.
+[menu f370982] Option 1 of 5.
+[menu f371008] Option 2 of 5.
+[menu f371034] Option 3 of 5.
+[menu f371060] Option 4 of 5.
+[menu f371086] Option 5 of 5.
+[menu f371561] BAG, A
+[menu f371562] SAVE, OPTION
+[menu f371563] EXIT
+[menu f371572] Option 5 of 5.
+[menu f371616] Option 1 of 5.
+[menu f371642] Option 2 of 5.
+[menu f371668] Option 3 of 5.
+[menu f371694] Option 4 of 5.
+[menu f371720] Option 5 of 5.
+[menu f371746] Option 1 of 5.
+[menu f371772] Option 2 of 5.
+[menu f371798] Option 3 of 5.
+[menu f371824] Option 4 of 5.
+[menu f371984] OPTION, 4 of 5.
+[menu f372048] EXIT, 5 of 5.
+[menu f372080] BAG, 1 of 5.
+[menu f372112] A, 2 of 5.
+[menu f372144] SAVE, 3 of 5.
+[menu f372180] ROUTE 104 PLAYER
+[menu f372181] A, BADGES 5 TIME 1:40
+[menu f372182] Would you like to save the game?
+[menu f372311] YES.
+[menu f372732] SAVING… DON’T TURN OFF THE POWER.
+[menu f373042] A saved the game.
+[menu f373561] BAG, A
+[menu f373562] SAVE, OPTION
+[menu f373563] EXIT
+[menu f373572] Option 3 of 5.
+[menu f373626] Option 4 of 5.
+[menu f373654] Option 5 of 5.
+[menu f373682] Option 1 of 5.
+[menu f373710] Option 2 of 5.
+[menu f373738] Option 3 of 5.
+[menu f373766] Option 4 of 5.
+[menu f373825] OPTION
+[menu f373827] TEXT SPEED, BATTLE SCENE
+[menu f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[menu f373829] FRAME, CANCEL
+[menu f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[menu f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[menu f373832] TYPE 1
+[menu f373856] Options.
+[menu f374578] Overworld.
+[menu f374891] BAG, A
+[menu f374892] SAVE, OPTION
+[menu f374893] EXIT
+[menu f374902] Option 4 of 5.
+[menu1 f374956] Option 5 of 5.
+[menu2 f374984] Option 1 of 5.
+[bag f375044] ITEMS, CLOSE BAG
+[bag f375045] Return to the field.
+[bag f375046] Items. Empty.
+[bag f375069] Empty.
+[bag f375070] Bag.
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (50,77)
+[menu f370982] Option 1 of 5.
+[menu f371008] Option 2 of 5.
+[menu f371034] Option 3 of 5.
+[menu f371060] Option 4 of 5.
+[menu f371086] Option 5 of 5.
+[menu f371561] BAG, A
+[menu f371562] SAVE, OPTION
+[menu f371563] EXIT
+[menu f371572] Option 5 of 5.
+[menu f371616] Option 1 of 5.
+[menu f371642] Option 2 of 5.
+[menu f371668] Option 3 of 5.
+[menu f371694] Option 4 of 5.
+[menu f371720] Option 5 of 5.
+[menu f371746] Option 1 of 5.
+[menu f371772] Option 2 of 5.
+[menu f371798] Option 3 of 5.
+[menu f371824] Option 4 of 5.
+[menu f371984] OPTION, 4 of 5.
+[menu f372048] EXIT, 5 of 5.
+[menu f372080] BAG, 1 of 5.
+[menu f372112] A, 2 of 5.
+[menu f372144] SAVE, 3 of 5.
+[menu f372180] ROUTE 104 PLAYER
+[menu f372181] A, BADGES 5 TIME 1:40
+[menu f372182] Would you like to save the game?
+[menu f372311] YES.
+[menu f372732] SAVING… DON’T TURN OFF THE POWER.
+[menu f373042] A saved the game.
+[menu f373561] BAG, A
+[menu f373562] SAVE, OPTION
+[menu f373563] EXIT
+[menu f373572] Option 3 of 5.
+[menu f373626] Option 4 of 5.
+[menu f373654] Option 5 of 5.
+[menu f373682] Option 1 of 5.
+[menu f373710] Option 2 of 5.
+[menu f373738] Option 3 of 5.
+[menu f373766] Option 4 of 5.
+[menu f373825] OPTION
+[menu f373827] TEXT SPEED, BATTLE SCENE
+[menu f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[menu f373829] FRAME, CANCEL
+[menu f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[menu f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[menu f373832] TYPE 1
+[menu f373856] Options.
+[menu f374578] Overworld.
+[menu f374891] BAG, A
+[menu f374892] SAVE, OPTION
+[menu f374893] EXIT
+[menu f374902] Option 4 of 5.
+[menu f374956] Option 5 of 5.
+[menu f374984] Option 1 of 5.
+[menu f375044] ITEMS, CLOSE BAG
+[menu f375045] Return to the field.
+[menu f375046] Items. Empty.
+[menu f375069] Empty.
+[menu f375070] Bag.
+[menu f376101] Overworld.
+[menu f376414] BAG, A
+[menu f376415] SAVE, OPTION
+[menu f376416] EXIT
+[menu f376425] Option 1 of 5.
+[bag f376511] ITEMS
+[bag f376512] CLOSE BAG Return to the field.
+[bag f376514] Items. Empty.
+[bag f376537] Empty.
+[bag f376538] Bag.
+# --- new pad session ---
+[m f371668] Option 3 of 5.
+[m f371694] Option 4 of 5.
+[m f371720] Option 5 of 5.
+[m f371746] Option 1 of 5.
+[m f371772] Option 2 of 5.
+[m f371798] Option 3 of 5.
+[m f371824] Option 4 of 5.
+[m f371984] OPTION, 4 of 5.
+[m f372048] EXIT, 5 of 5.
+[m f372080] BAG, 1 of 5.
+[m f372112] A, 2 of 5.
+[m f372144] SAVE, 3 of 5.
+[m f372180] ROUTE 104 PLAYER
+[m f372181] A, BADGES 5 TIME 1:40
+[m f372182] Would you like to save the game?
+[m f372311] YES.
+[m f372732] SAVING… DON’T TURN OFF THE POWER.
+[m f373042] A saved the game.
+[m f373561] BAG, A
+[m f373562] SAVE, OPTION
+[m f373563] EXIT
+[m f373572] Option 3 of 5.
+[m f373626] Option 4 of 5.
+[m f373654] Option 5 of 5.
+[m f373682] Option 1 of 5.
+[m f373710] Option 2 of 5.
+[m f373738] Option 3 of 5.
+[m f373766] Option 4 of 5.
+[m f373825] OPTION
+[m f373827] TEXT SPEED, BATTLE SCENE
+[m f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[m f373829] FRAME, CANCEL
+[m f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[m f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[m f373832] TYPE 1
+[m f373856] Options.
+[m f374578] Overworld.
+[m f374891] BAG, A
+[m f374892] SAVE, OPTION
+[m f374893] EXIT
+[m f374902] Option 4 of 5.
+[m f374956] Option 5 of 5.
+[m f374984] Option 1 of 5.
+[m f375044] ITEMS, CLOSE BAG
+[m f375045] Return to the field.
+[m f375046] Items. Empty.
+[m f375069] Empty.
+[m f375070] Bag.
+[m f376101] Overworld.
+[m f376414] BAG, A
+[m f376415] SAVE, OPTION
+[m f376416] EXIT
+[m f376425] Option 1 of 5.
+[m f376511] ITEMS
+[m f376512] CLOSE BAG Return to the field.
+[m f376514] Items. Empty.
+[m f376537] Empty.
+[m f376538] Bag.
+[m f377537] Items. Empty.
+[m f377575] BAG, A
+[m f377576] SAVE, OPTION
+[m f377577] EXIT
+[m f377602] Overworld.
+[m f377685] BAG, 1 of 5.
+# --- new pad session ---
+[bag f371772] Option 2 of 5.
+[bag f371798] Option 3 of 5.
+[bag f371824] Option 4 of 5.
+[bag f371984] OPTION, 4 of 5.
+[bag f372048] EXIT, 5 of 5.
+[bag f372080] BAG, 1 of 5.
+[bag f372112] A, 2 of 5.
+[bag f372144] SAVE, 3 of 5.
+[bag f372180] ROUTE 104 PLAYER
+[bag f372181] A, BADGES 5 TIME 1:40
+[bag f372182] Would you like to save the game?
+[bag f372311] YES.
+[bag f372732] SAVING… DON’T TURN OFF THE POWER.
+[bag f373042] A saved the game.
+[bag f373561] BAG, A
+[bag f373562] SAVE, OPTION
+[bag f373563] EXIT
+[bag f373572] Option 3 of 5.
+[bag f373626] Option 4 of 5.
+[bag f373654] Option 5 of 5.
+[bag f373682] Option 1 of 5.
+[bag f373710] Option 2 of 5.
+[bag f373738] Option 3 of 5.
+[bag f373766] Option 4 of 5.
+[bag f373825] OPTION
+[bag f373827] TEXT SPEED, BATTLE SCENE
+[bag f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[bag f373829] FRAME, CANCEL
+[bag f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[bag f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[bag f373832] TYPE 1
+[bag f373856] Options.
+[bag f374578] Overworld.
+[bag f374891] BAG, A
+[bag f374892] SAVE, OPTION
+[bag f374893] EXIT
+[bag f374902] Option 4 of 5.
+[bag f374956] Option 5 of 5.
+[bag f374984] Option 1 of 5.
+[bag f375044] ITEMS, CLOSE BAG
+[bag f375045] Return to the field.
+[bag f375046] Items. Empty.
+[bag f375069] Empty.
+[bag f375070] Bag.
+[bag f376101] Overworld.
+[bag f376414] BAG, A
+[bag f376415] SAVE, OPTION
+[bag f376416] EXIT
+[bag f376425] Option 1 of 5.
+[bag f376511] ITEMS
+[bag f376512] CLOSE BAG Return to the field.
+[bag f376514] Items. Empty.
+[bag f376537] Empty.
+[bag f376538] Bag.
+[bag f377537] Items. Empty.
+[bag f377575] BAG, A
+[bag f377576] SAVE, OPTION
+[bag f377577] EXIT
+[bag f377602] Overworld.
+[bag f377685] BAG, 1 of 5.
+[bag f377783] ITEMS, CLOSE BAG Return to the field.
+[bag f377785] Items. Empty.
+[bag f377808] Empty.
+[bag f377809] Bag.
+[pocket f377852] Items. Empty.
+[pocket f377853] ITEMS POKé BALLS
+[pocket f377870] Poké balls. Empty.
+[pocket f377871] CLOSE BAG Return to the field.
+[pocket f377872] Empty.
+# --- new pad session ---
+[field f372311] YES.
+[field f372732] SAVING… DON’T TURN OFF THE POWER.
+[field f373042] A saved the game.
+[field f373561] BAG, A
+[field f373562] SAVE, OPTION
+[field f373563] EXIT
+[field f373572] Option 3 of 5.
+[field f373626] Option 4 of 5.
+[field f373654] Option 5 of 5.
+[field f373682] Option 1 of 5.
+[field f373710] Option 2 of 5.
+[field f373738] Option 3 of 5.
+[field f373766] Option 4 of 5.
+[field f373825] OPTION
+[field f373827] TEXT SPEED, BATTLE SCENE
+[field f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[field f373829] FRAME, CANCEL
+[field f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[field f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[field f373832] TYPE 1
+[field f373856] Options.
+[field f374578] Overworld.
+[field f374891] BAG, A
+[field f374892] SAVE, OPTION
+[field f374893] EXIT
+[field f374902] Option 4 of 5.
+[field f374956] Option 5 of 5.
+[field f374984] Option 1 of 5.
+[field f375044] ITEMS, CLOSE BAG
+[field f375045] Return to the field.
+[field f375046] Items. Empty.
+[field f375069] Empty.
+[field f375070] Bag.
+[field f376101] Overworld.
+[field f376414] BAG, A
+[field f376415] SAVE, OPTION
+[field f376416] EXIT
+[field f376425] Option 1 of 5.
+[field f376511] ITEMS
+[field f376512] CLOSE BAG Return to the field.
+[field f376514] Items. Empty.
+[field f376537] Empty.
+[field f376538] Bag.
+[field f377537] Items. Empty.
+[field f377575] BAG, A
+[field f377576] SAVE, OPTION
+[field f377577] EXIT
+[field f377602] Overworld.
+[field f377685] BAG, 1 of 5.
+[field f377783] ITEMS, CLOSE BAG Return to the field.
+[field f377785] Items. Empty.
+[field f377808] Empty.
+[field f377809] Bag.
+[field f377852] Items. Empty.
+[field f377853] ITEMS POKé BALLS
+[field f377870] Poké balls. Empty.
+[field f377871] CLOSE BAG Return to the field.
+[field f377872] Empty.
+[field f377885] Poké balls. Empty.
+[field f377923] BAG, A
+[field f377924] SAVE, OPTION
+[field f377925] EXIT
+[field f377950] Overworld.
+[field f377958] Option 1 of 5.
+[pos f378099] BAG, 1 of 5.
+[bag f378201] POKé BALLS
+[bag f378202] CLOSE BAG Return to the field.
+[bag f378203] Poké balls. Empty.
+[bag f378226] Empty.
+[bag f378227] Bag.
+[pocket1 f378276] Poké balls. Empty.
+[pocket1 f378277] POKé BALLS TMs HMs
+[pocket1 f378294] TMs and HMs. OLD ROD, 1 of 6, 31698 in the bag.
+[pocket1 f378297] ?? 04CALM MIND
+[pocket1 f378298] 1 04CALM MIND
+[pocket1 f378299] 1 08BULK UP 1 34SHOCK WAVE 1
+[pocket1 f378300] 39ROCK TOMB 1 42FACADE CLOSE BAG
