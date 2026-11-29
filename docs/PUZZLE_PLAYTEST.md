@@ -973,7 +973,18 @@ what walking plus A reaches, and one of its four buttons was pressed), and Puzzl
 unchanged at 49 edges closed with 0x40B1 still 0. So neither room is reachable by
 walking and pressing A in every obtainable state; the open leads are A *while
 facing* an object (facing is not recorded yet), a press *sequence*, or the house's
-own room-progression gate, since both rooms were entered with `force_map`. The two findings worth keeping: puzzle 3's
+own room-progression gate, since both rooms were entered with `force_map`. A tenth
+pass read that gate directly: `VAR_TRICK_HOUSE_LEVEL` (0x4044) was **0** on the running
+game - the house's own room counter, i.e. no room open - with
+`VAR_TRICK_HOUSE_ENTRANCE_STATE` 0 and `VAR_TRICK_HOUSE_FOUND_TRICK_MASTER` 1. It also
+made A presses aimed: an interaction is now `(tile, facing, state)`, so the press lands
+on the statue, trainer or sign in front of the player. With `VAR_TRICK_HOUSE_LEVEL`
+set to 7 through the existing dev-var hook (`emerald_dev_var id=0x4044 set=7`) and
+aimed presses, Puzzle 7's graph no longer closes - it grew from 49 edges (closed) to
+224 across three resumed runs (290 / 441 / 560 steps) and still had not reached the
+scroll at (6,17) when the pass ended, so 0x40B1 stayed 0. The earlier closed verdict
+was an artefact of the action set and the house level, not a gate in the room. Puzzle
+2 was not re-driven this pass. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

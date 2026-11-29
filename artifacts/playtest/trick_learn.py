@@ -132,8 +132,11 @@ def node_untried(room, node):
     # the player. Pressing A on them is an action that can change the room, so it is
     # probed once per (tile, state) after the four directions, and recorded like a
     # plate rather than assumed irrelevant.
-    if not dirs and room.acts and not room.known(state, (x, y), "act"):
-        dirs = ["act"]
+    if not dirs and room.acts:
+        # an A press only reaches the object in front of the player, so each
+        # facing is its own action: (tile, facing, state)
+        dirs = [f"act{dd}" for dd in DIRS
+                if not room.known(state, (x, y), f"act{dd}")]
     return dirs
 
 
@@ -164,12 +167,16 @@ def next_frontier(room, start):
     return None
 
 
-def press_a(p, room):
-    """Press A where the player stands, record it, and re-open the current state's
-    refusals: an interaction can change the room without moving the player."""
+def press_a(p, room, action="actN"):
+    """Face a direction, press A, record the transition, and re-open the current
+    state's refusals: an aimed interaction can change the room without moving."""
     cur = room.data["cur"]
     state = room.data["state"]
-    key = room.ekey(state, cur, "act")
+    facing = action[3:] if action.startswith("act") else None
+    key = room.ekey(state, cur, action)
+    if facing:
+        p.action(facing, 12)
+        p.frames(50)
     p.confirm(30)
     p.frames(150)
     drain(p, "act")
@@ -188,13 +195,13 @@ def press_a(p, room):
     room.data["steps"] += 1
     room.data["acts"] = room.data.get("acts", 0) + 1
     room.save()
-    say(f"  A at {cur} ({len(dropped)} refusals re-opened)")
+    say(f"  A{facing or ''} at {cur} ({len(dropped)} refusals re-opened)")
     return landed
 
 
 def step_and_record(p, room, d, want):
-    if d == "act":
-        return press_a(p, room), "act"
+    if d.startswith("act"):
+        return press_a(p, room, d), "act"
     cur = room.data["cur"]
     state = room.data["state"]
     key = room.ekey(state, cur, d)
@@ -256,10 +263,10 @@ def explore(p, room, max_steps):
         if tuple(cur) in goals:
             return True, False
         free = [d for d in node_untried(room, (cur[0], cur[1], state))
-                if d == "act" or
+                if d.startswith("act") or
                 (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]) not in tp.EXITS]
-        if free and free == ["act"]:
-            step_and_record(p, room, "act", cur)
+        if free and all(f.startswith("act") for f in free):
+            step_and_record(p, room, free[0], cur)
             continue
         if free:
             d = min(free, key=lambda dd: h((cur[0] + DIRS[dd][0], cur[1] + DIRS[dd][1])))
