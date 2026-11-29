@@ -54,6 +54,9 @@ OFF_PARTY_TAIL = 0x50          # status .. sp_defense, 0x14 bytes
 
 GROWTH, ATTACKS, EVS, MISC = 0, 1, 2, 3
 
+SPECIES_TORCHIC = 280
+G_SPECIES_NAMES = 0x083185C8   # gSpeciesNames[412][11]
+
 # Which substruct sits in each of the four on-cart positions, for pid % 24.
 ORDER = [
     (0, 1, 2, 3), (0, 1, 3, 2), (0, 2, 1, 3), (0, 3, 1, 2), (0, 2, 3, 1), (0, 3, 2, 1),
@@ -113,9 +116,13 @@ def describe(mon):
     }
 
 
-def encrypt(mon, personality, ot_id, nickname=None, ivs=None):
+def encrypt(mon, personality, ot_id, nickname=None, ivs=None, species=None):
     """Pack a slot back with a new personality, re-ordered and re-checksummed."""
     subs = dict(mon["substructs"])
+    if species is not None:
+        growth = bytearray(subs[GROWTH])
+        struct.pack_into("<H", growth, 0, species)
+        subs[GROWTH] = bytes(growth)
     if ivs is not None:
         misc = bytearray(subs[MISC])
         struct.pack_into("<I", misc, 4, ivs)
@@ -133,7 +140,8 @@ def encrypt(mon, personality, ot_id, nickname=None, ivs=None):
     return bytes(raw)
 
 
-def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF):
+def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF,
+               species=SPECIES_TORCHIC, nickname=""):
     """Write a second slot built from `source`, with its own PID and IVs.
 
     The OT stays the player's own: a traded monster above the badge's obey
@@ -141,6 +149,13 @@ def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF):
     argue with. Everything else in the slot is the source's - it is the same
     species, so the growth, move and EV blocks are the source's own data, just
     carried under a different personality.
+
+    `species` is written into the growth block instead of the source's. Slots
+    built by older versions of this script carried species 0xFF and an ASCII
+    nickname, which the game's font cannot draw: the daycare asked "we'll raise
+    your for a while" and the contest MC announced "A's !". The game prints the
+    nickname and never falls back to the species name, so a slot with a blank
+    field is nameless everywhere - the nickname defaults to the species name.
     """
     src = read_ewram(conn, G_PARTY + source * MON_SIZE, MON_SIZE)
     mon = decrypt(src)
@@ -149,8 +164,10 @@ def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF):
     if personality % 24 == mon["personality"] % 24:
         # Same order would work, but a distinct PID%24 exercises the re-order path.
         personality ^= 0x00010000
+    if not nickname:
+        nickname = species_name(conn, species)
     second = encrypt(mon, personality, mon["ot_id"],
-                     nickname=b"EMBER\xff\x00\x00\x00\x00\x00", ivs=ivs)
+                     nickname=encode_name(nickname), ivs=ivs, species=species)
     _write(conn, G_PARTY + index * MON_SIZE, second)
     _write(conn, G_PARTY_COUNT, bytes([max(conn_count(conn), index + 1)]))
     check = decrypt(read_ewram(conn, G_PARTY + index * MON_SIZE, MON_SIZE))
@@ -161,6 +178,56 @@ def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF):
 
 def conn_count(conn):
     return read_ewram(conn, G_PARTY_COUNT, 1)[0]
+
+
+# The game's text encoding, both ways: nicknames written as ASCII read as blank
+# in the game's own font, so a name has to be stored the way the game stores it.
+DIGITS = 0xA1      # 0xA1..0xAA are 0..9
+UPPER = 0xBB       # 0xBB..0xD4 are A..Z
+LOWER = 0xD5       # 0xD5..0xEE are a..z
+PUNCTUATION = {'!': 0xAB, '?': 0xAC, '.': 0xAD, '-': 0xAE, ',': 0xB8, '/': 0xBA}
+
+
+def encode_name(text, length=10):
+    """Encode a nickname into the slot's 10-byte field, 0xFF-terminated."""
+    out = bytearray()
+    for ch in text:
+        if ch == ' ':
+            out.append(0x00)
+        elif 'A' <= ch <= 'Z':
+            out.append(UPPER + ord(ch) - ord('A'))
+        elif 'a' <= ch <= 'z':
+            out.append(LOWER + ord(ch) - ord('a'))
+        elif '0' <= ch <= '9':
+            out.append(DIGITS + ord(ch) - ord('0'))
+        elif ch in PUNCTUATION:
+            out.append(PUNCTUATION[ch])
+        else:
+            raise SystemExit("cannot encode %r for a nickname" % ch)
+    if len(out) > length - 1:
+        raise SystemExit("nickname %r is longer than the %d-byte field" % (text, length))
+    out.append(0xFF)
+    out.extend(b"\x00" * (length - len(out)))
+    return bytes(out)
+
+
+def decode_name(raw):
+    """Read a nickname field back, for the dump."""
+    out = []
+    for byte in raw:
+        if byte == 0xFF:
+            break
+        out.append(chr(ord('A') + byte - UPPER) if UPPER <= byte <= 0xD4 else
+                   chr(ord('a') + byte - LOWER) if LOWER <= byte <= 0xEE else
+                   chr(ord('0') + byte - DIGITS) if DIGITS <= byte <= DIGITS + 9 else
+                   ' ' if byte == 0 else '?')
+    return "".join(out)
+
+
+def species_name(conn, species):
+    """The game's own name for a species, from gSpeciesNames in ROM."""
+    raw = conn.read_rom(G_SPECIES_NAMES + species * 11, 11)
+    return decode_name(raw).strip()
 
 
 # Max PP of the moves this save's starter knows, from the game's move table.
@@ -253,12 +320,19 @@ def main():
                     help="party slot to fill (1 is the second slot)")
     ap.add_argument("--personality", type=lambda v: int(v, 0), default=0x5A17C0DE)
     ap.add_argument("--ivs", type=lambda v: int(v, 0), default=0x3FFFFFFF)
+    ap.add_argument("--species", type=lambda v: int(v, 0), default=SPECIES_TORCHIC,
+                    help="species written into the slot (default 280, TORCHIC)")
+    ap.add_argument("--nickname", default="",
+                    help="nickname in the game's charmap; empty means the species name")
+    ap.add_argument("--source", type=int, default=0, help="slot to copy moves and EVs from")
     args = ap.parse_args()
 
     conn = Conn(port=args.port)
     if args.add:
-        info = add_second(conn, index=args.slot, personality=args.personality,
-                          ivs=args.ivs)
+        info = add_second(conn, source=args.source, index=args.slot,
+                          personality=args.personality, ivs=args.ivs,
+                          species=args.species, nickname=args.nickname)
+        print("species name:", species_name(conn, info["species"]))
         print("slot %d:" % args.slot, info, "party count", conn_count(conn))
     if args.dump or not args.add:
         n = conn_count(conn)
@@ -267,7 +341,8 @@ def main():
             raw = read_ewram(conn, G_PARTY + i * MON_SIZE, MON_SIZE)
             mon = decrypt(raw)
             print(f"  [{i}] pid {mon['personality']:08X} ot {mon['ot_id']:08X}"
-                  f" cks {mon['checksum']:04X}/{mon['stored_checksum']:04X}", describe(mon))
+                  f" cks {mon['checksum']:04X}/{mon['stored_checksum']:04X}"
+                  f" nick {decode_name(mon['nickname'])!r}", describe(mon))
 
 
 if __name__ == "__main__":

@@ -217,6 +217,22 @@ void trim(std::string* s) {
     *s = s->substr(begin, end - begin);
 }
 
+// How many parameter bytes follow a 0xFC control code, after the command byte
+// itself (src/text.c RenderText). Getting this wrong is not harmless: the
+// contest's move list wraps every move name in a colour code, and a one-byte
+// skip left the colour and shadow bytes to be spelled out as letters
+// ("SPIT UP RRRRFJ FR ' F F ' F ' a g K F V").
+int ctrl_code_params(std::uint8_t cmd) {
+    switch (cmd) {
+        case 0x04: return 3;  // colour + highlight + shadow
+        case 0x01: case 0x02: case 0x03: case 0x05: case 0x06: case 0x08:
+        case 0x0B: case 0x0C: case 0x0D: case 0x0E: case 0x10: case 0x11:
+        case 0x12: case 0x13: case 0x14:
+            return 1;
+        default: return 0;    // reset font, pause until press, wait for SE, ...
+    }
+}
+
 // Gen III charmap → UTF-8, read one byte at a time through the bounds-checked
 // bus view. 0xFC/0xFD introduce control codes and string variables; those are
 // skipped rather than spelled out.
@@ -228,7 +244,10 @@ std::string decode(const Mem& m, std::uint32_t address, std::size_t max_len,
         const std::uint8_t c = m.u8(address + static_cast<std::uint32_t>(i));
         if (c == 0xFF) break;
         if (c == 0xFC || c == 0xFD) {
-            ++i;
+            const std::uint8_t cmd = m.u8(address + static_cast<std::uint32_t>(i) + 1);
+            // FD takes one byte, the string-variable id. FC takes its command
+            // byte plus that command's parameters.
+            i += c == 0xFC ? 1u + static_cast<std::size_t>(ctrl_code_params(cmd)) : 2u;
             continue;
         }
         // Line breaks and page breaks are layout, not words: a space keeps
