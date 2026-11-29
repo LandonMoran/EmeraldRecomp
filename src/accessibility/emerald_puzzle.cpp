@@ -34,6 +34,7 @@
 
 #include "emerald_a11y.h"   // speak_now
 #include "emerald_nav.h"    // compass, facing_step
+#include "accessibility/emerald_trick_house.h"   // gates, arrow tiles, colour buttons
 #include "touch/emerald_guest.h"
 #include "touch/emerald_scene.h"   // SceneKind / SceneState
 #include "touch/emerald_touch.h"   // core().synth.idle()
@@ -84,6 +85,10 @@ constexpr std::uint32_t kTemplateY = 0x06;
 
 // SaveBlock1.vars[VAR_ICE_STEP_COUNT - VAR_0x4000]: 0x139C + 0x22 * 2.
 constexpr std::uint32_t kVarIceStepCount = 0x13E0;
+// SaveBlock1.vars[VAR_TEMP_0 - VAR_0x4000]: the vars bank starts at VAR_0x4000.
+// The rotating gates keep their orientations as bytes here, indexed by gate id
+// (RotatingGate_GetGateOrientation casts the VAR_TEMP_0 pointer to u8*).
+constexpr std::uint32_t kVarVars = 0x139C;
 
 constexpr std::uint32_t kCoordEventSize = 16;
 constexpr int kCoordEventMax = 64;
@@ -347,6 +352,23 @@ int read_triggers(const Mem& m, Trigger* out, int max) {
     return n;
 }
 
+// ── Trick House 6 and 7 helpers ──────────────────────────────────────────
+
+// The metatile id under a tile, which is where an arrow tile's colour and
+// direction live: they are not behaviours, so the terrain table cannot see them.
+int metatile_at(const Mem& m, int x, int y) {
+    const Grid g = grid_of(m);
+    if (!g.ok) return -1;
+    return static_cast<int>(block_at(m, g, x, y) & 0x03FF);
+}
+
+// One gate's orientation, out of the temp-var byte array the engine keeps it in.
+int gate_orientation(const Mem& m, int gateId) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 >= 0x02040000u) return 0;
+    return m.u8(sb1 + kVarVars + static_cast<std::uint32_t>(gateId));
+}
+
 // ── Announcement state ───────────────────────────────────────────────────
 
 struct Tracker {
@@ -370,6 +392,14 @@ struct Tracker {
     int forced_tiles = 0;
     int forced_dx = 0, forced_dy = 0;
     int forced_idle = 0;
+
+    // Trick House puzzle 6: the orientation byte of every gate, so a turn is a
+    // change in a value the engine itself keeps. Puzzle 7: the arrow tile and
+    // the colour button last described, so each is spoken once.
+    int gate_orient[16] = {0};
+    bool have_gate = false;
+    int arrow_x = -999, arrow_y = -999, arrow_colour = -1, arrow_dir = -1;
+    int button_x = -999, button_y = -999;
 
     bool puzzle_map = false;        // geometry has changed on this map
     int trigger_notice_x = -999, trigger_notice_y = -999;
@@ -427,6 +457,10 @@ void reset_map_state() {
     g_t.puzzle_map = false;
     g_t.trigger_notice_x = g_t.trigger_notice_y = -999;
     g_t.underfoot_notice_x = g_t.underfoot_notice_y = -999;
+    g_t.have_gate = false;
+    g_t.arrow_x = g_t.arrow_y = -999;
+    g_t.arrow_colour = g_t.arrow_dir = -1;
+    g_t.button_x = g_t.button_y = -999;
     g_t.last_opened = g_t.last_closed = g_t.last_changed = 0;
     g_t.last_move_tiles = 0;
     g_t.stone_hash = 0;
@@ -538,6 +572,33 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     int fx = 0, fy = 0;
     facing_step(pl.facing, &fx, &fy);
     p.facing = terrain_of_behavior(behavior_at(m, pl.x + fx, pl.y + fy));
+
+    // Trick House 6 (gates) and 7 (arrows, colour buttons). Neither is visible
+    // to the reading above: a gate is a sprite the grid never mentions, and an
+    // arrow's colour and direction are in the metatile under the object rather
+    // than in its behaviour byte.
+    if (p.mapGroup == 29 && (p.mapNum == 8 || p.mapNum == 9)) {
+        if (p.mapNum == 8) {
+            static const int kDx[4] = {0, 1, 0, -1};
+            static const int kDy[4] = {-1, 0, 1, 0};
+            for (int i = 0; i < gate_count(); ++i) {
+                const Gate& g = gates()[i];
+                for (int d = 0; d < 4; ++d) {
+                    if (g.x != pl.x + kDx[d] || g.y != pl.y + kDy[d]) continue;
+                    p.gateMask |= 1 << d;
+                    p.gateArms[d] = gate_arms(g.shape, gate_orientation(m, i));
+                }
+            }
+        } else {
+            ArrowTile ahead = arrow_tile(metatile_at(m, pl.x + fx, pl.y + fy));
+            if (!ahead.ok) ahead = arrow_tile(metatile_at(m, pl.x, pl.y));
+            if (ahead.ok) {
+                p.arrowColour = ahead.colour;
+                p.arrowDir = ahead.dir;
+            }
+            if (const ColourButton* b = button_at(pl.x, pl.y)) p.buttonColour = b->colour;
+        }
+    }
 
     Trigger triggers[kCoordEventMax];
     const int count = read_triggers(m, triggers, kCoordEventMax);
@@ -717,6 +778,19 @@ std::string puzzle_json(const PuzzleState& p) {
 
 void puzzle_reset() { g_t = Tracker{}; }
 
+namespace {
+// Built below with the rest of the sentence helpers; declared here because the
+// Trick House gate line is spoken straight out of puzzle_frame.
+const char* count_word(int n);
+void append_directions(std::string* out, const bool open[4]);
+
+// Every other spoken line in this file starts with a capital; the Trick House
+// colour names are lower case nouns, so their sentences need lifting.
+void capitalise(std::string* s) {
+    if (!s->empty() && (*s)[0] >= 'a' && (*s)[0] <= 'z') (*s)[0] = static_cast<char>((*s)[0] - 'a' + 'A');
+}
+}  // namespace
+
 void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                   std::uint16_t host_keys) {
     ++g_t.frame;
@@ -777,6 +851,93 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         g_t.announced_facing_y = p.y + fy;
         if (const char* line = terrain_speech(facing); line && *line)
             speak_now(line, false);
+    }
+
+    // ── Trick House 6: rotating gates ────────────────────────────────────
+    // A gate is a sprite. Turning one rewrites nothing, so the room diff below
+    // sees no change and the only thing a refused step says is "Blocked north."
+    // — the same words a wall gets, for a gate that has just opened a way. The
+    // engine keeps each orientation in the temp-var byte array, so a change in
+    // that value IS the turn, and the arms it now has come from the game's own
+    // arm table.
+    if (p.mapGroup == 29 && p.mapNum == 8) {
+        const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+        if (sb1 >= 0x02000000u && sb1 < 0x02040000u) {
+            for (int i = 0; i < gate_count() && i < 16; ++i) {
+                const int now = m.u8(sb1 + kVarVars + static_cast<std::uint32_t>(i));
+                if (!g_t.have_gate) {
+                    g_t.gate_orient[i] = now;
+                    continue;
+                }
+                if (now == g_t.gate_orient[i]) continue;
+                const int turn = ((now - g_t.gate_orient[i]) % 4 + 4) % 4;
+                g_t.gate_orient[i] = now;
+                if (turn != 1 && turn != 3) continue;   // not a quarter turn
+                const Gate& gate = gates()[i];
+                const int dx = gate.x - p.x, dy = gate.y - p.y;
+                std::string line = "Gate";
+                if (const char* words = count_word(std::abs(dx) + std::abs(dy))) {
+                    line += ' ';
+                    line += words;
+                }
+                line += ' ';
+                line += compass(dx, dy);
+                line += turn == 1 ? " turned clockwise. Arms now "
+                                  : " turned anticlockwise. Arms now ";
+                const int mask = gate_arms(gate.shape, now);
+                bool arms[4];
+                for (int d = 0; d < 4; ++d) arms[d] = ((mask >> d) & 1) != 0;
+                append_directions(&line, arms);
+                line += '.';
+                speak_now(line.c_str(), false);
+            }
+            g_t.have_gate = true;
+        }
+    } else {
+        g_t.have_gate = false;
+    }
+
+    // ── Trick House 7: arrow tiles and colour buttons ────────────────────
+    // The arrows are objects sliding over coloured metatiles: the room does not
+    // change when a button is pressed, so nothing else in this layer can say
+    // what moved. The metatile gives the colour and the direction, and the
+    // button tile gives the colour it works.
+    if (p.mapGroup == 29 && p.mapNum == 9) {
+        const ColourButton* under = button_at(p.x, p.y);
+        ArrowTile arrow = arrow_tile(metatile_at(m, p.x + fx, p.y + fy));
+        int tx = p.x + fx, ty = p.y + fy;
+        // A button is drawn on an arrow tile, so the tile underfoot is only
+        // worth naming when it is not the button being described below; naming
+        // both made every press two sentences about the same square.
+        if (!arrow.ok && !under) {
+            arrow = arrow_tile(metatile_at(m, p.x, p.y));
+            tx = p.x;
+            ty = p.y;
+        }
+        if (arrow.ok && (g_t.arrow_x != tx || g_t.arrow_y != ty ||
+                         g_t.arrow_colour != arrow.colour || g_t.arrow_dir != arrow.dir)) {
+            g_t.arrow_x = tx;
+            g_t.arrow_y = ty;
+            g_t.arrow_colour = arrow.colour;
+            g_t.arrow_dir = arrow.dir;
+            std::string line = std::string(colour_name(arrow.colour)) +
+                               " arrow, pointing " + arrow_dir_name(arrow.dir) + '.';
+            capitalise(&line);
+            speak_now(line.c_str(), false);
+        }
+        if (under) {
+            if (g_t.button_x != p.x || g_t.button_y != p.y) {
+                g_t.button_x = p.x;
+                g_t.button_y = p.y;
+                std::string line = std::string(colour_name(under->colour)) + " button. The " +
+                                   colour_name(under->colour) +
+                                   " arrows move one tile their way.";
+                capitalise(&line);
+                speak_now(line.c_str(), false);
+            }
+        } else {
+            g_t.button_x = g_t.button_y = -999;
+        }
     }
 
     // ── Statues, and Sootopolis's ice ────────────────────────────────────
@@ -1317,6 +1478,23 @@ std::string puzzle_context_speech(const PuzzleState& p) {
             out += p.triggerRaised ? ", raised." : ".";
         }
     }
+    // Trick House 6: a gate's arms are not written on the floor, so the gate
+    // itself has to be named with the way it points right now. Without this the
+    // read key says "Blocked north." for a gate that is the door.
+    if (p.gateMask) {
+        static const char* kSide[4] = {"north", "east", "south", "west"};
+        for (int d = 0; d < 4; ++d) {
+            if (!(p.gateMask & (1 << d))) continue;
+            out += " Gate ";
+            out += kSide[d];
+            out += ": arms ";
+            bool arms[4];
+            for (int i = 0; i < 4; ++i) arms[i] = ((p.gateArms[d] >> i) & 1) != 0;
+            append_directions(&out, arms);
+            out += '.';
+        }
+    }
+
     // Ways out of the tile underfoot. Blocked is the fact a wall and a beam
     // share, so this reads the same in every gym.
     bool open[4] = {p.openN, p.openE, p.openS, p.openW};

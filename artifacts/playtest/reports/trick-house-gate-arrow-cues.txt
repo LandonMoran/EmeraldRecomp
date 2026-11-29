@@ -1,0 +1,45 @@
+Trick House 6 and 7 cues, spoken in game (2026-11-29)
+====================================================
+Rooms 6 (rotating gates) and 7 (rotating arrows) had no cue at all: a gate is a
+sprite that rewrites no metatile, so neither the terrain table nor the room diff
+could see a turn, and an arrow's colour and direction live in the metatile under
+an object rather than in its behaviour byte.
+
+WHAT WAS ADDED
+  src/accessibility/emerald_trick_house.{h,cpp}
+    the eleven gates of sRotatingGate_TrickHousePuzzleConfig (tile and shape),
+    sRotatingGate_ArmLayout as an arm-per-world-direction decoder, the five
+    METATILE_ROW_WIDTH arrow rows from MoveRotatingTileObjects, and the four
+    colour buttons placed in puzzle 7.  Pure data and pure functions, no guest.
+  src/accessibility/emerald_puzzle.cpp
+    per frame: a gate's orientation byte in the temp-var array is compared with
+    the last one, and a quarter turn speaks the gate, the direction it turned
+    and the arms it has now; a puzzle 7 arrow tile speaks its colour and the way
+    it points; a colour button speaks the colour it moves.
+    read key: an adjacent gate is named with its arms (`Gate east: arms ...`).
+  tests/emerald_trick_house_test.cpp
+    pins the gate table, the arm counts per shape, the rotation rule (a
+    clockwise turn moves the north arm's content to the east), all five arrow
+    rows and the button tiles.  Build + ctest: emerald_trick_house_test passed,
+    emerald_terrain_test still passed.
+
+WHAT IT SOUNDS LIKE IN GAME (pad only, dev map warp for placement)
+  Room 6, standing at (13,5) facing the gate at (14,5):
+    read key: Overworld. Trick House, puzzle 6. Gate east: arms east, south and
+              west. Open east and south. Blocked north and west. Corridor south
+              9. Untouched. Clock 22:06.
+    press east into the gate:
+    f2542] Gate here turned anticlockwise. Arms now north, east and south.
+  The arms before (east, south, west) and after (north, east, south) are exactly
+  one anticlockwise quarter turn of each other, which is the check that the
+  spoken arms are the gate's own and not a fixed sentence.
+
+  Room 7, arrow tile at (10,2), standing at (11,2):
+    f3130] Purple arrow, pointing south.
+  Room 7, stepping onto the yellow button at (8,19) from (8,18):
+    f3726] Yellow arrow, pointing south.        (the tile in front of the button)
+    f3726] Yellow button. The yellow arrows move one tile their way.
+    f3746] Plate underfoot.
+
+  "Gate here" is the compass word for a gate on the tile the player ended up on;
+  a gate one tile away reads e.g. "Gate east turned clockwise."

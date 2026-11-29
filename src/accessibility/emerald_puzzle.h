@@ -92,6 +92,18 @@ struct PuzzleState {
     // that puzzle's own VAR_TRICK_HOUSE_PUZZLE_N_STATE; 0 means untouched.
     int trickState = 0;
 
+    // Trick House puzzle 6 (rotating gates). A gate is a sprite and turning one
+    // rewrites no metatile, so none of the facts above can describe it.
+    // `gateMask` has a bit per direction the gate stands in; `gateArms[d]` is
+    // that gate's arms as a bit mask of world directions (bit 0 north).
+    int gateMask = 0;
+    int gateArms[4] = {0, 0, 0, 0};
+
+    // Trick House puzzle 7 (rotating arrows and colour buttons). The arrow tile
+    // in front (or underfoot) is named by its metatile: -1 when there is none.
+    int arrowColour = -1, arrowDir = -1;   // dir 0 east, 1 south, 2 west, 3 north
+    int buttonColour = -1;                 // colour button underfoot, -1 none
+
     // Field moves the bag actually holds, for the terrains that need one: water
     // is not a wall, and "you need Surf" without "you have it" leaves the
     // player to guess whether the way on is open.
