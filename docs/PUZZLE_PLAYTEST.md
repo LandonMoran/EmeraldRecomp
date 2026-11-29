@@ -940,8 +940,11 @@ frame 405687, on Seafloor Cavern Room 1.)
 
 ## Cross-environment gaps
 
-1. **Speed- and bike-dependent terrain** (Sky Pillar, Mach Bike) is invisible to
-   the mod: it can name the floor but not whether the player will clear it.
+1. **Speed- and bike-dependent terrain** (Sky Pillar, Mach Bike): the floor now
+   states the rule instead of only the risk - `Cracked floor. Cross it without
+   stopping or it breaks.` - which is what a sighted player does (keep moving).
+   The mod still cannot tell whether a given crossing was fast enough; that
+   depends on the speed the tile is crossed at, not on a flag.
 2. **Water now answers for itself.** Facing or standing on deep water reads
    `Deep water. You have Surf.` or `Deep water. You need Surf.`, and a waterfall
    the same with Waterfall (HM03 = item 341, HM07 = 345, from the bag's TM/HM
@@ -954,8 +957,18 @@ frame 405687, on Seafloor Cavern Room 1.)
    have it" half. Having the HM in the bag is not the same as a party member
    knowing the move, so the game still refuses the step - the line answers the
    bag question, which is the one a blind player cannot check.
-3. **Object state** (boulder already moved, rock already broken, switch already
-   used) is not spoken.
-3. **Tide gates are spoken** (Shoal Cave, above). Time of day is not: nothing
-   announces night in the places that care about it.
-4. No dungeon starting saves exist yet; only the gym entry tiles are generated.
+3. **Object state.** A boulder standing on a hole now says so (`It is standing
+   on a hole.`), because the next push may drop it out of reach and the tile read
+   of the hole says nothing about the boulder on it. A boulder already moved and
+   a switch already used are still silent: both need the room's authored layout
+   to compare against, and the object table only holds what is near the camera.
+   A broken rock needs nothing - it is gone, so there is nothing to name.
+4. **The read key draws the room, not just the tile.** It now counts how far each
+   open way runs (`Corridor north 5, east 2, west 3.`) and reads the clock
+   (`Clock 8:09.`), so a route can be reasoned about without the map file and
+   the time-of-day gates are answerable. It still does not list exits it cannot
+   see; a warp more than a screen away is not named until it is near.
+5. **A press that seals you in is announced.** If a room change leaves no way
+   off the tile underfoot, `You are walled in.` follows the change line - the
+   Mauville trap the audit used to describe only after the fact.
+6. No dungeon starting saves exist yet; only the gym entry tiles are generated.

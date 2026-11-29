@@ -57,6 +57,13 @@ struct PuzzleState {
     // route a maze without guessing and without reading anything the player
     // cannot hear.
     bool openN = false, openE = false, openS = false, openW = false;
+    // How far each open way runs before the floor stops, counted on the grid and
+    // capped at 9. "Open east" says a step is possible, not that the corridor
+    // goes anywhere; a blind player has no way to draw the room otherwise.
+    int freeN = 0, freeE = 0, freeS = 0, freeW = 0;
+    // The RTC hour and minute, -1 when the clock reads nonsense. Some rooms and
+    // encounters differ by time of day and nothing said what time it was.
+    int clockHour = -1, clockMinute = -1;
 
     // Neighbouring tiles that an object event stands on: bit 0 north, 1 east,
     // 2 south, 3 west. An object is not in the map grid, so a passability read

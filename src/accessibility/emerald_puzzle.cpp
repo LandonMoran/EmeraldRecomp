@@ -570,6 +570,26 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
         p.openE = open_way(p.blockE);
         p.openS = open_way(p.blockS);
         p.openW = open_way(p.blockW);
+        // How far each open way runs. A step being possible is not a room: the
+        // read key could say "Open east" while the corridor ended one tile in,
+        // and a sighted player gets the shape from the screen. Counted on the
+        // grid, so walls only - people and statues are named separately.
+        {
+            static const int kDx[4] = {0, 1, 0, -1};
+            static const int kDy[4] = {-1, 0, 1, 0};
+            int* lens[4] = {&p.freeN, &p.freeE, &p.freeS, &p.freeW};
+            for (int i = 0; i < 4; ++i) {
+                int n = 0;
+                while (n < 9) {
+                    const std::uint16_t b =
+                        block_at(m, grid, pl.x + kDx[i] * (n + 1),
+                                 pl.y + kDy[i] * (n + 1));
+                    if (b == 0x03FFu || !passable_block(b)) break;
+                    ++n;
+                }
+                *lens[i] = n;
+            }
+        }
         const int nx[4] = {pl.x, pl.x + 1, pl.x, pl.x - 1};
         const int ny[4] = {pl.y - 1, pl.y, pl.y + 1, pl.y};
         for (int i = 0; i < 4; ++i) {
@@ -592,6 +612,17 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     // Sootopolis's ice counter, from the save block's var bank. The var is held
     // at 9/29/68 for the rest of the save once a staircase opens, so it only
     // means anything on the floor whose scripts own it.
+    // struct Time at gLocalTime: days +0, hours +2, minutes +3. Only spoken if
+    // it could be a real reading, so an uninitialised clock stays quiet.
+    {
+        const int hour = m.u8(addr::gLocalTime + 2);
+        const int minute = m.u8(addr::gLocalTime + 3);
+        if (hour < 24 && minute < 60) {
+            p.clockHour = hour;
+            p.clockMinute = minute;
+        }
+    }
+
     const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
     if (p.mapGroup == 15 && p.mapNum == 0 &&
         sb1 >= 0x02000000u && sb1 < 0x02040000u) {
@@ -927,6 +958,20 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             speak_now(("Paths swapped " + where + ".").c_str(), false);
         } else {
             speak_now(("The room changed " + where + ".").c_str(), false);
+        }
+        // A press can seal the tile the player is standing on (Mauville's beams
+        // do). The line above says which way the paths moved, not that the room
+        // you are in just closed behind you.
+        {
+            static const int kDx[4] = {0, 1, 0, -1};
+            static const int kDy[4] = {-1, 0, 1, 0};
+            bool way = false;
+            for (int k = 0; k < 4 && !way; ++k) {
+                const std::uint16_t b =
+                    block_at(m, g, p.x + kDx[k], p.y + kDy[k]);
+                way = b != 0x03FFu && passable_block(b);
+            }
+            if (!way) speak_now("You are walled in.", false);
         }
         // From now on this map has proven to have switchable geometry, so
         // naming the trigger tiles you can step on is guidance the player
@@ -1266,6 +1311,20 @@ std::string puzzle_context_speech(const PuzzleState& p) {
             }
         }
     }
+    // The room's shape, in tiles, for the ways that are more than a step long.
+    {
+        const int lens[4] = {p.freeN, p.freeE, p.freeS, p.freeW};
+        static const char* const kDirName[4] = {"north", "east", "south", "west"};
+        std::string runs;
+        for (int i = 0; i < 4; ++i) {
+            if (lens[i] < 2) continue;      // one tile is already "Open north"
+            if (!runs.empty()) runs += ", ";
+            runs += kDirName[i];
+            runs += ' ';
+            runs += std::to_string(lens[i]);
+        }
+        if (!runs.empty()) out += " Corridor " + runs + ".";
+    }
     int ledge_count = 0;
     for (int i = 0; i < 4; ++i) ledge_count += ledge[i] ? 1 : 0;
     if (ledge_count > 0) {
@@ -1311,6 +1370,13 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     if (trick_house) {
         // VAR_TRICK_HOUSE_PUZZLE_1_STATE .. 8_STATE are consecutive.
         out += (p.trickState == 0 ? " Untouched." : " In progress.");
+    }
+    // Time of day decides a few gates and encounters, and the screen showed a
+    // clock face a blind player could not read. Only on the read key.
+    if (p.clockHour >= 0) {
+        char clock[32];
+        std::snprintf(clock, sizeof clock, " Clock %d:%02d.", p.clockHour, p.clockMinute);
+        out += clock;
     }
     if (speed_matters) {
         switch (p.bike) {

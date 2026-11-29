@@ -242,6 +242,11 @@ static std::string boulder_line(const Mem& m, const NavState& n, int bx, int by,
     } else {
         s += "open.";
     }
+    // A boulder's own state, not the floor's: standing one over a hole means the
+    // next push may drop it out of reach, and the tile read of the hole says
+    // nothing about the boulder sitting on it.
+    if (map_tile_hole(m, bx - kMapOffset, by - kMapOffset))
+        s += " It is standing on a hole.";
     // The field move needs three things: the HM, the badge, and a party member
     // that knows the move. The bag alone is the half-answer this line used to
     // give, and it said "You need Strength" to a player who had HM04 and was

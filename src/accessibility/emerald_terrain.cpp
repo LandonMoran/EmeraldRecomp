@@ -205,7 +205,7 @@ const char* terrain_speech(Terrain t) {
         case Terrain::SlideNorth: return "A slippery slope. It will slide you north.";
         case Terrain::SlideSouth: return "A slippery slope. It will slide you south.";
         case Terrain::CrackedFloor:
-            return "Cracked floor. It will break if you step on it.";
+            return "Cracked floor. Cross it without stopping or it breaks.";
         case Terrain::CrackedFloorHole: return "A hole in the floor.";
         case Terrain::WarpPanel: return "A warp panel. Step on it.";
         case Terrain::Pit:

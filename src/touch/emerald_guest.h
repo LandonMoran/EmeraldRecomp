@@ -62,6 +62,9 @@ constexpr std::uint32_t sFieldMessageBoxMode = 0x020375BC;
 // while the approach script runs, which is before any text. Address from the
 // imported data symbols: 0x030060AC iwram 0x1.
 constexpr std::uint32_t gTrainerApproachedPlayer = 0x030060AC;
+// struct Time { u16 days; u8 hours; u8 minutes; ... } filled by RtcCalcLocalTime,
+// the engine's own clock (imported data symbol 0x03005CF8, iwram 0x8).
+constexpr std::uint32_t gLocalTime = 0x03005CF8;
 // Live text printers (32 x 0x24). A printer with windowId 0 while active means
 // the message window is typing; gStringVar4 holds the full string being shown
 // (scripts and battle narration both expand into it).
