@@ -23,6 +23,28 @@ Two rules make the transcripts quotable as evidence:
   a pocket read (`[(0, 4, 5)] (carrying 5)`, raw bytes quoted), not by a hope
   that the menu presses landed.
 
+## Keeping progress: start the emulator with `--save`
+
+The in-game SAVE works, but whether the battery reaches disk depends on the
+launch. `flush_save()` writes only when a save path is configured, and a
+headless session never runs the outer frame loop - with `--tcp` the frames are
+stepped by `tcp_debug_server::run()` (`gbarecomp/src/runtime/runtime.cpp:3015`,
+`ctx.step` at `:2943`), so the periodic flush at `:5234` never fires and the
+flush is exit-only (the comment there says exactly that). So:
+
+```
+./build/EmeraldRecomp --bios gbarecomp/bios/bios.bin \
+  --rom variants/emerald/roms/emerald_usa.gba --tcp 19892 --frames 40000000 \
+  --save artifacts/playtest/emerald.sav variants/emerald/game.toml
+```
+
+and end the session with the TCP `{"cmd":"quit"}` rather than killing the
+process: the exit flush writes the 128 KB flash image then. Verified 2026-11-29
+(`reports/save-restart.txt`): saved in Littleroot Town, quit, relaunched with
+the same `--save`, and the title menu offered `CONTINUE, NEW GAME, OPTION,
+PLAYER, B` with `TIME 0:02 BADGES 0`; loading it came back in `LITTLEROOT TOWN`.
+A hard kill loses everything since boot in this mode.
+
 ## The transcripts the audit quotes
 
 | Transcript | What it proves |
