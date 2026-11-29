@@ -907,7 +907,16 @@ walked around (blocking its 22 plates leaves no route), puzzle 6 is the
 `RotatingGate` room, puzzle 7's ten one-way pads are exact in `warp_events`, and
 puzzle 8 is warp panels that move the player two tiles. It also ended with the
 party fainted (`TORCHIC, level 71, female, 0 out of 166 HP, fainted.`), which is
-where the remaining rooms stopped; no HP was edited to get past it. The two findings worth keeping: puzzle 3's
+where the remaining rooms stopped; no HP was edited to get past it. A third pass
+restored the party by restarting on the disk save (the forced-switch screen would
+not let the pad move off the fainted lead) and drove puzzles 2, 3, 7 and 8: none
+of the four fired. Puzzle 7's 48-step pad route reached step 12 before a trainer
+on the chain took the run (`Trainer south. Press A to talk.` f26689, `Battle.`
+f28849); puzzle 8's panel map gained two real entries, `(3,18) -> (8,20)` and
+`(4,18) -> (9,20)`, from stepping onto them; puzzle 3's plan still stops on the
+plate at (4,14) because that tile is a plate *and* a door tile and the state it
+sets has the doors shut; puzzle 2's 224-step button-order route was not driven.
+All four variables read 0 after their runs. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

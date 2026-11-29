@@ -66,3 +66,15 @@
 # --- new pad session ---
 # --- new pad session ---
 # --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [29, 10] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 9] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 9] at (7,28)

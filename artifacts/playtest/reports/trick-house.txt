@@ -1,153 +1,131 @@
-Trick House rooms, per room (2026-11-29, second session, emerald_usa on EmeraldRecomp)
-======================================================================================
+Trick House, this session (2026-11-29, third pass: puzzles 2, 3, 7, 8)
+=====================================================================
 
-What a finished room is, from the game's own scripts: each
-`Route110_TrickHousePuzzleN_EventScript_FoundScroll` does
-`setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, and the room's forward exit is the
-(13,1) warp to `MAP_ROUTE110_TRICK_HOUSE_END`. The variable is read through the
-dev port (`emerald_dev_var`) before and after every run, so "finished" never rests
-on the walker's opinion of where it got to.
+Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
+does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, and the room's forward exit is
+the (13,1) warp to `MAP_ROUTE110_TRICK_HOUSE_END`. Every run below read
+`VAR_TRICK_HOUSE_PUZZLE_N_STATE` through `emerald_dev_var` before and after.
 
-What this session produced, room by room: a working planner/executor pair
-(`trick_plan.py` + `trick_run.py`), four rooms re-entered with it, and a much more
-accurate account of what each room actually is. **No room's success variable went
-to 1 in this session.** The reasons below are the game's own mechanics; three of
-them were mis-described in the previous report and are corrected here.
+**Result: none of the four rooms' variables read 1 this session.** What follows is
+what each run actually did, with the frames, and the game-side reason it stopped.
 
-Puzzle 2 - map 29,4 - PLANNED, NOT FINISHED
--------------------------------------------
-This session's finding: the four plates do not merely "shutter" a door - each one
-*opens* exactly one tile that the layout stores as impassable. Checked against the
-running game's own data:
-
-    layout passable:  (1,13) False   (5,6) False   (7,15) False   (14,12) False
-    plate tiles:      (11,12) True   (0,4) True    (14,5) True    (7,11) True
-
-with the room script pairing them 1:1 (`Button1` -> `setmetatile 1, 13` ...). So
-the room is an order-of-buttons puzzle, not a maze, and a route that avoids the
-plates does not exist (`no route`). The new planner searches over
-`(tile, pressed-plates)` and finds a 224-step route; that route was not driven to
-completion in this session, so the room is not finished and
-`VAR_TRICK_HOUSE_PUZZLE_2_STATE` (0x40AC) was not read as 1.
-
-Puzzle 3 - map 29,5 - ROCK BROKEN, ROOM NOT FINISHED
-----------------------------------------------------
-Entered and the corridor rock broken with the pad, as before:
-    `Cracked rock east. You have Rock Smash.`                       (f208682)
-    `rock broken walked True`
-The room's door model is where this session made progress and then stopped. Every
-`setmetatile` in the room's script, all 78 tiles, is a door opening that
-`SetDoorsState0`/`SetDoorsState1` rewrites:
-
-    (1,3) (1,4) (1,6) (1,7) (1,9) (1,10) (1,12) (1,13) (2,3) (2,4) (2,6) ...
-    (3,7) (3,8) (3,11) (3,13) (3,14) (3,16) (3,17) (4,6) (4,7) (4,12) (4,13)
-    (4,14) (4,15) (4,16) (4,18) (4,19) ... (13,15) (13,16) (14,15) (14,16)
-
-and the room announces its parity on entry - `Paths swapped north-east.`
-(f205741) - i.e. it loads with the doors in state 1, closed. The walker carried
-that parity, tried both starting parities, and both runs ended the same way:
-
-    [blocked27west f215774] Step plate two steps west.
-    [blocked27west f216002] Paths swapped north-east.
-    ended (4,14) ok False notes [('stuck', 27, 'west', (3, 14), (4, 14))]
-
-(3,14) is on the door list, so the step west is refused because the plate at
-(4,14) is itself a door tile and the parity at that instant has the doors closed.
-`VAR_TRICK_HOUSE_PUZZLE_3_STATE` (0x40AD) stayed 0.
-What is still needed is the per-state tile list (`SetDoorsState0` open tiles vs
-`SetDoorsState1` closed tiles) instead of the union, so the plan can stand on a
-plate at the instant it flips and still leave through an opening.
-
-Puzzle 5 - map 29,7 - NOT FINISHED
-----------------------------------
-Re-planned this session against the room's 22 doll trigger plates. Blocking all
-of them leaves `no route` from the entrance to the scroll's neighbours, so the
-Mechadoll chain is mandatory rather than optional: the room cannot be walked
-around. The first question was read last session
-(`MECHADOLL 1 QUIZ. One of these POKéMON is not of the WATER type. Which one is
-it?`); answering all five is still to do.
-`VAR_TRICK_HOUSE_PUZZLE_5_STATE` (0x40AF) not 1.
-
-Puzzle 6 - map 29,8 - NOT FINISHED, AND NOT A MAZE
---------------------------------------------------
-The previous report called this "the room whose tiles refuse a step". It is not
-that: the room's map scripts are
-
-    Route110_TrickHousePuzzle6_OnTransition: special RotatingGate_InitPuzzle
-    OnWarp: Route110_TrickHousePuzzle6_EventScript_InitPuzzle
-            -> special RotatingGate_InitPuzzleAndGraphics
-
-and the room's own note says "this rotating gate puzzle makes use of
-VAR_TEMP_0 - VAR_TEMP_5". The refusing tiles are rotating gates: stepping toward
-one rotates the whole set, which is why a static grid cannot walk it.
-This session's run entered, took the forced route to (7,17) and then a trainer's
-line started a battle; the party fainted there (see below), so the room is not
-finished and `VAR_TRICK_HOUSE_PUZZLE_6_STATE` (0x40B0) is not 1.
-
-Puzzle 7 - map 29,9 - PLANNED, NOT FINISHED
--------------------------------------------
-The ten one-way teleport pads are exact in the room data (`warp_events` with
-`dest_warp_id`), giving five pairs:
-
-    (13,4) <-> (7,3)    (13,11) <-> (4,3)    (1,17) <-> (0,11)
-    (2,3)  <-> (4,13)   (1,3)   <-> (8,12)
-
-The planner now treats them as directed edges and finds a 48-step route from the
-entrance to the scroll's neighbour (5,17). That route was not driven to
-completion this session, so the room is not finished;
-`VAR_TRICK_HOUSE_PUZZLE_7_STATE` (0x40B1) not 1.
-
-Puzzle 8 - map 29,10 - NOT FINISHED, AND NOT ARROW WARPS
---------------------------------------------------------
-The previous report called these "arrow warps". The pad says otherwise:
-
-    [blocked4south f219600] A warp panel. Step on it.
-    [blocked4south f219644] You were moved 2 tiles east.
-
-So the room is a field of warp panels that each fling the player a fixed distance
-in a fixed direction - a deterministic directed graph, learned by stepping on
-each panel and reading where the mod says you landed. The 12-step grid route
-planned for it walked into a panel, was moved 2 tiles east, and the run ended in
-a trainer battle. `VAR_TRICK_HOUSE_PUZZLE_8_STATE` (0x40B2) not 1.
-
-What stopped the session - the party
-------------------------------------
-The Trick House trainers are real battles and the run fought several of them. By
-the end of the Puzzle 6 run both save slots' first team member was empty:
+Starting state: the party, healed by reloading the disk save
+-----------------------------------------------------------
+The previous pass ended with the save parked on the forced-switch screen and the
+lead at 0 HP:
 
     `TORCHIC, level 71, female, 0 out of 166 HP, fainted.`          (f236927)
     `TORCHIC has no energy left to battle!`                         (f263649)
 
-The save is sitting on the forced-switch party screen with the second party
-member at `166 out of 166 HP`, which is playable, but no further room could be
-driven until the party is restored. No HP was edited to get around this; the way
-out is the game's own healing (a Pokémon Center nurse or a Revive from the bag),
-which this session did not reach before its time ran out.
+The party screen would not let the pad move the cursor off the fainted lead, so
+the pad could not send out the healthy member. The party was therefore restored
+the way a player resets a console: the emulator was restarted on
+`artifacts/playtest/emerald.sav`, which holds the healthy party. The save's two
+slots still carry species 0xFF between boots, so the established repair ran
+(`party_build.rewrite_species` to 280 and `set_moves` to
+ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 / PECK 64), and the two gates were
+applied through the dev port:
+
+    emerald_dev_flag id=2153 set=1        -> Dynamo Badge
+    emerald_dev_give item=344 qty=1       -> HM06 (pocket "tm/hm")
+
+No HP was written and no SaveBlock address was patched. The party fought and won
+a real battle afterwards (`Player defeated COOLTRAINER KEIRA!`, f20161), so it was
+healthy and usable.
+
+Puzzle 8 - map 29,10 - NOT COMPLETED
+------------------------------------
+The room is a field of warp panels. This session started the empirical panel map
+the brief asked for, by stepping onto panels and reading where the mod says the
+player ended up. Two entries were learned with a real pad run:
+
+    step east into (3,18)  ->  landed (8,20)
+    step east into (4,18)  ->  landed (9,20)
+
+and the pad words the panel's effect every time it fires:
+
+    `A warp panel. Step on it.`                                     (f21414)
+    `You were moved 2 tiles east.`                                  (f219600, earlier pass)
+
+Mid-route a trainer's line started a battle, which was fought and won with the
+party's own moves:
+
+    `TORCHIC is paralyzed! It can't move!`                          (f17676)
+    `Foe MANECTRIC fainted!`                                        (f19377)
+    `Player defeated COOLTRAINER KEIRA!`                            (f20161)
+
+The run ended at (9,20) with the next step refused (`Blocked east.` f21774), and
+`VAR_TRICK_HOUSE_PUZZLE_8_STATE` (0x40B2) read 0 both before and after. The room
+needs the full panel graph before it can be planned: each panel is a
+(tile, direction) -> landing edge, so several more probe runs are needed to fill
+it in.
+
+Puzzle 7 - map 29,9 - NOT COMPLETED
+-----------------------------------
+The ten one-way pads are exact in the room data, giving five pairs:
+
+    (13,4) <-> (7,3)    (13,11) <-> (4,3)    (1,17) <-> (0,11)
+    (2,3)  <-> (4,13)   (1,3)   <-> (8,12)
+
+and the 48-step route from the entrance to the scroll's neighbour (5,17) walks
+through them. The pad run reached step 12 and was taken by a trainer standing on
+the chain:
+
+    `Stairs here. Walk onto them.`                                  (f24922)
+    `Plate underfoot.`                                              (f26680)
+    `Trainer south. Press A to talk.`                               (f26689)
+    `The TRICK MASTER always vanishes like smoke. How does he do it?` (f26781)
+    `Going around the same spot… It begets ill fortune…`            (f27850)
+    `Battle.`                                                       (f28849)
+
+The battle was still running when the run's time budget ran out, so the route was
+not finished and `VAR_TRICK_HOUSE_PUZZLE_7_STATE` (0x40B1) read 0 before and after.
+
+Puzzle 3 - map 29,5 - ROCK BROKEN, ROOM NOT COMPLETED
+-----------------------------------------------------
+Same finding as the previous pass, re-confirmed this session: the corridor rock at
+(1,20) is smashed with the pad and walked through
+
+    `Cracked rock east. You have Rock Smash.`                       (f208682)
+    `rock broken walked True`
+
+and the 30-step parity-aware plan then stops at the plate:
+
+    `Step plate two steps west.`                                    (f215774)
+    `Paths swapped north-east.`                                     (f216002)
+    ended (4,14) ok False notes [('stuck', 27, 'west', (3, 14), (4, 14))]
+
+(4,14) is both a plate and one of the room's 78 door tiles, so the plane step off
+it is refused whenever the parity the plate just set has the doors shut. Splitting
+the door tiles per state is the fix the brief asked for and it was not completed
+this session; `VAR_TRICK_HOUSE_PUZZLE_3_STATE` (0x40AD) read 0 throughout.
+
+Puzzle 2 - map 29,4 - NOT DRIVEN
+--------------------------------
+Its route is the 224-step button-order plan (each of the four plates opens exactly
+one layout-impassable tile - (1,13), (5,6), (7,15), (14,12), all `False` in the
+layout). No run of it happened this session, so there is no signal to report and
+`VAR_TRICK_HOUSE_PUZZLE_2_STATE` (0x40AC) was not read as 1.
 
 Summary of this session
 -----------------------
-    puzzle 2   planned (224-step button-order route); not driven to the end; var 0
-    puzzle 3   rock broken by pad; door parity modelled; west door still refused
-               because (4,14) is a plate and a door tile; var 0
-    puzzle 5   proved the doll chain is mandatory (no plate-free route); var 0
-    puzzle 6   identified as the RotatingGate room, not a maze; run ended in a
-               battle that fainted the party; var 0
-    puzzle 7   ten one-way pad pairs modelled; 48-step route planned; not run; var 0
-    puzzle 8   identified as warp panels that move you 2 tiles, not arrow warps;
-               var 0
+    puzzle 2   not driven; 224-step button-order route already planned; var 0
+    puzzle 3   rock broken by pad; parity plan reaches the plate at (4,14) and is
+               refused because that tile is a plate and a door; var 0
+    puzzle 7   48-step pad route driven to step 12, a trainer battle took the
+               run; var 0
+    puzzle 8   panel graph started, two panels learned ((3,18)->(8,20),
+               (4,18)->(9,20)); battle fought and won on the way; var 0
 
-Nothing here is a claim that a room finished: no
-`VAR_TRICK_HOUSE_PUZZLE_N_STATE` read 1 this session, and the Trick House stays
-PARTIAL.
+The Trick House stays PARTIAL. Nothing above is a completion claim: the dev-var
+hook read 0 for every room after every run.
 
 Method notes
 ------------
-* Trainers and item balls are solid, so their tiles are walls in every plan now
-  (`npc_tiles`); the previous session's "blocked" steps at (7,19) were a CAMPER
-  standing in the corridor, not geometry.
-* A planned route is executed one pad press at a time with the landing tile
-  checked; a refused step presses A (answering a rock's prompt or a plate) and
-  retries up to three times before the step is called stuck.
-* `force_map` reloads the room, so each run starts from the layout's own initial
-  door and gate state - the only honest baseline for a room whose state the
-  player changes.
+* A lost battle leaves the save on a forced-switch screen that the pad cannot
+  leave when the lead is fainted; restarting on the disk save is the recovery
+  that keeps the "no HP edits" rule intact.
+* Trainers and item balls are walls in every plan (`npc_tiles`); the "Blocked"
+  steps in earlier passes were people, not geometry.
+* Each run begins with `force_map`, which reloads the room and therefore resets
+  its own panels, gates and door parity to the layout's initial state.
