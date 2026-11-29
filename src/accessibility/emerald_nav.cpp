@@ -94,6 +94,7 @@ constexpr int kItemBallGraphics = 59;   // OBJ_EVENT_GFX_ITEM_BALL
 // them the field says only "Object here" — which is the difference between a
 // puzzle and a wall for a blind player.
 constexpr int kBreakableRockGraphics = 86;   // OBJ_EVENT_GFX_BREAKABLE_ROCK
+constexpr int kCutTreeGraphics = 82;         // OBJ_EVENT_GFX_CUTTABLE_TREE
 constexpr int kPushableBoulderGraphics = 87; // OBJ_EVENT_GFX_PUSHABLE_BOULDER
 // The moving box in the opening truck is scenery, not a person: the game's own
 // description when you press A on it is "The box is printed with a POKéMON
@@ -221,6 +222,16 @@ static std::string boulder_line(const Mem& m, const NavState& n, int bx, int by,
         s += "open.";
     }
     s += bag_has_tmhm(m, 342) ? " You have Strength." : " You need Strength.";
+    return s;
+}
+
+// HM01 Cut: the Trick House's first puzzle is built out of these, and the room
+// announces it as "the CUT we just learned" with nothing saying where the trees
+// are or whether the move is held.
+static std::string cut_line(const Mem& m, int dx, int dy) {
+    std::string s = "Cuttable tree ";
+    s += compass(dx, dy);
+    s += bag_has_tmhm(m, 339) ? ". You have Cut." : ". You need Cut.";
     return s;
 }
 
@@ -648,6 +659,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                     facing_step(n.facing, &fx, &fy);
                     const std::string say = rock_line(m, fx, fy);
                     play_cue(Cue::Object, say.c_str());
+                } else if (n.lookGraphics == kCutTreeGraphics) {
+                    int fx = 0, fy = 0;
+                    facing_step(n.facing, &fx, &fy);
+                    const std::string say = cut_line(m, fx, fy);
+                    play_cue(Cue::Object, say.c_str());
                 } else {
                     play_cue(Cue::Object, "Object here. Press A.");
                 }
@@ -728,6 +744,9 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
             const std::string say =
                 boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
+            play_cue(Cue::Object, say.c_str());
+        } else if (n.npcGraphics == kCutTreeGraphics) {
+            const std::string say = cut_line(m, n.npcDx, n.npcDy);
             play_cue(Cue::Object, say.c_str());
         } else if (n.npcGraphics == kBreakableRockGraphics) {
             const std::string say = rock_line(m, n.npcDx, n.npcDy);

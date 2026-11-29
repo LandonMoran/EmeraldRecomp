@@ -1,0 +1,86 @@
+# /workspace/chats/9b49acab2e2770c2c211f4e5/artifacts/playtest/reports/trick-house.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th11 f344544] Deep water. You need Surf.
+[th11 f344568] Overworld.
+[th11 f344785] Deep water. You need Surf.
+[th11 f345023] A warp arrow. Step on it.
+[th11 f345023] New area. Route 110 Trick House Puzzle 1.
+[th1] (7,27) facing 2
+[th11 f345316] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345514] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched.
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345816] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345826] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched.
+[th11 f345837] I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f346346] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f346866] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f347386] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f347906] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f348426] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th11 f348946] Overworld. Trick House, puzzle 1. Open north, south and west. Person east. Untouched. I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (15,27)
+[th1-tree1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th1-tree1 f344567] Overworld.
+[th1-tree1 f344696] Trainer east. Press A to talk.
+[th1-tree1 f344717] I’ll hack and slash my way to victory with the CUT we just learned!
+[th1-tree] blocked at (15,27) facing 4
+[th1-tree] blocked at (15,27) facing 4
+[th1-tree] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[th1-tree1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th1-tree1 f344567] Overworld.
+[th1-tree1 f344696] Trainer east. Press A to talk.
+[th1-tree1 f344717] I’ll hack and slash my way to victory with the CUT we just learned!
+[th1-tree1 f345095] Cuttable tree north. You need Cut.
+[th1-tree] blocked at (18,24) facing 2
+[scaffold] force_map -> [29, 3] at (18,22)
+[th1-tree1 f345439] Cuttable tree south. You need Cut.
+[th1-tree] blocked at (18,22) facing 1
+[scaffold] force_map -> [29, 3] at (17,23)
+[th1-tree1 f345783] Cuttable tree east. You need Cut.
+[th1-tree] blocked at (17,23) facing 4

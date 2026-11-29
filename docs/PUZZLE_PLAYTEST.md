@@ -601,8 +601,8 @@ bag.
   wall, another object (a second boulder is not a map block, so the grid alone
   called it open), or a hole (`MB_MT_PYRE_HOLE`, `MB_CRACKED_FLOOR_HOLE`).
 - **The HM**, by scanning the bag's own TM/HM pocket: `You have Strength.` or
-  `You need Strength.` `HM04` is item 342, `HM06` Rock Smash is 344, and a rock
-  gets the same treatment.
+  `You need Strength.` `HM04` is item 342, `HM06` Rock Smash is 344, `HM01` Cut is 339, and a rock or
+  a cuttable tree gets the same treatment.
 
 Captured from the build in Trick House puzzle 4, which holds ten boulders and no
 trainers, faced from three sides (`reports/field-cues.txt`):
@@ -693,6 +693,19 @@ Doors use `MB_TRICK_HOUSE_PUZZLE_DOOR` (0x8C), puzzle 8's floor is
 `MB_TRICK_HOUSE_PUZZLE_8_FLOOR` (0x48), and puzzle 4 uses a Strength boulder.
 Progress lives in `VAR_TRICK_HOUSE_PUZZLE_N_STATE` (e.g. puzzle 1 = 0x40AB) with
 the level in `VAR_TRICK_HOUSE_LEVEL` (0x4044).
+
+Puzzle 1 is built out of **cuttable trees** - eleven object events with
+`OBJ_EVENT_GFX_CUTTABLE_TREE`, and the room's own guide says "I'll hack and
+slash my way to victory with the CUT we just learned!". Those trees were
+unnamed, so the room's answer to every dead end was "Blocked". They now speak
+their direction and whether the move is held, with HM01 as item 339, captured
+from the south, north and west sides of the tree at (11,16):
+
+```
+Cuttable tree north. You need Cut.
+Cuttable tree south. You need Cut.
+Cuttable tree east. You need Cut.
+```
 
 The doors are announced as "A door that is shut." and a room change is heard
 when a puzzle advances. Inside a puzzle room the read key now says which one it
