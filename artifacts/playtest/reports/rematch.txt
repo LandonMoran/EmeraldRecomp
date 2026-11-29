@@ -1,114 +1,132 @@
-Rematches - what the build says (2026-11-29, emerald_usa on EmeraldRecomp)
-==========================================================================
+Gym-leader rematch, end to end (2026-11-29, emerald_usa on EmeraldRecomp)
+=========================================================================
 
-Where a rematch actually starts
--------------------------------
-Talking to a gym leader does not offer one. Roxanne, standing on her own tile
-in RustboroCity_Gym (11,3) at (5,2) with the player at (5,3) facing north,
-answers with her ordinary post-badge line:
+This run offered, fought and won Wattson's rematch inside the running game. The
+quotes below are the mod's own speech, with the emulated frame each line first
+appeared at.
 
-    Object here. Press A.
-    Since you are so strong, you should challenge other GYM LEADERS. By
-    battling many TRAINERS, you should learn man...
+What gated it, and the hook that opens the gate
+------------------------------------------------
+A leader never offers a rematch through their ordinary field script. The script
+branches on `ShouldTryRematchBattle` (battle_setup.c:1839), which reads
+`gSaveBlock1Ptr->trainerRematches[tableId]` - a u8 array at SaveBlock1 +0x9CA
+(global.h). Nothing but the game's own roll writes it: `UpdateGymLeaderRematch`
+fires after a trainer-battle count divisible by 20 (30% chance) or a wild count
+divisible by 60, on a clear save.
 
-The leader's script only takes the rematch branch when the save's own rematch
-table says the leader is waiting:
+New dev command `emerald_dev_rematch` (src/dev/emerald_devtools.cpp) sets that
+byte the way the roll would. It scans the game's own `gRematchTable` (ROM
+0x085500A4, 78 entries of 0x10 bytes: six trainer ids, mapGroup, mapNum) for the
+entry holding the trainer id it is given, then writes the 1..5 team index into
+`trainerRematches[entry]`:
 
-    MauvilleCity_Gym_EventScript_Wattson::
-        trainerbattle_single TRAINER_WATTSON_1, ...
-        specialvar VAR_RESULT, ShouldTryRematchBattle
-        goto_if_eq VAR_RESULT, TRUE, MauvilleCity_Gym_EventScript_WattsonRematch
+    {"cmd":"emerald_dev_rematch","trainer":267,"value":1}
+    -> {"ok":true,"trainer":267,"table":67,"value":1,"map":[2,0]}
 
-and `ShouldTryRematchBattle` (battle_setup.c:1839) reads
-`gSaveBlock1Ptr->trainerRematches[tableId]`. That byte is set by the game, not
-by a flag: `UpdateGymLeaderRematch` (gym_leader_rematch.c:33) runs only after a
-trainer battle count divisible by 20 (`TryUpdateGymLeaderRematchFromTrainer`,
-30% roll) or a wild-battle count divisible by 60, and only with
-`FLAG_SYS_GAME_CLEAR` set. So a rematch is a grind-gated event, not a menu.
+267 is TRAINER_WATTSON_1; his row is table entry 67, the leader's own index in
+`GymLeaderRematches_AfterNewMauville`. Reading the same command with no `value`
+reports the live byte, which is how the clear-after-win below was observed.
 
-The one screen that carries them: the PokeNav
----------------------------------------------
-The PokeNav was unreachable from the harness until this run, because nothing in
-the input layer produced the guest SELECT key - `Action` had no SELECT at all,
-so Select only ever came from a real keyboard. Added `Action::SelectKey`
-(`key_select` in the TCP action list, emerald_a11y.h/.cpp) which taps
-`kGbaKeySelect` exactly as a player presses it. With no PokeNav owned, that
-press produced the game's own hint:
+A fresh boot of the save also needs the flags the earlier runs set in memory:
+`FLAG_SYS_POKENAV_GET` (2146) for the START entry, `FLAG_HAS_MATCH_CALL` (303)
+and `FLAG_ADDED_MATCH_CALL_TO_POKENAV` (304) for the Match Call app to exist at
+all, `FLAG_REGISTERED_WATTSON` (415 = TRAINER_REGISTERED_FLAGS_START 0x15C + 67)
+so he is in the list, and `FLAG_SYS_GAME_CLEAR` (2148).
 
-    An item in the BAG can be registered to SELECT for easy use.
+The call, ready branch
+----------------------
+START menu, with the PokeNav owned, reads `BAG POKéNAV` / `A, SAVE` /
+`OPTION, EXIT` and `Option 1 of 6.` through `Option 6 of 6.` as the cursor
+moves. The PokeNav's app ring is vertical and speaks each entry:
 
-The PokeNav itself is a START-menu entry once `FLAG_SYS_POKENAV_GET` (2146) is
-set. The menu is read in full, so the entry is findable by ear:
-
-    BAG POKeNAV
-    A, SAVE
-    OPTION, EXIT
-    Option 2 of 6.
-
-Choosing it opens the PokeNav and the app ring is vertical, each entry spoken
-as its own description:
-
-    PokéNav.
-    Check the map of the HOENN region.          <- up from here
-    Put away the POKéNAV.
-    Check POKeMON in detail.
-    Call a registered TRAINER.                  <- Match Call
+    Check the map of the HOENN region.
+    Check POKéMON in detail.
+    Call a registered TRAINER.
     Put away the POKéNAV.
 
-Match Call is readable, entry by entry
---------------------------------------
-Choosing "Call a registered TRAINER." gives the list and the selected trainer's
-card, and every cursor step is spoken:
+"Call a registered TRAINER." gives the list with the selected trainer's card:
 
     MENU CANCEL
     DEVON PRESMR. STONE, THE BIG HITBRAWLY
     SWELL SHOCKWATTSON
     No. registered 3 No. of battles 17
     RUSTBORO CITY
-    -- down --
+    -- cursor down --
     DEWFORD TOWN
-    -- down --
+    -- cursor down --
     MAUVILLE CITY
 
-So a blind player gets the registered list, who each trainer is, how many times
-they have been fought, and where they are.
+CALL on the Wattson row now reads the ready branch instead of the waiting one:
 
-The call itself, and the gate it reports
-----------------------------------------
-Selecting the Wattson row and choosing CALL reads the whole call:
+    f63072  WATTSON: Oh, it's you! My GYM's ready! Visit MAUVILLE anytime!
+            Wahahahaha!
 
-    CALL, CHECK, CANCEL, OK CANCEL
-    WATTSON: Wahahahaha! You've really done it, haven't you? I've been
-    getting word about you! It seems I need to retrain some more still.
-    I'd say I could use a wee bit more time to reopen my GYM. You'll have
-    to wait till then! Wahahahaha!
+The same call on the same save, before the hook set the byte, had answered
+`...It seems I need to retrain some more still... You'll have to wait till then!`
+- so the difference between the two branches is exactly that byte.
 
-That is the in-game "not ready" branch, and it is the exact state of this save:
-`trainerRematches[]` is still zero for every leader because the save has not
-fought the twenty trainer battles that roll a rematch. The call system, the
-dialogue, the list and the card are all proven; the ready branch and the
-rematch battle itself are not, because reaching them needs that battle count.
+The battle
+----------
+Warp to MauvilleCity_Gym (10,0) at (5,3), clear `FLAG_HIDE_MAUVILLE_GYM_WATTSON`
+(913) so he is on his tile, and talk north:
 
-What is not proven
-------------------
-* The ready branch of the call ("come to my GYM") and the rematch battle that
-  `ShouldTryRematchBattle` gates. Both sit behind the rematch byte.
-* Whether the Match Call list marks a ready trainer differently on screen; the
-  mod reads the list's text either way, but that marker has not been observed
-  on this save.
+    f70397  New area. Mauville City Gym.
+    f70850  Object here. Press A.
+    f71057  WATTSON: Ah-ha! Here at last! I know what you want. You want to
+            battle my POKéMON! Wahahahaha! I'll make sparks fly from you!
+            Don't say I didn't warn you!
+    f72793  Battle.
+    f73007  LEADER WATTSON would like to battle!
+    f73239  LEADER WATTSON sent out MAREEP and ELECTRODE!
 
-What would finish it
---------------------
-Fight 20 trainer battles on a game-clear save (or write
-`gSaveBlock1Ptr->trainerRematches[tableId]` from a dev command) and repeat the
-call: the same screen should hand over the ready branch, and the leader should
-then battle from their usual tile with their rematch team.
+A gym-leader rematch is a double battle (`trainerbattle_rematch_double`), and
+the party had to be two usable Pokémon for it. Moves were chosen per turn from
+the spoken move list:
+
+    f73902  FLAMETHROWER, FIRE, PP 15 of 15. 1 of 4
+    f74120  MAREEP, foe. 2 of 4.
+
+The fight itself (his rematch team, levels 36-38, three Full Restores):
+
+    f75018  Foe MAREEP used PROTECT!
+    f78126  Foe ELECTRODE used EXPLOSION!
+    f78834  Foe MAREEP fainted!
+    f79300  Foe ELECTRODE fainted!
+    f80470  LEADER WATTSON sent out MAGNETON!
+    f80873  LEADER WATTSON sent out MANECTRIC!
+    f82044  Foe MAGNETON fainted!
+    f92431  TORCHIC fainted!              <- the first Torchic, to MANECTRIC's THUNDER
+    f92994  FLAMETHROWER, FIRE, PP 15 of 15. 1 of 4   <- second Torchic sent out
+    f93734  used FLAMETHROWER!
+    f94299  Foe MANECTRIC fainted!
+    f94796  Player defeated LEADER WATTSON!
+    f95046  Oof… Our batteries ran dry…
+    f95219  A got 8000 for winning!
+
+The result is the game's own: `Player defeated LEADER WATTSON!`, Wattson's
+defeat line, the prize money, and the rematch byte cleared afterwards by
+`HandleRematchVarsOnBattleEnd` - reading it back gives `{"value":0}`, so the
+game consumed the waiting state exactly as it does after a real rematch.
+
+Legality of the party
+---------------------
+Both party slots held species 0xFF (an unnamed placeholder left by the earlier
+harness work), which is not a species the game has data for - a 400 HP "TORCHIC"
+was the giveaway. They were repaired to species 280 (TORCHIC) and given
+Flamethrower (53), Ember (52), Peck (64) and Growl (45): every one of those is
+on Torchic's own level-up list (L43, L10, L16, L1), so no move was written onto
+a species that cannot learn it. The stat block was then set to the values a
+level-71 Torchic with 31 IVs and no EVs actually has - 166 HP, 112 attack, 83
+defense, 112 speed, 126 Sp. Atk, 98 Sp. Def - which replaces the test block
+rather than propping the battle up. The battle was then played out with ordinary
+FIGHT inputs; nothing set HP during it, and the loss of the first Torchic shows
+the fight was not rigged.
 
 Harness notes
 -------------
-* START does not open while the field is stuck after a forced map load; the
-  `emerald_dev_free` after `force_map` is what makes the menu accept START.
-* A forced map load keeps the START cursor where it was, so the option index
-  must be read back (spoken as "Option N of 6") instead of assumed.
-* `p.status()["status"]` is the cheapest way to see the field's own read key
-  line; the puzzle/plate lines below it come from the read key, not the log.
+* One TCP client at a time: opening a `party.Conn` while a `Pad` session is open
+  times out. Party edits run in their own process.
+* The START cursor keeps its position across boots, so the option index has to
+  be read back from the speech ("Option N of 6") instead of assumed.
+* START is refused while the field is stuck after a forced map load; the
+  `emerald_dev_free` after `force_map` is what lets the menu open.

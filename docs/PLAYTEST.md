@@ -342,9 +342,9 @@ python3 artifacts/playtest/puzzle_runner.py --puzzle mauville \
 ```
 
 `EMERALD_DEVTOOLS` adds `src/dev/emerald_devtools.cpp` and nothing else: the
-TCP commands `emerald_dev_warp`, `emerald_dev_state`, `emerald_dev_var` and
-`emerald_dev_flag` exist only in that build, and a normal build links the inert
-stubs. The player-facing experience is unchanged.
+TCP commands `emerald_dev_warp`, `emerald_dev_state`, `emerald_dev_var`,
+`emerald_dev_flag`, `emerald_dev_bag` and `emerald_dev_rematch` exist only in
+that build, and a normal build links the inert stubs. The player-facing experience is unchanged.
 
 `emerald_dev_warp` writes the SaveBlock warp record the game's own
 `SetWarpDestination`/`ApplyCurrentWarp` produce and then hands control to

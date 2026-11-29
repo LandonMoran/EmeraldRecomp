@@ -340,6 +340,65 @@ void command_flag(const gbarecomp::json::Value& req, std::string* out) {
     *out = buf;
 }
 
+// Rematches. `gRematchTable` is the game's own 78-entry table (imported data
+// symbol at 0x085500A4, 0x4E0 bytes); `struct RematchTrainer` is six trainer
+// ids for the leader's five teams plus mapGroup/mapNum, so one entry is 0x10
+// bytes (battle_setup.h). SaveBlock1.trainerRematches is the u8[78] the script
+// branch reads, at /*0x9CA*/ in global.h. A zero byte means "nothing waiting":
+// the leader answers with the waiting branch of their call and their field
+// script skips the rematch. A 1..5 names which of the leader's teams is up.
+constexpr std::uint32_t kRematchTable = 0x085500A4;
+constexpr int kRematchTableEntries = 78;
+constexpr int kRematchTableIds = 6;
+constexpr std::uint32_t kRematchTableStride = 0x10;
+constexpr std::uint32_t kTrainerRematches = 0x9CA;
+
+void command_rematch(const gbarecomp::json::Value& req, std::string* out) {
+    const std::uint32_t sb1 = saveblock();
+    if (!valid_saveblock(sb1)) {
+        *out = gbarecomp::json::error_reply("no save block");
+        return;
+    }
+    const Mem m = Mem::current();
+    const int trainer = static_cast<int>(req.integer("trainer", -1));
+    if (trainer < 0) {
+        *out = gbarecomp::json::error_reply("trainer id required");
+        return;
+    }
+    // Any of an entry's six ids may be the one a script names (Wally and the
+    // leaders' later teams all sit in the same row), so match all six.
+    int index = -1;
+    for (int i = 0; i < kRematchTableEntries && index < 0; ++i) {
+        for (int k = 0; k < kRematchTableIds; ++k) {
+            const std::uint16_t id = m.u16(kRematchTable + i * kRematchTableStride +
+                                           static_cast<std::uint32_t>(k) * 2);
+            if (id == static_cast<std::uint16_t>(trainer)) {
+                index = i;
+                break;
+            }
+        }
+    }
+    if (index < 0) {
+        *out = gbarecomp::json::error_reply("trainer is not in the rematch table");
+        return;
+    }
+    const std::uint32_t at = sb1 + kTrainerRematches + static_cast<std::uint32_t>(index);
+    const int value = static_cast<int>(req.integer("value", 1));
+    if (value < 0 || value > 5) {
+        *out = gbarecomp::json::error_reply("value must be 0..5 (0 clears)");
+        return;
+    }
+    if (req.integer("value", -1) >= 0) put8(at, static_cast<std::uint8_t>(value));
+    char buf[160];
+    std::snprintf(buf, sizeof(buf),
+                  "{\"ok\":true,\"trainer\":%d,\"table\":%d,\"value\":%d,"
+                  "\"map\":[%u,%u]}",
+                  trainer, index, static_cast<int>(m.u8(at)),
+                  static_cast<unsigned>(m.u16(kRematchTable + index * kRematchTableStride + 12)),
+                  static_cast<unsigned>(m.u16(kRematchTable + index * kRematchTableStride + 14)));
+    *out = buf;
+}
+
 }  // namespace
 
 bool enabled() { return true; }
@@ -359,6 +418,11 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         command_var(req, &out);
     } else if (cmd == "emerald_dev_flag") {
         command_flag(req, &out);
+    } else if (cmd == "emerald_dev_rematch") {
+        // Set (or clear) a leader's rematch byte the way the game's own
+        // battle-count roll does, so the ready branch of a Match Call can be
+        // reached without grinding twenty trainer battles first.
+        command_rematch(req, &out);
     } else if (cmd == "emerald_dev_statues") {
         // The same board the read key uses, so a harness can route Mossdeep
         // against the game's own statue positions and not a guess.
