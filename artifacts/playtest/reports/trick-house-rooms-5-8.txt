@@ -1,0 +1,60 @@
+Trick House puzzles 5 and 8, solved on the pad (2026-11-29)
+==========================================================
+Build with BUILD=0, VAR_TRICK_HOUSE_LEVEL 0x4044 = 7, party slots 0/1 at species 280
+with moves [249,53,52,64] (RAM repair; emerald.sav still stores 255).
+Both rooms driven only by pad input; the mod's speech was the only way the answers and
+the board state were read (no RAM writes, no warps inside the rooms).
+
+PUZZLE 5 - FIVE MECHADOLLS, SOLVED (var 0x40AF 0 -> 1)
+  Layout: a one-tile corridor loop. Each Mechadoll stands in it and is armed by a line
+  of coord triggers on the floor in front of it (doll 1 (6,17) triggers y=17 x=1..5;
+  doll 2 (0,7) x=1..6; doll 3 (14,10) x=9..13; doll 4 (14,19) x=9..13; doll 5 (10,4)
+  trigger (11,4)). The trigger sets VAR_TEMP_9 to its own index, which also decides how
+  far the doll steps aside, and it starts a quiz: an intro msgbox, the question msgbox,
+  then a three-option multichoice. scripts.inc pins the right option per question
+  (`case N, ..._CorrectAnswer`), and a wrong answer runs WaitForNextChallenge and ends
+  the challenge, so the question had to be read rather than guessed:
+     D1: Q1 -> 2 (Tailow)  Q2 -> 0 (Azurill)  Q3 -> 0 (Dustox)
+     D2: Q1 -> 1 (Zigzagoon) Q2 -> 2 (Zigzagoon) Q3 -> 0 (Poochyena)
+     D3: Q1 -> 0 (Burn Heal) Q2 -> 2 (Nothing) Q3 -> 1 (cost less)
+     D4: Q1 -> 0 (men) Q2 -> 0 (elderly men) Q3 -> 1
+     D5: Q1 -> 1 (three) Q2 -> 0  Q3 -> 2
+  The mod announces the highlighted option ("ODDISH, 1 of 3."), which is how the cursor
+  was steered to the pinned option; the status line does not carry the selection, so
+  the announcement in the speech log is what the driver counted.
+  Order walked: doll 1 -> doll 2 -> doll 3 -> doll 5 -> doll 4, then (12,21) facing west.
+    f339895] CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.   (doll 4)
+    f341402] A found a scroll.
+    f341564] A memorized the secret code written on the scroll.
+  VAR_TRICK_HOUSE_PUZZLE_5_STATE (0x40AF): 0 -> 1
+
+PUZZLE 8 - SLIPPERY FLOOR AND ARROW WARPS, SOLVED (var 0x40B2 0 -> 1)
+  The floor is not a wall maze. Metatile 619 (186 tiles) has tileset behaviour 0x48,
+  MB_TRICK_HOUSE_PUZZLE_8_FLOOR - the game's slippery floor (the same class of forced
+  movement as ice: ForcedMovement_Slip in field_player_avatar.c). Metatiles 529/530 are
+  behaviour 0x65, MB_SOUTH_ARROW_WARP.
+  Measured rules: a step onto the slippery floor carries the player on in the direction
+  of travel and stops on the first tile that is not slippery; an arrow warp pushes two
+  tiles the way it points and the slide continues from there. Confirmed by sampling the
+  position every 20 frames ((0,20) north -> (0,18) (0,16) (0,13) (0,11), stop).
+  The room also holds one trainer at (8,17): the short route east along y=17 stops at
+  (7,17) because that tile is occupied, and the walk has to go north from there instead.
+  Route walked from the door at (0,21), 10 presses:
+     N (0,20)  E (1,20)  N (1,17)  E slides to (7,17)
+     N (7,12)  W (5,12)  S (5,20)  S (5,21)  W (4,21)  then face west, A
+    f351031] A warp panel. Step on it.
+    f351075] You were moved 2 tiles south.
+    f351373] Something to read here. Press A.
+    f351561] A found a scroll.
+    f351723] A memorized the secret code written on the scroll.
+  VAR_TRICK_HOUSE_PUZZLE_8_STATE (0x40B2): 0 -> 1
+
+ROOMS 6 AND 7 - MECHANICS KNOWN, NOT SOLVED
+  6 (scroll (0,10)): eleven rotating gates, listed in sRotatingGate_TrickHousePuzzleConfig
+     with shape and orientation; sRotatingGate_ArmLayout gives each shape's arms and
+     CheckForRotatingGatePuzzleCollision rotates a gate when the player walks *into* an
+     arm (no A press). It is a Sokoban-like search over 11 four-way gates.
+  7 (scroll (6,17)): ten self-warps and five colour buttons calling initrotatingtilepuzzle;
+     rotated arrow tiles are moved by MoveRotatingTileObjects in rotating_tile_puzzle.c.
+  Neither room can be modelled from the layout alone: 6 needs the gate arm tables, 7 the
+  rotating-tile tables.
