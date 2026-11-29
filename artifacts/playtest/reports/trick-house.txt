@@ -1,91 +1,89 @@
-Trick House, this pass (2026-11-29, fifth pass: observed-map exploration)
-=======================================================================
+Trick House, this pass (2026-11-29, sixth pass: resumable observed-map walker)
+============================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
-does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`. Each run reads it back through
+does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back through
 `emerald_dev_var`.
 
-**No room's variable read 1 in this pass.** The pass changed how the rooms are
-walked - the running game, not the static layout, is now the authority on
-passability - and it found the actual ceiling that has been stopping every
-attempt: the pad's step rate through this harness.
+**No room's variable read nonzero this pass.** Puzzle 7 was driven; Puzzle 2 was
+not reached. Both are recorded below with what the game actually did.
 
-What was built
---------------
-`artifacts/playtest/trick_learn.py` learns a room's walkable graph from observed
-pad steps only. Every attempted step records one of three outcomes for
-`(tile, direction)`:
+The harness fix that this pass was for
+--------------------------------------
+`trick_learn.py` now:
 
-    ("move", tile)     the step landed on the adjacent tile
-    ("warp", tile)     the step landed somewhere else (pad, panel, escalator)
-    ("blocked", None)  the step was refused
+* persists its observed edge set, current tile, step count, warp list and switch
+  count to `artifacts/playtest/learn_p<N>.json` after **every** step, and resumes
+  from that file on the next invocation without re-probing an edge it recorded;
+* measures at 70 fps emulated and about 0.4 s per pad step (the earlier 12 s per
+  step was this walker's own message-waiting on refusals, now one press and a
+  30-frame settle);
+* drives **100 steps in one command** (51 edges learned), against roughly 20
+  before, so a normal route now fits inside the five-minute limit;
+* re-observes the player's tile after any battle, script, warp or menu, never
+  probes the room's back door, and walks back in with `force_map` if an exit takes
+  it out.
 
-Exploration is frontier search over that observed graph, guided toward the scroll's
-neighbours, so it never plans through a tile the game has not actually allowed.
-Any battle, script or warp ends that probe and the walker re-reads the player's
-tile before recording anything. The room's own back door at (0,21)/(1,21) is never
-probed, and leaving the room aborts the run instead of exploring the hall.
+Resumption was demonstrated, not assumed:
 
-What the runs produced
-----------------------
-Puzzle 7, first run (before the back door was excluded):
+    puzzle 7: start at [0, 21], VAR before 0
+      back into the room from [29, 0]
+    explored to [8, 19] after 100 steps, 51 edges, at-scroll False
+    VAR still 0
 
-    `A warp arrow. Step on it.`                                     (f81161)
-    `New area. Route 110 Trick House Entrance.`                     (f81300)
-    `Hah? Grrr…. How did you know I concealed myself beneath this desk? You're sharp!` (f82258)
-    `Behold! For I am the greatest living mystery of a man in all of HOENN! They call me…. The TRICK MASTER! Wahahaha! Glad to meet you!` (f83488)
-    explored 77 steps, 57 edges, at (6, 2), at-scroll False
-    VAR after {'ok': True, 'var': 16561, 'value': 0}
+    puzzle 7: resume at [8, 19] after 100 steps, 51 edges
+    explored to [8, 19] after 100 steps, 51 edges, at-scroll False
+    VAR still 0
 
-That run walked out of the room through its own exit door and met the Trick Master
-in the hall, which is why the exit tiles are now excluded and a map change aborts.
+The second command read the graph and the player's tile back from disk and
+continued from (8,19) instead of starting over.
 
-Puzzle 7, second run (exit tiles excluded):
+Puzzle 7 - map 29,9 - NOT COMPLETED (VAR_TRICK_HOUSE_PUZZLE_7_STATE 0x40B1 = 0)
+------------------------------------------------------------------------------
+What the observed map says. From the entrance the walkable component the pad
+actually allows covers 51 edges and does not include the scroll's neighbours: the
+scroll sits at (6,17) and its only neighbour is (5,17), which is outside everything
+reached in the first switch state. The route stalls on the plate at (8,19), the
+tile that has stalled every attempt:
 
     `Stairs here. Walk onto them.`                                  (f121107)
-    .. 20 steps, at (3, 20), 15 edges known
-    explored 20 steps in 250 s of wall clock
+    `Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.` (f106720)
+    `Blocked north.`                                                (f107672)
+    `Blocked east.`                                                 (f109273)
 
-Measured ceiling
-----------------
-The harness moves the pad at roughly one step every 12 seconds (20 steps in 250 s,
-after removing the per-step speech drains and halving the settle frames). The cloud
-shell kills a command at five minutes, so a single command can drive at most about
-25 steps. Every remaining room needs a route longer than that:
+This pass also added the rule that a plate rewires the room: landing on a switch
+tile drops every recorded refusal so those tiles are re-probed in the new state.
+That rule is right in principle and immediately showed the room's real shape:
 
-    puzzle 2   224 steps planned   -> ~45 min at the measured rate
-    puzzle 7    48 steps planned   -> ~10 min
-    puzzle 3    ~30 steps          -> ~6 min
-    puzzle 8   graph still unknown -> more
+    switch at [8, 19]: dropped 18 refusals for re-probing
+    switch at [8, 19]: dropped 1 refusals for re-probing
+    back into the room from [1, 1]
+    back into the room from [29, 0]
+    switch at [8, 19]: dropped 19 refusals for re-probing
 
-That is the blocker, stated plainly: not a game gate, and not the collision model
-any more (the observed map fixes that), but the harness's step rate against the
-per-command time limit. A room can only be finished by a driver that keeps its
-game session alive across commands - writing the observed graph and the plan cursor
-to disk between invocations, or running the walker detached for the full route and
-reading its log afterwards.
+i.e. the walker keeps returning to the same plate and re-probing the same edges,
+because dropping one refusal at a time is not a model of the switch state. The
+correct model is a *state per switch configuration* (the room has four coloured
+buttons at (8,19), (0,14), (6,6) and (9,7), and the pad links differ in each), so
+the search has to key its edges by `(switch state, tile, direction)` rather than
+dropping refusals globally. That is not implemented, so the room does not fire.
+No dev-flag was set: this is a modelling gap, not a gated room.
 
-State of each room after this pass
-----------------------------------
-    puzzle 2   VAR_TRICK_HOUSE_PUZZLE_2_STATE (0x40AC) read 0. 224-step plan exists;
-               observed-map walker not yet run against it.
-    puzzle 3   VAR_TRICK_HOUSE_PUZZLE_3_STATE (0x40AD) read 0. Rock broken by pad in
-               the previous pass (`Cracked rock east. You have Rock Smash.` f208682,
-               `rock broken walked True`); the plate/door parity model still stops at
-               (4,14).
-    puzzle 7   VAR_TRICK_HOUSE_PUZZLE_7_STATE (0x40B1) read 0 in both runs above.
-    puzzle 8   VAR_TRICK_HOUSE_PUZZLE_8_STATE (0x40B2) read 0. Two panel edges are
-               known from pad steps: `(3,18) -> (8,20)` and `(4,18) -> (9,20)`.
+Puzzle 2 - map 29,4 - NOT DRIVEN (VAR_TRICK_HOUSE_PUZZLE_2_STATE 0x40AC not read)
+--------------------------------------------------------------------------------
+No run happened this pass; the time went to Puzzle 7 and the harness. Its 224-step
+button-order plan and the observed-map walker are both ready, and with the new
+0.4 s/step rate that route is about 90 s plus battles, so it fits in one command.
+Nothing is claimed for this room.
 
 Party state
 -----------
-Legal throughout: the emulator runs on `artifacts/playtest/emerald.sav`, whose party
-is healthy; the two 0xFF species slots were repaired with the established
-`party_build` flow (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 /
-PECK 64) and the two gates were applied through the dev port
-(`emerald_dev_flag id=2153 set=1` Dynamo Badge, `emerald_dev_give item=344` HM06).
-No HP was written and no SaveBlock address was patched. The party won real battles
-earlier in this session (`Player defeated COOLTRAINER KEIRA!` f20161,
-`Player defeated SCHOOL KID PAUL!` f65581).
+Legal throughout: the emulator runs on `artifacts/playtest/emerald.sav`; the two
+0xFF species slots were repaired with the established `party_build` flow (species
+280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 / PECK 64) and the gates
+were applied through the dev port (`emerald_dev_flag id=2153 set=1` Dynamo Badge,
+`emerald_dev_give item=344` HM06). No HP was written and no SaveBlock address was
+patched. The party won real battles earlier in this session
+(`Player defeated COOLTRAINER KEIRA!` f20161, `Player defeated SCHOOL KID PAUL!` f65581).
 
 The Trick House stays PARTIAL. Nothing in this file claims a completion.

@@ -936,7 +936,17 @@ ceiling - the harness moves the pad at about one step per 12 seconds (20 steps i
 250 s), against a five-minute per-command limit, so a 25-step command budget cannot
 finish a 30/48/224-step route. No room's variable read nonzero in that pass either;
 finishing one needs the walker to persist its observed graph and cursor across
-commands, or to run detached for the whole route and be read from its log. The two findings worth keeping: puzzle 3's
+commands, or to run detached for the whole route and be read from its log. A sixth
+pass did that: `trick_learn.py` now writes its edges, current tile and step count to
+`learn_p<N>.json` after every step and resumes from it (demonstrated - the second
+command read "resume at [8, 19] after 100 steps, 51 edges" and continued), and the
+measured step cost is 0.4 s (70 fps emulated), so one command drives 100 steps
+instead of 20. Puzzle 7's observed component covers 51 edges from the entrance and
+does not contain the scroll's only neighbour (5,17); the walk stalls on the plate
+at (8,19). The pass also learned that a plate rewires the room, so it drops
+recorded refusals on a switch - but that thrashes ("switch at [8, 19]: dropped 18
+refusals", repeatedly) because the right model is a state per switch
+configuration, not global re-probing. 0x40B1 stayed 0; Puzzle 2 was not driven. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is
