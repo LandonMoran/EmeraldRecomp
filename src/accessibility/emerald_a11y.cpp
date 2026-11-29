@@ -132,7 +132,6 @@ std::string g_last_print;
 // needs this to tell "the game ignored me" from "the tap never arrived", which
 // is exactly the difference that stalled the first tree and the Trick House
 // dolls.
-unsigned g_keys_seen = 0;
 
 // Labels drawn into a menu window, in draw order. The game prints its own
 // option strings (including the player's name in the Start menu), so this is
@@ -1762,8 +1761,6 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
     emerald::dev::frame();
-    // keys is KEYINPUT active-low, so the pressed buttons are its complement.
-    if (!swallow_keys) g_keys_seen |= static_cast<unsigned>(~keys) & 0x03FFu;
     return swallow_keys ? 0 : keys;
 }
 
@@ -1954,31 +1951,6 @@ void tcp_status(std::string* out) {
     gbarecomp::json::append_quoted(*out, g_message);
     *out += ",\"last_print\":";
     gbarecomp::json::append_quoted(*out, g_last_print);
-    {
-        char keys[48];
-        std::snprintf(keys, sizeof(keys), ",\"keys_seen\":%u", g_keys_seen);
-        *out += keys;
-        g_keys_seen = 0;
-    }
-    {
-        // The printer the dialogue is waiting on. A box that never finishes
-        // printing eats every A as "speed this up" and never advances, which
-        // looks exactly like a dead pad from the outside.
-        int active = 0, state = -1, window = -1;
-        for (int i = 0; i < 32; ++i) {
-            const std::uint32_t p = addr::sTextPrinters + static_cast<std::uint32_t>(i) * off::kTextPrinterSize;
-            if (!m.u8(p + off::kTextPrinterActive)) continue;
-            ++active;
-            if (state < 0) {
-                state = m.u8(p + off::kTextPrinterState);
-                window = m.u8(p + off::kTextPrinterWindow);
-            }
-        }
-        char text[80];
-        std::snprintf(text, sizeof(text), ",\"printers\":%d,\"printer_state\":%d,\"printer_window\":%d",
-                      active, state, window);
-        *out += text;
-    }
     *out += ",\"status\":";
     gbarecomp::json::append_quoted(*out, status_text(s, m));
     *out += ",\"items\":[";

@@ -473,3 +473,837 @@
 [walk] blocked at (12,24) facing 4
 # --- new pad session ---
 [scaffold] force_map -> [29, 0] at (13,13)
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th11 f344568] Overworld.
+[th11 f344799] Blocked north.
+[th11 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[th11 f345795] YES.
+[th11 f346511] YES.
+[th11 f345190] YES.
+[th11 f345216] Okay, I’ll take your POKéMON for a few seconds.
+[th11 f344543] New area. Route 110 Trick House Puzzle 1.
+[th11 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f345053] YES.
+[th11 f345090] TORCHIC used CUT!
+[th11 f345417] Blocked north.
+[th11 f344543] A warp arrow. Step on it.
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th1] blocked at (15,27) facing 4
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th1] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th11 f344568] Overworld.
+[th11 f344799] Blocked north.
+[th11 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[th11 f345795] YES.
+[th11 f346511] YES.
+[th11 f345190] YES.
+[th11 f345216] Okay, I’ll take your POKéMON for a few seconds.
+[th11 f344543] New area. Route 110 Trick House Puzzle 1.
+[th11 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f345053] YES.
+[th11 f345090] TORCHIC used CUT!
+[th11 f345417] Blocked north.
+[th11 f344543] A warp arrow. Step on it.
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346262] Go! TORCHIC!
+[th11 f346452] Fight, top left.
+[th11 f346484] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346533] TORCHIC used CUT!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344567] Overworld.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th1] blocked at (15,27) facing 4
+[battle1 f345910] LASS SALLY would like to battle!
+[battle1 f346044] LASS SALLY sent out ODDISH!
+[battle4 f346253] Go! TORCHIC!
+[battle8 f346451] Fight, top left.
+[battle9 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle10 f346512] TORCHIC ignored orders!
+[battle13 f346661] TORCHIC used ROCK SMASH!
+[battle19 f346919] It’s not very effective…
+[battle25 f347159] Foe ODDISH fainted!
+[battle28 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[battle33 f347473] Player defeated LASS SALLY!
+[battle37 f347649] Why are you so serious?
+[battle40 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th1] blocked at (15,27) facing 4
+# --- new pad session ---
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345795] YES.
+[walk1 f346511] YES.
+[walk1 f345190] YES.
+[walk1 f345216] Okay, I’ll take your POKéMON for a few seconds.
+[walk1 f344543] New area. Route 110 Trick House Puzzle 1.
+[walk1 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[walk1 f345053] YES.
+[walk1 f345090] TORCHIC used CUT!
+[walk1 f345417] Blocked north.
+[walk1 f344543] A warp arrow. Step on it.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[walk1 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[walk1 f345336] Trainer here. Press A to talk.
+[walk1 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[walk1 f345733] Battle.
+[walk1 f345910] LASS SALLY would like to battle!
+[walk1 f346044] LASS SALLY sent out ODDISH!
+[walk1 f346262] Go! TORCHIC!
+[walk1 f346452] Fight, top left.
+[walk1 f346484] CUT, NORMAL, PP 30 of 30. 1 of 4
+[walk1 f346533] TORCHIC used CUT!
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344567] Overworld.
+[walk1 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[walk1 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[walk1 f345336] Trainer here. Press A to talk.
+[walk1 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[walk1 f345733] Battle.
+[walk1 f345910] LASS SALLY would like to battle!
+[walk1 f346044] LASS SALLY sent out ODDISH!
+[walk1 f346253] Go! TORCHIC!
+[walk1 f346451] Fight, top left.
+[walk1 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[walk1 f346512] TORCHIC ignored orders!
+[walk1 f346661] TORCHIC used ROCK SMASH!
+[walk1 f346919] It’s not very effective…
+[walk1 f347159] Foe ODDISH fainted!
+[walk1 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[walk1 f347473] Player defeated LASS SALLY!
+[walk1 f347649] Why are you so serious?
+[walk1 f347768] A got 256 for winning!
+[walk1 f348030] Overworld.
+[walk1 f348125] I never get tired of hacking and slashing!
+[walk] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th11 f344568] Overworld.
+[th11 f344799] Blocked north.
+[th11 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[th11 f345795] YES.
+[th11 f346511] YES.
+[th11 f345190] YES.
+[th11 f345216] Okay, I’ll take your POKéMON for a few seconds.
+[th11 f344543] New area. Route 110 Trick House Puzzle 1.
+[th11 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f345053] YES.
+[th11 f345090] TORCHIC used CUT!
+[th11 f345417] Blocked north.
+[th11 f344543] A warp arrow. Step on it.
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346262] Go! TORCHIC!
+[th11 f346452] Fight, top left.
+[th11 f346484] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346533] TORCHIC used CUT!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344567] Overworld.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th1] (12,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th11 f344568] Overworld.
+[th11 f344799] Blocked north.
+[th11 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[th11 f345795] YES.
+[th11 f346511] YES.
+[th11 f345190] YES.
+[th11 f345216] Okay, I’ll take your POKéMON for a few seconds.
+[th11 f344543] New area. Route 110 Trick House Puzzle 1.
+[th11 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f345053] YES.
+[th11 f345090] TORCHIC used CUT!
+[th11 f345417] Blocked north.
+[th11 f344543] A warp arrow. Step on it.
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346262] Go! TORCHIC!
+[th11 f346452] Fight, top left.
+[th11 f346484] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346533] TORCHIC used CUT!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344567] Overworld.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th1] blocked at (15,27) facing 4
+[battle1 f345910] LASS SALLY would like to battle!
+[battle1 f346044] LASS SALLY sent out ODDISH!
+[battle4 f346253] Go! TORCHIC!
+[battle8 f346451] Fight, top left.
+[battle9 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle10 f346512] TORCHIC ignored orders!
+[battle13 f346661] TORCHIC used ROCK SMASH!
+[battle19 f346919] It’s not very effective…
+[battle25 f347159] Foe ODDISH fainted!
+[battle28 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[battle33 f347473] Player defeated LASS SALLY!
+[battle37 f347649] Why are you so serious?
+[battle40 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th1] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f344883] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f345053] YES.
+[th11 f345090] TORCHIC used CUT!
+[th11 f345417] Blocked north.
+[th11 f344543] A warp arrow. Step on it.
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346262] Go! TORCHIC!
+[th11 f346452] Fight, top left.
+[th11 f346484] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346533] TORCHIC used CUT!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344567] Overworld.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th1] blocked at (15,27) facing 4
+[battle1 f345910] LASS SALLY would like to battle!
+[battle1 f346044] LASS SALLY sent out ODDISH!
+[battle4 f346253] Go! TORCHIC!
+[battle8 f346451] Fight, top left.
+[battle9 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle10 f346512] TORCHIC ignored orders!
+[battle13 f346661] TORCHIC used ROCK SMASH!
+[battle19 f346919] It’s not very effective…
+[battle25 f347159] Foe ODDISH fainted!
+[battle28 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[battle33 f347473] Player defeated LASS SALLY!
+[battle37 f347649] Why are you so serious?
+[battle40 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th1] blocked at (15,27) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th11 f345336] Trainer here. Press A to talk.
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th11 f345910] LASS SALLY would like to battle!
+[th11 f346044] LASS SALLY sent out ODDISH!
+[th11 f346253] Go! TORCHIC!
+[th11 f346451] Fight, top left.
+[th11 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f346512] TORCHIC ignored orders!
+[th11 f346661] TORCHIC used ROCK SMASH!
+[th11 f346919] It’s not very effective…
+[th11 f347159] Foe ODDISH fainted!
+[th11 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[th11 f347473] Player defeated LASS SALLY!
+[th11 f347649] Why are you so serious?
+[th11 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th11 f348125] I never get tired of hacking and slashing!
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. I never get tired of hacking and slashing!
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th11 f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th11 f345733] Battle.
+[th1] blocked at (15,27) facing 4
+[battle1 f345910] LASS SALLY would like to battle!
+[battle1 f346044] LASS SALLY sent out ODDISH!
+[battle4 f346253] Go! TORCHIC!
+[battle8 f346451] Fight, top left.
+[battle9 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle10 f346512] TORCHIC ignored orders!
+[battle13 f346661] TORCHIC used ROCK SMASH!
+[battle19 f346919] It’s not very effective…
+[battle25 f347159] Foe ODDISH fainted!
+[battle28 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[battle33 f347473] Player defeated LASS SALLY!
+[battle37 f347649] Why are you so serious?
+[battle40 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th1] blocked at (15,27) facing 4
+[th11 f348125] I never get tired of hacking and slashing!
+[th1] (15,28) facing 1
+[th11 f348574] Trainer north. Press A to talk.
+[th1] (16,28) facing 4
+[th1] (17,28) facing 4
+[th1] (17,27) facing 2
+[th1] (17,26) facing 2
+[th11 f348772] Overworld. Trick House, puzzle 1. Open east and south. Blocked north and west. Untouched. I never get tired of hacking and slashing!
+[th1] (18,26) facing 4
+[th1] (19,26) facing 4
+[th11 f348878] Cuttable tree north. You need Cut.
+[th1] (20,26) facing 4
+[th1] blocked at (20,26) facing 2
+[th11 f349037] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f349209] YES.
+[th11 f349246] TORCHIC used CUT!
+[th1] blocked at (20,26) facing 2
+[th1] (20,25) facing 2
+[th1] (20,24) facing 2
+[th11 f349912] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th1] (20,23) facing 2
+[th1] (20,22) facing 2
+[th1] (21,22) facing 4
+[th1] blocked at (21,22) facing 2
+[th11 f350177] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f350349] YES.
+[th11 f350386] TORCHIC used CUT!
+[th1] blocked at (21,22) facing 2
+[th1] (21,21) facing 2
+[th1] (21,20) facing 2
+[th11 f351052] Overworld. Trick House, puzzle 1. Open north, south and west. Blocked east. Untouched. TORCHIC used CUT!
+[th1] (21,19) facing 2
+[th1] (20,19) facing 3
+[th11 f351158] Cuttable tree west. You need Cut.
+[th1] (19,19) facing 3
+[th1] blocked at (19,19) facing 3
+[th11 f351317] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f351489] YES.
+[th11 f351526] TORCHIC used CUT!
+[th1] blocked at (19,19) facing 3
+[th1] (18,19) facing 3
+[th1] (17,19) facing 3
+[th11 f352192] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th1] (17,18) facing 2
+[th1] (16,18) facing 3
+[th1] (16,17) facing 2
+[th1] (16,16) facing 2
+[th1] (16,15) facing 2
+[th11 f352452] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th11 f352462] Cuttable tree east. You need Cut.
+[th1] (17,15) facing 4
+[th1] blocked at (17,15) facing 4
+[th11 f352613] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f352785] YES.
+[th11 f352822] TORCHIC used CUT!
+[th1] blocked at (17,15) facing 4
+[th1] (18,15) facing 4
+[th1] (19,15) facing 4
+[th11 f353518] Trainer here. Press A to talk.
+[th11 f353539] I wandered into this weird house by accident…
+[th1] blocked at (19,15) facing 4
+[battle1 f353853] Battle.
+[battle3 f354033] YOUNGSTER EDDIE would like to battle!
+[battle7 f354186] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[battle12 f354401] Go! TORCHIC!
+[battle16 f354593] Fight, top left.
+[battle17 f354606] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle18 f354655] TORCHIC turned away!
+[battle22 f354810] Foe ZIGZAGOON used TAIL WHIP!
+[battle28 f355064] TORCHIC’s DEFENSE fell!
+[battle31 f355218] Fight, top left.
+[battle32 f355236] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle33 f355285] TORCHIC won’t obey!
+[battle36 f355439] Foe ZIGZAGOON used SAND-ATTACK!
+[battle43 f355692] TORCHIC’s accuracy fell!
+[battle46 f355851] Fight, top left.
+[battle47 f355866] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle48 f355914] TORCHIC ignored orders!
+[battle51 f356063] TORCHIC used ROCK SMASH!
+[battle57 f356321] It’s super effective!
+[battle63 f356550] Foe ZIGZAGOON fainted!
+[battle66 f356674] TORCHIC gained a boosted 270 EXP. Points!
+[battle71 f356880] YOUNGSTER EDDIE is about to use ZIGZAGOON. Will A change POKéMON?
+[battle77 f357155] TORCHIC 71
+[th11 f357165] CANCEL
+[th11 f357166] Choose a POKéMON.
+[th11 f357190] Party.
+[th1] blocked at (19,15) facing 4
+[battle1 f357318] 71 400/ 400 TORCHIC
+[battle1 f357320] 14 ZIGZAGOONmale
+[battle1 f357347] Battle.
+[battle1 f357444] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[battle3 f357690] Fight, top left.
+[battle4 f357734] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle5 f357782] TORCHIC ignored orders!
+[battle8 f357931] TORCHIC used ROCK SMASH!
+[battle14 f358189] It’s super effective!
+[battle20 f358418] Foe ZIGZAGOON fainted!
+[battle23 f358542] TORCHIC gained a boosted 307 EXP. Points!
+[battle28 f358742] Player defeated YOUNGSTER EDDIE!
+[battle32 f358919] And now I’ve lost…
+[battle34 f358996] A got 256 for winning!
+[th11 f359258] Overworld.
+[th1] (19,14) facing 2
+[th11 f359354] Trainer south. Press A to talk.
+[th1] (20,14) facing 4
+[th11 f359396] Overworld. Trick House, puzzle 1. Open east and west. Person north and south. Untouched. A got 256 for winning!
+[th1] blocked at (20,14) facing 2
+[th11 f359505] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f359677] YES.
+[th11 f359714] TORCHIC used CUT!
+[th1] blocked at (20,14) facing 2
+[th1] (20,13) facing 2
+[th1] (20,12) facing 2
+[th1] (20,11) facing 2
+[th11 f360434] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[th1] (20,10) facing 2
+[th11 f360486] A door that is shut.
+[th1] (20,9) facing 2
+[th11 f360536] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f360553] Blocked north.
+[th1] blocked at (20,9) facing 2
+[th11 f360645] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[th1] blocked at (20,9) facing 2
+[th1] blocked at (20,9) facing 2
+[th1] blocked at (20,9) facing 2
+[th1] blocked at (20,9) facing 2
+[th1] blocked at (20,9) facing 2
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (7,28)
+[th11 f351158] Cuttable tree west. You need Cut.
+[th11 f351317] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f351489] YES.
+[th11 f351526] TORCHIC used CUT!
+[th11 f352192] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th11 f352452] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th11 f352462] Cuttable tree east. You need Cut.
+[th11 f352613] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f352785] YES.
+[th11 f352822] TORCHIC used CUT!
+[th11 f353518] Trainer here. Press A to talk.
+[th11 f353539] I wandered into this weird house by accident…
+[th11 f353853] Battle.
+[th11 f354033] YOUNGSTER EDDIE would like to battle!
+[th11 f354186] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[th11 f354401] Go! TORCHIC!
+[th11 f354593] Fight, top left.
+[th11 f354606] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f354655] TORCHIC turned away!
+[th11 f354810] Foe ZIGZAGOON used TAIL WHIP!
+[th11 f355064] TORCHIC’s DEFENSE fell!
+[th11 f355218] Fight, top left.
+[th11 f355236] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f355285] TORCHIC won’t obey!
+[th11 f355439] Foe ZIGZAGOON used SAND-ATTACK!
+[th11 f355692] TORCHIC’s accuracy fell!
+[th11 f355851] Fight, top left.
+[th11 f355866] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f355914] TORCHIC ignored orders!
+[th11 f356063] TORCHIC used ROCK SMASH!
+[th11 f356321] It’s super effective!
+[th11 f356550] Foe ZIGZAGOON fainted!
+[th11 f356674] TORCHIC gained a boosted 270 EXP. Points!
+[th11 f356880] YOUNGSTER EDDIE is about to use ZIGZAGOON. Will A change POKéMON?
+[th11 f357155] TORCHIC 71
+[th11 f357165] CANCEL
+[th11 f357166] Choose a POKéMON.
+[th11 f357190] Party.
+[th11 f357318] 71 400/ 400 TORCHIC
+[th11 f357320] 14 ZIGZAGOONmale
+[th11 f357347] Battle.
+[th11 f357444] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[th11 f357690] Fight, top left.
+[th11 f357734] CUT, NORMAL, PP 30 of 30. 1 of 4
+[th11 f357782] TORCHIC ignored orders!
+[th11 f357931] TORCHIC used ROCK SMASH!
+[th11 f358189] It’s super effective!
+[th11 f358418] Foe ZIGZAGOON fainted!
+[th11 f358542] TORCHIC gained a boosted 307 EXP. Points!
+[th11 f358742] Player defeated YOUNGSTER EDDIE!
+[th11 f358919] And now I’ve lost…
+[th11 f358996] A got 256 for winning!
+[th11 f359258] Overworld.
+[th11 f359354] Trainer south. Press A to talk.
+[th11 f359396] Overworld. Trick House, puzzle 1. Open east and west. Person north and south. Untouched. A got 256 for winning!
+[th11 f359505] This tree looks like it can be CUT down! Would you like to CUT it?
+[th11 f359677] YES.
+[th11 f359714] TORCHIC used CUT!
+[th11 f360434] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[th11 f360486] A door that is shut.
+[th11 f360536] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th11 f360553] Blocked north.
+[th11 f360645] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[th11 f344543] Stairs here. Walk onto them.
+[th1] (7,27) facing 2
+[th11 f344836] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th1] (8,27) facing 4
+[th1] (9,27) facing 4
+[th1] (10,27) facing 4
+[th1] (11,27) facing 4
+[th11 f345034] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[th1] (12,27) facing 4
+[th1] (13,27) facing 4
+[th1] (14,27) facing 4
+[th1] (15,27) facing 4
+[th11b f345336] Trainer here. Press A to talk.
+[th1] blocked at (15,27) facing 4
+[th1-prompt f345357] I’ll hack and slash my way to victory with the CUT we just learned!
+[th1] blocked at (15,27) facing 4
+[th1-prompt f345733] Battle.
+[th1-prompt f345910] LASS SALLY would like to battle!
+[battle3 f346044] LASS SALLY sent out ODDISH!
+[battle8 f346253] Go! TORCHIC!
+[battle12 f346451] Fight, top left.
+[battle13 f346464] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle14 f346512] TORCHIC ignored orders!
+[battle17 f346661] TORCHIC used ROCK SMASH!
+[battle23 f346919] It’s not very effective…
+[battle29 f347159] Foe ODDISH fainted!
+[battle32 f347272] TORCHIC gained a boosted 400 EXP. Points!
+[battle37 f347473] Player defeated LASS SALLY!
+[battle41 f347649] Why are you so serious?
+[battle44 f347768] A got 256 for winning!
+[th11 f348030] Overworld.
+[th1] blocked at (15,27) facing 4
+[th1-prompt f348125] I never get tired of hacking and slashing!
+[th1] blocked at (15,27) facing 4
+[th1] blocked at (15,27) facing 4
+[th1] (15,28) facing 1
+[th11 f349202] Trainer north. Press A to talk.
+[th1] (16,28) facing 4
+[th1] (17,28) facing 4
+[th1] (17,27) facing 2
+[th1] (17,26) facing 2
+[th11 f349400] Overworld. Trick House, puzzle 1. Open east and south. Blocked north and west. Untouched. I never get tired of hacking and slashing!
+[th1] (18,26) facing 4
+[th1] (19,26) facing 4
+[th11 f349506] Cuttable tree north. You need Cut.
+[th1] (20,26) facing 4
+[th1] blocked at (20,26) facing 2
+[th1-prompt f349665] This tree looks like it can be CUT down! Would you like to CUT it?
+[th1-prompt f349837] YES.
+[th1-prompt f349874] TORCHIC used CUT!
+[th1] blocked at (20,26) facing 2
+[th1] (20,25) facing 2
+[th1] (20,24) facing 2
+[th11 f350372] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th1] (20,23) facing 2
+[th1] (20,22) facing 2
+[th1] (21,22) facing 4
+[th1] blocked at (21,22) facing 2
+[th1-prompt f350637] This tree looks like it can be CUT down! Would you like to CUT it?
+[th1-prompt f350809] YES.
+[th1-prompt f350846] TORCHIC used CUT!
+[th1] blocked at (21,22) facing 2
+[th1] (21,21) facing 2
+[th1] (21,20) facing 2
+[th11 f351344] Overworld. Trick House, puzzle 1. Open north, south and west. Blocked east. Untouched. TORCHIC used CUT!
+[th1] (21,19) facing 2
+[th1] (20,19) facing 3
+[th11 f351450] Cuttable tree west. You need Cut.
+[th1] (19,19) facing 3
+[th1] blocked at (19,19) facing 3
+[th1-prompt f351609] This tree looks like it can be CUT down! Would you like to CUT it?
+[th1-prompt f351781] YES.
+[th1-prompt f351818] TORCHIC used CUT!
+[th1] blocked at (19,19) facing 3
+[th1] (18,19) facing 3
+[th1] (17,19) facing 3
+[th11 f352316] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th1] (17,18) facing 2
+[th1] (16,18) facing 3
+[th1] (16,17) facing 2
+[th1] (16,16) facing 2
+[th1] (16,15) facing 2
+[th11 f352576] Overworld. Trick House, puzzle 1. Untouched. TORCHIC used CUT!
+[th11 f352586] Cuttable tree east. You need Cut.
+[th1] (17,15) facing 4
+[th1] blocked at (17,15) facing 4
+[th1-prompt f352737] This tree looks like it can be CUT down! Would you like to CUT it?
+[th1-prompt f352909] YES.
+[th1-prompt f352946] TORCHIC used CUT!
+[th1] blocked at (17,15) facing 4
+[th1] (18,15) facing 4
+[th1] (19,15) facing 4
+[th11 f353474] Trainer here. Press A to talk.
+[th11 f353495] I wandered into this weird house by accident…
+[th1] blocked at (19,15) facing 4
+[battle1 f353809] Battle.
+[battle5 f353989] YOUNGSTER EDDIE would like to battle!
+[battle9 f354142] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[battle14 f354357] Go! TORCHIC!
+[battle18 f354549] Fight, top left.
+[battle19 f354562] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle20 f354610] TORCHIC ignored orders!
+[battle23 f354759] TORCHIC used ROCK SMASH!
+[battle29 f355017] It’s super effective!
+[battle35 f355246] Foe ZIGZAGOON fainted!
+[battle38 f355370] TORCHIC gained a boosted 270 EXP. Points!
+[battle43 f355576] YOUNGSTER EDDIE is about to use ZIGZAGOON. Will A change POKéMON?
+[battle49 f355851] TORCHIC 71
+[th11 f355861] CANCEL
+[th11 f355862] Choose a POKéMON.
+[th11 f355886] Party.
+[th1] blocked at (19,15) facing 4
+[th1-prompt f356014] 71 400/ 400 TORCHIC
+[th1-prompt f356016] 14 ZIGZAGOONmale
+[th1-prompt f356043] Battle.
+[th1-prompt f356140] YOUNGSTER EDDIE sent out ZIGZAGOON!
+[battle5 f356385] Fight, top left.
+[battle6 f356430] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle7 f356478] TORCHIC won’t obey!
+[battle10 f356614] It hurt itself in its confusion!
+[battle16 f356865] Foe ZIGZAGOON used GROWL!
+[battle22 f357097] TORCHIC’s ATTACK fell!
+[battle25 f357243] Fight, top left.
+[battle26 f357270] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle27 f357319] TORCHIC won’t obey!
+[battle30 f357473] Foe ZIGZAGOON used TAIL WHIP!
+[battle37 f357736] TORCHIC’s DEFENSE fell!
+[battle41 f357894] Fight, top left.
+[battle41 f357900] CUT, NORMAL, PP 30 of 30. 1 of 4
+[battle42 f357949] TORCHIC used CUT!
+[battle49 f358248] Foe ZIGZAGOON fainted!
+[battle52 f358372] TORCHIC gained a boosted 307 EXP. Points!
+[battle57 f358572] Player defeated YOUNGSTER EDDIE!
+[battle61 f358749] And now I’ve lost…
+[battle63 f358826] A got 256 for winning!
+[th11 f359088] Overworld.
+[th1] (19,14) facing 2
+[th11 f359184] Trainer south. Press A to talk.
+[th1] (20,14) facing 4
+[th11 f359226] Overworld. Trick House, puzzle 1. Open east and west. Person north and south. Untouched. A got 256 for winning!
+[th1] blocked at (20,14) facing 2
+[th1-prompt f359335] This tree looks like it can be CUT down! Would you like to CUT it?
+[th1-prompt f359507] YES.
+[th1-prompt f359544] TORCHIC used CUT!
+[th1] blocked at (20,14) facing 2
+[th1] (20,13) facing 2
+[th1] (20,12) facing 2
+[th1] (20,11) facing 2
+[th11 f360096] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[th1] (20,10) facing 2
+[th1] (20,9) facing 2
+[th11 f360198] Overworld. Trick House, puzzle 1. Open east, south and west. Blocked north. Untouched. TORCHIC used CUT!
+[th1] blocked at (20,9) facing 2
+[th1-prompt f360307] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[th1] door reached: The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”

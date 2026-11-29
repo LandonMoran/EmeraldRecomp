@@ -700,7 +700,7 @@ Read from the maps themselves, because a plain walk stops in most of them:
 
 | room | mechanic | grid route |
 |---|---|---|
-| 1 | eleven cuttable trees (HM01) | 43 steps, gated by Cut |
+| 1 | eleven cuttable trees (HM01) | **solved**: 46 steps, ends on the locked door |
 | 2, 3, 7 | warp chain the collision grid cannot see | none |
 | 4 | ten Strength boulders (HM04) | 41 steps, gated by Strength |
 | 5 | MechaDoll quiz - five dolls, secret code | 33 steps to the first gate |
@@ -775,31 +775,31 @@ health. Would you like to rest your POKeMON?
 
 That is a real conversation with an NPC, which the harness could not have before.
 
-## What is still open: the tree's YES/NO
+## The YES/NO was the harness after all, and puzzle 1 is solved
 
-With A working, the tree asks its question and the mod announces the `YES.` and
-`NO.` items - and the answer still never lands. Measured on the Petalburg nurse,
-whose question has a visible consequence: the party was at 0 and 51 HP, four A
-presses walked the printer through its states (`printer_state` 0 -> 2 -> 0) until
-`printers` dropped to 0, the box closed, and the question was printed again - and
-the party was still at 0 and 51 HP. So the text advances, the box closes, and the
-selection is not applied.
+The tree's question needs **more than one press**: the first closes the printed
+text, the next chooses YES, and further presses clear the "used CUT" line. Every
+earlier attempt stopped after one or two presses and then walked away, so the
+question was simply re-asked. Measured on the Petalburg nurse, which is the same
+prompt with a visible consequence: the party at 0 and 51 HP answered YES and she
+replied **"Okay, I'll take your POKéMON for a few seconds."**
 
-Two probes now make that difference visible in `emerald_a11y_status`:
+With that, puzzle 1 walks itself end to end. 46 steps from the entrance, cutting
+trees and beating the trainers standing on the route, and the walk ends on the
+room's own goal - the locked door, with its message captured from the build
+(`reports/trick-house.txt`, 49 cuts and 22 trainer lines in the same run):
 
-- `keys_seen`: key bits the mod actually handed the game since the last read.
-  It reads `1` for an A press, so the press is delivered - this is not a dead pad.
-- `printers`, `printer_state`, `printer_window`: the text printer the dialogue is
-  waiting on, straight out of `sTextPrinters`.
+```
+The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+```
 
-The remaining suspect is the yes/no task itself: `Task_HandleYesNoInput` waits 5
-frames and then takes `Menu_ProcessInputNoWrapClearOnChoose()`, and that path is
-not consuming our press even though the message box above it does. Next step is to
-read `gSpecialVar_Result` and the task list for `Task_HandleYesNoInput` while the
-box is up, instead of inferring the answer from the party's HP.
+The walker now replans from where it actually is, plans around the room's walking
+trainers (only people, not cuttable trees - treating a tree as a person turned a
+solvable room into "no route"), and stops on the locked door instead of fighting
+it as an obstacle.
 
-**Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
-been solved end to end, so this stays NOT TESTED.
+**Status:** puzzle 1 walked and its goal read out; the other seven rooms are still
+un-solved, so the Trick House as a whole stays PARTIAL.
 
 ## Other mandatory environments
 

@@ -19,6 +19,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import party  # noqa: E402
+import party_build  # noqa: E402
 from maps import Grid  # noqa: E402
 from pad import Pad  # noqa: E402
 from gym_walker import here  # noqa: E402
@@ -42,8 +44,41 @@ def say(*args):
     print(*args, flush=True)
 
 
-def warps(puzzle):
-    return {"entrance": None, "exit": None}
+def fight(p, limit=220):
+    """Puzzle 1 has trainers on the route; A on FIGHT's first move wins them."""
+    presses = 0
+    while p.scene() == "battle" and presses < limit:
+        p.confirm(40)
+        p.flush_speech(f"battle{presses + 1}")
+        presses += 1
+    return presses
+
+
+def step_through(p, d, tag, tries=3):
+    """One tile, clearing a cuttable tree when the room refuses the step.
+
+    In puzzle 1 every dead end is a tree that asks "Would you like to CUT it?".
+    The answer only lands after the question text has closed, so the pad keeps
+    pressing: one A opens the question, the next ones choose YES and clear the
+    "used CUT" message. Measured on the Petalburg nurse - a single press is not
+    enough there either.
+    """
+    for _ in range(tries):
+        fight(p)
+        if p.walk(d, 1, tag=tag):
+            return "moved"
+        for _ in range(6):
+            p.confirm(40)
+            time.sleep(0.12)
+        # Anything the room said about the refusal belongs in the transcript:
+        # the exit door's own message is the password the player has to read.
+        p.flush_speech(f"{tag}-prompt")
+        message = p.ask(cmd="emerald_a11y_status").get("message") or ""
+        if "locked" in message:
+            p.say(tag, f"door reached: {message}")
+            return "door"
+        time.sleep(0.3)
+    return "blocked"
 
 
 def main():
@@ -67,12 +102,50 @@ def main():
         return 1
 
     p = Pad(transcript=REPORT)
+    if args.puzzle in HM_GATED:
+        # A fainted or move-less party cannot use the room's own mechanic, and
+        # the checkpoint is whatever the last fight left behind.
+        party.boost(p)
+        for slot in (0, 1):
+            try:
+                party_build.set_moves(p, slot, ["cut", "surf", "strength", "rock_smash"])
+            except SystemExit:
+                pass
     p.force_map(GROUP, num, entrance[0], entrance[1])
     time.sleep(0.6)
     say("at", here(p))
 
-    for i, d in enumerate(steps, 1):
-        p.walk(d, 1, tag=f"th{args.puzzle}")
+    # Walk it the way a player would: replan from where you actually are, and
+    # plan around the people standing in the room - the grid does not know about
+    # them, and puzzle 1's own guide stands right on the route.
+    tile = here(p)
+    misses = 0
+    for i in range(1, 200):
+        if tile == exit_tile:
+            break
+        people = {(x - 7, y - 7) for x, y in p.npc_tiles(exclude_graphics=(82,))}
+        steps = grid.path(tile, exit_tile, blocked=people - {tile})
+        if not steps:
+            say(f"no route from {tile} to {exit_tile}")
+            break
+        outcome = step_through(p, steps[0], f"th{args.puzzle}")
+        if outcome == "door":
+            say(f"reached the locked door at {tile} after {i} steps")
+            break
+        if outcome == "blocked":
+            # Something is standing in the way and will not move for a press: the
+            # room's own trainers walk about. Give them a moment and replan.
+            misses += 1
+            if misses > 10:
+                say(f"stopped at {tile} after {i} steps on the way to {exit_tile}")
+                say(f"  wanted {steps[0]}, plan {steps[:4]}, people {sorted(people)}")
+                break
+            p.frames(60)
+            time.sleep(0.3)
+            tile = here(p)
+            continue
+        misses = 0
+        tile = here(p)
         if i % 5 == 0:
             p.ask(cmd="emerald_a11y_action", action="read_status")
     time.sleep(0.6)

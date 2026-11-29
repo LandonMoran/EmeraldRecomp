@@ -192,8 +192,13 @@ class Pad:
             self.confirm(30)
         return False
 
-    def npc_tiles(self):
-        """Tiles occupied by other people/objects on this map (plan around them)."""
+    def npc_tiles(self, exclude_graphics=()):
+        """Tiles occupied by other people/objects on this map (plan around them).
+
+        `exclude_graphics` leaves out objects you intend to walk into: a cuttable
+        tree (82) is an object event too, and treating it as a person turned a
+        solvable Trick House room into "no route".
+        """
         out = set()
         me = self.pid()
         mg, mn = self.obj()["map_group"], self.obj()["map_num"]
@@ -208,6 +213,8 @@ class Pad:
             if e[2] & 0x01:                  # the player
                 continue
             if e[9] != mn or e[10] != mg:    # other map
+                continue
+            if e[5] in exclude_graphics:     # a tree we mean to cut
                 continue
             out.add((struct.unpack("<h", e[0x10:0x12])[0],
                      struct.unpack("<h", e[0x12:0x14])[0]))
