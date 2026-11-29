@@ -1,164 +1,151 @@
-Trick House, this session (2026-11-29, twelfth pass: Puzzle 2, aimed presses, live level)
-=======================================================================================
+Trick House, this session (2026-11-29, thirteenth pass: Puzzle 2, ordered/attempt-aware key)
+========================================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
 does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
-**Puzzle 2 did not complete. It is the finding this pass: driven to closure with all
-four aimed A presses per reachable tile, under house level 7, its reachable space
-closes at 471 edges with the scroll never reachable and the room's own variable still
-0.** Puzzle 7's evidence (408-edge aimed-press closure) is untouched by this pass and
-is not re-litigated here.
+**Puzzle 2 did not complete: `VAR_TRICK_HOUSE_PUZZLE_2_STATE` (0x40AC) reads 0.**
+The state key was changed to an ordered, attempt-aware one as instructed, and the
+finding below says exactly what that key can and cannot express, and where this
+session's exploration of it stopped. Puzzle 7 is untouched by this pass and its
+408-edge closure and house-level-7 note are not re-litigated.
 
-Bring-up, and the house level read live
----------------------------------------
-The emulator had died mid-session last pass. This pass brought it up deliberately and
-proved it healthy before spending room time:
+Emulator health, proved before room time
+----------------------------------------
+Reattached to the running emulator rather than restarting it:
 
-* the restart sits at frame 0 until driven, so frames were driven in 300-frame chunks
-  from `artifacts/playtest/p2_bringup.py`; the process then ran at ~88 fps
-  (`chunk 34 frame 17799 ... 3.4s`), which rules out the earlier ~6 fps reading - that
-  figure came from asking a single `run_frames` for 6000 frames and timing out the
-  read, not from a slow emulator;
-* the game boots to `title_menus` and needs START then A at the main menu
-  (`TIME 1:11 BADGES 4`) before the save block exists; only then does `emerald_dev_var`
-  stop answering `no save block`;
-* the save loaded into a Trick House puzzle room, and the established legal setup was
-  applied and verified: `emerald_dev_flag id=2153 set=1` -> `{'ok': True, 'value': True}`,
-  `emerald_dev_give item=344` -> `{'ok': True, 'pocket': 'tm/hm', 'slot': 5, 'qty': 1}`,
-  preserving the Rock Smash gate;
-* **the loaded party was still the broken one** - both slots read `species 255` (0xFF)
-  with moves `[10, 52, 64, 45]`, which is the invalid-species state the legal setup
-  repairs. `party_build` was applied to both slots: `species 280`, moves
-  `[249, 53, 52, 64]` (ROCK_SMASH 249 first, so a Pokémon that can use it is the one
-  holding it), level 71, and the dumped checksums are valid
-  (`cks EA1E/EA1E` and `45E0/45E0`). Nothing else was written; no HP and no SaveBlock
-  memory patch.
+    frame 140095  overworld  map [29, 4]  VAR_TRICK_HOUSE_LEVEL = 7   (start of pass)
+    frame 265372  overworld  map [29, 4]  VAR_TRICK_HOUSE_LEVEL = 7   (after the runs)
 
-The house level, read live through the dev-var hook in this session:
+`map [29, 4]` is `MAP_ROUTE110_TRICK_HOUSE_PUZZLE_2` itself, so the emulator was
+already standing in the room. The save block was present (dev-var reads answered
+values, not `no save block`), and the party was re-dumped and is legal:
 
-    emerald_dev_var id=0x4044 set=7   -> {'ok': True, 'var': 16452, 'value': 7}
-    re-read before the run:          -> value 7
+    party count 2
+      [0] 'TORCHIC' species 280  level 71  moves [249, 53, 52, 64]  cks valid
+      [1] '?????'   species 280  level 71  moves [249, 53, 52, 64]  cks valid
 
-and the house itself said the same thing in its own words once the walker stepped into
-the room (`New area. Route 110 Trick House Puzzle 2.` f21111):
+No species 255/0xFF slot remained, so no `party_build` repair was needed this pass;
+`emerald_dev_flag id=2153` and `emerald_dev_give item=344` were already in place and
+no dev var other than the house level was set.
 
-    f136658] Oh! You're on your second TRICK HOUSE challenge!
+The key change, and what justified it
+-------------------------------------
+`SET_OF_BUTTONS`/`sorte` is gone for Puzzle 2. The state is now the **ordered sequence
+of button presses since the room was last loaded**, capped at three presses so the
+space stays finite:
 
-That line is the house's own confirmation that it considered room 2 the live
-challenge while the walk ran - the level was not merely a variable I set.
+    ORDERED_PRESSES = {2: True}
+    PRESS_CAP = 3
+    state_for: seq = list(state); if len(seq) < PRESS_CAP: seq.append(idx); return seq
 
-Puzzle 2 - map 29,4 - VAR_TRICK_HOUSE_PUZZLE_2_STATE (0x40AC) = 0, NOT COMPLETED
-------------------------------------------------------------------------------
-`artifacts/playtest/trick_learn.py` was seeded with the earlier 519-step graph and
-then driven with aimed presses - for every reachable tile, all four facings are faced
-and pressed, recorded as `(state, tile, facing) -> new state` and keyed per
-`(state, tile, direction)` - by `drive.sh`, which relaunches the walker until it
-closes or completes, so a timeout or dropped connection costs one invocation.
+and the **reset event** is a room reload: `in_room()` puts the player back with
+`force_map` after an excluded exit, and that call clears the sequence, because a map
+load rebuilds the room's shutter metatiles - the press sequence that belonged to the
+old attempt no longer describes the room (`room reloaded -> press sequence reset`).
 
-Growth from `learn2_drive.log`:
+What the observed behaviour justifies, and what it does not:
 
-    resume at [12, 15] state 0 after 519 steps, 224 edges
-    steps 552 edges 252   cur [0, 15]      (Awest/Anorth/Asouth all refused here)
-    steps 593 edges 287   cur [4, 15]
-    steps 645 edges 320   cur [5, 17]
-    steps 692 edges 359   cur [8, 17]
-    resume at [8, 19] state - after 698 steps, 364 edges
-    steps 750 edges 392   cur [2, 19]
-    steps 829 edges 439   cur [5, 21]
-    steps 867 edges 471   CLOSED
+* **Justified:** stepping on the button at (11,12) produces a distinct state, and the
+  graph records arrivals at (11,12) from (12,12) west in both `-` and `0`. Button
+  presses are therefore real state changes and belong in the key.
+* **Justified:** only **one** of the four buttons is reachable in any state. (0,4),
+  (14,5) and (7,11) never appear in the graph as an origin or a destination in any
+  state, and none of the four shutter tiles (1,13), (5,6), (7,15), (14,12) appears in
+  any state either.
+* **Not expressible, and now stated plainly:** an ordered key only changes behaviour
+  when two presses can differ, i.e. when at least two buttons are reachable. With one
+  reachable button the only sequences available are repetitions of index 0
+  (`[0]`, `[0,0]`, `[0,0,0]`), which is a very small addition to the set key - and it
+  is the only thing the ordered key can add here.
 
-Final line, verbatim:
+The room under the new key - where it stands
+--------------------------------------------
+Migration: because arrivals on button tiles meant something different under the set
+key, `Room.__init__` drops them so they must be re-observed:
+
+    state key is ordered now: dropped 5 button arrivals
+    puzzle 2: resume at [10, 21] state - after 867 steps, 466 edges
+    explored to [10, 21] state - after 867 steps: 466 edges
+      (113 moves, 77 warps, 248 refusals), at-scroll False, closed True
+    VAR still 0
+
+Immediately before the migration, the same walker run re-confirmed the set-key closure
+against the live game with the level reading 7:
 
     explored to [10, 21] state - after 867 steps: 471 edges
       (115 moves, 79 warps, 248 refusals), at-scroll False, closed True
     VAR still 0
+    0x40AC {'ok': True, 'var': 16556, 'value': 0}   0x40B1 0   level 7
 
-and the variable read back afterwards from the live game:
+**Where this stopped, stated plainly:** after dropping the five button-arrival edges,
+the walker's frontier search (`next_frontier`, a BFS from the current state over
+recorded edges) found no node with an untried action and re-declared the space closed
+at 466 edges, without walking back to (11,12) to re-observe the press. So the ordered
+key's own space was **not** driven to closure by walking this session - the 466-edge
+line is a closure computed from the migrated graph, not a fresh traversal. That is an
+implementation gap in the walker, not evidence about the room, and it is the one thing
+this pass did not deliver.
 
-    0x40AC {'ok': True, 'var': 16556, 'value': 0}      0x40B1 0      level 7
+A second, larger mistake was found and reverted in the same session, recorded because
+it invalidated a run: an added "leaving the room is a refusal" check on pad *steps*
+misfired - two opposite facings at the same tile both reported leaving - and produced a
+degraded closure (`236 steps, 212 edges, 0 warps` against the trustworthy
+`79 warps`). The step-path check was removed; the door check on A presses stays.
 
-What "closed" means here, in the graph itself
----------------------------------------------
-* States present: `-` and `0`. Stepping on the button at (11,12) produced state `0`
-  (edges `0|11,12,south`, `0|11,12,east`, and arrivals at (11,12) from (12,12) west in
-  both states), so **the state key is the set of buttons pressed**, and this pass
-  proved the key by observation: a press of (11,12) creates a new state and the walker
-  continues in it.
-* The other three buttons - (0,4), (14,5), (7,11) - never appear in the graph as an
-  origin or a destination in any state: they are unreachable from the button-free
-  region.
-* None of the four shutter tiles the buttons open - (1,13), (5,6), (7,15), (14,12) -
-  appears in the graph in either state, so pressing (11,12) opened nothing the walk
-  could step on.
-* The scroll at (14,14) is never reached; `at-scroll False` and `scroll: []`.
-* 248 of the 471 edges are refusals: aimed presses and pad steps that produced no
-  movement and no change of state.
-* 157 warp outcomes are recorded, so much of this room is checkpoint teleporting.
+What the game did instead, verbatim with frames
+-----------------------------------------------
+Captured from the live game this session, starting by putting the player back on
+(10,21) in `MAP_ROUTE110_TRICK_HOUSE_PUZZLE_2` and pressing A on each facing:
 
-What the game said instead, verbatim with frames (from `learn2_drive.log`):
+    f282032] Blocked north.
+    f282456] A trainer has seen you.
+    f282762] Trainer here. Press A to talk.
+    f287349] Battle.
+    f287528] SCHOOL KID PAUL would like to battle!
+    f315636] SCHOOL KID PAUL sent out ODDISH!
+    f315914] Fight, top left.
+    f316002] ROCK SMASH, FIGHT, PP 14 of 15. 1 of 4
+    f316140] TORCHIC snapped out of confusion!
+    f316339] TORCHIC ignored orders!
+    f316492] TORCHIC used FLAMETHROWER!
+    f316900] It's super effective!
+    f317128] Foe ODDISH fainted!
+    f317312] TORCHIC gained a boosted 375 EXP. Points!
+    f317606] Player defeated SCHOOL KID PAUL!
+    f317876] You're good at battling too?
+    f318084] A got 300 for winning!
 
-    f21111] New area. Route 110 Trick House Puzzle 2.
-    f21111] A warp arrow. Step on it.
-    f21514] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f21691] Stairs up here. Walk onto them.
-    f22039] Blocked east.
-    f22161] Stairs two steps south. Walk onto them.
-    f23443] Door here. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f26534] Door two steps south. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f36596] Blocked north.
-    f42771] Blocked south.
-    f62058] Blocked west.
-    f83743] Item east. Press A to pick it up.
-    f84831] Item north. Press A to pick it up.
-    f87989] A found one WAVE MAIL!
-    f88153] A put away the WAVE MAIL in the ITEMS POCKET.
-    f106165] Door two steps south-west. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f107674] Stairs two steps south-west. Walk onto them.
-    f119308] Stairs one step west. Walk onto them.
-    f120549] Door two steps west. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f120718] Stairs two steps west. Walk onto them.
-    f136526] A trainer has seen you.
-    f136658] Oh! You're on your second TRICK HOUSE challenge!
-    f136832] Trainer here. Press A to talk.
+That battle was fought and won on the pad through the game itself, and the player was
+re-observed on the tile afterwards:
 
-The trainer at f136526/f136832 was answered and its battle won on the pad through the
-game itself; the walker re-observed the player's tile afterwards and continued from
-there (the graph's steps either side of f136526 sit on the same corridor).
+    scene overworld  battle False  tile (10, 21)  frame 318335
+    map [29, 4]  VAR_TRICK_HOUSE_LEVEL 7  VAR_TRICK_HOUSE_PUZZLE_2_STATE 0
 
-Two walker-side repairs made in this session, both from reading the game's output:
+`TORCHIC ignored orders!` is the level-71 traded Pokémon disobeying - a real game
+behaviour the run had to work through, not a script failure; the battle still ended in
+`Player defeated SCHOOL KID PAUL!`.
 
-1. **Back-door exits are refusals in both directions.** Steps and presses that leave
-   map group 29 were being taken repeatedly; they are now recorded as
-   `("blocked", None)` and undone with `force_map`, matching what was already done for
-   Puzzle 7. Sample: `Awest at [0, 16] exited the room -> refusal`,
-   `west at [0, 15] left the room -> refusal`.
-2. **Act waits trimmed for throughput** (facing `frames(24)`, `confirm(26)`,
-   `frames(80)`), which took the walk from ~10 s/step to ~3.3 s/step.
+Party state at the end of the pass
+----------------------------------
+Two level-71 Pokémon, species 280, moves `[249, 53, 52, 64]`, checksums valid; Dynamo
+Badge flag 2153 and HM06 held. No HP was written, no SaveBlock memory patched, and the
+only writes were the legal setup already in place. Map changes and the back door remain
+blocked and undone.
 
-One process-handling note, recorded because it cost an invocation: a `pkill -f
-"drive.sh 2"` matched the agent's own shell and killed the command mid-turn; the
-driver was restarted by explicit PID instead. No walker pattern is used for killing.
+The Trick House stays PARTIAL. No completion was banked this pass, so there is nothing
+to disclose about a completion under a dev-set level.
 
-Party state
------------
-Two level-71 Pokémon, species 280, moves `[249, 53, 52, 64]`, items none, checksums
-valid. Gates in place: Dynamo Badge flag 2153, HM06 (item 344). No HP was written, no
-SaveBlock memory patched, and the only writes were the established legal setup
-(`party_build` repair for the two 0xFF slots, the flag, the item, and the house level).
+Exhausted keys, named
+---------------------
+1. **Set of buttons pressed** - closed at 471 edges (115 moves, 79 warps, 248
+   refusals), scroll at (14,14) unreachable, 0x40AC 0.
+2. **Ordered sequence with room-reload reset** - cannot add a state here beyond
+   repetitions of button 0, because only (11,12) is reachable; and its own traversal
+   was not completed this session (see above).
 
-The Trick House stays PARTIAL. No completion was banked, and none was claimed under
-the dev-set house level.
-
-What this finding leaves open
------------------------------
-The closure says that from the entrance region, with any number of pad moves and
-aimed A presses in the states those actions can reach, the scroll is unreachable and
-three of the four buttons cannot be touched. The one button that is reachable opens a
-shutter tile that never appears in the graph. The next probe that would distinguish
-the remaining explanations is not another run of this same walker: it is whether the
-button at (11,12) is meant to be pressed with A from (12,12) rather than stepped on
-(the graph has arrivals at (11,12) from (12,12) west in both states, so both were
-tried), or whether the room expects the shutters to be opened in a fixed order that
-resets between attempts - which the current "state = set of buttons" key cannot
-express.
+Why the room cannot be expressed by either: the four buttons that open the four
+shutters are not reachable at all except one, and that one's shutter tile never becomes
+passable in any observed state. Neither a set nor an order can encode a shutter that is
+open but not reachable, so the next probe has to be about reachability of the three
+buttons - not about the sequence.

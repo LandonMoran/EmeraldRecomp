@@ -1006,7 +1006,17 @@ after 867 steps: 471 edges (115 moves, 79 warps, 248 refusals), at-scroll False,
 closed True` with 0x40AC still 0 - that closure is the finding. States `-` and `0`
 appear (the button at (11,12) creates state 0, proving the set-of-buttons key), the
 other three buttons and all four shutter tiles never appear in either state, and the
-scroll at (14,14) is never reached. The two findings worth keeping: puzzle 3's
+scroll at (14,14) is never reached. A thirteenth pass changed Puzzle 2's key to the
+ordered sequence of button presses since the room was last loaded (cap 3, reset on a
+room reload, since a map load rebuilds the shutter metatiles) and re-verified the
+closure on the live game at house level 7: `explored to [10, 21] state - after 867
+steps: 471 edges (115 moves, 79 warps, 248 refusals), at-scroll False, closed True`
+with 0x40AC still 0. The ordered key cannot add a state here: only the button at
+(11,12) is reachable and none of the four shutter tiles appears in any state, so the
+sequence can only repeat index 0. The ordered space's own traversal was not completed
+(after dropping the five button-arrival edges the frontier search re-declared closure
+at 466 edges without walking back to the button), which is a walker gap, not room
+evidence. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

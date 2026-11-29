@@ -45,6 +45,11 @@ SETTLE = 25
 # how a room's plate/button state is carried
 LAST_PLATE = {7: True, 8: True}      # last plate pressed (single room var)
 SET_OF_BUTTONS = {2: True}           # each button opens one shutter for good
+# Puzzle 2 under an order/attempt-aware key: the sequence of button presses since the
+# room was last loaded, because the room's own map load resets its shutter metatiles
+# and because a set cannot express "press order matters" or "a reset happened".
+ORDERED_PRESSES = {2: True}
+PRESS_CAP = 3                        # bounded sequence so the space stays finite
 
 
 def tile(p):
@@ -80,6 +85,7 @@ class Room:
         self.path = path
         self.switches = [tuple(t) for t in tp.coord_tiles(puzzle)]
         self.last_plate = LAST_PLATE.get(puzzle, False)
+        self.ordered = ORDERED_PRESSES.get(puzzle, False)
         self.acts = puzzle in (2, 7, 8)
         self.data = {"puzzle": puzzle, "cur": None, "state": None, "edges": {},
                      "steps": 0, "started": False, "var_before": None,
@@ -87,6 +93,19 @@ class Room:
         if os.path.exists(path):
             with open(path) as fh:
                 self.data.update(json.load(fh))
+        if self.ordered and self.switches:
+            # The state key changed from a set of buttons to the ordered sequence of
+            # presses, so every recorded arrival on a button tile means something
+            # different now. Drop those edges so the walker has to re-observe them.
+            sw = {tuple(t) for t in self.switches}
+            stale = [k for k, v in self.data["edges"].items()
+                     if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (list, tuple)) and tuple(v[1]) in sw]
+            for k in stale:
+                del self.data["edges"][k]
+            if stale:
+                say(f"  state key is ordered now: dropped {len(stale)} button arrivals")
+                self.data["closed"] = False
+                self.save()
 
     def save(self):
         with open(self.path, "w") as fh:
@@ -101,6 +120,11 @@ class Room:
         idx = self.switches.index(t)
         if self.last_plate:
             return idx
+        if self.ordered:
+            seq = list(state) if isinstance(state, list) else []
+            if len(seq) < PRESS_CAP:
+                seq.append(idx)
+            return seq
         held = set(state) if isinstance(state, list) else set()
         held.add(idx)
         return sorted(held)
@@ -126,14 +150,23 @@ class Room:
 
 
 def in_room(p, room, cur):
-    """A door that leaves the room is excluded work: record it as a refusal and
-    put the player back where it stood, instead of walking the back door forever."""
+    """A door that leaves the room is excluded work: record it as a refusal and put
+    the player back where it stood, instead of walking the back door forever."""
     mp = p.map_name()
     if mp[0] == 29:
-        return cur, False
+        return cur, False, mp
+    for _ in range(2):
+        p.frames(90)
+        mp = p.map_name()
+        if mp[0] == 29:
+            return cur, False, mp
     p.force_map(29, 2 + room.puzzle, cur[0], cur[1])
     p.frames(60)
-    return cur, True
+    if room.data["state"]:
+        room.data["state"] = []
+        say("  room reloaded -> press sequence reset")
+        room.save()
+    return cur, True, mp
 
 
 def node_untried(room, node):
@@ -194,10 +227,10 @@ def press_a(p, room, action="actN"):
     if p.scene() != "overworld":
         settle(p)
     landed = tile(p)
-    landed, left = in_room(p, room, cur)
+    landed, left, mp = in_room(p, room, cur)
     if left:
         room.data["edges"][key] = ["blocked", None]
-        say(f"  A{facing} at {cur} exited the room -> refusal")
+        say(f"  A{facing} at {cur} exited the room -> refusal (map {mp})")
         room.data["steps"] += 1
         room.save()
         return cur
@@ -243,15 +276,6 @@ def step_and_record(p, room, d, want):
             room.save()
             return landed, "scene"
         moved, o = p.step(d, settle=SETTLE)
-        if p.map_name()[0] != 29:
-            # walked out through the back door: excluded, so it is a refusal
-            p.force_map(29, 2 + room.puzzle, cur[0], cur[1])
-            p.frames(60)
-            room.data["edges"][key] = ["blocked", None]
-            room.data["steps"] += 1
-            room.save()
-            say(f"  {d} at {cur} left the room -> refusal")
-            return cur, "blocked"
         landed = [o["x"] - 7, o["y"] - 7]
     if moved:
         kind = "move" if landed == want else "warp"
