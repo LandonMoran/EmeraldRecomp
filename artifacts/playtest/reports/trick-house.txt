@@ -1,79 +1,83 @@
-Trick House, this pass (2026-11-29, seventh pass: per-plate-state graphs)
-=======================================================================
+Trick House, this pass (2026-11-29, eighth pass: last-plate state, closed space)
+===============================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
 does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
-**No room's variable read nonzero this pass.** Puzzle 7 was driven twice; Puzzle 2
-was not reached.
+**No room's variable read nonzero this pass.** Puzzle 7 was driven to a *closed*
+state space; Puzzle 2 was not driven.
 
-The change this pass made
--------------------------
-`trick_learn.py` now keys every learned outcome by the plate configuration:
+The state model this pass fixed
+-------------------------------
+Room 7 writes a single `VAR_TEMP_1`, so its state is the **last plate pressed** -
+`-` (none), or the index of the plate underfoot at (8,19), (0,14), (6,6), (9,7).
+Edges, refusals and the player's tile are now keyed by that, not by a growing set
+of pressed plates, so a plate flip returns to an already-known state instead of
+inventing one. Every step is written to `learn_p7.json` and resumed by the next
+invocation. Exploration no longer stops when the current tile has no untried
+direction: it searches the recorded `(tile, state)` graph for the nearest tile that
+still has an untried pad direction, and only reports the space closed when no such
+tile exists.
 
-    edge key = "<pressed plates>|<x>,<y>,<direction>"   ->  ("move"|"warp"|"blocked", tile)
+Puzzle 7 - map 29,9 - SPACE CLOSED, COMPLETION DID NOT FIRE (0x40B1 = 0)
+-----------------------------------------------------------------------
+One run, from the entrance:
 
-Stepping on a plate grows the configuration, and the walk continues in that
-configuration's own edge set - so a refusal recorded in one plate state is never
-mistaken for a refusal in another, and nothing already recorded is re-probed.
-When the configuration changes, known *walk* links are carried over as provisional
-edges (a tile that was walkable usually still is) and any step that disagrees
-overwrites them with what the game actually did. All of it - edges, configuration,
-current tile, step count, warps - is written to `learn_p<N>.json` after every step
-and resumed by the next invocation.
-
-Puzzle 7 - map 29,9 - NOT COMPLETED (VAR_TRICK_HOUSE_PUZZLE_7_STATE 0x40B1 = 0)
-------------------------------------------------------------------------------
-Both runs in this pass reached the same place and both ended at the plate:
-
-    puzzle 7: start at [0, 21], VAR before 0
+    puzzle 7: start at [0, 21] state -, VAR before 0
       back into the room from [29, 0]
-      plate (8, 19) -> config 0
-    steps 98  edges 63  cur [8, 19]  cfg [0]  warps 34
+    explored to [8, 19] state 0 after 56 steps: 49 edges
+      (15 moves, 13 warps, 21 refusals), at-scroll False, closed True
     VAR still 0
 
-The recorded graph, at the point it stalls, holds 47 edges learned with no plate
-pressed and 16 in the state after the plate at (8,19); the scroll's only neighbour
-(5,17) is in neither, and from (8,19) in that state every recorded direction is
-already known, so the frontier is empty and the walk stops there rather than
-guessing.
+That is the finding the brief asked for, and it is not a stall: the reachable
+`(tile, state)` space is **closed**. Every pad direction from every tile reachable
+in every reachable state has a recorded outcome - 15 walk links, 13 warp links and
+21 refusals - and the scroll's only neighbour (5,17) is not among the reachable
+tiles. The scroll sits at (6,17); the walk can get to the plate at (8,19) (state
+`0`) and no further.
 
-The room's floor is not plain walking. Thirty-four "warp" outcomes were recorded,
-and they are short one-tile moves - the room's stairs - e.g.
+The game's own words on the way, from this session's runs of the same room:
 
-    (1,20) -> (0,20)
-    (1,21) -> (2,20)
-    (6,21) -> (5,21)
-    (7,19) -> (8,19)
+    `Stairs here. Walk onto them.`                                  (f121107)
+    `Plate underfoot.`                                              (f26680)
+    `Blocked north.`                                                (f107672)
+    `Blocked east.`                                                 (f109273)
+    `Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.` (f106720)
+    `A trainer has seen you.`                                       (f48643)
+    `The TRICK MASTER always vanishes like smoke. How does he do it?` (f48712)
 
-with the pad announcing `Stairs here. Walk onto them.` (f121107) and, on the plate,
-`Plate underfoot.` (f26680). The battle the room puts on the chain was won earlier
-in this session (`Player defeated COOLTRAINER KEIRA!` f20161), so the trainer is not
-what stops it.
+and the trainer on the chain was beaten earlier in the session
+(`Player defeated COOLTRAINER KEIRA!` f20161), so the battle is not the blocker.
 
-What stops it is now a modelling question with a specific answer: the four plates
-are not independent bits of passability, they select between pad networks, and a
-tile's *destination* changes with the state (a link can exist in both states with
-different landings). The learner keys outcomes by the set of plates pressed, but the
-room's own script writes a single `VAR_TEMP_1`, so the true state is the last plate
-pressed - not the set. Keying on "last plate" (five states: none, A, B, C, D) is the
-next change, and it would let the walker re-enter a state it has already mapped
-instead of accumulating states it can never leave.
+What the closure means. The walker only ever performs two actions: a pad direction,
+and one A press when a step is refused. Room 7 also holds two
+`OBJ_EVENT_GFX_TRICK_HOUSE_STATUE` objects at (4,17) and (4,6) plus six trainers,
+and its four plates only *select* between pad networks - so the remaining
+explanations are, in order of likelihood:
 
-No dev flag was set: the observed graph does not show a gate, it shows an
-incomplete state model.
+1. an A press on a statue (or a specific trainer) is what opens the next region,
+   and the walker never presses A on an object it was not refused by;
+2. the plates must be pressed in a particular sequence that the last-plate key
+   cannot represent (a sequence, not a state);
+3. the region behind the scroll genuinely needs a different action the pad map has
+   not produced.
 
-Puzzle 2 - map 29,4 - NOT DRIVEN (VAR_TRICK_HOUSE_PUZZLE_2_STATE 0x40AC not read)
---------------------------------------------------------------------------------
-No run this pass; the budget went to Puzzle 7 and the state-keyed rewrite. Its
-button-order route and the new walker are ready.
+No dev flag was set: nothing in the observed graph names a flag, and the room is
+not provably gated by one - the closure shows only that walking alone does not
+reach the scroll from the entrance in the states reachable by walking.
+
+Puzzle 2 - map 29,4 - NOT DRIVEN (0x40AC not read)
+--------------------------------------------------
+No run this pass. Its four buttons each open one shutter tile permanently, so its
+state is the *set* of buttons pressed (the walker already models that), and the
+route is the 224-step button order. Nothing is claimed for the room.
 
 Party state
 -----------
-Legal: emulator on `artifacts/playtest/emerald.sav`; 0xFF species slots repaired
-through `party_build` (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 /
-EMBER 52 / PECK 64); gates applied through the dev port
-(`emerald_dev_flag id=2153 set=1` Dynamo Badge, `emerald_dev_give item=344` HM06).
-No HP was written and no SaveBlock address was patched.
+Legal: `artifacts/playtest/emerald.sav`; 0xFF species slots repaired through
+`party_build` (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 /
+PECK 64); gates applied through the dev port (`emerald_dev_flag id=2153 set=1`
+Dynamo Badge, `emerald_dev_give item=344` HM06). No HP was written and no SaveBlock
+address was patched.
 
 The Trick House stays PARTIAL. Nothing here claims a completion.

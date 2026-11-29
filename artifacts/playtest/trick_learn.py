@@ -1,22 +1,27 @@
-"""Learn a Trick House room's walkable graph from observed pad steps, per plate state.
+"""Learn a Trick House room's walkable graph from observed pad steps, per room state.
 
-The running game is the only authority on passability: the static layout has
-refused steps on tiles the game allows. Each attempted pad step records one of
+The running game is the only authority on passability. Each attempted pad step
+records one of
 
     ("move", tile)     landed on the adjacent tile
-    ("warp", tile)     landed somewhere else (pad, panel, escalator)
+    ("warp", tile)     landed elsewhere (pad, panel, stair)
     ("blocked", None)  refused
 
-keyed by `(switch configuration, tile, direction)`. The four plates in a room flip
-which links are live, so stepping on a plate is a *state transition*: the config
-grows by that plate and the walk continues in the new state's edge set. Nothing is
-re-probed because a refusal recorded in one configuration stays true for it.
+keyed by `(state, tile, direction)`, where the state is what the room's own script
+uses:
 
-Everything learned - per-config edges, the player's tile, the config, the step
-count - is written to `learn_p<N>.json` after every step and resumed by the next
-invocation, so a route longer than one command's time limit can finish.
+  * Puzzle 7 writes a single `VAR_TEMP_1`, so its state is the LAST plate pressed -
+    none, or the index of the plate underfoot at (8,19), (0,14), (6,6), (9,7).
+    Stepping on a plate replaces the state; it does not accumulate.
+  * Puzzle 2 has four buttons that each open one shutter tile for good, and the
+    shutters never close again, so its state is the SET of buttons pressed so far.
 
-    python3 artifacts/playtest/trick_learn.py --puzzle 7 --max-steps 300
+Exploration closes the whole reachable `(tile, state)` space: a state is finished
+only when every pad direction from every tile reachable in it has a recorded
+outcome. Everything is written to `learn_p<N>.json` after each step and resumed by
+the next invocation, so a long closure can run across several commands.
+
+    python3 artifacts/playtest/trick_learn.py --puzzle 7 --max-steps 400
 """
 
 import argparse
@@ -34,8 +39,12 @@ from pad import Pad  # noqa: E402
 
 REPORT = os.path.join(HERE, "reports", "trick-house-sweep.txt")
 ENTRANCE = (0, 21)
-RECOVER = (1, 20)          # one tile inside the door row, used to re-enter the room
-SETTLE = 30
+RECOVER = (1, 20)
+SETTLE = 25
+
+# how a room's plate/button state is carried
+LAST_PLATE = {7: True, 8: True}      # last plate pressed (single room var)
+SET_OF_BUTTONS = {2: True}           # each button opens one shutter for good
 
 
 def tile(p):
@@ -52,35 +61,28 @@ def drain(p, tag):
         say(f"  [{tag} f{fr}] {text}")
 
 
-def settle(p, limit=60):
+def settle(p, limit=50):
     n = 0
     while n < limit and p.scene() != "overworld":
         if p.scene() in ("party", "menu", "summary", "bag"):
             p.cancel(10)
-            p.frames(60)
+            p.frames(55)
         else:
-            p.confirm(30)
-            p.frames(70)
+            p.confirm(28)
+            p.frames(65)
         n += 1
     return n
 
 
-def cfg_key(cfg):
-    return ",".join(str(i) for i in sorted(cfg))
-
-
-def edge_key(cfg, t, d):
-    return f"{cfg_key(cfg)}|{t[0]},{t[1]},{d}"
-
-
-class State:
-    def __init__(self, path, puzzle):
-        self.path = path
+class Room:
+    def __init__(self, puzzle, path):
         self.puzzle = puzzle
+        self.path = path
         self.switches = [tuple(t) for t in tp.coord_tiles(puzzle)]
-        self.data = {"puzzle": puzzle, "cur": None, "cfg": [], "edges": {},
-                     "steps": 0, "var_before": None, "var_after": None,
-                     "started": False, "warps": [], "logs": []}
+        self.last_plate = LAST_PLATE.get(puzzle, False)
+        self.data = {"puzzle": puzzle, "cur": None, "state": None, "edges": {},
+                     "steps": 0, "started": False, "var_before": None,
+                     "var_after": None, "closed": False, "warps": [], "scroll": []}
         if os.path.exists(path):
             with open(path) as fh:
                 self.data.update(json.load(fh))
@@ -89,149 +91,147 @@ class State:
         with open(self.path, "w") as fh:
             json.dump(self.data, fh, indent=1)
 
-    @property
-    def cfg(self):
-        return tuple(self.data["cfg"])
-
-    def note_switch(self, landed):
-        """A plate underfoot flips the room: register it in the config."""
+    # ── state ─────────────────────────────────────────────────────────────
+    def state_for(self, state, landed):
+        """The room state after arriving on `landed` from `state`."""
         t = tuple(landed)
-        if t in self.switches:
-            idx = self.switches.index(t)
-            cfg = set(self.data["cfg"])
-            if idx not in cfg:
-                cfg.add(idx)
-                self.data["cfg"] = sorted(cfg)
-                self.inherit_edges()
-                self.save()
-                say(f"  plate {t} -> config {cfg_key(self.cfg)}")
+        if t not in self.switches:
+            return state
+        idx = self.switches.index(t)
+        if self.last_plate:
+            return idx
+        held = set(state) if isinstance(state, list) else set()
+        held.add(idx)
+        return sorted(held)
 
-    def inherit_edges(self):
-        """Carry known walk links into the new plate state as provisional edges.
+    @staticmethod
+    def skey(state):
+        if state is None:
+            return "-"
+        if isinstance(state, list):
+            return ",".join(str(i) for i in state) if state else "-"
+        return str(state)
 
-        A plate rewires the room, so a refusal from another configuration means
-        nothing here - but a tile that was walkable is almost always walkable, and
-        without that assumption the walker would have to rediscover the whole room
-        from the plate it is standing on. Links are copied as provisional and any
-        step that disagrees overwrites them with what the game did.
-        """
-        edges = self.data["edges"]
-        here = cfg_key(self.cfg)
-        for key, (kind, dest) in list(edges.items()):
-            cfgpart, rest = key.split("|")
-            if cfgpart == here or kind != "move":
-                continue
-            nkey = f"{here}|{rest}"
-            if nkey not in edges:
-                edges[nkey] = ["move", dest]
+    def ekey(self, state, t, d):
+        return f"{self.skey(state)}|{t[0]},{t[1]},{d}"
 
-    def known(self, t, d):
-        return edge_key(self.cfg, t, d) in self.data["edges"]
+    def known(self, state, t, d):
+        return self.ekey(state, t, d) in self.data["edges"]
+
+    def outcomes(self):
+        return sum(1 for v in self.data["edges"].values() if v[0] == "blocked"), \
+               sum(1 for v in self.data["edges"].values() if v[0] == "move"), \
+               sum(1 for v in self.data["edges"].values() if v[0] == "warp")
 
 
-def untried(st, t):
-    return [d for d in DIRS if not st.known(t, d)]
+def node_untried(room, node):
+    x, y, state = node
+    return [d for d in DIRS if not room.known(state, (x, y), d)]
 
 
-def path_to_frontier(st, start):
-    """BFS over the current config's edges to a tile with an untried direction."""
+def next_frontier(room, start):
+    """BFS over already-known transitions to the nearest node with an untried dir."""
     seen = {tuple(start)}
     q = deque([(tuple(start), [])])
     while q:
         node, path = q.popleft()
-        if path and untried(st, node):
+        if path and node_untried(room, node):
             return path
-        for key, (kind, dest) in st.data["edges"].items():
-            cfgpart, rest = key.split("|")
-            if cfgpart != cfg_key(st.cfg) or kind == "blocked":
+        x, y, state = node
+        for key, (kind, dest) in room.data["edges"].items():
+            spart, rest = key.split("|")
+            if spart != room.skey(state) or kind == "blocked":
                 continue
-            x, y, _ = rest.split(",")
-            if (int(x), int(y)) != node:
+            ex, ey, d = rest.split(",")
+            if (int(ex), int(ey)) != (x, y):
                 continue
-            nxt = tuple(dest)
+            nxt_t = tuple(dest)
+            nxt_state = room.state_for(state, nxt_t)
+            nxt = (nxt_t[0], nxt_t[1], nxt_state)
             if nxt in seen:
                 continue
             seen.add(nxt)
-            q.append((nxt, path + [(rest.split(",")[2], nxt)]))
+            q.append((nxt, path + [(d, nxt_t, nxt_state)]))
     return None
 
 
-def step_and_record(p, st, d, want):
-    here = list(st.data["cur"])
-    key = edge_key(st.cfg, here, d)
+def step_and_record(p, room, d, want):
+    cur = room.data["cur"]
+    state = room.data["state"]
+    key = room.ekey(state, cur, d)
     moved, o = p.step(d, settle=SETTLE)
     landed = [o["x"] - 7, o["y"] - 7]
     if p.scene() != "overworld":
         settle(p)
         landed = tile(p)
-        st.data["cur"] = landed
-        st.note_switch(landed)
-        st.save()
+        room.data["cur"] = landed
+        room.data["state"] = room.state_for(state, landed)
+        room.save()
         return landed, "scene"
     if not moved:
-        p.confirm(30)
-        p.frames(70)
+        p.confirm(28)
+        p.frames(65)
         if p.scene() != "overworld":
             settle(p)
             landed = tile(p)
-            st.data["cur"] = landed
-            st.note_switch(landed)
-            st.save()
+            room.data["cur"] = landed
+            room.data["state"] = room.state_for(state, landed)
+            room.save()
             return landed, "scene"
         moved, o = p.step(d, settle=SETTLE)
         landed = [o["x"] - 7, o["y"] - 7]
     if moved:
         kind = "move" if landed == want else "warp"
-        st.data["edges"][key] = [kind, landed]
+        room.data["edges"][key] = [kind, landed]
         if kind == "warp":
-            st.data["warps"].append([want, landed])
+            room.data["warps"].append([want, landed])
     else:
-        st.data["edges"][key] = ["blocked", None]
+        room.data["edges"][key] = ["blocked", None]
         landed = tile(p)
-    st.data["cur"] = landed
-    st.data["steps"] += 1
-    st.note_switch(landed)
-    st.save()
+    room.data["cur"] = landed
+    room.data["state"] = room.state_for(state, landed)
+    room.data["steps"] += 1
+    room.save()
     return landed, "move" if moved else "blocked"
 
 
-def explore(p, st, max_steps):
-    scroll = tp.SCROLL[st.puzzle]
+def explore(p, room, max_steps):
+    scroll = tp.SCROLL[room.puzzle]
     goals = {(scroll[0] + dx, scroll[1] + dy) for dx, dy in DIRS.values()}
 
     def h(t):
         return min(abs(t[0] - g[0]) + abs(t[1] - g[1]) for g in goals)
 
     for _ in range(max_steps):
-        if p.map_name() != st.data.get("room"):
+        if p.map_name() != room.data.get("room"):
             say(f"  back into the room from {p.map_name()}")
-            p.force_map(29, 2 + st.puzzle, RECOVER[0], RECOVER[1])
+            p.force_map(29, 2 + room.puzzle, RECOVER[0], RECOVER[1])
             p.ask(cmd="emerald_dev_free")
-            p.frames(180)
+            p.frames(170)
             settle(p)
-            st.data["cur"] = tile(p)
-            st.data["cfg"] = []
-            st.save()
-        cur = list(st.data["cur"])
+            room.data["cur"] = tile(p)
+            room.data["state"] = None if room.last_plate else []
+            room.save()
+        cur = list(room.data["cur"])
+        state = room.data["state"]
         if tuple(cur) in goals:
-            return True
-        free = [d for d in untried(st, cur)
+            return True, False
+        free = [d for d in node_untried(room, (cur[0], cur[1], state))
                 if (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]) not in tp.EXITS]
         if free:
             d = min(free, key=lambda dd: h((cur[0] + DIRS[dd][0], cur[1] + DIRS[dd][1])))
-            want = [cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]]
-            step_and_record(p, st, d, want)
+            step_and_record(p, room, d, [cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]])
             continue
-        route = path_to_frontier(st, cur)
+        route = next_frontier(room, (cur[0], cur[1], state))
         if not route:
-            return tuple(st.data["cur"]) in goals
-        for d, want in route:
-            landed, kind = step_and_record(p, st, d, list(want))
+            return tuple(room.data["cur"]) in goals, True
+        for d, want, nxt_state in route:
+            landed, kind = step_and_record(p, room, d, list(want))
             if kind == "scene":
                 break
             if tuple(landed) in goals:
-                return True
-    return tuple(st.data["cur"]) in goals
+                return True, False
+    return False, False
 
 
 def read_scroll(p, puzzle):
@@ -243,7 +243,7 @@ def read_scroll(p, puzzle):
     p.frames(60)
     for _ in range(4):
         p.confirm(30)
-        p.frames(160)
+        p.frames(170)
         drain(p, "scroll")
         if p.scene() != "overworld":
             settle(p)
@@ -253,45 +253,52 @@ def read_scroll(p, puzzle):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--puzzle", type=int, required=True)
-    ap.add_argument("--max-steps", type=int, default=300)
+    ap.add_argument("--max-steps", type=int, default=400)
     ap.add_argument("--fresh", action="store_true")
     args = ap.parse_args()
     n = args.puzzle
     path = os.path.join(HERE, f"learn_p{n}.json")
     if args.fresh and os.path.exists(path):
         os.remove(path)
-    st = State(path, n)
+    room = Room(n, path)
     p = Pad(transcript=REPORT)
     p.log_seq = max([x["seq"] for x in (p.ask(cmd="emerald_a11y_log").get("utterances") or [{"seq": 0}])])
-    if not st.data["started"]:
-        st.data["started"] = True
-        st.data["var_before"] = p.ask(cmd="emerald_dev_var", id=tp.STATE[n])["value"]
+    if not room.data["started"]:
+        room.data["started"] = True
+        room.data["var_before"] = p.ask(cmd="emerald_dev_var", id=tp.STATE[n])["value"]
         p.force_map(29, 2 + n, ENTRANCE[0], ENTRANCE[1])
         p.ask(cmd="emerald_dev_free")
-        p.frames(200)
+        p.frames(190)
         settle(p)
-        st.data["cur"] = tile(p)
-        st.data["room"] = p.map_name()
-        st.save()
-        say(f"puzzle {n}: start at {st.data['cur']}, VAR before {st.data['var_before']}")
+        room.data["cur"] = tile(p)
+        room.data["state"] = None if room.last_plate else []
+        room.data["room"] = p.map_name()
+        room.save()
+        say(f"puzzle {n}: start at {room.data['cur']} state {room.skey(room.data['state'])}, "
+            f"VAR before {room.data['var_before']}")
     else:
-        say(f"puzzle {n}: resume at {st.data['cur']} config {cfg_key(st.cfg)} "
-            f"after {st.data['steps']} steps, {len(st.data['edges'])} edges")
+        say(f"puzzle {n}: resume at {room.data['cur']} state "
+            f"{room.skey(room.data['state'])} after {room.data['steps']} steps, "
+            f"{len(room.data['edges'])} edges")
         now = tile(p)
-        if now != st.data["cur"]:
+        if now != room.data["cur"]:
             say(f"  (player is at {now}, adopting it)")
-            st.data["cur"] = now
-            st.save()
-    at = explore(p, st, args.max_steps)
-    say(f"explored to {st.data['cur']} config {cfg_key(st.cfg)} after "
-        f"{st.data['steps']} steps, {len(st.data['edges'])} edges, at-scroll {at}")
+            room.data["cur"] = now
+            room.save()
+    at, closed = explore(p, room, args.max_steps)
+    blocked, moves, warps = room.outcomes()
+    say(f"explored to {room.data['cur']} state {room.skey(room.data['state'])} after "
+        f"{room.data['steps']} steps: {len(room.data['edges'])} edges "
+        f"({moves} moves, {warps} warps, {blocked} refusals), at-scroll {at}, closed {closed}")
     if at:
         var = read_scroll(p, n)
-        st.data["var_after"] = var.get("value")
-        st.data["logs"].append({"var": var})
-        st.save()
+        room.data["var_after"] = var.get("value")
+        room.data["scroll"].append(var)
+        room.save()
         say(f"VAR after {var}")
     else:
+        room.data["closed"] = closed
+        room.save()
         say(f"VAR still {p.ask(cmd='emerald_dev_var', id=tp.STATE[n])['value']}")
     return 0
 

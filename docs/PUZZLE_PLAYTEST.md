@@ -953,9 +953,17 @@ file after every step. Two Puzzle 7 runs both ended at the plate (8,19) with 98
 steps, 63 edges (47 in the no-plate state, 16 after the plate), 34 one-tile stair
 warps such as `(7,19) -> (8,19)`, and 0x40B1 still 0 - the scroll's neighbour
 (5,17) is in neither edge set. The room's script writes a single `VAR_TEMP_1`, so
-the true state is the *last* plate pressed rather than the set of them; keying on
-that (five states) is the next change, and no dev flag was set because the graph
-shows an incomplete state model, not a gate. The two findings worth keeping: puzzle 3's
+the true state is the *last* plate pressed rather than the set of them; keying on that (five states) is the next change, and no dev flag was set because the graph
+shows an incomplete state model, not a gate. An eighth pass did exactly that - the
+state is now the last plate pressed (`-` or a plate index), the walker searches the
+recorded `(tile, state)` graph for the nearest untried direction instead of stopping
+at the current tile, and it reported the room **closed**: `explored to [8, 19]
+state 0 after 56 steps: 49 edges (15 moves, 13 warps, 21 refusals), at-scroll False,
+closed True`, with 0x40B1 still 0. So walking alone provably does not reach the
+scroll's only neighbour (5,17) from the entrance in any reachable plate state; the
+open lead is that the walker only ever presses A on a *refused* step, while the room
+holds two `TRICK_HOUSE_STATUE` objects at (4,17) and (4,6) and six trainers that were
+never addressed. Puzzle 2 was not driven in that pass. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is
