@@ -1135,8 +1135,9 @@ parts of a real playthrough are unproven, not because they are known to be broke
 * The Trick House rooms were entered with the developer map warp, with
   `VAR_TRICK_HOUSE_LEVEL` set through the dev hook, and all eight scrolls were read from
   a placed position; a completion banked that way is disclosed as such and is not a
-  solved-puzzle claim. `emerald.sav` now holds all eight scroll vars at 1, so a later
-  run there gets the read-again text rather than the first-time text.
+  solved-puzzle claim. Those readings were in RAM only: the save block is written when
+  the player saves, which did not happen, so after the next cold start all eight scroll
+  variables read 0 again.
 
 If any of these works cleanly for you, the run that proves it is what closes the row -
 paste the text and the frame number and it can be marked PASS on evidence.
