@@ -885,8 +885,22 @@ of sight runs a script before the battle takes the pad.
 
 **Status:** puzzle 1 and puzzle 4 walked end to end. Room 6 was walked as far as
 its locked door at (4,15) and the transcript has the door's message, but the room's
-scroll was not reached in that run. Puzzles 2, 3, 5, 7 and 8 are un-solved, so the
-Trick House as a whole stays PARTIAL.
+scroll was not reached in that run. Room 7's warp chain is mapped from the map's
+own `dest_warp_id` pairs (ten one-way links) and the room is walkable as a graph,
+but the live run stops at the entrance with no route: the trainers standing on
+the chain tiles are solid, and the planner treated them as permanent. Puzzles 2, 3,
+5, 7 and 8 are un-solved, so the Trick House as a whole stays PARTIAL.
+
+**The "another object" case is real, not theoretical.** Seafloor Cavern Room 1 has
+a breakable rock directly behind its boulder at (5,11), and the push is refused by
+the object, not the floor. Captured from the build:
+
+```
+Boulder north. Push north: another object is in the way. You have Strength.
+```
+
+(`reports/trick-house-7.txt`, which is also the room-7 attempt; the line is at
+frame 405687, on Seafloor Cavern Room 1.)
 
 ## Other mandatory environments
 
