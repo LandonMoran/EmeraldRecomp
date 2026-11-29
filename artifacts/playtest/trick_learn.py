@@ -40,7 +40,7 @@ from pad import Pad  # noqa: E402
 REPORT = os.path.join(HERE, "reports", "trick-house-sweep.txt")
 ENTRANCE = (0, 21)
 RECOVER = (1, 20)
-SETTLE = 25
+SETTLE = 12
 
 # how a room's plate/button state is carried
 LAST_PLATE = {7: True, 8: True}      # last plate pressed (single room var)
@@ -251,10 +251,10 @@ def press_a(p, room, action="actN"):
     facing = action[3:] if action.startswith("act") else None
     key = room.ekey(state, cur, action)
     if facing:
-        p.action(facing, 12)
-        p.frames(24)
-    p.confirm(26)
-    p.frames(80)
+        p.action(facing, 8)
+        p.frames(12)
+    p.confirm(20)
+    p.frames(45)
     drain(p, "act")
     if p.scene() != "overworld":
         settle(p)
