@@ -166,6 +166,56 @@ def conn_count(conn):
 # Max PP of the moves this save's starter knows, from the game's move table.
 MAX_PP = {10: 35, 45: 40, 52: 25, 64: 35}
 
+# The field moves, by the game's own move ids, with their max PP. A puzzle that
+# asks for Strength cannot be walked on a save that has not learned it, and the
+# only honest way to test the route is to give a party member the move the way
+# the game stores it.
+FIELD_MOVES = {
+    "cut": (15, 30),
+    "strength": (70, 15),
+    "surf": (57, 15),
+    "rock_smash": (249, 15),
+    "waterfall": (127, 15),
+    "dive": (291, 10),
+}
+
+
+def set_moves(conn, index, moves):
+    """Replace a slot's four moves and their PP, through the cipher.
+
+    `moves` is a list of names from FIELD_MOVES (or raw ids). Anything left over
+    is filled with the slot's existing moves, so a starter keeps a usable attack
+    alongside the field moves.
+    """
+    raw = read_ewram(conn, G_PARTY + index * MON_SIZE, MON_SIZE)
+    mon = decrypt(raw)
+    attacks = bytearray(mon["substructs"][ATTACKS])
+    current = list(struct.unpack_from("<4H", attacks, 0))
+    ids = []
+    pps = []
+    for name in moves:
+        move, pp = FIELD_MOVES.get(name, (name, 15)) if isinstance(name, str) else (name, 15)
+        ids.append(move)
+        pps.append(pp)
+    for move in current:
+        if len(ids) >= 4:
+            break
+        if move not in ids:
+            ids.append(move)
+            pps.append(MAX_PP.get(move, 20))
+    ids, pps = ids[:4], pps[:4]
+    for slot, move in enumerate(ids):
+        struct.pack_into("<H", attacks, slot * 2, move)
+        attacks[8 + slot] = pps[slot]
+    mon["substructs"] = dict(mon["substructs"])
+    mon["substructs"][ATTACKS] = bytes(attacks)
+    fixed = encrypt(mon, mon["personality"], mon["ot_id"])
+    _write(conn, G_PARTY + index * MON_SIZE, fixed)
+    check = decrypt(read_ewram(conn, G_PARTY + index * MON_SIZE, MON_SIZE))
+    if check["checksum"] != check["stored_checksum"]:
+        raise SystemExit("taught slot does not verify")
+    return describe(check)["moves"]
+
 
 def restore_pp(conn):
     """Set every party member's moves back to full PP, through the cipher.

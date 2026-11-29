@@ -1,0 +1,29 @@
+# /workspace/chats/9b49acab2e2770c2c211f4e5/artifacts/playtest/reports/field-moves.txt - appended by each pad session
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[cut-face1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[cut-face1 f344544] Deep water. You need Surf.
+[cut-face1 f344568] Overworld.
+[cut-face1 f344783] New area. Route 110 Trick House Puzzle 1.
+[cut-face] blocked at (18,24) facing 2
+[cut-through1 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[cut-through] blocked at (18,24) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[cut-face1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[cut-face1 f344544] Deep water. You need Surf.
+[cut-face1 f344568] Overworld.
+[cut-face1 f344783] New area. Route 110 Trick House Puzzle 1.
+[cut-face1 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[cut-face] blocked at (18,24) facing 2
+[cut-through] blocked at (18,24) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[cut-face1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[cut-face1 f344544] Deep water. You need Surf.
+[cut-face1 f344568] Overworld.
+[cut-face1 f344783] New area. Route 110 Trick House Puzzle 1.
+[cut-face1 f345467] This tree looks like it can be CUT down! Would you like to CUT it?
+[cut-face] blocked at (18,24) facing 2
+[cut-through] blocked at (18,24) facing 2

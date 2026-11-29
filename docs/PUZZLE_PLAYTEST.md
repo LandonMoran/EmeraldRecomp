@@ -720,6 +720,21 @@ Trick House, puzzle 1. Untouched.
 `Untouched.` is state 0; anything else reads `In progress.` - the variables are
 per-puzzle counters, not a yes/no, so the raw number is not spoken.
 
+**Getting the move into the party.** A field move needs three things - the HM in
+the bag, the badge, and a party member that knows the move - and a checkpoint
+that has not played to that point has none of them. `emerald_dev_give` fills the
+bag, `emerald_dev_flag` sets the badge, and `party_build.set_moves` writes the
+move into the Attack substruct in plaintext, re-encrypts it with the slot's own
+key and re-checksums it. Slot 0 then reads back `[15, 57, 70, 249]` - Cut, Surf,
+Strength, Rock Smash - and the game accepts it: pressing A on the tree at
+(11,16) produces the game's own `This tree looks like it can be CUT down! Would
+you like to CUT it?` (`reports/field-moves.txt`).
+
+The harness does not yet finish that confirmation - six A presses after the
+prompt leave the message unanswered - so no tree has been felled by the harness
+yet. That is an automation gap in the script, not a game or mod one: the prompt
+is the game asking, with the move recognised.
+
 **Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
 been solved end to end, so this stays NOT TESTED.
 

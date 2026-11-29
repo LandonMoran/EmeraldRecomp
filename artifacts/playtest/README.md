@@ -72,3 +72,4 @@ wherever it matters.
 
 The rest are older one-mechanic runners kept because the audit's gym rows were
 produced with them.
+| [`field_moves.py`](field_moves.py) | Grants the HMs, sets the badges, teaches slot 0 Cut/Surf/Strength/Rock Smash through the party cipher, and presses A on the Trick House tree |
