@@ -19,6 +19,8 @@ constexpr std::uint16_t kA = gbarecomp::kGbaKeyA;
 constexpr std::uint16_t kL = gbarecomp::kGbaKeyL;
 constexpr std::uint16_t kR = gbarecomp::kGbaKeyR;
 constexpr std::uint16_t kSelect = gbarecomp::kGbaKeySelect;
+constexpr std::uint16_t kStart = gbarecomp::kGbaKeyStart;
+constexpr std::uint16_t kB = gbarecomp::kGbaKeyB;
 
 void require(bool pass, const char* message) {
     if (!pass) {
@@ -129,6 +131,70 @@ int main() {
         HotkeyTracker t;
         for (int i = 0; i < 5; ++i)
             require(frame(t, kA) == Hotkey::None, "A belongs to the game");
+    }
+    {   // A remap moves every command: Start reads, B repeats, A+Start stops.
+        HotkeyTracker t;
+        t.set_binds({emerald::accessibility::kPadStart, emerald::accessibility::kPadB,
+                     emerald::accessibility::kPadA});
+        require(frame(t, kL) == Hotkey::None, "the old read key is free after a remap");
+        require(frame(t, kStart) == Hotkey::Read, "the new read key reads");
+        require(frame(t, 0) == Hotkey::None, "release");
+        require(frame(t, kA) == Hotkey::None, "stop is a chord, not a press");
+        for (int i = 0; i < HotkeyTracker::kChordFrames; ++i)
+            require(frame(t, kA) == Hotkey::None, "holding the stop button alone is silent");
+        require(frame(t, 0) == Hotkey::None, "releasing the stop button is silent");
+        require(frame(t, kA | kStart) == Hotkey::Stop, "stop button then read stops");
+        require(frame(t, 0) == Hotkey::None, "release");
+        require(frame(t, kB) == Hotkey::None, "repeat waits for the release");
+        require(frame(t, 0) == Hotkey::Repeat, "the new repeat key repeats");
+        require(frame(t, kSelect) == Hotkey::None, "the old repeat key is free");
+    }
+    {   // Mapping a command to nothing switches it off, leaving the others alone.
+        HotkeyTracker t;
+        t.set_binds({emerald::accessibility::kPadNone, emerald::accessibility::kPadSelect,
+                     emerald::accessibility::kPadSelect});
+        for (int i = 0; i < 30; ++i)
+            require(frame(t, kL) == Hotkey::None, "read off means L reads nothing");
+        require(frame(t, kSelect) == Hotkey::None, "repeat still waits");
+        require(frame(t, 0) == Hotkey::Repeat, "repeat still works with read off");
+        // With read off there is no chord to complete, so the stop button on its
+        // own is just the repeat key, never a stop.
+        for (int i = 0; i < HotkeyTracker::kChordFrames; ++i)
+            require(frame(t, kL | kSelect) == Hotkey::None,
+                    "read off means no stop chord, only a wait");
+        require(frame(t, kL | kSelect) == Hotkey::Repeat,
+                "holding L with the stop button repeats rather than stopping");
+
+        HotkeyTracker r;
+        r.set_binds({emerald::accessibility::kPadL, emerald::accessibility::kPadNone,
+                     emerald::accessibility::kPadNone});
+        for (int i = 0; i < 30; ++i)
+            require(frame(r, kSelect) == Hotkey::None, "repeat off means Select is silent");
+        require(frame(r, kL) == Hotkey::Read, "read still works with repeat off");
+        require(frame(r, 0) == Hotkey::None, "release");
+        require(frame(r, kL | kSelect) == Hotkey::Read, "no stop chord when stop is off");
+    }
+    {   // A Select bind still moves to R on the naming screen, and a custom one
+        // is left where the player put it.
+        HotkeyTracker t;
+        require(frame(t, kSelect, true) == Hotkey::None, "Select waits on naming");
+        require(frame(t, 0, true) == Hotkey::None, "release");
+        require(frame(t, kR, true) == Hotkey::None, "R is the stop button on naming");
+        require(frame(t, kR | kL, true) == Hotkey::Stop, "R then L stops on naming");
+
+        HotkeyTracker u;
+        u.set_binds({emerald::accessibility::kPadL, emerald::accessibility::kPadB,
+                     emerald::accessibility::kPadB});
+        require(frame(u, kB, true) == Hotkey::None, "a custom repeat key waits on naming");
+        require(frame(u, 0, true) == Hotkey::Repeat, "and repeats on naming");
+    }
+    {   // A rebind mid-hold drops the pending repeat instead of firing it later.
+        HotkeyTracker t;
+        require(frame(t, kSelect) == Hotkey::None, "repeat waits");
+        t.set_binds({emerald::accessibility::kPadL, emerald::accessibility::kPadStart,
+                     emerald::accessibility::kPadSelect});
+        require(frame(t, kSelect) == Hotkey::None, "the dropped press never fires");
+        require(frame(t, 0) == Hotkey::None, "release after a rebind is silent");
     }
     std::printf("hotkeys: ok\n");
     return 0;

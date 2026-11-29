@@ -156,6 +156,11 @@ void activate_from_options();
 // Adopt the persisted option values (as the launcher or the Mods menu wrote
 // them) and apply them. Called at activation.
 void adopt_options(const char* game_text, const char* detail, const char* rate);
+
+// The three pad commands as option values ("L", "R", "select", "start", "a",
+// "b" or "none"). "none" switches that command off; the read button is also
+// the second half of the stop chord, so switching it off switches stop off too.
+void adopt_key_options(const char* read, const char* repeat, const char* stop);
 void reset();
 void register_text_probe();   // observes AddTextPrinter; safe to call repeatedly
 void enable(bool on);

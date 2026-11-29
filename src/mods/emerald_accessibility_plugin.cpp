@@ -9,6 +9,9 @@
 //   verbosity  everything/menus   everything = all printed text, menus = only
 //                         screens, menus, lists and battles
 //   rate       slow/normal/fast   TextToSpeech rate multiplier
+//   read-key   L/R/select/start/a/b/none   the pad button that reads the screen
+//   repeat-key L/R/select/start/a/b/none   the pad button that repeats
+//   stop-key   L/R/select/start/a/b/none   held with read to silence at once
 //
 // The C++ spoken-UI core and its Android text-to-speech bridge ship in every
 // Emerald build; this file only arms them when the feature is active.
@@ -36,6 +39,9 @@ void activate_from_options() {
     // The Mods menu's persisted values, adopted into the live settings the pad
     // edits too, so the menu and the pad are one setting rather than two.
     adopt_options(option(kGameTextOption), option(kDetailOption), option(kRateOption));
+    // The three pad commands are settable the same way, including to nothing.
+    adopt_key_options(option(kReadKeyOption), option(kRepeatKeyOption),
+                      option(kStopKeyOption));
     // The player is holding a pad, not a TalkBack phone: say how to reach the
     // read/repeat/stop and settings commands before the first menu appears.
     std::string greeting = "Spoken interface on. ";

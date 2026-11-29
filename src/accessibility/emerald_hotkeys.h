@@ -30,15 +30,31 @@
 
 #include <cstdint>
 
+#include "accessibility/emerald_settings.h"
 #include "input_synth.h"
 
 namespace emerald::accessibility {
 
+static_assert(kPadA == gbarecomp::kGbaKeyA && kPadB == gbarecomp::kGbaKeyB &&
+                  kPadSelect == gbarecomp::kGbaKeySelect &&
+                  kPadStart == gbarecomp::kGbaKeyStart &&
+                  kPadL == gbarecomp::kGbaKeyL && kPadR == gbarecomp::kGbaKeyR,
+              "pad key bits must match the runtime's GBA key mask");
+
 enum class Hotkey : int {
     None = 0,
-    Read,       // L: read the current screen
-    Repeat,     // Select (R while naming): repeat the last utterance
-    Stop,       // Select, then L: silence immediately
+    Read,       // read button (L by default): read the current screen
+    Repeat,     // repeat button (Select by default): repeat the last utterance
+    Stop,       // stop button held with the read button: silence immediately
+};
+
+// Which pad button runs each command. `kPadNone` turns a command off, so a
+// player who needs L or Select for something else - or who wants the interface
+// silent - can map the command to nothing. Defaults are the shipped chord.
+struct HotkeyBinds {
+    std::uint16_t read = kPadL;
+    std::uint16_t repeat = kPadSelect;
+    std::uint16_t stop = kPadSelect;
 };
 
 class HotkeyTracker {
@@ -50,6 +66,16 @@ public:
 
     // Seed with the host's current key state so a button already held when the
     // layer starts (or restarts) is not read as a fresh press.
+    // Binds may be changed at any time (a setting change mid-session); a
+    // command that was waiting on a release is dropped rather than firing later
+    // against a button the player has since rebound.
+    void set_binds(HotkeyBinds binds) {
+        binds_ = binds;
+        waiting_ = false;
+    }
+
+    const HotkeyBinds& binds() const { return binds_; }
+
     void reset(std::uint16_t host) {
         host_ = static_cast<std::uint16_t>(host & kMask);
         waiting_ = false;
@@ -64,26 +90,36 @@ public:
         const std::uint16_t edge = static_cast<std::uint16_t>(pressed & ~was_pressed);
         host_ = static_cast<std::uint16_t>(host & kMask);
         // The naming screen reads Select itself (it swaps the keyboard page), so
-        // there the modifier is R, which that screen ignores.
-        const std::uint16_t modifier =
-            naming ? gbarecomp::kGbaKeyR : gbarecomp::kGbaKeySelect;
-        const std::uint16_t l = gbarecomp::kGbaKeyL;
+        // a command still on its shipped Select key moves to R, which that
+        // screen ignores.
+        std::uint16_t repeat_key = binds_.repeat;
+        std::uint16_t stop_key = binds_.stop;
+        if (naming) {
+            if (repeat_key == kPadSelect) repeat_key = kPadR;
+            if (stop_key == kPadSelect) stop_key = kPadR;
+        }
 
-        if ((edge & l) && (pressed & modifier)) {       // Select first, then L
-            waiting_ = false;
-            return Hotkey::Stop;
+        if (binds_.read != kPadNone) {
+            if ((edge & binds_.read) && stop_key != kPadNone && (pressed & stop_key)) {
+                waiting_ = false;                       // stop button, then read
+                return Hotkey::Stop;
+            }
+            if (edge & binds_.read) {
+                waiting_ = false;
+                return Hotkey::Read;
+            }
         }
-        if (edge & l) {
+        if (repeat_key == kPadNone) {                   // repeat turned off
             waiting_ = false;
-            return Hotkey::Read;
+            return Hotkey::None;
         }
-        if (edge & modifier) {                          // Select alone: repeat?
+        if (edge & repeat_key) {                        // repeat alone: hold on
             waiting_ = true;
             waited_ = 0;
             return Hotkey::None;
         }
         if (!waiting_) return Hotkey::None;
-        if ((pressed & modifier) == 0) {                // released alone: repeat
+        if ((pressed & repeat_key) == 0) {              // released alone: repeat
             waiting_ = false;
             return Hotkey::Repeat;
         }
@@ -95,6 +131,7 @@ public:
     }
 
 private:
+    HotkeyBinds binds_;
     std::uint16_t host_ = kMask;
     bool waiting_ = false;
     int waited_ = 0;

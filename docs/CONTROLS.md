@@ -38,11 +38,46 @@ mapping is the host's, not the game's.
 The spoken interface is **pad-only by design** — no keyboard, no touch menu, no
 second screen. It sits on the two inputs the field does not need:
 
-| Chord | Command |
-| --- | --- |
-| **L** | read the current screen (the whole read key: area, tile, objects, corridor lengths, puzzle, clock) |
-| **Select** | repeat the last utterance (on the naming screen: **R**, because that screen uses Select to swap keyboard pages) |
-| **Select, then L** | stop speech immediately |
+| Default chord | Command | Option that changes it |
+| --- | --- | --- |
+| **L** | read the current screen (the whole read key: area, tile, objects, corridor lengths, puzzle, clock) | `read-key` |
+| **Select** | repeat the last utterance (on the naming screen: **R**, because that screen uses Select to swap keyboard pages) | `repeat-key` |
+| **Select, then L** | stop speech immediately | `stop-key` (held with the read button) |
+
+**Every one of the three is remappable, and every one can be mapped to nothing.**
+Each option is a single button - `L`, `R`, `select`, `start`, `a`, `b` - or
+`none` to switch that command off. They are declared in the spoken-interface
+manifest next to the speech settings, editable in the game's Mods menu, and
+persisted in `mods/state.toml`. (The Android launcher's spoken-interface card
+still shows only the three speech options - read game text, detail, rate - so on
+Android the button binds are changed in the Mods menu.)
+
+```toml
+[[feature]]
+package_id = "pokemon-emerald.accessibility.spoken-ui"
+id = "spoken-ui"
+
+[feature.values]
+read-key = "start"
+repeat-key = "b"
+stop-key = "a"
+```
+
+What the combinations mean after a remap:
+
+- The read button reads. The stop chord is the stop button **then** the read
+  button, in that order.
+- `none` on `read-key` switches reading **and** the stop chord off, since stop
+  needs a read press to complete; `repeat-key` keeps working unless it is also
+  `none`.
+- `none` on `repeat-key` makes that button do nothing - pressing it is silent.
+- `none` on `stop-key` removes only the stop chord; reading and repeat stay.
+- A Select binding moves to **R** on the naming screen automatically (that
+  screen uses Select itself); a custom binding stays where the player put it.
+- An unrecognised value keeps the shipped default rather than switching a
+  command off, so a typo cannot leave a player with no way to read.
+- If read and repeat are set to the same button, read wins; the repeat never
+  fires, and the greeting says so by naming the same button for both.
 
 Details that matter when using it:
 
@@ -55,9 +90,10 @@ Details that matter when using it:
   press, because the runtime composes KEYINPUT from the host and synthesised
   keys and cannot mask one out. That is why the layer only claims L and Select
   (and R on the naming screen) — the field never needs them for play.
-- **Settings are deliberately not a pad chord.** Read-text, detail and rate live
-  in the launcher (Android) or the game's own Mods menu, so no accidental press
-  while playing can change how the game talks.
+- **Settings are deliberately not a pad chord.** Read-text, detail, rate and
+  the three button binds live in the launcher (Android) or the game's own Mods
+  menu, so no accidental press while playing can change how the game talks or
+  which button reads it.
 - **Save states are not a pad chord either.** They are the spoken state sheet and
   the numbered slots, driven by the launcher/companion actions
   (`StateMenu`, `SaveState`, `LoadState`, `NextStateSlot` in

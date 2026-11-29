@@ -1655,21 +1655,27 @@ void watch(const SceneState& s, const Mem& m) {
 // during play, so the pad cannot change how the game talks by accident.
 SpokenSettings g_settings;
 
-void apply_settings() {
-    set_speak_game_text(g_settings.read_game_text);
-    set_verbosity(g_settings.detail_everything ? 1 : 0);
-    set_rate(rate_multiplier(g_settings.rate));
-}
-
-// ── Controller hotkeys ───────────────────────────────────────────────────
-
 // Host key state only, once per guest frame: a hotkey fires once per press, so
 // holding a shoulder button does not repeat speech. The state is the pad's own
 // keyinput, before synthesis, so touch gestures and the touch policy never
 // trigger it. emerald_hotkeys.h owns the decoding, including the staggered
-// presses of a real pad (Select then L stops, Select alone repeats). Settings
-// are not on the pad: nothing pressed during play changes how the game talks.
+// presses of a real pad (stop button then read stops, repeat alone repeats),
+// and the binds themselves come from the options below, so any command can
+// move to another button or be switched off.
 HotkeyTracker g_hotkeys;
+
+void apply_settings() {
+    set_speak_game_text(g_settings.read_game_text);
+    set_verbosity(g_settings.detail_everything ? 1 : 0);
+    set_rate(rate_multiplier(g_settings.rate));
+    HotkeyBinds binds;
+    binds.read = g_settings.read_key;
+    binds.repeat = g_settings.repeat_key;
+    binds.stop = g_settings.stop_key;
+    g_hotkeys.set_binds(binds);
+}
+
+// ── Controller hotkeys ───────────────────────────────────────────────────
 
 // Android attaches the Java bridge before the SDL view exists, and a failed
 // attach used to leave the whole run silent (say() can only log). Retry a few
@@ -1778,22 +1784,56 @@ void speak_now(const char* text, bool interrupt, bool allow_repeat) {
 const char* controller_hotkeys_help() {
     // Three commands, no chord to remember for settings: those are changed on
     // the launcher (Android) or in the Mods menu, never by the pad.
+    // Spoken from the live binds, so a remap or a command switched off is said
+    // with the buttons the player actually has.
+    static std::string help;
+    help.clear();
+    if (g_settings.read_key == kPadNone) {
+        help = "The read command is off.";
+        if (g_settings.repeat_key != kPadNone) {
+            help += " Press ";
+            help += pad_key_name(g_settings.repeat_key);
+            help += " to repeat.";
+        }
+    } else {
+        help = std::string("Press ") + pad_key_name(g_settings.read_key) +
+               " to read the screen";
+        if (g_settings.repeat_key != kPadNone) {
+            help += ", ";
+            help += pad_key_name(g_settings.repeat_key);
+            help += " to repeat";
+        }
+        if (g_settings.stop_key != kPadNone && g_settings.read_key != kPadNone) {
+            help += ", and ";
+            help += pad_key_name(g_settings.stop_key);
+            help += " then ";
+            help += pad_key_name(g_settings.read_key);
+            help += " to stop speech";
+        }
+        help += '.';
+    }
 #if defined(__ANDROID__)
-    return "Press L to read the screen, Select to repeat, "
-           "and Select then L to stop speech. Tap the top-left corner of the "
-           "screen to save or load a state. To change the spoken settings, "
-           "quit the game and set them on the launcher screen.";
+    help +=
+        " Tap the top-left corner of the screen to save or load a state. To "
+        "change the spoken settings, quit the game and set them on the "
+        "launcher screen.";
 #else
-    return "Press L to read the screen, Select to repeat, "
-           "and Select then L to stop speech. The spoken settings are in the "
-           "Mods menu.";
+    help += " The spoken settings are in the Mods menu.";
 #endif
+    return help.c_str();
 }
 
 void adopt_options(const char* game_text, const char* detail, const char* rate) {
     g_settings.read_game_text = game_text_on(game_text);
     g_settings.detail_everything = detail_everything(detail);
     g_settings.rate = rate_index(rate);
+    apply_settings();
+}
+
+void adopt_key_options(const char* read, const char* repeat, const char* stop) {
+    g_settings.read_key = pad_key(read, kPadL);
+    g_settings.repeat_key = pad_key(repeat, kPadSelect);
+    g_settings.stop_key = pad_key(stop, kPadSelect);
     apply_settings();
 }
 

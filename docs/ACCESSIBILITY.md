@@ -97,7 +97,7 @@ The game is a pad game, so the spoken interface must be reachable from the pad.
 Moving the d-pad, stick or touch controls moves the game's own cursor, and every
 cursor change, menu, list, battle choice and printed line is spoken as it
 happens — no extra navigation layer to learn. Three pad commands cover the rest,
-and nothing else is bound:
+and nothing else is bound by default:
 
 | Input | Spoken command |
 | --- | --- |
@@ -105,6 +105,18 @@ and nothing else is bound:
 | **Select** | Repeat the last utterance. |
 | **Select, then L** | Stop speech immediately. The two presses need not be simultaneous: see below. |
 | **Name entry: R instead of Select** | The naming screen reads Select itself (it swaps the keyboard page), so there the modifier moves to R, which that screen ignores: R repeats, R then L stops, L still reads. |
+
+**All three buttons are options, and each can be mapped to nothing.**
+`read-key`, `repeat-key` and `stop-key` take `L`, `R`, `select`, `start`, `a`,
+`b` or `none`, edited beside the spoken settings on the launcher or in the Mods
+menu and persisted in `mods/state.toml`. They default to the chord above, so a
+player who never opens the settings sees exactly the shipped mapping. `none` on
+`read-key` switches reading and the stop chord off (stop needs a read press to
+complete); `none` on `repeat-key` or `stop-key` switches just that command off.
+A Select binding still moves to R on the naming screen, and a custom binding is
+left where it was put. An unknown value keeps the default, so a typo cannot
+leave a player with no read command. [docs/CONTROLS.md](CONTROLS.md) has the
+full table.
 
 Every command the spoken interface has is one of these pad commands (or the
 save sheet's touch gestures): nothing needs a keyboard, the visual Mods menu or
@@ -137,14 +149,16 @@ the pad down on the controller and the game walks continuously as usual.
 Select and L are the two buttons Emerald itself never reads, and a hotkey fires
 once per press (holding it does not repeat). One caveat is inherent to the
 runtime: the composed `KEYINPUT` is the host's keys AND the synthesized keys, so
-a hotkey cannot be masked out of the game. That is why the mapping binds only
-Select and L — no direction, A, B, Start or R — since those would also perform a
-game action.
+a hotkey cannot be masked out of the game. That is why the shipped mapping binds
+only Select and L — no direction, A, B, Start or R — since those would also
+perform a game action. A player who remaps a command onto a gameplay button
+takes that trade deliberately, and can map it back or to `none`.
 
-The spoken interface announces the mapping briefly when it starts: "Press L to
-read the screen, Select to repeat, and Select then L to stop speech." It then
-says where the settings are — on Android, quit to the launcher screen; on the
-desktop build, the Mods menu.
+The spoken interface announces the live mapping briefly when it starts — with
+the shipped buttons, "Press L to read the screen, Select to repeat, and Select
+then L to stop speech.", or, after a remap, the buttons actually bound, or "The
+read command is off." It then says where the settings are — on Android, quit to
+the launcher screen; on the desktop build, the Mods menu.
 
 ### Settings on the Android launcher
 

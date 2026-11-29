@@ -15,6 +15,14 @@
 using emerald::accessibility::detail_everything;
 using emerald::accessibility::kDetailOption;
 using emerald::accessibility::kGameTextOption;
+using emerald::accessibility::kReadKeyOption;
+using emerald::accessibility::kRepeatKeyOption;
+using emerald::accessibility::kStopKeyOption;
+using emerald::accessibility::kPadL;
+using emerald::accessibility::kPadNone;
+using emerald::accessibility::kPadSelect;
+using emerald::accessibility::pad_key;
+using emerald::accessibility::pad_key_name;
 using emerald::accessibility::kRateOption;
 using emerald::accessibility::rate_index;
 using emerald::accessibility::rate_multiplier;
@@ -81,12 +89,28 @@ int main() {
                     rate_index("fast") == 2 && rate_index("") == 1,
                 "parses rate");
     }
-    {   // The option ids and every value written are choices the manifest ships.
+        {   // Button names round-trip, and an unknown name keeps the default so a
+        // typo cannot leave a player with no read command.
+        require(pad_key("L", kPadSelect) == kPadL, "L parses");
+        require(pad_key("select", kPadL) == kPadSelect, "select parses");
+        require(pad_key("none", kPadL) == kPadNone, "none disables");
+        require(pad_key("", kPadL) == kPadL, "absent keeps the default");
+        require(pad_key("bogus", kPadSelect) == kPadSelect, "a typo keeps the default");
+        require(std::string(pad_key_name(kPadSelect)) == "Select", "Select is named");
+        require(std::string(pad_key_name(kPadNone)) == "nothing", "off is named");
+    }
+    {
+        // The option ids and every value written are choices the manifest ships.
         const std::string manifest = manifest_text();
         require(!manifest.empty(), "manifest readable");
         require(manifest_has(manifest, "id", kGameTextOption), "manifest has game-text");
         require(manifest_has(manifest, "id", kDetailOption), "manifest has verbosity");
         require(manifest_has(manifest, "id", kRateOption), "manifest has rate");
+        require(manifest_has(manifest, "id", kReadKeyOption), "manifest has read-key");
+        require(manifest_has(manifest, "id", kRepeatKeyOption), "manifest has repeat-key");
+        require(manifest_has(manifest, "id", kStopKeyOption), "manifest has stop-key");
+        for (const char* key : {"L", "R", "select", "start", "a", "b", "none"})
+            require(manifest_has(manifest, "value", key), "pad key is a manifest choice");
         for (const char* value : {"on", "off"})
             require(manifest_has(manifest, "value", value), "game-text choice");
         for (const char* value : {"everything", "menus"})

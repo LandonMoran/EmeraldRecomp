@@ -67,6 +67,96 @@ label = "Normal"
 value = "fast"
 label = "Fast"
 
+[[option]]
+feature = "spoken-ui"
+id = "read-key"
+label = "Read screen button"
+description = "The button that reads the current screen aloud. None turns the read command off."
+type = "choice"
+default = "L"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+
+[[option]]
+feature = "spoken-ui"
+id = "repeat-key"
+label = "Repeat button"
+description = "The button that repeats the last thing spoken. None turns repeat off. On the naming screen a Select binding moves to R, because that screen uses Select to change keyboard pages."
+type = "choice"
+default = "select"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+
+[[option]]
+feature = "spoken-ui"
+id = "stop-key"
+label = "Stop speech button"
+description = "Held together with the read button, this silences speech immediately. None turns the stop chord off; switching the read command off also switches stop off."
+type = "choice"
+default = "select"
+
+[[option.choice]]
+value = "L"
+label = "L"
+[[option.choice]]
+value = "R"
+label = "R"
+[[option.choice]]
+value = "select"
+label = "Select"
+[[option.choice]]
+value = "start"
+label = "Start"
+[[option.choice]]
+value = "a"
+label = "A"
+[[option.choice]]
+value = "b"
+label = "B"
+[[option.choice]]
+value = "none"
+label = "None (off)"
+
 [[plugin]]
 feature = "spoken-ui"
 id = "pokemon-emerald.spoken-ui"

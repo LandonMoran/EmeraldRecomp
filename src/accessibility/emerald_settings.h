@@ -17,6 +17,7 @@
 // g++ alone (tests/settings_test.cpp).
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 namespace emerald::accessibility {
@@ -33,12 +34,41 @@ constexpr const char* kGameTextOption = "game-text";
 constexpr const char* kDetailOption = "verbosity";
 constexpr const char* kRateOption = "rate";
 
+// The three pad commands are options too, so a player who needs a different
+// button (or no button at all) can have one. Each value is a single GBA button
+// name or "none"; `stop-key` is the button held together with the read button.
+constexpr const char* kReadKeyOption = "read-key";
+constexpr const char* kRepeatKeyOption = "repeat-key";
+constexpr const char* kStopKeyOption = "stop-key";
+
+// GBA KEYINPUT bits, active-high (the way a pad reports a press). Declared here
+// so this header needs no engine include and stays testable with g++ alone;
+// emerald_hotkeys.h static_asserts they match gbarecomp's key mask.
+enum PadKey : std::uint16_t {
+    kPadNone = 0x0000,
+    kPadA = 0x0001,
+    kPadB = 0x0002,
+    kPadSelect = 0x0004,
+    kPadStart = 0x0008,
+    kPadRight = 0x0010,
+    kPadLeft = 0x0020,
+    kPadUp = 0x0040,
+    kPadDown = 0x0080,
+    kPadR = 0x0100,
+    kPadL = 0x0200,
+};
+
 // Live values: what the layer does right now. `rate` indexes the manifest's
 // slow / normal / fast choices.
 struct SpokenSettings {
     bool read_game_text = true;
     bool detail_everything = true;
     int rate = 1;
+    // Pad commands. kPadNone turns a command off; the read button is also the
+    // second half of the stop chord, so turning it off turns stop off with it.
+    std::uint16_t read_key = kPadL;
+    std::uint16_t repeat_key = kPadSelect;
+    std::uint16_t stop_key = kPadSelect;
 };
 
 inline const char* rate_value(int index) {
@@ -67,6 +97,35 @@ inline bool game_text_on(const char* value) {
 inline bool detail_everything(const char* value) {
     if (!value || !value[0]) return true;
     return std::string(value) != "menus";
+}
+
+// A button name as the manifest writes it. Anything unrecognised keeps the
+// default rather than silently disabling a command, so a typo cannot leave a
+// player with no way to read the screen.
+inline std::uint16_t pad_key(const char* value, std::uint16_t fallback) {
+    if (!value || !value[0]) return fallback;
+    const std::string v(value);
+    if (v == "none") return kPadNone;
+    if (v == "L") return kPadL;
+    if (v == "R") return kPadR;
+    if (v == "select") return kPadSelect;
+    if (v == "start") return kPadStart;
+    if (v == "a") return kPadA;
+    if (v == "b") return kPadB;
+    return fallback;
+}
+
+// The name spoken for a bound button, so help text follows a remap.
+inline const char* pad_key_name(std::uint16_t key) {
+    switch (key) {
+        case kPadL: return "L";
+        case kPadR: return "R";
+        case kPadSelect: return "Select";
+        case kPadStart: return "Start";
+        case kPadA: return "A";
+        case kPadB: return "B";
+        default: return "nothing";
+    }
 }
 
 inline int rate_index(const char* value) {
