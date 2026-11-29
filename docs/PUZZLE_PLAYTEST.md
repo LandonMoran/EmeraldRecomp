@@ -730,10 +730,16 @@ Strength, Rock Smash - and the game accepts it: pressing A on the tree at
 (11,16) produces the game's own `This tree looks like it can be CUT down! Would
 you like to CUT it?` (`reports/field-moves.txt`).
 
-The harness does not yet finish that confirmation - six A presses after the
-prompt leave the message unanswered - so no tree has been felled by the harness
-yet. That is an automation gap in the script, not a game or mod one: the prompt
-is the game asking, with the move recognised.
+The first attempts looked like the move was not recognised. It was the party:
+`party.dump` showed slot 0 at **0 of 400 HP** and slot 1 poisoned at 51, because
+the checkpoint had been through the whiteout. A fainted Pokémon cannot use a
+field move. `field_moves.py` now heals first and teaches both slots.
+
+The harness still does not finish the confirmation after that: the log stops at
+the `YES.`/`NO.` items, A leaves the tree standing and re-triggering the same
+question, and the script's own answer is never applied. That is an automation gap
+in the script, not a game or mod one - the prompt is the game asking, with the
+move recognised and the party healthy.
 
 **Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
 been solved end to end, so this stays NOT TESTED.

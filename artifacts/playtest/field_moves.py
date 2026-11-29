@@ -16,6 +16,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import party  # noqa: E402
 import party_build  # noqa: E402
 from pad import Pad  # noqa: E402
 
@@ -43,10 +44,18 @@ def main():
     for name in ("heat", "stone", "knuckle", "dynamo", "balance", "mind", "rain",
                  "feather"):
         p.ask(cmd="emerald_dev_flag", id=BADGES[name], **{"set": 1})
+    # A fainted party member cannot use a field move, and this checkpoint's
+    # party was at 0 HP after the last fight - the tree prompt appeared and went
+    # nowhere until the HP was restored.
+    party.boost(p)
     # The debug server takes one client at a time, so the pad's own connection
     # is the one the party cipher writes through.
-    moves = party_build.set_moves(p, 0, ["cut", "surf", "strength", "rock_smash"])
-    say("slot 0 moves:", moves)
+    for slot in (0, 1):
+        try:
+            say(f"slot {slot} moves:",
+                party_build.set_moves(p, slot, ["cut", "surf", "strength", "rock_smash"]))
+        except SystemExit as err:
+            say(f"slot {slot}: {err}")
 
     if args.cut:
         # Trick House puzzle 1, tree at (11,16), approached from the south. The
