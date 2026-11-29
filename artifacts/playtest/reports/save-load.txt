@@ -10,3 +10,7 @@
 [menu f24] Starting Pokémon Emerald.
 [d0 f546] Title and main menu.
 [choice f919] NEW GAME, OPTION
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
