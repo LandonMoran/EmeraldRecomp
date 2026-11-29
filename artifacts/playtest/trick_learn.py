@@ -49,7 +49,7 @@ SET_OF_BUTTONS = {2: True}           # each button opens one shutter for good
 # room was last loaded, because the room's own map load resets its shutter metatiles
 # and because a set cannot express "press order matters" or "a reset happened".
 ORDERED_PRESSES = {2: True}
-PRESS_CAP = 3                        # bounded sequence so the space stays finite
+PRESS_CAP = 6                        # lifted; saturation is measured, not assumed
 
 
 def tile(p):
@@ -93,6 +93,17 @@ class Room:
         if os.path.exists(path):
             with open(path) as fh:
                 self.data.update(json.load(fh))
+        if self.ordered:
+            # A press recorded as a refusal by the old door check was never confirmed
+            # by re-observation, so drop it and let the press be measured again.
+            stale = [k for k, v in self.data["edges"].items()
+                     if ",act" in k and isinstance(v, list) and v[0] == "blocked"]
+            for k in stale:
+                del self.data["edges"][k]
+            if stale:
+                say(f"  dropped {len(stale)} unconfirmed press refusals")
+                self.data["closed"] = False
+                self.save()
         if self.ordered and self.switches:
             # Arrivals on a button are kept - they are the only path into the pressed
             # state - and the resulting ordered state is re-observed by the push
@@ -141,19 +152,39 @@ class Room:
                sum(1 for v in self.data["edges"].values() if v[0] == "warp")
 
 
-def in_room(p, room, cur):
-    """A door that leaves the room is excluded work: record it as a refusal and put
-    the player back where it stood, instead of walking the back door forever."""
+def map_ids(p):
+    """map_name() answers the string "[29, 4]", not a list, so parse it: comparing or
+    indexing the raw reply is what made every press look like it left the room."""
     mp = p.map_name()
+    if isinstance(mp, str):
+        import re
+        nums = re.findall(r"-?\d+", mp)
+        return [int(nums[0]), int(nums[1])] if len(nums) >= 2 else [-1, -1]
+    return list(mp)
+
+
+def in_room(p, room, cur):
+    """Decide whether the player is still in the room by re-observing after the scene
+    settles. A read taken during a message, a fade or a script frame can name another
+    map, so a single early read is never treated as having left."""
+    mp = map_ids(p)
     if mp[0] == 29:
         return cur, False, mp
-    for _ in range(2):
-        p.frames(90)
-        mp = p.map_name()
-        if mp[0] == 29:
-            return cur, False, mp
+    if p.scene() != "overworld":
+        settle(p)
+    p.frames(90)
+    mp = map_ids(p)
+    if mp[0] == 29:
+        return cur, False, mp
+    settle(p)
+    p.frames(90)
+    mp = map_ids(p)
+    if mp[0] == 29:
+        return cur, False, mp
+    # genuinely elsewhere: undo it and record a refusal for that action
     p.force_map(29, 2 + room.puzzle, cur[0], cur[1])
-    p.frames(60)
+    p.frames(90)
+    settle(p)
     if room.data["state"]:
         room.data["state"] = []
         say("  room reloaded -> press sequence reset")
@@ -227,8 +258,14 @@ def press_a(p, room, action="actN"):
     drain(p, "act")
     if p.scene() != "overworld":
         settle(p)
+    # the press outcome is the tile and map re-observed after the scene settled
+    mp = map_ids(p)
     landed = tile(p)
-    landed, left, mp = in_room(p, room, cur)
+    if mp[0] != 29:
+        landed, left, mp = in_room(p, room, cur)
+        left = True if landed == cur and mp[0] != 29 else False
+    else:
+        left = False
     if left:
         room.data["edges"][key] = ["blocked", None]
         say(f"  A{facing} at {cur} exited the room -> refusal (map {mp})")
@@ -325,7 +362,7 @@ def explore(p, room, max_steps):
             if stall > 260:
                 say(f"  no new edge in {stall} steps: the graph is not expanding")
                 return tuple(room.data["cur"]) in goals, "stalled"
-        if p.map_name() != room.data.get("room"):
+        if map_ids(p) != room.data.get("room"):
             say(f"  back into the room from {p.map_name()}")
             p.force_map(29, 2 + room.puzzle, RECOVER[0], RECOVER[1])
             p.ask(cmd="emerald_dev_free")
@@ -417,7 +454,7 @@ def main():
         settle(p)
         room.data["cur"] = tile(p)
         room.data["state"] = None if room.last_plate else []
-        room.data["room"] = p.map_name()
+        room.data["room"] = map_ids(p)
         room.save()
         say(f"puzzle {n}: start at {room.data['cur']} state {room.skey(room.data['state'])}, "
             f"VAR before {room.data['var_before']}")

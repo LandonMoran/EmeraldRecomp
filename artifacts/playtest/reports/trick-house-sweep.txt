@@ -869,3 +869,38 @@
 [scaffold] force_map -> [29, 4] at (8,28)
 [scaffold] force_map -> [29, 4] at (8,27)
 [scaffold] force_map -> [29, 4] at (8,27)
+# --- new pad session ---
+[scaffold] force_map -> [29, 4] at (7,27)
+[scaffold] force_map -> [29, 4] at (7,27)
+[scaffold] force_map -> [29, 4] at (7,27)
+[scaffold] force_map -> [29, 4] at (7,27)
+[scaffold] force_map -> [29, 4] at (7,26)
+[scaffold] force_map -> [29, 4] at (7,26)
+[scaffold] force_map -> [29, 4] at (7,26)
+[scaffold] force_map -> [29, 4] at (7,26)
+[scaffold] force_map -> [29, 4] at (7,25)
+[scaffold] force_map -> [29, 4] at (7,25)
+[scaffold] force_map -> [29, 4] at (7,25)
+[scaffold] force_map -> [29, 4] at (7,25)
+[scaffold] force_map -> [29, 4] at (7,24)
+[scaffold] force_map -> [29, 4] at (7,24)
+[scaffold] force_map -> [29, 4] at (7,24)
+[scaffold] force_map -> [29, 4] at (7,24)
+[scaffold] force_map -> [29, 4] at (7,23)
+[scaffold] force_map -> [29, 4] at (7,23)
+[scaffold] force_map -> [29, 4] at (7,23)
+[scaffold] force_map -> [29, 4] at (7,23)
+[scaffold] force_map -> [29, 4] at (7,22)
+[scaffold] force_map -> [29, 4] at (7,22)
+[scaffold] force_map -> [29, 4] at (7,22)
+[scaffold] force_map -> [29, 4] at (7,22)
+[scaffold] force_map -> [29, 4] at (7,21)
+# --- new pad session ---
+[scaffold] force_map -> [29, 4] at (7,28)
+[scaffold] force_map -> [29, 4] at (8,27)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [29, 4] at (8,27)
+[scaffold] force_map -> [29, 4] at (8,27)
+# --- new pad session ---
