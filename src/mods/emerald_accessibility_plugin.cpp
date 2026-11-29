@@ -14,9 +14,6 @@
 //   stop-key   L/R/select/start/a/b/none   held with read to silence at once
 //   save-key / load-key / next-slot-key / state-menu-key   same values, off by
 //                         default: save states from the pad if you want them
-//   *-host     f1..f12/insert/home/end/pageup/pagedown/backspace/tab/none
-//                         a host keyboard key per command - never seen by the
-//                         game, so this is the layer a paddle should drive
 //
 // The C++ spoken-UI core and its Android text-to-speech bridge ship in every
 // Emerald build; this file only arms them when the feature is active.
@@ -56,13 +53,6 @@ void activate_from_options() {
     values.load_key = option(kLoadKeyOption);
     values.next_slot_key = option(kNextSlotKeyOption);
     values.state_menu_key = option(kStateMenuKeyOption);
-    values.read_host = option(kReadHostOption);
-    values.repeat_host = option(kRepeatHostOption);
-    values.stop_host = option(kStopHostOption);
-    values.save_host = option(kSaveHostOption);
-    values.load_host = option(kLoadHostOption);
-    values.next_slot_host = option(kNextSlotHostOption);
-    values.state_menu_host = option(kStateMenuHostOption);
     adopt_options(values);
     // The player is holding a pad, not a TalkBack phone: say how to reach the
     // read/repeat/stop and settings commands before the first menu appears.

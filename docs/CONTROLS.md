@@ -38,21 +38,20 @@ mapping is the host's, not the game's.
 The spoken interface is **pad-only by design** — no keyboard, no touch menu, no
 second screen. It sits on the two inputs the field does not need:
 
-Every command has **two** bindings: a pad button (which the game also sees) and a host
-key (which it never sees).
+Seven commands exist, and every one is a pad button you choose:
 
-| Command | Pad option (default) | Host option (default) |
+| Command | Option | Default |
 | --- | --- | --- |
-| read the current screen: area, tile, objects, corridor lengths, puzzle, clock | `read-key` (**L**) | `read-host` (none) |
-| repeat the last utterance | `repeat-key` (**Select**; **R** on the naming screen, which uses Select to swap keyboard pages) | `repeat-host` (none) |
-| stop speech immediately | `stop-key` (**Select**, held with the read button) | `stop-host` (none) |
-| save into the current state slot | `save-key` (none) | `save-host` (none) |
-| load the current state slot | `load-key` (none) | `load-host` (none) |
-| step to the next state slot | `next-slot-key` (none) | `next-slot-host` (none) |
-| open/close the spoken save-state sheet | `state-menu-key` (none) | `state-menu-host` (none) |
+| read the current screen: area, tile, objects, corridor lengths, puzzle, clock | `read-key` | **L** |
+| repeat the last utterance | `repeat-key` | **Select** (**R** on the naming screen, which uses Select to swap keyboard pages) |
+| stop speech immediately | `stop-key` (held with the read button) | **Select** |
+| save into the current state slot | `save-key` | none |
+| load the current state slot | `load-key` | none |
+| step to the next state slot | `next-slot-key` | none |
+| open/close the spoken save-state sheet | `state-menu-key` | none |
 
-**Every one of the three is remappable, and every one can be mapped to nothing.**
-Each option is a single button - `L`, `R`, `select`, `start`, `a`, `b` - or
+**Every one of the seven is remappable, and every one can be mapped to nothing.**
+Each option is a single pad button - `L`, `R`, `select`, `start`, `a`, `b` - or
 `none` to switch that command off. They are declared in the spoken-interface
 manifest next to the speech settings, editable in the game's Mods menu, and
 persisted in `mods/state.toml`. (The Android launcher's spoken-interface card
@@ -106,43 +105,20 @@ Details that matter when using it:
   (`StateMenu`, `SaveState`, `LoadState`, `NextStateSlot` in
   `src/accessibility/emerald_a11y.h`), not by the pad.
 
-### Why there are two bindings, and where the paddles go
+### What a button costs, and which ones to use
 
-A pad binding is heard by the game. The runtime composes KEYINPUT from the host's
-buttons, and a mod cannot mask one out, so **L reads the screen and also pages a
-list**, **Select reads and also uses the registered item**, and a command mapped to
-A walks into a wall. That is fine for the shipped chords, which sit on the two
-buttons the field ignores, and it is why the defaults are what they are.
+A command's button is also a game button. The runtime composes KEYINPUT from the
+pad and a mod cannot mask a press out, so the game always hears it: **L reads the
+screen and also pages a list**, **Select reads and also uses the registered item**,
+and a command on A walks into a wall. That is why the shipped chords sit on L and
+Select - the two buttons the field ignores when Button Mode is the default L=R -
+and why anything you move onto a face button or Start is a deliberate trade.
 
-A **host key is different**. SDL delivers it to the host; the runtime never turns it
-into a GBA press; the game cannot see it. So `read-host = "f1"` reads the screen
-without moving, talking, paging or opening anything.
-
-That is where a pad's extra paddles belong. Most pad tools (Steam Input, reWASD,
-the vendor's own software) let a paddle emit a keyboard key, so bind the paddles to
-`f1`, `f2`, `f3`, `f4` on the host and set:
-
-```toml
-[feature.values]
-read-key = "none"          # take them off the shared buttons entirely
-read-host = "f1"
-repeat-key = "none"
-repeat-host = "f2"
-stop-key = "none"
-stop-host = "f3"
-state-menu-key = "none"
-state-menu-host = "f4"
-```
-
-Now four paddles drive the spoken interface and **no game button is touched at
-all** - the face buttons, Start, Select, L and R stay entirely the game's. With the
-`-key` options at `none`, nothing on the pad can trigger speech either, so a fight
-and a menu are played exactly as the cartridge plays them.
-
-Host keys are `none`, `f1`-`f12`, `insert`, `home`, `end`, `pageup`, `pagedown`,
-`backspace` and `tab`. On a build with no SDL (a headless build) there is no host
-keyboard to read, so host binds are inert there and the pad binds still work; on
-Android and on desktops with SDL they work, and a paddle that emits a key counts.
+For the pad's spare paddles, assign them in the controller's own configuration
+(`keybinds.ini` `[player1]` pad bindings, or the vendor tool) to **L** and
+**Select**. Those are the buttons the spoken layer already uses, so a paddle on L
+reads the screen without you pressing anything on the face of the pad, and the
+choice of chords above still applies.
 
 ## Host keyboard and gamepad (desktop)
 

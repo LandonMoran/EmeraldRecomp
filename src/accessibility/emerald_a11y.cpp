@@ -24,7 +24,6 @@
 #include "emerald_puzzle.h"  // terrain, room changes, forced moves
 #include "dev/emerald_devtools.h"  // dev-only warp service (compiled out normally)
 #include "emerald_settings.h"  // pad-editable spoken settings
-#include "emerald_host_keys.h"  // host keyboard binds (paddles, no game input)
 
 #include <algorithm>
 #include <cctype>
@@ -1665,14 +1664,6 @@ SpokenSettings g_settings;
 // move to another button or be switched off.
 HotkeyTracker g_hotkeys;
 
-// Host-key binds, in the HostKeyEdges slot order: read, repeat, stop, save,
-// load, next slot, state menu. A host key never reaches the game, so these are
-// the bindings that cannot interfere with play.
-int g_host_codes[HostKeyEdges::kSlots] = {kHostNone, kHostNone, kHostNone,
-                                         kHostNone, kHostNone, kHostNone,
-                                         kHostNone};
-HostKeyEdges g_host_edges;
-
 void apply_settings() {
     set_speak_game_text(g_settings.read_game_text);
     set_verbosity(g_settings.detail_everything ? 1 : 0);
@@ -1686,14 +1677,6 @@ void apply_settings() {
     binds.next_slot = g_settings.next_slot_key;
     binds.state_menu = g_settings.state_menu_key;
     g_hotkeys.set_binds(binds);
-    g_host_codes[0] = g_settings.read_host;
-    g_host_codes[1] = g_settings.repeat_host;
-    g_host_codes[2] = g_settings.stop_host;
-    g_host_codes[3] = g_settings.save_host;
-    g_host_codes[4] = g_settings.load_host;
-    g_host_codes[5] = g_settings.next_slot_host;
-    g_host_codes[6] = g_settings.state_menu_host;
-    g_host_edges.reset();
 }
 
 // ── Controller hotkeys ───────────────────────────────────────────────────
@@ -1729,20 +1712,6 @@ void poll_hotkeys(std::uint16_t host, bool naming) {
     }
 }
 
-// The interference-free layer: keyboard keys (or paddles that emit them) are
-// read straight from the host, never through the game's pad.
-void poll_host_binds() {
-    bool down[HostKeyEdges::kSlots];
-    for (int i = 0; i < HostKeyEdges::kSlots; ++i) down[i] = host_key_down(g_host_codes[i]);
-    const std::uint32_t edges = g_host_edges.poll(g_host_codes, down);
-    if (edges & (1u << 0)) push_action(Action::ReadStatus);
-    if (edges & (1u << 1)) push_action(Action::Repeat);
-    if (edges & (1u << 2)) push_action(Action::StopSpeech);
-    if (edges & (1u << 3)) push_action(Action::SaveState, 0);
-    if (edges & (1u << 4)) push_action(Action::LoadState, 0);
-    if (edges & (1u << 5)) push_action(Action::NextStateSlot);
-    if (edges & (1u << 6)) push_action(Action::StateMenu);
-}
 
 }  // namespace
 
@@ -1798,7 +1767,6 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     // that reads Select, so its repeat modifier is R.
     retry_speech_sink_if_needed();
     poll_hotkeys(frame->host_keyinput, s.kind == SceneKind::Naming);
-    poll_host_binds();
     consume_actions(c, s, m);
     watch(s, m);
     poll_state_op();
@@ -1839,12 +1807,20 @@ const char* controller_hotkeys_help() {
     } else {
         help = std::string("Press ") + pad_key_name(g_settings.read_key) +
                " to read the screen";
-        if (g_settings.repeat_key != kPadNone) {
+        if (g_settings.repeat_key != kPadNone &&
+            g_settings.repeat_key == g_settings.read_key) {
+            // Two commands on one button: the read is what fires, and saying so
+            // is better than promising a repeat that cannot happen.
+            help += ", and repeat shares it, so reading wins";
+        } else if (g_settings.repeat_key != kPadNone) {
             help += ", ";
             help += pad_key_name(g_settings.repeat_key);
             help += " to repeat";
         }
-        if (g_settings.stop_key != kPadNone && g_settings.read_key != kPadNone) {
+        // A stop chord needs two different buttons; with both on one, holding it
+        // then pressing it again is not something a pad can report.
+        if (g_settings.stop_key != kPadNone && g_settings.read_key != kPadNone &&
+            g_settings.stop_key != g_settings.read_key) {
             help += ", and ";
             help += pad_key_name(g_settings.stop_key);
             help += " then ";

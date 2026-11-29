@@ -106,9 +106,9 @@ and nothing else is bound by default:
 | **Select, then L** | Stop speech immediately. The two presses need not be simultaneous: see below. |
 | **Name entry: R instead of Select** | The naming screen reads Select itself (it swaps the keyboard page), so there the modifier moves to R, which that screen ignores: R repeats, R then L stops, L still reads. |
 
-**All three buttons are options, and each can be mapped to nothing.**
-`read-key`, `repeat-key` and `stop-key` take `L`, `R`, `select`, `start`, `a`,
-`b` or `none`, edited beside the spoken settings on the launcher or in the Mods
+**All seven buttons are options, and each can be mapped to nothing.**
+`read-key`, `repeat-key`, `stop-key`, `save-key`, `load-key`, `next-slot-key` and
+`state-menu-key` take `L`, `R`, `select`, `start`, `a`, `b` or `none`, edited beside the spoken settings on the launcher or in the Mods
 menu and persisted in `mods/state.toml`. They default to the chord above, so a
 player who never opens the settings sees exactly the shipped mapping. `none` on
 `read-key` switches reading and the stop chord off (stop needs a read press to
@@ -118,15 +118,14 @@ left where it was put. An unknown value keeps the default, so a typo cannot
 leave a player with no read command. [docs/CONTROLS.md](CONTROLS.md) has the
 full table.
 
-Seven commands exist: read, repeat, stop, save state, load state, next state
-slot and the save-state sheet. The first three are the shipped pad chords above;
-the four state commands are unbound until a player binds them with `save-key`,
-`load-key`, `next-slot-key` and `state-menu-key`. **Every command also has a host
-key** (`read-host`, `stop-host`, ...) that the game never sees, which is how a
-controller's spare paddles can drive speech without pressing a game button - see
-[CONTROLS.md](CONTROLS.md#why-there-are-two-bindings-and-where-the-paddles-go).
-Nothing here needs a keyboard, the visual Mods menu or TalkBack; a keyboard is an
-option for players who have one and want the extra layer. A second
+Seven commands exist, and all of them are pad buttons: read, repeat and stop
+(the shipped chords above), plus save state, load state, next state slot and the
+save-state sheet, which are unbound until a player binds them with `save-key`,
+`load-key`, `next-slot-key` and `state-menu-key`. Each is one button (`L`, `R`,
+Select, Start, A or B, or nothing), so the spoken layer is entirely controller
+play - nothing needs a keyboard, the visual Mods menu or TalkBack. Which buttons
+to choose, and what a button costs the game, is in
+[CONTROLS.md](CONTROLS.md#what-a-button-costs-and-which-ones-to-use). A second
 thumb never reaches L on the same frame as Select, so the chords are told apart
 by **order** and by a **hold**, never by simultaneity:
 
