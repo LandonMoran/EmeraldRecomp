@@ -572,19 +572,46 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
         p.openW = open_way(p.blockW);
         // How far each open way runs. A step being possible is not a room: the
         // read key could say "Open east" while the corridor ended one tile in,
-        // and a sighted player gets the shape from the screen. Counted on the
-        // grid, so walls only - people and statues are named separately.
+        // and a sighted player gets the shape from the screen.
+        //
+        // A run stops at anything that will refuse the step, not just at walls:
+        // a person, a boulder or a statue stands on a tile the grid calls open,
+        // so a count drawn from the grid alone claimed a clear corridor through
+        // them. Objects are map tiles + MAP_OFFSET; statues come from the
+        // template array, because the object table only holds what is near the
+        // camera and a statue off-screen is still on its tile.
         {
+            int sx[kTemplateCount];
+            int sy[kTemplateCount];
+            const int statue_n = puzzle_statues(m, sx, sy, kTemplateCount);
+            auto solid_at = [&](int x, int y) {
+                for (int k = 0; k < statue_n; ++k)
+                    if (sx[k] == x && sy[k] == y) return true;
+                for (int k = 0; k < kEventCount; ++k) {
+                    const std::uint32_t e =
+                        addr::gObjectEvents + static_cast<std::uint32_t>(k) * kEventSize;
+                    if ((m.u8(e) & 0x01) == 0) continue;       // inactive slot
+                    if ((m.u8(e + 1) & 0x60) != 0) continue;   // invisible / off-screen
+                    if ((m.u8(e + 2) & 0x01) != 0) continue;   // the player
+                    if (m.u8(e + kEventMapNum) != pl.mapNum) continue;
+                    if (m.u8(e + kEventMapGroup) != pl.mapGroup) continue;
+                    if (m.s16(e + kEventCoords) - kMapOffset == x &&
+                        m.s16(e + kEventCoords + 2) - kMapOffset == y)
+                        return true;
+                }
+                return false;
+            };
             static const int kDx[4] = {0, 1, 0, -1};
             static const int kDy[4] = {-1, 0, 1, 0};
             int* lens[4] = {&p.freeN, &p.freeE, &p.freeS, &p.freeW};
             for (int i = 0; i < 4; ++i) {
                 int n = 0;
                 while (n < 9) {
-                    const std::uint16_t b =
-                        block_at(m, grid, pl.x + kDx[i] * (n + 1),
-                                 pl.y + kDy[i] * (n + 1));
+                    const int tx = pl.x + kDx[i] * (n + 1);
+                    const int ty = pl.y + kDy[i] * (n + 1);
+                    const std::uint16_t b = block_at(m, grid, tx, ty);
                     if (b == 0x03FFu || !passable_block(b)) break;
+                    if (solid_at(tx, ty)) break;
                     ++n;
                 }
                 *lens[i] = n;

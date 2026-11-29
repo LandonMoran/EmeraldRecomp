@@ -963,11 +963,17 @@ frame 405687, on Seafloor Cavern Room 1.)
    a switch already used are still silent: both need the room's authored layout
    to compare against, and the object table only holds what is near the camera.
    A broken rock needs nothing - it is gone, so there is nothing to name.
-4. **The read key draws the room, not just the tile.** It now counts how far each
-   open way runs (`Corridor north 5, east 2, west 3.`) and reads the clock
+4. **The read key draws the room, not just the tile.** It counts how far each
+   open way runs (`Corridor north 5, west 3.`) and reads the clock
    (`Clock 8:09.`), so a route can be reasoned about without the map file and
-   the time-of-day gates are answerable. It still does not list exits it cannot
-   see; a warp more than a screen away is not named until it is near.
+   the time-of-day gates are answerable. A run stops at anything that will
+   refuse the step, not only at walls: people, boulders and statues sit on tiles
+   the grid calls open, so the count checks the object table (and the template
+   array for statues, which the object table drops when they leave the camera).
+   The first version counted the grid alone and claimed `Corridor east 2`
+   straight through the person standing at (13,7); that tile now ends the run.
+   It still does not list exits it cannot see; a warp more than a screen away is
+   not named until it is near.
 5. **A press that seals you in is announced.** If a room change leaves no way
    off the tile underfoot, `You are walled in.` follows the change line - the
    Mauville trap the audit used to describe only after the fact.
