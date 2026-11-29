@@ -891,6 +891,23 @@ vents, warp panels and all three ice classes named.
 
 **Still not ready, with the output that says why.**
 
+**Item 1 (Mossdeep's statue route) is CLOSED as of 2026-11-29: the leaders' tile
+is reached by ear with no developer warp.** `artifacts/playtest/mossdeep_walk.py`
+plans on the exact arrow model and lets the game be the referee: one route,
+followed, re-solved only where a step is refused. The live run took `103 steps
+from (6, 35)`, pressed 25 switches (`Statues moved.`), crossed 23 warp panels,
+was refused once (`refused west from (8, 6)` - a trainer in the lane), re-solved
+`39 steps from (8, 6)`, and ended `at (23, 8), goal (23, 8)` in 117 recorded
+steps (`reports/mossdeep-live.txt`). Talking there now plays the leaders'
+dialogue (`TATE: Looks like the bond between you and your POKéMON is far
+stronger...`, `reports/mossdeep-ear-cleared.txt`); that save already holds the
+badge from the earlier run, so the double battle itself was not re-fought on this
+walk. The history below is kept because the two failed attempts are what
+established the rule this walker follows: the object table only holds the
+statues near the camera (7, then 1, then 6 were read at different points), so a
+plan built from "what I can see" is a plan against a board that does not exist.
+
+
 1. **Mossdeep's statue route - BLOCKED, and now with the exact place it stops.**
    The search does produce routes: from a reset board, pressing the yellow switch
    at (3,30) relabels the gym and the graph returns a 35-step route to the

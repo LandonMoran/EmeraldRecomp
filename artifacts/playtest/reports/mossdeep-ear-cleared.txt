@@ -1,0 +1,70 @@
+# artifacts/playtest/reports/mossdeep-ear-cleared.txt - appended by each pad session
+# --- new pad session ---
+[arrive] at (23, 8) facing 2
+[arrive f358052] Step plate one step north.
+[arrive f358102] A warp panel. Step on it.
+[arrive f358122] Plate underfoot.
+[arrive f358130] Statues moved.
+[arrive f358172] A warp panel. Step on it.
+[arrive f358192] Step plate one step south.
+[arrive f358220] A warp panel. Step on it.
+[arrive f358220] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[arrive f358253] A warp panel. Step on it.
+[arrive f358361] A warp panel. Step on it.
+[arrive f358361] Step plate two steps north.
+[arrive f358472] Plate underfoot.
+[arrive f358480] Statues moved.
+[arrive f358522] Trainer west. Press A to talk.
+[arrive f358542] Step plate one step south.
+[arrive f358628] Statues moved.
+[arrive f358670] Person east. Press A to talk.
+[arrive f358690] Step plate one step south.
+[arrive f358768] Statues moved.
+[arrive f358830] Step plate one step south.
+[arrive f358950] Trainer west. Press A to talk.
+[arrive f358970] Step plate two steps north-west.
+[arrive f359102] Step plate one step east.
+[arrive f359180] Plate underfoot.
+[arrive f359188] Statues moved.
+[arrive f359189] Person west. Press A to talk.
+[arrive f359250] Step plate one step south.
+[arrive f359328] Statues moved.
+[arrive f359390] Step plate one step south.
+[arrive f359468] Statues moved.
+[arrive f359469] Trainer west. Press A to talk.
+[arrive f359580] Person west. Press A to talk.
+[arrive f359600] Step plate one step south.
+[arrive f359782] Trainer north. Press A to talk.
+[arrive f359930] Person east. Press A to talk.
+[arrive f360012] Step plate two steps south-east.
+[arrive f360070] Trainer here. Press A to talk.
+[arrive f360160] Plate underfoot.
+[arrive f360168] Statues moved.
+[arrive f360230] Step plate one step south.
+[arrive f360308] Statues moved.
+[arrive f360370] Step plate one step south.
+[arrive f360448] Statues moved.
+[arrive f360449] Person south. Press A to talk.
+[arrive f360490] Trainer east. Press A to talk.
+[arrive f360510] Step plate one step south.
+[arrive f360588] Statues moved.
+[arrive f360650] Step plate one step west.
+[arrive f360762] Person west. Press A to talk.
+[arrive f360782] Step plate two steps south-east.
+[arrive f360910] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[arrive f360930] Plate underfoot.
+[arrive f360938] Statues moved.
+[arrive f361000] Step plate one step south.
+[arrive f361050] Trainer north. Press A to talk.
+[arrive f361112] Person north. Press A to talk.
+[arrive f361392] Person east. Press A to talk.
+[arrive f361532] A warp panel. Step on it.
+[arrive f361651] A warp panel. Step on it.
+[arrive f361651] Person north. Press A to talk.
+[arrive f361840] Step plate two steps east.
+[arrive f361890] A warp panel. Step on it.
+[arrive f362001] A warp panel. Step on it.
+[arrive f362240] Object here. Press A.
+[face f362317] Blocked north.
+[talk f362349] TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins. LIZA: You will become even stronger! We’ve battled you, so we know.
+[battle] 13 presses, scene overworld

@@ -1,0 +1,277 @@
+# artifacts/playtest/reports/mossdeep-live.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [14, 0] at (13,42)
+[start] at (6, 35), goal (23, 8), model 21 statues
+[route] 103 steps from (6, 35)
+[s1 f346122] Trainer south. Press A to talk.
+[s1 f346244] Plate underfoot.
+[s1 f346252] Statues moved.
+[s1 f346334] Person west. Press A to talk.
+[s1 f346354] Step plate one step south.
+[s1 f346428] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f346448] Step plate one step north.
+[s1 f346530] A warp panel. Step on it.
+[s1 f346550] Plate underfoot.
+[s1 f346558] Statues moved.
+[s1 f346632] A warp panel. Step on it.
+[s1 f346652] Step plate one step south.
+[s1 f346681] A warp panel. Step on it.
+[s1 f346681] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f346742] A warp panel. Step on it.
+[s1 f346836] A warp panel. Step on it.
+[s1 f346885] Step plate two steps north.
+[s1 f346885] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f347060] Plate underfoot.
+[s1 f347068] Statues moved.
+[s1 f347149] A warp arrow. Step on it.
+[s1 f347149] Stairs here. Walk onto them.
+[s1 f347589] Stairs here. Walk onto them.
+[s1 f348022] Person west. Press A to talk.
+[s1 f348382] Person north. Press A to talk.
+[s1 f348402] Step plate two steps north-west.
+[s1 f348652] Trainer north. Press A to talk.
+[s1 f348750] A warp panel. Step on it.
+[s1 f348881] A warp panel. Step on it.
+[s1 f348930] Person north. Press A to talk.
+[s1 f348950] Step plate two steps east.
+[s1 f349012] Trainer south. Press A to talk.
+[s1 f349122] Plate underfoot.
+[s1 f349130] Statues moved.
+[s1 f349192] Person north. Press A to talk.
+[s1 f349212] Step plate one step west.
+[s1 f350742] Step plate two steps west.
+[s1 f350922] Plate underfoot.
+[s1 f350930] Statues moved.
+[s1 f351020] Step plate one step west.
+[s1 f351118] Statues moved.
+[s1 f351200] Step plate one step west.
+[s1 f352722] Step plate two steps north-west.
+[s1 f352792] Person north. Press A to talk.
+[s1 f352910] Plate underfoot.
+[s1 f352918] Statues moved.
+[s1 f353000] Step plate one step south.
+[s1 f353062] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f353082] Step plate one step north.
+[s1 f353152] A warp panel. Step on it.
+[s1 f353172] Plate underfoot.
+[s1 f353180] Statues moved.
+[s1 f353242] A warp panel. Step on it.
+[s1 f353262] Step plate one step south.
+[s1 f353291] A warp panel. Step on it.
+[s1 f353291] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f353340] A warp panel. Step on it.
+[s1 f353471] A warp panel. Step on it.
+[s1 f353471] Step plate two steps north.
+[s1 f353471] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[s1 f353622] Plate underfoot.
+[s1 f353630] Statues moved.
+[s1 f353699] A warp arrow. Step on it.
+[s1 f353699] Stairs here. Walk onto them.
+[step] (6,34)
+[step] (6,33)
+[step] (6,32)
+[step] (6,31)
+[step] (5,31)
+[s6 f354392] Person north. Press A to talk.
+[s6 f354412] Step plate two steps north-west.
+[step] (4,31)
+[step] (3,31)
+[step] (2,31)
+[s9 f354602] Trainer north. Press A to talk.
+[step] (1,31)
+[s10 f354680] A warp panel. Step on it.
+[step] (1,32)
+[s11 f354791] A warp panel. Step on it.
+[step] (20,24)
+[s12 f354824] Person north. Press A to talk.
+[s12 f354844] Step plate two steps east.
+[step] (21,24)
+[s13 f354882] Trainer south. Press A to talk.
+[step] (22,24)
+[s14 f354972] Plate underfoot.
+[s14 f354980] Statues moved.
+[step] (23,24) press
+[s15 f355042] Step plate one step west.
+[step] (24,24)
+[s16 f355100] Person west. Press A to talk.
+[step] (24,25)
+[step] (24,26)
+[step] (24,27)
+[step] (24,28)
+[step] (24,29)
+[step] (24,30)
+[step] (24,31)
+[step] (23,31)
+[step] (23,32)
+[step] (22,32)
+[step] (22,33)
+[step] (21,33)
+[step] (21,34)
+[step] (20,34)
+[step] (19,34)
+[step] (18,34)
+[s32 f356232] Step plate two steps west.
+[step] (17,34)
+[step] (16,34)
+[s34 f356372] Plate underfoot.
+[s34 f356380] Statues moved.
+[step] (15,34) press
+[s35 f356450] Step plate one step west.
+[step] (16,34)
+[s36 f356528] Statues moved.
+[step] (15,34) press
+[s37 f356590] Step plate one step west.
+[step] (16,34)
+[step] (17,34)
+[step] (18,34)
+[step] (19,34)
+[step] (20,34)
+[step] (21,34)
+[step] (21,33)
+[step] (22,33)
+[step] (22,32)
+[step] (23,32)
+[step] (23,31)
+[step] (24,31)
+[step] (24,30)
+[step] (24,29)
+[step] (24,28)
+[step] (24,27)
+[step] (24,26)
+[s54 f357772] Step plate two steps north-west.
+[step] (24,25)
+[s55 f357822] Person north. Press A to talk.
+[step] (24,24)
+[s56 f357920] Plate underfoot.
+[s56 f357928] Statues moved.
+[step] (23,24) press
+[s57 f357990] Step plate one step south.
+[step] (23,23)
+[s58 f358032] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[s58 f358052] Step plate one step north.
+[step] (23,22)
+[s59 f358102] A warp panel. Step on it.
+[s59 f358122] Plate underfoot.
+[s59 f358130] Statues moved.
+[step] (23,21) press
+[s60 f358172] A warp panel. Step on it.
+[s60 f358192] Step plate one step south.
+[s60 f358220] A warp panel. Step on it.
+[s60 f358220] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[step] (9,18)
+[s61 f358253] A warp panel. Step on it.
+[step] (8,18)
+[s62 f358361] A warp panel. Step on it.
+[s62 f358361] Step plate two steps north.
+[step] (8,12)
+[step] (8,11)
+[s64 f358472] Plate underfoot.
+[s64 f358480] Statues moved.
+[step] (8,10) press
+[s65 f358522] Trainer west. Press A to talk.
+[s65 f358542] Step plate one step south.
+[step] (8,9)
+[s66 f358628] Statues moved.
+[step] (8,10) press
+[s67 f358670] Person east. Press A to talk.
+[s67 f358690] Step plate one step south.
+[step] (8,9)
+[s68 f358768] Statues moved.
+[step] (8,10) press
+[s69 f358830] Step plate one step south.
+[step] (8,9)
+[step] (7,9)
+[s71 f358950] Trainer west. Press A to talk.
+[s71 f358970] Step plate two steps north-west.
+[step] (7,8)
+[step] (7,7)
+[s73 f359102] Step plate one step east.
+[step] (7,6)
+[s74 f359180] Plate underfoot.
+[s74 f359188] Statues moved.
+[s74 f359189] Person west. Press A to talk.
+[step] (8,6) press
+[s75 f359250] Step plate one step south.
+[step] (8,5)
+[s76 f359328] Statues moved.
+[step] (8,6) press
+[s77 f359390] Step plate one step south.
+[step] (8,5)
+[s78 f359468] Statues moved.
+[s78 f359469] Trainer west. Press A to talk.
+[step] (8,6) press
+[refused] west from (8, 6) (); visible 6
+[replan] 39 steps from (8, 6)
+[s80 f359580] Person west. Press A to talk.
+[s80 f359600] Step plate one step south.
+[step] (8,5)
+[step] (8,4)
+[step] (7,4)
+[s83 f359782] Trainer north. Press A to talk.
+[step] (6,4)
+[step] (5,4)
+[s85 f359930] Person east. Press A to talk.
+[step] (5,5)
+[s86 f360012] Step plate two steps south-east.
+[step] (5,6)
+[s87 f360070] Trainer here. Press A to talk.
+[step] (6,6)
+[s88 f360160] Plate underfoot.
+[s88 f360168] Statues moved.
+[step] (6,7) press
+[s89 f360230] Step plate one step south.
+[step] (6,6)
+[s90 f360308] Statues moved.
+[step] (6,7) press
+[s91 f360370] Step plate one step south.
+[step] (6,6)
+[s92 f360448] Statues moved.
+[s92 f360449] Person south. Press A to talk.
+[step] (6,7) press
+[s93 f360490] Trainer east. Press A to talk.
+[s93 f360510] Step plate one step south.
+[step] (6,6)
+[s94 f360588] Statues moved.
+[step] (6,7) press
+[s95 f360650] Step plate one step west.
+[step] (7,7)
+[step] (7,8)
+[s97 f360762] Person west. Press A to talk.
+[s97 f360782] Step plate two steps south-east.
+[step] (7,9)
+[step] (8,9)
+[s99 f360910] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[s99 f360930] Plate underfoot.
+[s99 f360938] Statues moved.
+[step] (8,10) press
+[s100 f361000] Step plate one step south.
+[step] (8,9)
+[s101 f361050] Trainer north. Press A to talk.
+[step] (9,9)
+[s102 f361112] Person north. Press A to talk.
+[step] (10,9)
+[step] (11,9)
+[step] (11,8)
+[step] (11,7)
+[s106 f361392] Person east. Press A to talk.
+[step] (11,6)
+[step] (11,5)
+[s108 f361532] A warp panel. Step on it.
+[step] (11,4)
+[s109 f361651] A warp panel. Step on it.
+[s109 f361651] Person north. Press A to talk.
+[step] (11,35)
+[step] (12,35)
+[step] (12,34)
+[s112 f361840] Step plate two steps east.
+[step] (13,34)
+[s113 f361890] A warp panel. Step on it.
+[step] (13,33)
+[s114 f362001] A warp panel. Step on it.
+[step] (21,10)
+[step] (21,9)
+[step] (22,9)
+[step] (23,9)
+[s118 f362240] Object here. Press A.
+[step] (23,8)
+[end] at (23, 8), goal (23, 8)

@@ -528,8 +528,19 @@ and true after it; party `TORCHIC LV 72 / 166 HP`; transcript
 3. ~~Mossdeep's statue route.~~ **Closed.** Statues translate one tile along the
    arrows they stand on; the board is read from `SaveBlock1.objectEventTemplates`
    in the mod and off the same read in the walker, the gym was walked from its
-   door, and Tate & Liza fell with no warp. The 40-step model is
-   `mossdeep_arrows.py`; the run is `reports/mossdeep-door-route.txt`.
+   door, and Tate & Liza fell with no warp. The model is `mossdeep_arrows.py`;
+   the run is `reports/mossdeep-door-route.txt`.
+   **Re-walked 2026-11-29, independently and from the entrance** (`force_map` to
+   (6,35), no warp anywhere): `mossdeep_walk.py` followed one 103-step model
+   route, was refused once (`refused west from (8, 6)` - a trainer in the lane),
+   re-solved from there (`39 steps`), crossed 23 warp panels, recorded 25
+   `Statues moved.` presses, and ended `at (23, 8), goal (23, 8)` in 117 steps
+   (`reports/mossdeep-live.txt`). Two rules came out of the failed attempts and
+   are now in the walker: **the object table only holds the statues near the
+   camera** (7, then 1, then 6 were read at different points), so the model owns
+   the board and the game is the referee; and the route must be followed, not
+   re-solved every step, or a different (also legal) switch order is chosen and
+   the board ends somewhere unsolvable.
 
 ## Environment puzzles
 

@@ -220,7 +220,7 @@ class Pad:
                      struct.unpack("<h", e[0x12:0x14])[0]))
         return out
 
-    def objects(self):
+    def objects(self, limit=16):
         """Every object event on this map, as (graphics, x, y) in map tiles.
 
         Boulders and rocks are objects that move, so a route planner has to read
@@ -231,7 +231,7 @@ class Pad:
         out = []
         me = self.pid()
         mg, mn = self.obj()["map_group"], self.obj()["map_num"]
-        for i in range(16):
+        for i in range(limit):
             e = rd(self.s, "read_ewram", GOBJ + 0x24 * i, 0x24)
             if not (e[0] & 0x01) or (e[2] & 0x01):     # inactive, or the player
                 continue
