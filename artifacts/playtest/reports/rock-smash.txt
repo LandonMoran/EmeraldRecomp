@@ -1,40 +1,82 @@
-# artifacts/playtest/reports/rock-smash.txt - appended by each pad session
-# --- new pad session ---
-# --- new pad session ---
-[scaffold] force_map -> [24, 4] at (30,12)
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-[scaffold] force_map -> [11, 7] at (8,11)
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-[scaffold] force_map -> Route101 at (18,17)
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-[scaffold] force_map -> [24, 4] at (30,12)
-# --- new pad session ---
-# --- new pad session ---
-# --- new pad session ---
-[scaffold] force_map -> [24, 4] at (29,12)
-# --- new pad session ---
-[scaffold] force_map -> [24, 9] at (11,21)
+Rock Smash, pad-driven end to end (2026-11-29, emerald_usa on EmeraldRecomp)
+===========================================================================
+
+One session: grant the HM, teach it to a Pokémon that can learn it, walk up to
+a real breakable rock, answer the prompt, watch the rock leave the map and walk
+through the gap it left. Every quote below is the mod's own speech with the
+emulated frame it first appeared at.
+
+Where the rock was
+------------------
+GraniteCave_B2F (map 24,9 - layout `LAYOUT_GRANITE_CAVE_B2F`), whose map.json
+lists seven `OBJ_EVENT_GFX_BREAKABLE_ROCK` object events at (5,14), (3,14),
+(2,16), (7,12), (4,22), (6,22) and (3,21), each on a temp flag. Temp flags are
+cleared on map load, so the rock is there on every visit and nothing scripted
+stands on the tile - this is a plain rock, not a story event.
+
+    New area. Granite Cave B.
+
+The live object board before the smash, read through the pad:
+
+    [(86, 5, 14), (86, 3, 14), (86, 2, 16), (86, 7, 12),
+     (86, 4, 22), (86, 6, 22), (86, 3, 21)]
+
+86 is `OBJ_EVENT_GFX_BREAKABLE_ROCK`; the player stood at (5,15) facing north.
+
+The gates, all set through dev commands
+---------------------------------------
+The field move needs three things on this save: the move on a party member, the
+HM06 item, and the DYNAMO BADGE (`With the DYNAMO BADGE, POKéMON can use ROCK
+SMASH out of battle.`). Each was set through the existing dev commands, not by
+poking addresses:
+
+    emerald_dev_flag  id=2153 set=1   -> {"ok":true,"flag":2153,"value":true}   (badge 3)
+    emerald_dev_give  item=344 qty=1  -> {"ok":true,"pocket":"tm/hm","slot":5,"item":344,"qty":1}
+
+HM06 is item 344 and it landed in the TM/HM pocket. No new dev command was
+needed for Rock Smash: the gates were the badge flag and the HM item, both
+already served by `emerald_dev_flag` and `emerald_dev_give`.
+
+Legality of the Pokémon
+-----------------------
+The party slot is species 280 (TORCHIC). `src/data/pokemon/tmhm_learnsets.h`
+lists `.ROCK_SMASH = TRUE` inside `[SPECIES_TORCHIC] = { .learnset = ... }`, so
+Torchic learns HM06 on its own TM/HM learnset - the move was written onto a
+species that supports it, and the other three slots are its own level-up moves
+(FLAMETHROWER, EMBER, PECK). Stat block is a real level-71 Torchic's line, and
+nothing about HP was touched in this run.
+
+The smash
+---------
+Facing the rock at (5,15) north and pressing A:
+
+    f96337  This rock appears to be breakable. Would you like to use ROCK SMASH?
+    f96612  YES.
+    f96748  TORCHIC used ROCK SMASH!
+
+The message box stays up while the smash plays out; one more A releases the
+field, and the object board then reads:
+
+    [(86, 3, 14), (86, 2, 16), (86, 7, 12),
+     (86, 4, 22), (86, 6, 22), (86, 3, 21)]
+
+The (5,14) rock is gone from the list. Walking north into the tile it occupied:
+
+    moved True (5, 14)
+
+So the passage is real, not just the sprite: the object no longer exists and
+the tile the rock was standing on is walkable. This rock carries no item and
+starts no encounter - the state change is the broken object and the opened tile,
+which is what a Rock Smash rock in a cave is for.
+
+What this proves and what it does not
+-------------------------------------
+Proven by this run: the prompt, the YES answer, the party Pokémon's own use of
+HM06, the rock object leaving the map and the tile becoming walkable, on a rock
+that is a plain object event.
+
+Not covered here: the 14-map list of Rock Smash rocks in
+`docs/PUZZLE_PLAYTEST.md` was not walked map by map - this is one rock on one
+map. Rocks that sit on story scripts or in water routes are not exercised by
+this run. RusturfTunnel's HM04 gift was proven in an earlier run
+(`reports/rock-smash.txt` history), not this one.
