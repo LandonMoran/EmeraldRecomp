@@ -220,6 +220,28 @@ class Pad:
                      struct.unpack("<h", e[0x12:0x14])[0]))
         return out
 
+    def objects(self):
+        """Every object event on this map, as (graphics, x, y) in map tiles.
+
+        Boulders and rocks are objects that move, so a route planner has to read
+        where they are now rather than where the map file put them. Object-event
+        coordinates carry the engine's MAP_OFFSET, so -7 turns them into the same
+        tiles the layout grid uses.
+        """
+        out = []
+        me = self.pid()
+        mg, mn = self.obj()["map_group"], self.obj()["map_num"]
+        for i in range(16):
+            e = rd(self.s, "read_ewram", GOBJ + 0x24 * i, 0x24)
+            if not (e[0] & 0x01) or (e[2] & 0x01):     # inactive, or the player
+                continue
+            if e[9] != mn or e[10] != mg:
+                continue
+            out.append((e[5],
+                        struct.unpack("<h", e[0x10:0x12])[0] - 7,
+                        struct.unpack("<h", e[0x12:0x14])[0] - 7))
+        return out
+
     def statue_tiles(self, settle=6):
         """Statue tiles on this map, off-screen ones included.
 

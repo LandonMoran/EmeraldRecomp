@@ -519,8 +519,10 @@ and true after it; party `TORCHIC LV 72 / 166 HP`; transcript
    draw the room, so a route still comes from the map's own data
    (`gym_graph.py`, `gym_sim.py`, `plan_gym.py`). Every door on those routes is
    spoken; the order of the steps is not proposed by the mod.
-2. **Terrain that depends on more than the tile.** Sky Pillar's speed check and
-   which way a Strength boulder will move are still silent. Sootopolis's ice step
+2. **Terrain that depends on more than the tile.** Sky Pillar's speed check is
+   still silent. ~~Which way a Strength boulder will move~~ is spoken, and was
+   wrong until the coordinate-space fix in this pass: the tile behind the boulder
+   is read in map tiles now, not object tiles. Sootopolis's ice step
    counter is no longer on this list: it is spoken as a count to the next
    staircase.
 3. ~~Mossdeep's statue route.~~ **Closed.** Statues translate one tile along the
@@ -551,7 +553,7 @@ python3 tools/puzzle_inventory.py --decomp ../pokeemerald --out artifacts/puzzle
 
 | Puzzle | Map(s) | Blocking mechanic | Mechanic | Full run |
 | --- | --- | --- | --- | --- |
-| Strength boulders | 10 maps (list below) | push an object event with Strength | PARTIAL | NOT TESTED |
+| Strength boulders | 10 maps (list below) | push an object event with Strength | **PASS**: direction, the tile behind it, the wall/object case and the badge | Trick House puzzle 4 pushed and solved; Seafloor Room 1 pushed |
 | Rock Smash rocks | 14 maps | break an object event with Rock Smash | PARTIAL | NOT TESTED |
 | Sky Pillar | `SkyPillar_1F..5F`, `Top` | cracked floors + Mach Bike rails | NOT TESTED | NOT TESTED |
 | Seafloor Cavern | `SeafloorCavern_Room1..9` | Strength boulders gate the currents | PARTIAL | NOT TESTED |
@@ -560,7 +562,7 @@ python3 tools/puzzle_inventory.py --decomp ../pokeemerald --out artifacts/puzzle
 | Mt Pyre | `MtPyre_2F..Summit` | hole warps (`CaveHole_*`) | PARTIAL (holes named and announced) | NOT TESTED |
 | New Mauville | `NewMauville_*` | switches, electric floors | NOT TESTED | NOT TESTED |
 | Aqua / Magma Hideout | `AquaHideout_*`, `MagmaHideout_*` | warp panels, boulders | NOT TESTED | NOT TESTED |
-| Trick House | `Route110_TrickHousePuzzle1..8` | eight separate puzzles | NOT TESTED | NOT TESTED |
+| Trick House | `Route110_TrickHousePuzzle1..8` | eight separate puzzles | PARTIAL | rooms 1 and 4 solved; room 6 reached its locked door |
 | Abandoned Ship | `AbandonedShip_*` | stairs/underwater doors | NOT TESTED | NOT TESTED |
 
 "Mechanic PARTIAL" means the mod can identify the object or terrain, but not
@@ -620,6 +622,15 @@ the bag answering, not a fixed string.
 (rather than the hole being one tile ahead), and the Strength puzzles' visual
 "this boulder is already home" state.
 
+**Two corrections from the playtest.** The tile behind the boulder was being read
+seven tiles off (object coordinates used on the map grid), so a pinned boulder
+said "open"; it now says `a wall` / `another object is in the way` for the real
+tile (`reports/boulder-line-fix.txt`, Trick House puzzle 4 at (8,3)). And the line
+now asks the badge as well as the bag: `You need Strength.` / `You need the Heat
+Badge.` / `You have Strength.`, because a checkpoint can hold HM04 and still be
+refused for `FLAG_BADGE04_GET` - which is exactly what happened here. Cut and
+Rock Smash, Surf and Waterfall answer the same way.
+
 **Starting save, coordinates:** none yet. The generated plans cover the eight
 gyms; dungeon plans are the next step (`tools/puzzle_inventory.py` already emits
 the tiles).
@@ -676,7 +687,12 @@ Rooms 1, 2, 3, 5 and 8 hold Strength boulders; there is no scripted puzzle
 beyond that. Currents are terrain (`MB_*_CURRENT`) and being carried is a forced
 move ("You were moved N tiles <direction>."). The boulder gaps above apply.
 
-**Status:** NOT TESTED (mechanic PARTIAL through the boulder naming).
+**Status:** mechanic PASS in the field, full run NOT TESTED. Standing in Room 1
+at (6,11) facing the boulder at (5,11) and pressing west, the game pushed it to
+(4,11) and the mod said `Boulder west. Push west: open. You have Strength.`
+(`reports/seafloor-boulder.txt`). That is the same object table and the same grid
+read the Trick House room exercises, on a different map; the rooms themselves are
+not walked yet.
 
 ## Victory Road
 
@@ -702,7 +718,7 @@ Read from the maps themselves, because a plain walk stops in most of them:
 |---|---|---|
 | 1 | eleven cuttable trees (HM01) | **solved**: 46 steps, ends on the locked door |
 | 2, 3, 7 | warp chain the collision grid cannot see | none |
-| 4 | ten Strength boulders (HM04) | 41 steps; walked to (8,3), one push refused |
+| 4 | ten Strength boulders (HM04) | **solved**: pushed the corridor boulder open, 44 steps to the locked door, scroll read |
 | 5 | MechaDoll quiz - five dolls, secret code | 33 steps to the first gate |
 | 6 | trainers ("Everything's spinning around and…") | 35 steps to the first trainer |
 | 8 | MechaDoll quiz at the door | 47 steps to the first gate |
@@ -821,14 +837,56 @@ Strength" is imprecise here - what was missing was the badge.
 - **`FLAG_SYS_USE_STRENGTH` (0x889)** is cleared on every map load, so it has to
 be set after the warp, exactly where the menu path would set it.
 
-**Status:** puzzle 4 walks 37+ steps of its 41 into the room and then stalls at
-(8,3): the boulder east at (9,3) refuses to move even with the flag set, both
-elevations at 0, nothing standing on (10,3), and the mod's own read of the tile
-behind the boulder says "open". `TryPushBoulder` in `field_player_avatar.c` is the
-only gate left to instrument. Puzzle 4 is therefore PARTIAL, not solved.
+### Why the boulder would not move, and why the mod was the one lying
 
-**Status:** puzzle 1 walked and its goal read out; puzzles 2, 3, 5, 6, 7, 8 are
-un-solved, so the Trick House as a whole stays PARTIAL.
+The stall at (8,3) was not `TryPushBoulder`. It was the mod reading the floor in
+the wrong coordinate space: object events live at map tile + `MAP_OFFSET` (7),
+the map grid takes plain map tiles, and `boulder_line` passed the object
+their object coordinate. So "what is behind this boulder" was answered seven
+tiles south-east of the boulder - and the pillar at (10,3) that pins the boulder
+was reported as "open". The game was right to refuse the push; the mod invited
+it. The fix converts to map tiles for the grid probes only.
+
+Checked in the running build, standing west of that boulder (transcript
+`reports/boulder-line-fix.txt`):
+
+```
+Boulder east. Push east: a wall. You have Strength.
+```
+
+Before the fix that same tile said `Boulder east. Push east: open.`
+
+**Status: puzzle 4 is solved.** A boulder is not a wall and not a free tile: it
+is a push, and a push only exists when the tile behind it is free. So the room is
+planned as the puzzle it is - state is (player tile, boulder tiles), a step into a
+boulder is an edge to (boulder tile, boulder + 1) only when that tile is walkable
+and empty - and the plan is driven on the pad and re-read from the live object
+table after every press (`artifacts/playtest/boulder_walk.py`).
+
+The walk pushes the corridor boulder at (5,7) east, follows the swooping corridor
+to the bottom, climbs the right-hand side, and reaches the scroll at (14,13) in 41
+presses (`reports/trick-house-4.txt`):
+
+```
+A found a scroll.
+A memorized the secret code written on the scroll.
+```
+
+and then the room's own goal, the door at (13,2) (`reports/trick-house-4-door.txt`):
+
+```
+The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+```
+
+The boulder lines on the way are the game's own answer to "will this push work":
+`Boulder east. Push east: open. You have Strength.` The trainers in the room are
+fought by the same walker (BATTLE GIRL PAULA's Breloom), because a trainer's line
+of sight runs a script before the battle takes the pad.
+
+**Status:** puzzle 1 and puzzle 4 walked end to end. Room 6 was walked as far as
+its locked door at (4,15) and the transcript has the door's message, but the room's
+scroll was not reached in that run. Puzzles 2, 3, 5, 7 and 8 are un-solved, so the
+Trick House as a whole stays PARTIAL.
 
 ## Other mandatory environments
 

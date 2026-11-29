@@ -87,6 +87,8 @@ struct PuzzleState {
     // player to guess whether the way on is open.
     bool hasSurf = false;
     bool hasWaterfall = false;
+    bool hasSurfBadge = false;
+    bool hasWaterfallBadge = false;
 
     // Neighbouring tiles that are ledges: bit 0 north, 1 east, 2 south, 3 west.
     // A ledge is blocked to walk into but crossable by jumping, so it is the
@@ -121,6 +123,15 @@ int map_block(const emerald::guest::Mem& m, int x, int y);   // raw map block, u
 int map_block_rom(const emerald::guest::Mem& m, int x, int y);
 bool map_tile_hole(const emerald::guest::Mem& m, int x, int y);
 bool bag_has_tmhm(const emerald::guest::Mem& m, int itemId);
+// A field move needs the HM, the badge and a party member that knows it. The
+// badge is a save-block flag, and the gym badges are the only thing a checkpoint
+// can be missing while the bag already holds the HM.
+bool has_badge(const emerald::guest::Mem& m, int flagId);
+// FLAG_BADGE01_GET .. FLAG_BADGE08_GET, consecutive from 0x867.
+constexpr int kBadgeStone = 0x867;   // badge 1, Roxanne: Cut
+constexpr int kBadgeHeat = 0x86A;    // badge 4, Flannery: Strength, Rock Smash
+constexpr int kBadgeBalance = 0x86B; // badge 5, Norman: Surf
+constexpr int kBadgeRain = 0x86E;    // badge 8, Juan: Waterfall, Dive
 
 // Full state as one JSON object (dev diagnostics; not spoken).
 std::string puzzle_json(const PuzzleState& p);

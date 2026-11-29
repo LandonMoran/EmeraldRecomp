@@ -185,6 +185,12 @@ const char* compass(int dx, int dy) {
 // what is on that tile (open ground, a hole, a wall, another object) is what a
 // sighted player reads off the screen before deciding to push. A boulder behind
 // another object looks open in the grid, so the object table is consulted too.
+//
+// The two coordinate spaces meet here and must not be confused: object events
+// (and so bx/by below) are map tiles + MAP_OFFSET, while the map grid functions
+// take plain map tiles. Reading the grid with an object coordinate looked seven
+// tiles south-east of the boulder, which is why a boulder pinned against a wall
+// in Trick House puzzle 4 still said "Push east: open".
 static bool object_at(const Mem& m, int x, int y, int group, int num) {
     for (int i = 0; i < kEventCount; ++i) {
         const std::uint32_t e = addr::gObjectEvents + i * kEventSize;
@@ -207,21 +213,35 @@ static std::string boulder_line(const Mem& m, const NavState& n, int bx, int by,
     const char* dir = compass(dx, dy);
     const int px = dx > 0 ? 1 : dx < 0 ? -1 : 0;
     const int py = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+    // Object space -> map tiles, for the grid read only (object_at wants the
+    // object coordinate it is given, because the object table uses that space).
+    const int gx = bx + px - kMapOffset;
+    const int gy = by + py - kMapOffset;
     std::string s = "Boulder ";
     s += dir;
     s += ". Push ";
     s += dir;
     s += ": ";
-    if (map_tile_hole(m, bx + px, by + py)) {
+    if (map_tile_hole(m, gx, gy)) {
         s += "a hole in the floor.";
     } else if (object_at(m, bx + px, by + py, n.mapGroup, n.mapNum)) {
         s += "another object is in the way.";
-    } else if (!map_tile_open(m, bx + px, by + py)) {
+    } else if (!map_tile_open(m, gx, gy)) {
         s += "a wall.";
     } else {
         s += "open.";
     }
-    s += bag_has_tmhm(m, 342) ? " You have Strength." : " You need Strength.";
+    // The field move needs three things: the HM, the badge, and a party member
+    // that knows the move. The bag alone is the half-answer this line used to
+    // give, and it said "You need Strength" to a player who had HM04 and was
+    // being refused for the Heat Badge.
+    if (!bag_has_tmhm(m, 342)) {
+        s += " You need Strength.";
+    } else if (!has_badge(m, kBadgeHeat)) {
+        s += " You need the Heat Badge.";
+    } else {
+        s += " You have Strength.";
+    }
     return s;
 }
 
@@ -231,15 +251,24 @@ static std::string boulder_line(const Mem& m, const NavState& n, int bx, int by,
 static std::string cut_line(const Mem& m, int dx, int dy) {
     std::string s = "Cuttable tree ";
     s += compass(dx, dy);
-    s += bag_has_tmhm(m, 339) ? ". You have Cut." : ". You need Cut.";
+    if (!bag_has_tmhm(m, 339))
+        s += ". You need Cut.";
+    else if (!has_badge(m, kBadgeStone))
+        s += ". You need the Stone Badge.";
+    else
+        s += ". You have Cut.";
     return s;
 }
 
 static std::string rock_line(const Mem& m, int dx, int dy) {
     std::string s = "Cracked rock ";
     s += compass(dx, dy);
-    s += bag_has_tmhm(m, 344) ? ". You have Rock Smash."
-                              : ". You need Rock Smash.";
+    if (!bag_has_tmhm(m, 344))
+        s += ". You need Rock Smash.";
+    else if (!has_badge(m, kBadgeHeat))
+        s += ". You need the Heat Badge.";
+    else
+        s += ". You have Rock Smash.";
     return s;
 }
 

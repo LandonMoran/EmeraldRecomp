@@ -41,6 +41,9 @@ Two rules make the transcripts quotable as evidence:
 | [`reports/mauville-four-plates.txt`](reports/mauville-four-plates.txt), [`reports/mauville-wattson.txt`](reports/mauville-wattson.txt) | Mauville's four plates pressed in one visit, then Wattson beaten |
 | [`reports/lavaridge-full-walk.txt`](reports/lavaridge-full-walk.txt), [`reports/lavaridge-flannery.txt`](reports/lavaridge-flannery.txt) | Lavaridge's pits, vents and ledges, then Flannery |
 | [`reports/sootopolis-leader.txt`](reports/sootopolis-leader.txt), [`reports/mossdeep-leader.txt`](reports/mossdeep-leader.txt), [`reports/mossdeep-walk.txt`](reports/mossdeep-walk.txt) | The two water gyms' leaders, and the statue walk that stops short of a solution |
+| [`reports/trick-house-4.txt`](reports/trick-house-4.txt), [`reports/trick-house-4-door.txt`](reports/trick-house-4-door.txt) | Trick House puzzle 4 by ear: the corridor boulder pushed east, the trainer fought, the scroll read (`A memorized the secret code written on the scroll.`), then the locked door (`…“Write the secret code here.”`) |
+| [`reports/boulder-line-fix.txt`](reports/boulder-line-fix.txt) | The boulder line corrected: the same pinned boulder that said `Push east: open.` now says `Push east: a wall.` |
+| [`reports/seafloor-boulder.txt`](reports/seafloor-boulder.txt) | The same push in a dungeon: Seafloor Cavern Room 1, `Boulder west. Push west: open. You have Strength.`, boulder moved (5,11) → (4,11) |
 
 Newer transcripts keep the frame stamps the speech ring reported; older ones
 were written before the `seq` floor existed, which is called out in the audit
@@ -64,6 +67,7 @@ wherever it matters.
 | [`sootopolis_ice.py`](sootopolis_ice.py) | Walks the ice floor's seven-tile pocket to the first staircase (1 + 7 = 8) and captures the counter speaking |
 | [`field_cues.py`](field_cues.py) | Faces a Strength boulder from three sides in Trick House puzzle 4 and reads the Trick House and Sky Pillar rooms out of the build |
 | [`trick_house.py`](trick_house.py) | Plans a Trick House puzzle on the room's own collision grid and walks it from the entrance warp to the exit warp |
+| [`boulder_walk.py`](boulder_walk.py) | Solves a Strength-boulder room as a push puzzle (state = player + boulder tiles), drives the plan on the pad, re-reads the live object table after every press, fights trainers on the way, and reads the room's scroll. Also handles same-map warp chains (`--map-json`) |
 | [`field_rooms.py`](field_rooms.py) | Loads each untested field room (Seafloor Cavern, Victory Road, Mt Pyre, New Mauville, Shoal Cave, Abandoned Ship, Sootopolis B1F) and asks the build what it says there |
 | [`sootopolis_ice_route.py`](sootopolis_ice_route.py) | Simulates the ice rule from the map's behaviors; kept for the counter/search work |
 | [`mossdeep_walk.py`](mossdeep_walk.py) | Earlier resumable variant of the same walk; superseded by `mossdeep_go.py` |

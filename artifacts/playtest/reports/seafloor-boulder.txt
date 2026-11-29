@@ -1,0 +1,53 @@
+# artifacts/playtest/reports/seafloor-boulder.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [24, 28] at (12,19)
+[north f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[north f344534] Object here. Press A.
+[north f344558] Overworld.
+[north f344603] A warp arrow. Step on it.
+[north f344603] New area. Route 110 Trick House Puzzle 4.
+[north f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[north f346479] Boulder east. Push east: open. You have Strength.
+[north f347619] Boulder south. Push south: open. You have Strength.
+[north f347999] Boulder north. Push north: open. You have Strength.
+[north f348466] Ledge two steps south. Jump south to cross it.
+[north f348569] Ledge two steps south. Jump south to cross it.
+[north f348656] Ledge two steps south. Jump south to cross it.
+[north f348751] Ledge two steps south. Jump south to cross it.
+[north f349131] Something to read here. Press A.
+[north f349154] Blocked north.
+[north f349194] A found a scroll.
+[north f349356] A memorized the secret code written on the scroll.
+[north f349382] Boulder east. Push east: a wall. You have Strength.
+[north f349702] Stairs here. Walk onto them.
+[north f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[north f351760] Boulder north. Push north: open. You have Strength.
+[north f352710] Boulder south. Push south: open. You have Strength.
+[north f354025] Trainer here. Press A to talk.
+[north f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[north f371125] Battle.
+[north f371304] BATTLE GIRL PAULA would like to battle!
+[north f371434] BATTLE GIRL PAULA sent out BRELOOM!
+[north f371667] Go! TORCHIC!
+[north f371865] Fight, top left.
+[north f371882] CUT, NORMAL, PP 30 of 30. 1 of 4
+[north f371921] TORCHIC used CUT!
+[north f372233] Foe BRELOOM fainted!
+[north f372331] TORCHIC gained a boosted 1431 EXP. Points!
+[north f372534] Player defeated BATTLE GIRL PAULA!
+[north f372747] Aaak!
+[north f372785] A got 648 for winning!
+[north f373044] Overworld.
+[north f373669] Boulder north. Push north: open. You have Strength.
+[north f373767] STRENGTH made it possible to move boulders around.
+[north f383246] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[north f385017] A door that is shut.
+[north f385017] Door here. Leads to Route 110 Trick House End. Press A to exit.
+[north f385107] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[north f385665] Blocked north.
+[north f385902] A warp arrow. Step on it.
+[north f385902] New area. Route 110 Trick House Puzzle 6.
+[north f398246] Door two steps south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[north f404947] New area. Seafloor Cavern Room 1.
+[scaffold] force_map -> [24, 28] at (13,18)
+[west f405317] Boulder west. Push west: open. You have Strength.

@@ -1,0 +1,21 @@
+# artifacts/playtest/reports/boulder-line-fix.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (15,10)
+[east f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[east f344534] Object here. Press A.
+[east f344558] Overworld.
+[east f344603] A warp arrow. Step on it.
+[east f344603] New area. Route 110 Trick House Puzzle 4.
+[east f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[east f346479] Boulder east. Push east: open. You have Strength.
+[east f347619] Boulder south. Push south: open. You have Strength.
+[east f347999] Boulder north. Push north: open. You have Strength.
+[east f348466] Ledge two steps south. Jump south to cross it.
+[east f348569] Ledge two steps south. Jump south to cross it.
+[east f348656] Ledge two steps south. Jump south to cross it.
+[east f348751] Ledge two steps south. Jump south to cross it.
+[east f349131] Something to read here. Press A.
+[east f349154] Blocked north.
+[east f349194] A found a scroll.
+[east f349356] A memorized the secret code written on the scroll.
+[east f349382] Boulder east. Push east: a wall. You have Strength.

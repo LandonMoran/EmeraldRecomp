@@ -480,6 +480,15 @@ bool bag_has_tmhm(const Mem& m, int itemId) {
     return false;
 }
 
+bool has_badge(const Mem& m, int flagId) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 >= 0x02040000u || flagId < 0) return false;
+    // SaveBlock1.flags, the same bank the engine's FlagGet indexes.
+    const std::uint32_t at =
+        sb1 + 0x1270 + static_cast<std::uint32_t>(flagId / 8);
+    return (m.u8(at) & (1u << (flagId & 7))) != 0;
+}
+
 bool read_puzzle(const Mem& m, PuzzleState* out) {
     if (!out) return false;
     PuzzleState& p = *out;
@@ -502,6 +511,8 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
                                     : 0;
     p.hasSurf = bag_has_tmhm(m, 341);        // HM03 Surf
     p.hasWaterfall = bag_has_tmhm(m, 345);   // HM07 Waterfall
+    p.hasSurfBadge = has_badge(m, kBadgeBalance);
+    p.hasWaterfallBadge = has_badge(m, kBadgeRain);
     p.trickState = (p.mapGroup == 29 && p.mapNum >= 3 && p.mapNum <= 10)
                        ? var_u16(m, 0x40AB + (p.mapNum - 3))
                        : 0;
@@ -1277,10 +1288,19 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         const Terrain hm_terrain =
             p.facing != Terrain::Plain ? p.facing : p.underfoot;
         if (hm_terrain == Terrain::DeepWater) {
-            out += p.hasSurf ? " You have Surf." : " You need Surf.";
+            if (!p.hasSurf)
+                out += " You need Surf.";
+            else if (!p.hasSurfBadge)
+                out += " You need the Balance Badge.";
+            else
+                out += " You have Surf.";
         } else if (hm_terrain == Terrain::Waterfall) {
-            out += p.hasWaterfall ? " You have Waterfall."
-                                  : " You need Waterfall.";
+            if (!p.hasWaterfall)
+                out += " You need Waterfall.";
+            else if (!p.hasWaterfallBadge)
+                out += " You need the Rain Badge.";
+            else
+                out += " You have Waterfall.";
         }
     }
     // How the player is moving, when the floor cares. Sky Pillar's cracked
