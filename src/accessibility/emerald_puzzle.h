@@ -82,6 +82,12 @@ struct PuzzleState {
     // that puzzle's own VAR_TRICK_HOUSE_PUZZLE_N_STATE; 0 means untouched.
     int trickState = 0;
 
+    // Field moves the bag actually holds, for the terrains that need one: water
+    // is not a wall, and "you need Surf" without "you have it" leaves the
+    // player to guess whether the way on is open.
+    bool hasSurf = false;
+    bool hasWaterfall = false;
+
     // Neighbouring tiles that are ledges: bit 0 north, 1 east, 2 south, 3 west.
     // A ledge is blocked to walk into but crossable by jumping, so it is the
     // one blocked direction the read key must not call a wall.
@@ -108,6 +114,11 @@ int puzzle_statues(const emerald::guest::Mem& m, int* xs, int* ys, int max);
 // tiles around it and from the bag: whether the tile behind it is open, a hole
 // or a wall, and whether the HM that acts on it is carried.
 bool map_tile_open(const emerald::guest::Mem& m, int x, int y);
+int map_block(const emerald::guest::Mem& m, int x, int y);   // raw map block, u16
+// The same block out of the current map header's own layout (the ROM copy,
+// never touched by setmetatile). Comparing the two is how a stale backup grid
+// is caught: after a map change they must describe the same room.
+int map_block_rom(const emerald::guest::Mem& m, int x, int y);
 bool map_tile_hole(const emerald::guest::Mem& m, int x, int y);
 bool bag_has_tmhm(const emerald::guest::Mem& m, int itemId);
 

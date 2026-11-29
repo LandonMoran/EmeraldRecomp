@@ -135,11 +135,37 @@ Grid grid_of(const Mem& m) {
     const std::uint32_t backup_blocks = m.u32(kBackupMapLayout + 8);
     if (backup_w == g.width + kMapOffsetW && backup_h == g.height + kMapOffsetH &&
         backup_blocks >= 0x02000000u && backup_blocks < 0x02040000u) {
-        g.blocks = backup_blocks;
-        g.width = backup_w;
-        g.height = backup_h;
-        g.off_x = kMapOffset;
-        g.off_y = kMapOffset;
+        // Dimensions alone cannot tell two rooms of the same size apart, and a
+        // map load that happens outside a warp (a harness writing the save
+        // block) leaves the previous room's blocks in the backup. Sky Pillar's
+        // 14x14 floors hit exactly that: standing on 2F, the backup still held
+        // 1F, so every tile read as plain ground. The header's layout is the
+        // ROM original for this map, so sample a spread of tiles and only trust
+        // the backup when it agrees about most of them - a room a script has
+        // rewritten differs in a few tiles, another room differs in most.
+        const std::uint32_t rom_map = m.u32(layout + 12);
+        int same = 0, seen = 0;
+        if (rom_map >= 0x08000000u && rom_map < 0x0A000000u) {
+            for (int i = 0; i < 32; ++i) {
+                const int sx = (i * 7) % g.width;
+                const int sy = (i * 5) % g.height;
+                const std::uint16_t rom =
+                    m.u16(rom_map + static_cast<std::uint32_t>((sy * g.width + sx) * 2));
+                const std::uint16_t bak = m.u16(
+                    backup_blocks +
+                    static_cast<std::uint32_t>(((sy + kMapOffset) * backup_w +
+                                                (sx + kMapOffset)) * 2));
+                ++seen;
+                if (rom == bak) ++same;
+            }
+        }
+        if (seen == 0 || same * 2 >= seen) {
+            g.blocks = backup_blocks;
+            g.width = backup_w;
+            g.height = backup_h;
+            g.off_x = kMapOffset;
+            g.off_y = kMapOffset;
+        }
     }
     // Map data can live in EWRAM (a map a script has rewritten) or in ROM (the
     // original; the gym reads straight out of ROM because nothing has written
@@ -419,6 +445,22 @@ bool map_tile_open(const Mem& m, int x, int y) {
     return passable_block(block_at(m, g, x, y));
 }
 
+int map_block(const Mem& m, int x, int y) {
+    const Grid g = grid_of(m);
+    return static_cast<int>(block_at(m, g, x, y));
+}
+
+int map_block_rom(const Mem& m, int x, int y) {
+    const std::uint32_t layout = m.u32(addr::gMapHeader + kMapLayoutPtr);
+    if (layout < 0x08000000u) return -1;
+    const int w = static_cast<int>(m.u32(layout + 0x00));
+    const int h = static_cast<int>(m.u32(layout + 0x04));
+    const std::uint32_t map = m.u32(layout + 0x0C);
+    if (x < 0 || y < 0 || x >= w || y >= h) return -1;
+    if (map < 0x08000000u || map >= 0x0A000000u) return -1;
+    return m.u16(map + static_cast<std::uint32_t>((y * w + x) * 2));
+}
+
 bool map_tile_hole(const Mem& m, int x, int y) {
     const int b = behavior_at(m, x, y);
     return b == kMbMtPyreHole || b == kMbCrackedFloorHole;
@@ -457,6 +499,8 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
              : (avatar_flags & 0x08) ? 3
              : (avatar_flags & 0x10) ? 4
                                     : 0;
+    p.hasSurf = bag_has_tmhm(m, 341);        // HM03 Surf
+    p.hasWaterfall = bag_has_tmhm(m, 345);   // HM07 Waterfall
     p.trickState = (p.mapGroup == 29 && p.mapNum >= 3 && p.mapNum <= 10)
                        ? var_u16(m, 0x40AB + (p.mapNum - 3))
                        : 0;
@@ -1120,8 +1164,14 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         p.underfoot == Terrain::Rail || p.facing == Terrain::Rail ||
         p.underfoot == Terrain::MuddySlope || p.facing == Terrain::MuddySlope ||
         p.underfoot == Terrain::BumpySlope || p.facing == Terrain::BumpySlope;
+    // Water is the other terrain that answers a question the player is asking
+    // ("can I cross?"), so it earns a line of its own rather than silence.
+    const bool hm_route =
+        p.underfoot == Terrain::DeepWater || p.facing == Terrain::DeepWater ||
+        p.underfoot == Terrain::Waterfall || p.facing == Terrain::Waterfall;
     const bool puzzle_here = p.puzzleMap || p.iceSteps > 0 ||
-                             p.coordEventCount > 0 || speed_matters || trick_house;
+                             p.coordEventCount > 0 || speed_matters ||
+                             trick_house || hm_route;
     if (!puzzle_here) return std::string();
     std::string out;
     if (p.iceSteps > 0) {
@@ -1137,6 +1187,10 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         out = "Trick House, puzzle ";
         out += std::to_string(p.mapNum - 2);
         out += '.';
+    } else if (hm_route) {
+        out = (p.underfoot == Terrain::Waterfall || p.facing == Terrain::Waterfall)
+                  ? "Waterfall."
+                  : "Deep water.";
     } else if (!p.puzzleMap && p.coordEventCount == 0) {
         // Terrain-only: a cracked floor or a rail, with no switchboard under it.
         out = "Floor.";
@@ -1214,6 +1268,19 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         out += " Person ";
         append_directions(&out, person);
         out += '.';
+    }
+    // Whether the route is actually usable. Naming the terrain and leaving the
+    // HM as an exercise is the same half-answer the boulder used to give: a
+    // player who cannot see the water cannot tell whether the badge is enough.
+    {
+        const Terrain hm_terrain =
+            p.facing != Terrain::Plain ? p.facing : p.underfoot;
+        if (hm_terrain == Terrain::DeepWater) {
+            out += p.hasSurf ? " You have Surf." : " You need Surf.";
+        } else if (hm_terrain == Terrain::Waterfall) {
+            out += p.hasWaterfall ? " You have Waterfall."
+                                  : " You need Waterfall.";
+        }
     }
     // How the player is moving, when the floor cares. Sky Pillar's cracked
     // tiles break under a slow step and its rails answer only the Mach Bike, so

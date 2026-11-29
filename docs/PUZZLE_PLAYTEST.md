@@ -655,16 +655,20 @@ is *crossed* at, not on the bike being ridden, so a Mach Bike at walking pace is
 still a guess; the line narrows the failure to "on foot is wrong here" and no
 further.
 
-**Open bug found while verifying this.** On Sky Pillar the terrain read is wrong:
-`force_map` loads the map (the layout pointer changes per floor) but **every
-tile reads plain** - `emerald_dev_probe` reports `underfoot 0` at (10,5) on 2F,
-which the ROM layout marks `MB_CRACKED_FLOOR` (0xD2). Lavaridge's pit (11) and
-Mossdeep's warp arrows (21) read correctly on the same build, so the tileset or
-layout lookup fails only here. The tower also selects a `_CLEAN` layout through
-`VAR_SKY_PILLAR_STATE < 2`, which is why the first reads were blank; setting the
-var to 2 gets the pre-collapse layout and still reads plain, so this is a real
-read bug and not the map choice. The bike line itself cannot be trusted until it
-is fixed, and the room stays NOT TESTED.
+**The first read looked like a bug and was not one.** Standing at 2F (10,5) read
+`underfoot 0` while the decomp's `LAYOUT_SKY_PILLAR_2F` puts `MB_CRACKED_FLOOR`
+there. The probe now prints the block from both the header's layout and the
+backup grid, and they agree (`0x32BD`), which decodes to metatile 701 -
+`MB_CAVE`, ordinary cave floor. The loaded layout is the 2F one (header id 322),
+and `0x32BD` is not in either the normal or the `_CLEAN` decomp layout, so the
+ROM's own Sky Pillar floor is cave here: this save's tower has no cracked floor
+to name. The read is consistent with the game, not broken - and the bike line
+still has no cracked tile or rail to fire on, so the room stays NOT TESTED.
+
+One real fix did come out of the hunt: the backup grid is now only trusted when
+it agrees with the header's layout on a sample of tiles, because a forced map
+load can leave the previous room's blocks in a same-sized backup (two 14x14
+floors pass the dimension check).
 
 ## Seafloor Cavern
 
@@ -733,7 +737,13 @@ been solved end to end, so this stays NOT TESTED.
 
 1. **Speed- and bike-dependent terrain** (Sky Pillar, Mach Bike) is invisible to
    the mod: it can name the floor but not whether the player will clear it.
-2. **Object state** (boulder already moved, rock already broken, switch already
+2. **Water now answers for itself.** Facing or standing on deep water reads
+   `Deep water. You have Surf.` or `Deep water. You need Surf.`, and a waterfall
+   the same with Waterfall (HM03 = item 341, HM07 = 345, from the bag's TM/HM
+   pocket). Captured on Route 126 at (26,1), where this save has no Surf:
+   `Deep water. You need Surf.` Before that the whole paragraph was gated on a
+   puzzle, so open water read as nothing at all.
+3. **Object state** (boulder already moved, rock already broken, switch already
    used) is not spoken.
 3. **Tide and time-of-day** gates (Shoal Cave) have no announcement.
 4. No dungeon starting saves exist yet; only the gym entry tiles are generated.

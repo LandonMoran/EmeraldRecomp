@@ -54,3 +54,10 @@
 [mtpyre-hole1 f344784] A hole. Step on it and you fall to the floor below.
 [mtpyre-hole1 f344804] Hole underfoot. You will fall through.
 [mtpyre-hole] (18,16) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [6, 2] at (13,12)
+[scaffold] force_map -> [6, 2] at (13,12)
+# --- new pad session ---
+[scaffold] force_map -> [0, 41] at (33,8)
+[scaffold] force_map -> [0, 41] at (33,9)
+[scaffold] force_map -> [0, 41] at (32,9)

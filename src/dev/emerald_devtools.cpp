@@ -394,6 +394,11 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         out += ",\"facing\":" + std::to_string(static_cast<int>(pz.facing));
         out += ",\"bike\":" + std::to_string(pz.bike);
         out += ",\"triggers\":" + std::to_string(pz.coordEventCount);
+        out += ",\"block\":" + std::to_string(a11y::map_block(m, pz.x, pz.y));
+        out += ",\"rom_block\":" + std::to_string(a11y::map_block_rom(m, pz.x, pz.y));
+        // MapHeader.mapLayoutId: which room the engine actually has loaded,
+        // independent of what the save block claims.
+        out += ",\"header_layout_id\":" + std::to_string(m.u16(addr::gMapHeader + 0x12));
         // The layout the engine actually loaded, so a move that wrote the save
         // block without loading the map is visible.
         char layout[24];
