@@ -1307,3 +1307,807 @@
 [th1] blocked at (20,9) facing 2
 [th1-prompt f360307] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
 [th1] door reached: The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,27)
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (8,27)
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (8,27)
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,27)
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (19,13)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344543] A warp arrow. Step on it.
+[walk1 f344543] Stairs up here. Walk onto them.
+[walk1 f344567] Overworld.
+[walk1 f344783] Boulder north. Push north: open. You need Strength.
+[walk] (19,12) facing 2
+[walk1 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[walk] (19,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (7,27) facing 2
+[th4] (7,26) facing 2
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (7,25) facing 2
+[th4] (7,24) facing 2
+[th4] (7,23) facing 2
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th4] (7,22) facing 2
+[th4] (7,21) facing 2
+[th4] (7,20) facing 2
+[th4] (7,19) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (7,27) facing 2
+[th4] (7,26) facing 2
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (7,25) facing 2
+[th4] (7,24) facing 2
+[th4] (7,23) facing 2
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th4] (7,22) facing 2
+[th4] (7,21) facing 2
+[th4] (7,20) facing 2
+[th4] (7,19) facing 2
+[th4] (7,18) facing 2
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th4] (7,17) facing 2
+[th4] (7,16) facing 2
+[th4] (7,15) facing 2
+[th4] (8,15) facing 4
+[th4] (9,15) facing 4
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th4] (10,15) facing 4
+[th4] (10,14) facing 2
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th4] (11,14) facing 4
+[th4] (11,13) facing 2
+[th4] (11,12) facing 2
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th4] (12,12) facing 4
+[th4] (13,12) facing 4
+[th4] (14,12) facing 4
+[th4] (14,11) facing 2
+[th4] (14,10) facing 2
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th4] (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4-prompt f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (7,27) facing 2
+[th4] (7,26) facing 2
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (7,25) facing 2
+[th4] (7,24) facing 2
+[th4] (7,23) facing 2
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (7,22) facing 2
+[th4] (7,21) facing 2
+[th4] (7,20) facing 2
+[th4] (7,19) facing 2
+[th4] (7,18) facing 2
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (7,17) facing 2
+[th4] (7,16) facing 2
+[th4] (7,15) facing 2
+[th4] (8,15) facing 4
+[th4] (9,15) facing 4
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (10,15) facing 4
+[th4] (10,14) facing 2
+[th4] (11,14) facing 4
+[th41b f345764] Boulder north. Push north: open. You need Strength.
+[th4] (11,13) facing 2
+[th4] (11,12) facing 2
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (12,12) facing 4
+[th4] (13,12) facing 4
+[th4] (14,12) facing 4
+[th4] (14,11) facing 2
+[th4] (14,10) facing 2
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th4] (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+[th4] blocked at (15,10) facing 4
+# --- new pad session ---
+[pre-push f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[pre-push f344543] A warp arrow. Step on it.
+[pre-push f344543] Stairs up here. Walk onto them.
+[pre-push f344567] Overworld.
+[pre-push f344783] Boulder north. Push north: open. You need Strength.
+[pre-push f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[pre-push f344543] A warp arrow. Step on it.
+[pre-push f344543] Stairs here. Walk onto them.
+[pre-push f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[pre-push f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[pre-push f344543] Stairs here. Walk onto them.
+[pre-push f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[pre-push f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[pre-push f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[pre-push f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[pre-push f345668] Boulder east. Push east: open. You need Strength.
+[pre-push f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[pre-push f346178] Overworld. Trick House, puzzle 4. Untouched.
+[pre-push f346188] Boulder east. Push east: open. You need Strength.
+[pre-push f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f344543] Stairs here. Walk onto them.
+[pre-push f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[pre-push f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f345764] Boulder north. Push north: open. You need Strength.
+[pre-push f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[pre-push f346188] Boulder east. Push east: open. You need Strength.
+[pre-push f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk] blocked at (15,10) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f346673] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346673] Boulder north. Push north: open. You need Strength.
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f346917] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346673] Boulder north. Push north: open. You need Strength.
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f349468] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f349911] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f350174] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f350649] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f351124] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f351842] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f352461] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f352936] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352946] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+[th42 f353131] STRENGTH made it possible to move boulders around.
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs up here. Walk onto them.
+[th41 f344567] Overworld.
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346673] Boulder north. Push north: open. You need Strength.
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f349468] Stairs here. Walk onto them.
+[th41 f349911] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f350174] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f350649] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351124] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351842] Boulder north. Push north: open. You need Strength.
+[th41 f352461] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352936] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352946] Boulder east. Push east: open. You need Strength.
+[th41 f353131] STRENGTH made it possible to move boulders around.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f346917] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f344783] Boulder north. Push north: open. You need Strength.
+[th41 f345118] Overworld. Trick House, puzzle 4. Open south and west. Blocked east. Person north. Untouched.
+[th41 f344543] A warp arrow. Step on it.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346673] Boulder north. Push north: open. You need Strength.
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f349468] Stairs here. Walk onto them.
+[th41 f349911] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f350174] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f350649] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351124] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351842] Boulder north. Push north: open. You need Strength.
+[th41 f352461] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352936] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352946] Boulder east. Push east: open. You need Strength.
+[th41 f353131] STRENGTH made it possible to move boulders around.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f346917] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched.
+[th41 f345668] Boulder east. Push east: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f346339] It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345764] Boulder north. Push north: open. You need Strength.
+[th41 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346188] Boulder east. Push east: open. You need Strength.
+[th41 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346673] Boulder north. Push north: open. You need Strength.
+[th41 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f347533] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f349468] Stairs here. Walk onto them.
+[th41 f349911] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f350174] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f350649] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351124] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f351842] Boulder north. Push north: open. You need Strength.
+[th41 f352461] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352936] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[th41 f352946] Boulder east. Push east: open. You need Strength.
+[th41 f353131] STRENGTH made it possible to move boulders around.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f346917] Boulder north. Push north: open. You need Strength.
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th41 f344543] Stairs here. Walk onto them.
+[th4] (0,20) facing 2
+[th4] (0,19) facing 2
+[th41 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[th4] (0,18) facing 2
+[th4] (0,17) facing 2
+[th4] (0,16) facing 2
+[th41 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,15) facing 2
+[th4] (0,14) facing 2
+[th4] (0,13) facing 2
+[th4] (0,12) facing 2
+[th4] (0,11) facing 2
+[th41 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (0,10) facing 2
+[th4] (0,9) facing 2
+[th4] (0,8) facing 2
+[th4] (1,8) facing 4
+[th4] (2,8) facing 4
+[th41 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (3,8) facing 4
+[th4] (3,7) facing 2
+[th4] (4,7) facing 4
+[th42 f346917] Boulder north. Push north: open. You need Strength.
+[th4] (4,6) facing 2
+[th4] (4,5) facing 2
+[th41 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[th4] (5,5) facing 4
+[th4] (6,5) facing 4
+[th4] (7,5) facing 4
+[th4] (7,4) facing 2
+[th4] (7,3) facing 2
+[th41 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[th41 f348021] Boulder east. Push east: open. You need Strength.
+[th4] (8,3) facing 4
+# --- new pad session ---
+[walk1 f344900] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345034] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f345294] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f345554] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f345764] Boulder north. Push north: open. You need Strength.
+[walk1 f345918] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346178] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346188] Boulder east. Push east: open. You need Strength.
+[walk1 f347358] Overworld. Trick House, puzzle 4. Open north and west. Blocked south. Person east. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346673] Boulder north. Push north: open. You need Strength.
+[walk1 f347048] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f347523] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f347533] Boulder east. Push east: open. You need Strength.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f346917] Boulder north. Push north: open. You need Strength.
+[walk1 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f348011] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f348021] Boulder east. Push east: open. You need Strength.
+[walk1 f349468] Stairs here. Walk onto them.
+[walk1 f349911] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f350174] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f350649] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f351124] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f351842] Boulder north. Push north: open. You need Strength.
+[walk1 f352461] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f352936] Overworld. Trick House, puzzle 4. Untouched. It’s a big boulder, but a POKéMON may be able to push it aside.
+[walk1 f352946] Boulder east. Push east: open. You need Strength.
+[walk1 f353131] STRENGTH made it possible to move boulders around.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346917] Boulder north. Push north: open. You need Strength.
+[walk1 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348021] Boulder east. Push east: open. You need Strength.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346917] Boulder north. Push north: open. You need Strength.
+[walk1 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348021] Boulder east. Push east: open. You need Strength.
+[walk1 f344543] Stairs here. Walk onto them.
+[walk1 f344986] Ledge two steps east. It only jumps south. You are on the far side.
+[walk1 f345249] Overworld. Trick House, puzzle 4. Open north and south. Blocked east and west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f345724] Overworld. Trick House, puzzle 4. Open north, east and south. Blocked west. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346199] Overworld. Trick House, puzzle 4. Open east, south and west. Blocked north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f346917] Boulder north. Push north: open. You need Strength.
+[walk1 f347536] Overworld. Trick House, puzzle 4. Open east and south. Blocked west. Person north. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348011] Overworld. Trick House, puzzle 4. Untouched. STRENGTH made it possible to move boulders around.
+[walk1 f348021] Boulder east. Push east: open. You need Strength.
+[walk] blocked at (15,10) facing 4
+[walk] blocked at (15,10) facing 4
+[walk] blocked at (15,10) facing 4

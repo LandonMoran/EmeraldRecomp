@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 
 import party  # noqa: E402
 import party_build  # noqa: E402
-from maps import Grid  # noqa: E402
+from maps import DIRS, Grid  # noqa: E402
 from pad import Pad  # noqa: E402
 from gym_walker import here  # noqa: E402
 
@@ -65,19 +65,32 @@ def step_through(p, d, tag, tries=3):
     """
     for _ in range(tries):
         fight(p)
-        if p.walk(d, 1, tag=tag):
+        moved, o = p.step(d, settle=95)
+        p.flush_speech(f"{tag}{_ + 1}")
+        if moved:
+            p.say(tag, f"({o['x'] - 7},{o['y'] - 7}) facing {o['facing']}")
             return "moved"
-        for _ in range(6):
-            p.confirm(40)
-            time.sleep(0.12)
         # Anything the room said about the refusal belongs in the transcript:
         # the exit door's own message is the password the player has to read.
-        p.flush_speech(f"{tag}-prompt")
         message = p.ask(cmd="emerald_a11y_status").get("message") or ""
         if "locked" in message:
+            p.flush_speech(f"{tag}-prompt")
             p.say(tag, f"door reached: {message}")
             return "door"
-        time.sleep(0.3)
+        if "CUT" in message or "boulder" in message:
+            # A tree asks "Would you like to CUT it?" and a boulder asks
+            # "Would you like to use STRENGTH?" - the same prompt. The first
+            # press closes the text, the next answers YES.
+            for _ in range(8):
+                p.confirm(40)
+                time.sleep(0.12)
+            continue
+        # A boulder is pushed by walking into it, and a stray message box (the
+        # boulder's own line) freezes movement: dismiss it, wait, and walk again.
+        p.flush_speech(f"{tag}-blocked")
+        p.confirm(40)
+        time.sleep(0.2)
+        p.frames(50)
     return "blocked"
 
 
@@ -113,6 +126,12 @@ def main():
                 pass
     p.force_map(GROUP, num, entrance[0], entrance[1])
     time.sleep(0.6)
+    if args.puzzle == 4:
+        # Using Strength from the party menu sets FLAG_SYS_USE_STRENGTH, and the
+        # game clears it on every map load - so it has to be set after the warp,
+        # exactly as the menu would set it after walking in. Without it a boulder
+        # refuses to move even with the move taught.
+        p.ask(cmd="emerald_dev_flag", id=0x889, set=1)
     say("at", here(p))
 
     # Walk it the way a player would: replan from where you actually are, and
@@ -120,11 +139,18 @@ def main():
     # them, and puzzle 1's own guide stands right on the route.
     tile = here(p)
     misses = 0
+    # Tiles we refused to enter. A boulder that will not move (wall behind it)
+    # is a wall for the rest of this room, and the path should go around it.
+    stuck = set()
     for i in range(1, 200):
         if tile == exit_tile:
             break
-        people = {(x - 7, y - 7) for x, y in p.npc_tiles(exclude_graphics=(82,))}
-        steps = grid.path(tile, exit_tile, blocked=people - {tile})
+        # Only tiles that actually refused a step are walls. Planning around every
+        # object was worse than useless here: the room's trainers walk about, and a
+        # person standing in a one-tile corridor turned a solvable room into "no
+        # route" even though the person would have moved on.
+        people = set()
+        steps = grid.path(tile, exit_tile, blocked=(people | stuck) - {tile})
         if not steps:
             say(f"no route from {tile} to {exit_tile}")
             break
@@ -136,6 +162,8 @@ def main():
             # Something is standing in the way and will not move for a press: the
             # room's own trainers walk about. Give them a moment and replan.
             misses += 1
+            # Do not write the tile off: in this room the thing in the way is a
+            # boulder that only needed its STRENGTH question answered.
             if misses > 10:
                 say(f"stopped at {tile} after {i} steps on the way to {exit_tile}")
                 say(f"  wanted {steps[0]}, plan {steps[:4]}, people {sorted(people)}")
@@ -145,6 +173,9 @@ def main():
             tile = here(p)
             continue
         misses = 0
+        # A boulder that refused last time may have just been moved aside (or
+        # Strength just got switched on), so nothing stays written off for good.
+        stuck.clear()
         tile = here(p)
         if i % 5 == 0:
             p.ask(cmd="emerald_a11y_action", action="read_status")

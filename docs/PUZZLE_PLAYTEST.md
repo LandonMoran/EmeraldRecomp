@@ -702,7 +702,7 @@ Read from the maps themselves, because a plain walk stops in most of them:
 |---|---|---|
 | 1 | eleven cuttable trees (HM01) | **solved**: 46 steps, ends on the locked door |
 | 2, 3, 7 | warp chain the collision grid cannot see | none |
-| 4 | ten Strength boulders (HM04) | 41 steps, gated by Strength |
+| 4 | ten Strength boulders (HM04) | 41 steps; walked to (8,3), one push refused |
 | 5 | MechaDoll quiz - five dolls, secret code | 33 steps to the first gate |
 | 6 | trainers ("Everything's spinning around and…") | 35 steps to the first trainer |
 | 8 | MechaDoll quiz at the door | 47 steps to the first gate |
@@ -798,7 +798,36 @@ trainers (only people, not cuttable trees - treating a tree as a person turned a
 solvable room into "no route"), and stops on the locked door instead of fighting
 it as an obstacle.
 
-**Status:** puzzle 1 walked and its goal read out; the other seven rooms are still
+### Strength: the boulder asks the question, not the party menu
+
+Puzzle 4 does not need the party menu at all. Walking into a boulder makes the
+game ask for itself - "It's a big boulder, but a POKéMON may be able to push it
+aside. Would you like to use STRENGTH?" - and answering YES is the same two-press
+prompt as a tree. Captured from the build:
+
+```
+STRENGTH made it possible to move boulders around.
+Boulder east. Push east: open. You need Strength.
+```
+
+Two things had to be true first, and both are save edits the harness makes
+(recorded here, not hidden):
+
+- **The Heat Badge.** This checkpoint has every badge except Heat, and without it
+the game prints the *short* refusal ("…may be able to push it aside.$") with no
+question, because `CheckPartyMove` fails. Setting `FLAG_BADGE04_GET` (0x86A) is
+what makes the question appear. That also means the mod's line "You need
+Strength" is imprecise here - what was missing was the badge.
+- **`FLAG_SYS_USE_STRENGTH` (0x889)** is cleared on every map load, so it has to
+be set after the warp, exactly where the menu path would set it.
+
+**Status:** puzzle 4 walks 37+ steps of its 41 into the room and then stalls at
+(8,3): the boulder east at (9,3) refuses to move even with the flag set, both
+elevations at 0, nothing standing on (10,3), and the mod's own read of the tile
+behind the boulder says "open". `TryPushBoulder` in `field_player_avatar.c` is the
+only gate left to instrument. Puzzle 4 is therefore PARTIAL, not solved.
+
+**Status:** puzzle 1 walked and its goal read out; puzzles 2, 3, 5, 6, 7, 8 are
 un-solved, so the Trick House as a whole stays PARTIAL.
 
 ## Other mandatory environments
