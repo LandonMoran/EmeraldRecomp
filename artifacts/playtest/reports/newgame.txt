@@ -1,0 +1,18 @@
+# artifacts/playtest/reports/newgame.txt - appended by each pad session
+# --- new pad session ---
+[start f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[start f24] Starting Pokémon Emerald.
+[start f529] Title and main menu.
+[start f788] NEW GAME, OPTION
+[start f1369] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[a2 f2016] This is what we call a “POKéMON.”.
+[a5 f2292] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+# --- new pad session ---
+[d0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[d0 f24] Starting Pokémon Emerald.
+[d0 f529] Title and main menu.
+[d0 f788] NEW GAME, OPTION
+[d0 f1369] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[d0 f2016] This is what we call a “POKéMON.”.
+[d0 f2292] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[read f4028] Title and main menu. This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.

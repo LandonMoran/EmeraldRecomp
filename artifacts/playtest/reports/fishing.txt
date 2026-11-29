@@ -436,3 +436,133 @@
 [pocket1 f378298] 1 04CALM MIND
 [pocket1 f378299] 1 08BULK UP 1 34SHOCK WAVE 1
 [pocket1 f378300] 39ROCK TOMB 1 42FACADE CLOSE BAG
+# --- new pad session ---
+[start f373825] OPTION
+[start f373827] TEXT SPEED, BATTLE SCENE
+[start f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[start f373829] FRAME, CANCEL
+[start f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[start f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[start f373832] TYPE 1
+[start f373856] Options.
+[start f374578] Overworld.
+[start f374891] BAG, A
+[start f374892] SAVE, OPTION
+[start f374893] EXIT
+[start f374902] Option 4 of 5.
+[start f374956] Option 5 of 5.
+[start f374984] Option 1 of 5.
+[start f375044] ITEMS, CLOSE BAG
+[start f375045] Return to the field.
+[start f375046] Items. Empty.
+[start f375069] Empty.
+[start f375070] Bag.
+[start f376101] Overworld.
+[start f376414] BAG, A
+[start f376415] SAVE, OPTION
+[start f376416] EXIT
+[start f376425] Option 1 of 5.
+[start f376511] ITEMS
+[start f376512] CLOSE BAG Return to the field.
+[start f376514] Items. Empty.
+[start f376537] Empty.
+[start f376538] Bag.
+[start f377537] Items. Empty.
+[start f377575] BAG, A
+[start f377576] SAVE, OPTION
+[start f377577] EXIT
+[start f377602] Overworld.
+[start f377685] BAG, 1 of 5.
+[start f377783] ITEMS, CLOSE BAG Return to the field.
+[start f377785] Items. Empty.
+[start f377808] Empty.
+[start f377809] Bag.
+[start f377852] Items. Empty.
+[start f377853] ITEMS POKé BALLS
+[start f377870] Poké balls. Empty.
+[start f377871] CLOSE BAG Return to the field.
+[start f377872] Empty.
+[start f377885] Poké balls. Empty.
+[start f377923] BAG, A
+[start f377924] SAVE, OPTION
+[start f377925] EXIT
+[start f377950] Overworld.
+[start f377958] Option 1 of 5.
+[start f378099] BAG, 1 of 5.
+[start f378201] POKé BALLS
+[start f378202] CLOSE BAG Return to the field.
+[start f378203] Poké balls. Empty.
+[start f378226] Empty.
+[start f378227] Bag.
+[start f378276] Poké balls. Empty.
+[start f378277] POKé BALLS TMs HMs
+[start f378294] TMs and HMs. OLD ROD, 1 of 6, 31698 in the bag.
+[start f378297] ?? 04CALM MIND
+[start f378298] 1 04CALM MIND
+[start f378299] 1 08BULK UP 1 34SHOCK WAVE 1
+[start f378300] 39ROCK TOMB 1 42FACADE CLOSE BAG
+# --- new pad session ---
+[m f373825] OPTION
+[m f373827] TEXT SPEED, BATTLE SCENE
+[m f373828] BATTLE STYLE, SOUND, BUTTON MODE
+[m f373829] FRAME, CANCEL
+[m f373830] SLOW, MID, FAST, ON, OFF, SHIFT
+[m f373831] SET, MONO, STEREO, NORMAL, LR, LA
+[m f373832] TYPE 1
+[m f373856] Options.
+[m f374578] Overworld.
+[m f374891] BAG, A
+[m f374892] SAVE, OPTION
+[m f374893] EXIT
+[m f374902] Option 4 of 5.
+[m f374956] Option 5 of 5.
+[m f374984] Option 1 of 5.
+[m f375044] ITEMS, CLOSE BAG
+[m f375045] Return to the field.
+[m f375046] Items. Empty.
+[m f375069] Empty.
+[m f375070] Bag.
+[m f376101] Overworld.
+[m f376414] BAG, A
+[m f376415] SAVE, OPTION
+[m f376416] EXIT
+[m f376425] Option 1 of 5.
+[m f376511] ITEMS
+[m f376512] CLOSE BAG Return to the field.
+[m f376514] Items. Empty.
+[m f376537] Empty.
+[m f376538] Bag.
+[m f377537] Items. Empty.
+[m f377575] BAG, A
+[m f377576] SAVE, OPTION
+[m f377577] EXIT
+[m f377602] Overworld.
+[m f377685] BAG, 1 of 5.
+[m f377783] ITEMS, CLOSE BAG Return to the field.
+[m f377785] Items. Empty.
+[m f377808] Empty.
+[m f377809] Bag.
+[m f377852] Items. Empty.
+[m f377853] ITEMS POKé BALLS
+[m f377870] Poké balls. Empty.
+[m f377871] CLOSE BAG Return to the field.
+[m f377872] Empty.
+[m f377885] Poké balls. Empty.
+[m f377923] BAG, A
+[m f377924] SAVE, OPTION
+[m f377925] EXIT
+[m f377950] Overworld.
+[m f377958] Option 1 of 5.
+[m f378099] BAG, 1 of 5.
+[m f378201] POKé BALLS
+[m f378202] CLOSE BAG Return to the field.
+[m f378203] Poké balls. Empty.
+[m f378226] Empty.
+[m f378227] Bag.
+[m f378276] Poké balls. Empty.
+[m f378277] POKé BALLS TMs HMs
+[m f378294] TMs and HMs. OLD ROD, 1 of 6, 31698 in the bag.
+[m f378297] ?? 04CALM MIND
+[m f378298] 1 04CALM MIND
+[m f378299] 1 08BULK UP 1 34SHOCK WAVE 1
+[m f378300] 39ROCK TOMB 1 42FACADE CLOSE BAG

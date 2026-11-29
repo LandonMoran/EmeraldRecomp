@@ -419,17 +419,23 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
             out = gbarecomp::json::error_reply("no save block or bad item");
         } else {
             const Mem m = Mem::current();
+            // A bag quantity is stored XORed with the save's encryption key
+            // (item.c's GetBagItemQuantity), so writing the count raw makes the
+            // bag say things like "31698 in the bag" for one granted HM.
+            const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+            const int key = (sb2 >= 0x02000000u && sb2 <= 0x02040000u) ? m.u16(sb2 + 0xAC) : 0;
             bool done = false;
             for (int i = 0; i < 64 && !done; ++i) {
                 const std::uint32_t at =
                     sb1 + addr::kBagTmHm + static_cast<std::uint32_t>(i) * 4;
                 const int id = m.u16(at);
                 if (id == item) {
-                    put16(at + 2, static_cast<std::uint16_t>(m.u16(at + 2) + qty));
+                    const int have = m.u16(at + 2) ^ key;
+                    put16(at + 2, static_cast<std::uint16_t>((have + qty) ^ key));
                     done = true;
                 } else if (id == 0) {
                     put16(at, static_cast<std::uint16_t>(item));
-                    put16(at + 2, static_cast<std::uint16_t>(qty));
+                    put16(at + 2, static_cast<std::uint16_t>(qty ^ key));
                     done = true;
                 }
             }
