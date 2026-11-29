@@ -1030,6 +1030,18 @@ refusals), at-scroll False, closed True` with 0x40AC still 0. No shutter tile
 `(1,13)`, `(5,6)`, `(7,15)`, `(14,12)` appears in any state and the three remaining
 buttons never appear at all, so the ordered key is exhausted up to its three-press cap
 and the blocker is button reachability, not the state key.
+A sixteenth pass found that `map_name()` answers the string `'[29, 4]'`, not a list, so
+the walker's `mp[0]` was `'['`: every A press was judged to have left the room, undone
+and recorded as a refusal, and the room-change check never matched. With the reply
+parsed (`map_ids`), refusals fall from 365 of 649 edges to **7 of 894**, warps rise from
+103 to 175, and **shutter `(1,13)` appears in the graph for the first time** - reached
+only in state `0,0,0,0,0,0`, where its edge is a warp to `(1,15)`. The press cap was
+lifted to 6, re-presses are frontier actions keyed `(state, tile, push<dir>)`, and no
+press outcome is left unconfirmed (0 act edges recorded as refusals, against 236). The
+walk reached 3438 steps / 894 edges and `closed False` before it was stopped, so room 2
+is still neither complete (0x40AC 0) nor exhausted; buttons `(0,4)`, `(14,5)`, `(7,11)`,
+shutters `(5,6)`, `(7,15)`, `(14,12)` and every scroll-adjacent tile remain absent.
+
  The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected

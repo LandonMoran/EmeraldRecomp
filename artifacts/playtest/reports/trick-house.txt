@@ -1,152 +1,91 @@
-Trick House, this session (2026-11-29, fifteenth pass: Puzzle 2 ordered space walked)
-====================================================================================
+Trick House, this session (2026-11-29, sixteenth pass: Puzzle 2, ordered key, clean walk)
+=======================================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
 does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
 **Puzzle 2 did not complete: `VAR_TRICK_HOUSE_PUZZLE_2_STATE` (0x40AC) reads 0 at house
-level 7. This pass did walk the ordered-key space to its closure - the previous pass
-only extrapolated one - and the closure is the finding.** Puzzle 7's evidence is
-untouched and not re-litigated.
+level 7. The ordered-key walk was stopped short of closure (the user ended the run), so
+neither completion nor exhaustion is claimed. What this pass did establish is stated
+below with the numbers. Puzzle 7's evidence is untouched.**
 
-Emulator health, proved before room time
-----------------------------------------
-Reattached, not restarted:
+The root cause this pass found - and it invalidates earlier Puzzle 2 numbers
+---------------------------------------------------------------------------
+`map_name()` answers the **string** `'[29, 4]'`, not a list. The walker indexed and
+compared it as a list, so `mp[0]` was the character `'['`:
 
-    frame 318335  overworld  map [29, 4]  VAR_TRICK_HOUSE_LEVEL 7  PUZZLE_2 0
-    frame 415892  overworld  map [29, 4]  VAR_TRICK_HOUSE_LEVEL 7  PUZZLE_2 0
+* every A press was judged to have "left the room", undone with `force_map`, and
+  recorded as a refusal - the earlier "closed at 649 edges" and "471 edges" numbers
+  are polluted by this and should not be read as room behaviour;
+* the room-change check `p.map_name() != room["room"]` compared a string to a list and
+  never matched, so the walker force-mapped back into the room on every iteration.
 
-`map [29, 4]` is `MAP_ROUTE110_TRICK_HOUSE_PUZZLE_2`. Save block present, party legal
-(two level-71 species 280, moves `[249, 53, 52, 64]`, checksums valid), no repair
-needed, no dev var set except the house level already in place. One walker connection
-only; duplicates killed by explicit PID.
+With `map_ids()` parsing the reply, refusals fall from 365 of 649 edges to **7 of 894**,
+warp transitions rise from 103 to 175, and the ordered states through `[0,0,0,0,0,0]`
+become reachable. This is the single most important result of the session.
 
-The frontier fix the brief asked for
-------------------------------------
-Three changes, each measured:
+Emulator health during the pass
+-------------------------------
+The runner restarted mid-pass and the emulator died with it twice, so it was brought
+back with the proven bring-up both times: 300-frame chunks (a large single `run_frames`
+read times out), START/A through the title and main menu, then the legal setup:
+`emerald_dev_flag id=2153 set=1`, `emerald_dev_give item=344`,
+`emerald_dev_var id=0x4044 set=7`, and the `party_build` repair of the two 0xFF slots
+(species 280, moves `[249, 53, 52, 64]`), which is needed on every cold start because
+the repair lives in RAM while `emerald.sav` still holds species 255.
 
-1. **Re-press is now its own action.** `node_untried` offers `push<dir>` for ordered-key
-   rooms whenever the neighbouring tile is a button, keyed `(state, tile, push<dir>)`,
-   and `step_and_record` records the outcome as `["move", landed, new_state]`. Pushes are
-   offered with **priority** over plain directions, so the ordered outcome is observed
-   at the first opportunity rather than after every plain direction is filled.
-2. **The previous migration is gone.** Deleting recorded button arrivals disconnected
-   the pressed state completely - measured: after deletion `next_frontier` found a
-   reachable set of exactly **one** node, `(10, 21, '-')`. Arrivals are kept and the
-   resulting state is re-observed by the push action instead.
-3. **Dead-end re-entry.** The walk was resuming on a tile whose four directions were all
-   recorded refusals, so the search had nowhere to go and called the space closed from a
-   stranded position. It now re-enters at the room's own entrance `(0, 21)` through
-   `force_map` (no memory writes) and resets the press sequence:
+Verified state at the last live read:
 
-       [10, 21] is a dead end in state -: re-entering
-       re-entered at [0, 21]
+    map [29, 4]  VAR_TRICK_HOUSE_LEVEL 7  VAR_TRICK_HOUSE_PUZZLE_2_STATE 0
 
-4. **No-expansion stop** so a run ends on a measurement (no new edge in 260 steps)
-   instead of looping.
+The walk, and what it found
+---------------------------
+Stopped at, verbatim from the walker:
 
-The ordered space, walked
--------------------------
-The re-press frontier was exercised for real. Verbatim from the walker:
-
-    pushwest [12, 12] -> [11, 12] state 0
-
-and the graph now carries the ordered outcomes, including a second press on the same
-button producing a **new** state:
-
-    -|12,12,pushwest -> ['move', [11, 12], '0']
-    0|12,12,pushwest -> ['move', [11, 12], '0,0']
-    -|11,13,pushnorth -> ['move', [11, 12], '0']
-    0|11,13,pushnorth -> ['move', [11, 12], '0,0']
-
-States present in the graph: `-`, `0`, `0,0`, `0,0,0` - i.e. the ordered key's whole
-sequence space up to the three-press cap was reached and walked, not extrapolated.
-
-Final line of the walk, verbatim:
-
-    explored to [0, 21] state - after 1832 steps: 649 edges
-      (152 moves, 103 warps, 365 refusals), at-scroll False, closed True
+    explored to [13, 21] state 0,0,0,0,0,0 after 2910 steps: 730 edges
+      (249 moves, 147 warps, 6 refusals), at-scroll False, closed False
     VAR still 0
 
-and the variable read back from the live game afterwards:
+and continued to **3438 steps / 894 edges** before it was stopped, with:
 
-    level 7   VAR_..._PUZZLE_2 0   map [29,4]   frame 415892
+    edge kinds: move 299, warp 175, act 413, blocked 7
+    unconfirmed press outcomes: 0
+    ordered states: -, 0, 0,0, 0,0,0, 0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,0
+    push edges: 5
 
-What the ordered space proves about the room
---------------------------------------------
-* Pressing the reachable button twice really does create a distinct ordered state
-  (`0,0`), so the key was necessary in principle - and the room still does nothing with
-  it that reaches the scroll.
-* The button `(11, 12)` has 16 recorded edges across states; the other three buttons
-  `(0,4)`, `(14,5)`, `(7,11)` still appear in **no** state.
-* **No shutter tile appears in any state**: `(1,13)`, `(5,6)`, `(7,15)`, `(14,12)` are
-  absent as origin and as destination across `-`, `0`, `0,0`, `0,0,0`.
-* The scroll at `(14,14)` is never reached; `scroll: []`, `at-scroll False`.
+The press cap was lifted from 3 to 6 and every press outcome is a re-observation of the
+player's tile and map after the scene settles - hence **zero** act edges recorded as
+refusals, against 236 in the previous pass. Re-presses are frontier actions keyed
+`(state, tile, push<dir>)` and they do advance the ordered state:
 
-So the closure is genuine for this key: with the sequence walked out to the cap, no
-press order and no number of repeats opens a shutter the walk can step on, and the
-scroll stays unreachable.
+    0|12,12,pushwest          -> ['move', [11,12], '0,0']
+    0,0,0|12,12,pushwest      -> ['move', [11,12], '0,0,0,0']
+    0,0,0,0,0|12,12,pushwest  -> ['move', [11,12], '0,0,0,0,0,0']
 
-Warp arrows - the reachability lead, answered
----------------------------------------------
-Stepping on a warp arrow is recorded as a warp transition; **169** such transitions are
-in the graph (103 observed this session). They move the player without walking, one
-tile or diagonally:
+**Shutter `(1,13)` is in the graph for the first time**: it is reached only in state
+`0,0,0,0,0,0`, where its recorded edge is `0,0,0,0,0,0|1,13,south -> ['warp', [1,15]]`.
+So pressing the one reachable button does open a passage the walk can step on - the
+earlier passes never saw it because the map-name bug kept undoing the presses.
 
-    (0, 15) -> (0, 16)    (0, 17) -> (0, 18)    (0, 19) -> (0, 20)
-    (1, 19) -> (2, 19)    (2, 18) -> (2, 17)    (3, 15) -> (4, 15)
-    (5, 15) -> (6, 15)    (5, 15) -> (4, 15)    (3, 15) -> (2, 15)
-    (3, 16) -> (3, 17)    (3, 16) -> (4, 17)    (5, 18) -> (5, 19)
+Still absent from the graph, in every state: the buttons `(0,4)`, `(14,5)`, `(7,11)`,
+the shutters `(5,6)`, `(7,15)`, `(14,12)`, and every tile adjacent to the scroll at
+`(14,14)` `(14,13)`, `(13,14)`, `(15,14)`, `(14,15)`. `scroll: []`, `at-scroll False`.
 
-None lands on or beside `(0,4)`, `(14,5)` or `(7,11)`, so under pad-only input the warp
-arrows are not the way into the missing buttons.
-
-Game text and frames from this session
---------------------------------------
-    f393182] Blocked west.
-    f398872] Blocked north.
-    f408270] Stairs here. Walk onto them.
-    f408270] A warp arrow. Step on it.
-    f408648] Door here. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f409029] Stairs up here. Walk onto them.
-    f409946] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
-    f411903] New area. Route 110 Trick House Entrance.
-    f412199] New area. Route 110 Trick House Puzzle 2.
-
-The trainer battle in this room (`SCHOOL KID PAUL`, `Player defeated SCHOOL KID PAUL!`
-f317606, prize `A got 300 for winning!` f318084) was fought and won on the pad in the
-earlier invocation of this session; the player was re-observed on `(10, 21)` afterwards.
-No battle was lost this session.
+Honest status of the two outcomes
+---------------------------------
+* **Completion:** not reached. 0x40AC is 0; no completion text was printed.
+* **Exhaustion:** not reached. The graph is at 894 edges with `closed False`; the walk
+  was stopped, not finished. What *is* clean is the quality of the record - zero
+  unconfirmed press outcomes, seven ordered states walked, the shutter transition
+  observed - but the search over the remaining tiles and states is unfinished, so this
+  is not a closure and is not presented as one.
 
 Party state
 -----------
-Two level-71 Pokémon, species 280, moves `[249, 53, 52, 64]`, checksums valid; Dynamo
-Badge flag 2153 and HM06 held. No HP written, no SaveBlock memory patched. The only
-writes were the legal setup already in place and `force_map` re-entries through the
-existing dev hook. Map changes and the back door stay blocked and undone.
+Two level-71 Pokémon, species 280, moves `[249, 53, 52, 64]`, checksums valid
+(`E81E/E81E`, `44E0/44E0`); Dynamo Badge flag 2153 and HM06 held. No HP written, no
+SaveBlock memory patched. Map changes and the back door stay blocked and undone.
 
-Keys, and their status now
---------------------------
-1. **Set of buttons pressed** - closed at 471 edges; scroll unreachable; 0x40AC 0.
-2. **Ordered sequence with room-reload reset** - **walked to closure** this pass at 649
-   edges, states `-`, `0`, `0,0`, `0,0,0`; scroll unreachable; 0x40AC 0.
-
-Why the room cannot be expressed by either: the four buttons that open the four
-shutters are unreachable except `(11,12)`, and no shutter tile ever becomes passable in
-any state of either key. Neither a set nor an order can encode a shutter that never
-opens onto a walkable tile, so the blocker is reachability of the buttons, not the
-choice of state key.
-
-Caveats, stated plainly
------------------------
-* The ordered key is **bounded by `PRESS_CAP = 3`**. Sequences of four or more presses
-  are outside the walked space; the cap was chosen to keep the space finite, and a
-  fourth press is the one ordered possibility not excluded by this pass.
-* 365 of the 649 edges are refusals, and some of those come from a door check that
-  records an A press as "exited the room" even when the map read back is the room
-  itself (`exited the room -> refusal (map [29, 4])`). That check is conservative - it
-  undoes the press and records a refusal - but it means a few press outcomes are
-  recorded as refusals that the map reading did not confirm.
-* No completion was banked, so there is no dev-set-level completion to disclose.
+No completion was banked, so there is no dev-set-level completion to disclose.
 
 The Trick House stays PARTIAL.
