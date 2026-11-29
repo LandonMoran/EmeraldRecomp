@@ -105,3 +105,34 @@ with moves [249,53,52,64] in RAM (emerald.sav still stores species 255).
      - the scroll was not reached by walking in this visit, and VAR_TEMP_1..4
        were cleared to 0 by the harness at the end, so the next visit starts
        with the buttons able to fire again.
+
+==============================================================================
+7. SOLVED - PAD ONLY, FRESH ROOM, ALL FOUR BUTTONS
+   Walker artifacts/playtest/p2_walker.py + artifacts/playtest/p2_continue.py.
+   Harness fixes made first, all of them from the failures in section 6:
+     * a refused step is now a pending encounter: press A, fight if a battle
+       starts, retry the same step. Nothing is recorded as blocked terrain.
+     * p.objects() is part of the plan, so trainers are never walked into.
+     * START is never pressed.
+     * VAR_TEMP_N is read at 0x4001 + N (there is a VAR_TEMP_0; reading from
+       0x4000 showed the presses one variable out of step).
+     * the BFS is seeded with the doors already opened, read from VAR_TEMP,
+       instead of starting from "no doors open" (that is what made the plan
+       fail at button 4 while a route existed).
+   Run, house level 7, entrance placed once with the developer warp:
+     entry (0,21)  VAR_TEMP [0,0,0,0]  doors []
+     button (11,12): 26 steps -> on (11,12) VAR_TEMP [1,0,0,0]
+     button (0,4):   61 steps -> on (0,4)   VAR_TEMP [1,1,0,0]
+     button (14,5):  31 steps -> on (14,5)  VAR_TEMP [1,1,1,0]
+     button (7,11):  planned from the seeded doors, walked, VAR_TEMP [1,1,1,1]
+     then the plan to the scroll's neighbours, ending at (14,13)
+     faced south, pressed A:
+       f131979] Something to read here. Press A.
+       f132064] Blocked south.
+       f132086] A found a scroll.
+       f132248] A memorized the secret code written on the scroll.
+     VAR_TRICK_HOUSE_PUZZLE_2_STATE (0x40AC): 0 -> 1
+   This is the first-time text, not the read-again line: the variable was 0 at
+   entry because the earlier 1s were RAM-only and were lost on the cold start.
+   No battle was needed once the plan avoided the trainers' tiles, so the door
+   reset in section 6(c) was not triggered on this run.
