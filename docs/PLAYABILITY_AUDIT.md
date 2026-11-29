@@ -26,6 +26,8 @@ to reach a gym (the story was never walked in order).
 | Dialogue, signs, NPCs | PASS | every string the game prints is spoken from the text-printer hook, before the typewriter runs |
 | Map name, doors, exits | PASS | `New area. Mauville City Pokémon Center.` on entering (no floor number), `Door one step south. Press A to exit.` at exits. The name comes from a table compiled from the decomp's map metadata, because the guest keeps no map name at all |
 | What is next to you | PASS | `Trainer west. Press A to talk.`, `Object here. Press A.` |
+| A trainer noticing you | PASS | `A trainer has seen you.` the frame the engine latches `gTrainerApproachedPlayer`, a beat before the intro: `A trainer has seen you.` (f345077) then `The TRICK HOUSE is getting trickier, isn’t it?` (f345177), Trick House puzzle 4 (`reports/cue-trainer-sight.txt`) |
+| Shoal Cave's tide | PASS | the state rides with the area line, because the room is called "Low Tide" at both tides: `New area. Shoal Cave Low Tide Entrance Room. Low tide. The lower cave is open.` / `… High tide. The lower cave is flooded.`, and a flip underfoot says `The tide has come in. The lower cave is flooded.` (`reports/cue-shoal-tide.txt`) |
 | A trainer battle, start to finish, on the pad | PASS | Mauville's Battle Girl Vivian and Aroma Lady Rose: won, EXP and level-ups, back to `CB2_Overworld` |
 | Your move list (name, type, PP) | PASS | `Scratch, normal, PP 35 of 35. 1 of 4.` |
 | **HP on both sides during a battle** | **fixed in this change** | `Battle. AAAAAAAAAA level 5, 400 of 400 HP. Foe MEDITITE level 17, 39 of 39 HP. Fight, 1 of 4.` |

@@ -57,6 +57,11 @@ constexpr std::uint32_t sLockFieldControls = 0x03000F2C;
 constexpr std::uint32_t sGlobalScriptContextStatus = 0x03000E38;
 constexpr std::uint32_t sGlobalScriptContext = 0x03000E40;
 constexpr std::uint32_t sFieldMessageBoxMode = 0x020375BC;
+// trainer_see.c. gTrainerApproachedPlayer is latched the frame a trainer's line
+// of sight reaches the player (CheckForTrainersWantingBattle) and stays set
+// while the approach script runs, which is before any text. Address from the
+// imported data symbols: 0x030060AC iwram 0x1.
+constexpr std::uint32_t gTrainerApproachedPlayer = 0x030060AC;
 // Live text printers (32 x 0x24). A printer with windowId 0 while active means
 // the message window is typing; gStringVar4 holds the full string being shown
 // (scripts and battle narration both expand into it).

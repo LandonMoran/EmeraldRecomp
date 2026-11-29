@@ -127,6 +127,11 @@ bool bag_has_tmhm(const emerald::guest::Mem& m, int itemId);
 // badge is a save-block flag, and the gym badges are the only thing a checkpoint
 // can be missing while the bag already holds the HM.
 bool has_badge(const emerald::guest::Mem& m, int flagId);
+// SaveBlock1's flag bank, the one FlagGet reads. Named for the badges because
+// that was the first use; any FLAG_* id works.
+bool flag_set(const emerald::guest::Mem& m, int flagId);
+// FLAG_SYS_SHOAL_TIDE = SYSTEM_FLAGS (0x860) + 0x3A; set means high tide.
+constexpr int kFlagShoalTide = 0x89A;
 // FLAG_BADGE01_GET .. FLAG_BADGE08_GET, consecutive from 0x867.
 constexpr int kBadgeStone = 0x867;   // badge 1, Roxanne: Cut
 constexpr int kBadgeHeat = 0x86A;    // badge 4, Flannery: Strength, Rock Smash

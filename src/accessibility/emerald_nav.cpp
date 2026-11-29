@@ -30,6 +30,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 #include "emerald_a11y.h"      // speak_now (used indirectly through cues)
@@ -103,6 +104,13 @@ constexpr int kMovingBoxGraphics = 113;  // OBJ_EVENT_GFX_MOVING_BOX
 // Object-event coords carry the field's MAP_OFFSET; warp events use map tiles.
 constexpr int kMapOffset = 7;
 
+// Shoal Cave's rooms: 24/46..51 plus the ice room at 24/83. The cave's tide is a
+// save flag, not a room name - the map is called "Low Tide Entrance Room" either
+// way, because that is the room's name and not the state it is in today.
+bool shoal_cave_map(int mapGroup, int mapNum) {
+    return mapGroup == 24 && ((mapNum >= 46 && mapNum <= 51) || mapNum == 83);
+}
+
 // Announcement policy.
 constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
 // Nothing here repeats on a timer: a thing is described when it becomes what
@@ -124,6 +132,9 @@ struct Announcer {
     int look_x = -999, look_y = -999, look_kind = -1;  // what was looked at
     int conn_dir = -1;                                 // road edge already named
     int conn_frame = -100000;
+    bool approached = false;    // gTrainerApproachedPlayer last frame
+    int tide_num = -1;          // Shoal Cave room whose tide was spoken
+    int tide_high = -1;         // -1 unknown, 0 low, 1 high
     int frame = 0;
 };
 Announcer g_ann;
@@ -570,18 +581,64 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         g_ann.mapGroup = n.mapGroup;
         g_ann.mapNum = n.mapNum;
         g_ann.warp_index = -1;
+        // Shoal Cave's rooms are named "Low Tide" whatever the tide is doing,
+        // because that is the room's name and not its state. FLAG_SYS_SHOAL_TIDE
+        // is what the cave's own scripts test to pick which rooms exist, so the
+        // state is read here and said in the same breath as the room, or a
+        // player hears an area name that is missing the one fact that matters.
+        const bool shoal = shoal_cave_map(n.mapGroup, n.mapNum);
+        const bool high = shoal && flag_set(m, kFlagShoalTide);
         if (!first) {
             // "New area." alone tells a player that something changed and not
             // what: walking into a house, a Centre and a gym all sounded the
             // same. The name comes from the compiled table, because the guest
             // keeps none.
             const char* name = map_name_spoken(n.mapGroup, n.mapNum);
-            char line[96];
+            char line[160];
             if (name)
                 std::snprintf(line, sizeof(line), "New area. %s.", name);
             else
                 std::snprintf(line, sizeof(line), "New area.");
+            if (shoal) {
+                std::strncat(line,
+                            high ? " High tide. The lower cave is flooded."
+                                 : " Low tide. The lower cave is open.",
+                            sizeof(line) - std::strlen(line) - 1);
+            }
             play_cue(Cue::MapTransition, line);
+        } else if (shoal) {
+            play_cue(Cue::MapTransition,
+                     high ? "High tide. The lower cave is flooded."
+                          : "Low tide. The lower cave is open.");
+        }
+        g_ann.tide_num = shoal ? n.mapNum : -1;
+        g_ann.tide_high = shoal ? (high ? 1 : 0) : -1;
+    }
+
+    // ── A trainer's line of sight ────────────────────────────────────────
+    // The engine latches gTrainerApproachedPlayer the frame a trainer sees the
+    // player, then runs the approach script. Until now the first news of a
+    // battle was the intro line, with no beat to get ready - the one moment in
+    // the field a sighted player reacts to before anything is said.
+    {
+        const bool approached = m.u8(addr::gTrainerApproachedPlayer) != 0;
+        if (approached && !g_ann.approached)
+            play_cue(Cue::Trainer, "A trainer has seen you.");
+        g_ann.approached = approached;
+    }
+
+    // ── Shoal Cave's tide, if it turns while the player is inside ────────
+    // The flag is refreshed from the clock outdoors, so it normally changes
+    // between visits rather than underfoot - but a save written by a harness or
+    // a very long stay can flip it, and then the rooms below change too. The
+    // entrance line already carried the state, so this only speaks a change.
+    if (shoal_cave_map(n.mapGroup, n.mapNum)) {
+        const bool high = flag_set(m, kFlagShoalTide);
+        if (g_ann.tide_num == n.mapNum && g_ann.tide_high != (high ? 1 : 0)) {
+            g_ann.tide_high = high ? 1 : 0;
+            play_cue(Cue::MapTransition,
+                     high ? "The tide has come in. The lower cave is flooded."
+                          : "The tide has gone out. The lower cave is open.");
         }
     }
 

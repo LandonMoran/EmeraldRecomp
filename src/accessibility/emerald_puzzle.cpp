@@ -480,7 +480,7 @@ bool bag_has_tmhm(const Mem& m, int itemId) {
     return false;
 }
 
-bool has_badge(const Mem& m, int flagId) {
+bool flag_set(const Mem& m, int flagId) {
     const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
     if (sb1 < 0x02000000u || sb1 >= 0x02040000u || flagId < 0) return false;
     // SaveBlock1.flags, the same bank the engine's FlagGet indexes.
@@ -488,6 +488,8 @@ bool has_badge(const Mem& m, int flagId) {
         sb1 + 0x1270 + static_cast<std::uint32_t>(flagId / 8);
     return (m.u8(at) & (1u << (flagId & 7))) != 0;
 }
+
+bool has_badge(const Mem& m, int flagId) { return flag_set(m, flagId); }
 
 bool read_puzzle(const Mem& m, PuzzleState* out) {
     if (!out) return false;

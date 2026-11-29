@@ -921,7 +921,20 @@ frame 405687, on Seafloor Cavern Room 1.)
 - **Aqua Hideout / Magma Hideout** use `MB_AQUA_HIDEOUT_WARP` and boulders, both
   covered by terrain and object naming. NOT TESTED.
 - **Shoal Cave** changes with the tide; the Strength boulder only exists at low
-  tide. NOT TESTED.
+  tide. The tide is spoken now. `FLAG_SYS_SHOAL_TIDE` is the flag the cave's own
+  scripts test to pick which rooms exist (set = high tide), and the room name is
+  "Low Tide Entrance Room" at both tides, so the name alone was misleading. The
+  state rides along with the area line, and a flip underfoot is announced:
+
+  ```
+  New area. Shoal Cave Low Tide Entrance Room. Low tide. The lower cave is open.
+  New area. Shoal Cave Low Tide Entrance Room. High tide. The lower cave is flooded.
+  The tide has come in. The lower cave is flooded.
+  ```
+
+  (`reports/cue-shoal-tide.txt`; the two entry lines come from entering the room
+  with the flag forced each way, the third from flipping it while standing
+  inside. The rooms themselves are still un-walked.)
 - **Abandoned Ship** uses `MB_STAIRS_OUTSIDE_ABANDONED_SHIP` (0x1B) and
   underwater doors. NOT TESTED.
 
@@ -943,5 +956,6 @@ frame 405687, on Seafloor Cavern Room 1.)
    bag question, which is the one a blind player cannot check.
 3. **Object state** (boulder already moved, rock already broken, switch already
    used) is not spoken.
-3. **Tide and time-of-day** gates (Shoal Cave) have no announcement.
+3. **Tide gates are spoken** (Shoal Cave, above). Time of day is not: nothing
+   announces night in the places that care about it.
 4. No dungeon starting saves exist yet; only the gym entry tiles are generated.

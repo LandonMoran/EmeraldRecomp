@@ -1,0 +1,22 @@
+# artifacts/playtest/reports/cue-trainer-sight.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (16,14)
+[land f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[land f344534] Object here. Press A.
+[land f344558] Overworld.
+[land f344603] New area. Route 110 Trick House Puzzle 4.
+[walk3 f345077] A trainer has seen you.
+[walk3 f345177] The TRICK HOUSE is getting trickier, isn’t it?
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (16,14)
+[land f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[land f344534] Object here. Press A.
+[land f344558] Overworld.
+[land f344632] New area. Shoal Cave Low Tide Inner Room. Low tide. The lower cave is open.
+[land f344872] New area. Shoal Cave Low Tide Entrance Room. Low tide. The lower cave is open.
+[land f345074] The tide has come in. The lower cave is flooded.
+[land f345232] New area. Shoal Cave Low Tide Inner Room. High tide. The lower cave is flooded.
+[land f345472] New area. Shoal Cave Low Tide Entrance Room. High tide. The lower cave is flooded.
+[land f345683] New area. Route 110 Trick House Puzzle 4.
+[walk3 f346157] A trainer has seen you.
+[walk3 f346257] The TRICK HOUSE is getting trickier, isn’t it?

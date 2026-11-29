@@ -44,6 +44,8 @@ Two rules make the transcripts quotable as evidence:
 | [`reports/trick-house-4.txt`](reports/trick-house-4.txt), [`reports/trick-house-4-door.txt`](reports/trick-house-4-door.txt) | Trick House puzzle 4 by ear: the corridor boulder pushed east, the trainer fought, the scroll read (`A memorized the secret code written on the scroll.`), then the locked door (`…“Write the secret code here.”`) |
 | [`reports/boulder-line-fix.txt`](reports/boulder-line-fix.txt) | The boulder line corrected: the same pinned boulder that said `Push east: open.` now says `Push east: a wall.` |
 | [`reports/seafloor-boulder.txt`](reports/seafloor-boulder.txt) | The same push in a dungeon: Seafloor Cavern Room 1, `Boulder west. Push west: open. You have Strength.`, boulder moved (5,11) → (4,11) |
+| [`reports/cue-trainer-sight.txt`](reports/cue-trainer-sight.txt) | `A trainer has seen you.` the frame a trainer's line of sight reaches the player, a beat before the battle intro |
+| [`reports/cue-shoal-tide.txt`](reports/cue-shoal-tide.txt) | Shoal Cave's tide in the area line (`… Low tide. The lower cave is open.` / `… High tide. The lower cave is flooded.`) and a flip underfoot (`The tide has come in.`) |
 
 Newer transcripts keep the frame stamps the speech ring reported; older ones
 were written before the `seq` floor existed, which is called out in the audit
