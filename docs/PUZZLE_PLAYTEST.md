@@ -916,7 +916,15 @@ f28849); puzzle 8's panel map gained two real entries, `(3,18) -> (8,20)` and
 `(4,18) -> (9,20)`, from stepping onto them; puzzle 3's plan still stops on the
 plate at (4,14) because that tile is a plate *and* a door tile and the state it
 sets has the doors shut; puzzle 2's 224-step button-order route was not driven.
-All four variables read 0 after their runs. The two findings worth keeping: puzzle 3's
+All four variables read 0 after their runs. A fourth pass drove puzzle 2's
+224-step button-order plan (fought `Player defeated SCHOOL KID PAUL!` f65581, then
+refused at (10,20)) and puzzle 7's 48-step pad route with per-step re-planning
+(reached the plate at (8,19), then `A trainer has seen you.` f48643 and (9,19)
+refused), and neither fired: 0x40AC and 0x40B1 both read 0. The through-line is
+now clear and is a modeller problem, not a game gate: a few tiles per room refuse
+a step while the room's layout calls them walkable and nothing stands on them -
+(10,20) in puzzle 2, (9,19) in puzzle 7, (3,14) in puzzle 3 - so the collision
+model has to be corrected against the running game before a long plan can finish. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

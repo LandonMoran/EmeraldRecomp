@@ -117,6 +117,71 @@ def run(p, puzzle, plan):
     return tile(p), True, notes
 
 
+def near(tile_now, scroll):
+    return abs(tile_now[0] - scroll[0]) + abs(tile_now[1] - scroll[1]) == 1
+
+
+def drive(p, puzzle, parity=0, max_moves=200, edges=None, extra_blocked=(), talk=True):
+    """Walk the room by re-planning from wherever the pad actually left us.
+
+    A fixed list breaks the moment a pad teleports the player, so every move is
+    planned from the current tile instead: the planner is asked for the way to the
+    scroll, one step is taken, and the game's answer decides the next plan.
+    Trainers and item balls are walls; if that leaves no route the same search is
+    repeated with them walkable, which is when a battle has to be fought.
+    """
+    grid = Grid(f"LAYOUT_ROUTE110_TRICK_HOUSE_PUZZLE{puzzle}")
+    scroll = tp.SCROLL[puzzle]
+    goals = [(scroll[0] + dx, scroll[1] + dy) for dx, dy in DIRS.values()]
+    people = set(npc_tiles(f"Route110_TrickHousePuzzle{puzzle}")) | set(extra_blocked)
+    blocked = set(tp.EXITS) | set(extra_blocked)
+    stuck = set()
+    edges = edges or {}
+    notes = []
+    for move in range(max_moves):
+        here = tile(p)
+        if near(here, scroll):
+            return here, True, notes
+        if p.scene() != "overworld":
+            settle_field(p)
+            p.frames(240)
+        plan = None
+        for people_block in (people, set()):
+            plan = tp.bfs(grid, here, goals, blocked=blocked | stuck | people_block,
+                          edges=edges, stateful=(puzzle == 3), start_parity=parity)
+            if plan:
+                break
+        if not plan:
+            notes.append(("no route from", here, sorted(stuck)[:6]))
+            return here, False, notes
+        d, want = plan[0][0], plan[0][1]
+        moved, o = p.step(d, settle=120)
+        landed = (o["x"] - 7, o["y"] - 7)
+        if p.scene() != "overworld":
+            settle_field(p)
+            p.frames(260)
+            landed = tile(p)
+            notes.append(("battle", move, d, landed))
+            continue
+        if not moved or landed != want:
+            if not moved:
+                drain(p, f"blk{move}{d}")
+                if talk:
+                    p.confirm(75)
+                    p.frames(300)
+                    drain(p, f"ans{move}{d}")
+                if p.scene() != "overworld":
+                    settle_field(p)
+                    p.frames(260)
+                    continue
+            if landed != want and moved:
+                notes.append(("warp", move, want, landed))
+                continue
+            stuck.add(want)
+            notes.append(("stuck", move, d, want))
+    return tile(p), False, notes
+
+
 def read_scroll(p, puzzle):
     scroll = tp.SCROLL[puzzle]
     here = tile(p)
