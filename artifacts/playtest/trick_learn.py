@@ -80,6 +80,7 @@ class Room:
         self.path = path
         self.switches = [tuple(t) for t in tp.coord_tiles(puzzle)]
         self.last_plate = LAST_PLATE.get(puzzle, False)
+        self.acts = puzzle in (2, 7, 8)
         self.data = {"puzzle": puzzle, "cur": None, "state": None, "edges": {},
                      "steps": 0, "started": False, "var_before": None,
                      "var_after": None, "closed": False, "warps": [], "scroll": []}
@@ -126,13 +127,21 @@ class Room:
 
 def node_untried(room, node):
     x, y, state = node
-    return [d for d in DIRS if not room.known(state, (x, y), d)]
+    dirs = [d for d in DIRS if not room.known(state, (x, y), d)]
+    # Puzzle 7's statues, trainers and signs are objects the room puts in front of
+    # the player. Pressing A on them is an action that can change the room, so it is
+    # probed once per (tile, state) after the four directions, and recorded like a
+    # plate rather than assumed irrelevant.
+    if not dirs and room.acts and not room.known(state, (x, y), "act"):
+        dirs = ["act"]
+    return dirs
 
 
 def next_frontier(room, start):
     """BFS over already-known transitions to the nearest node with an untried dir."""
-    seen = {tuple(start)}
-    q = deque([(tuple(start), [])])
+    x0, y0, s0 = start
+    seen = {(x0, y0, room.skey(s0))}
+    q = deque([((x0, y0, s0), [])])
     while q:
         node, path = q.popleft()
         if path and node_untried(room, node):
@@ -147,15 +156,45 @@ def next_frontier(room, start):
                 continue
             nxt_t = tuple(dest)
             nxt_state = room.state_for(state, nxt_t)
-            nxt = (nxt_t[0], nxt_t[1], nxt_state)
-            if nxt in seen:
+            tag = (nxt_t[0], nxt_t[1], room.skey(nxt_state))
+            if tag in seen:
                 continue
-            seen.add(nxt)
-            q.append((nxt, path + [(d, nxt_t, nxt_state)]))
+            seen.add(tag)
+            q.append(((nxt_t[0], nxt_t[1], nxt_state), path + [(d, nxt_t, nxt_state)]))
     return None
 
 
+def press_a(p, room):
+    """Press A where the player stands, record it, and re-open the current state's
+    refusals: an interaction can change the room without moving the player."""
+    cur = room.data["cur"]
+    state = room.data["state"]
+    key = room.ekey(state, cur, "act")
+    p.confirm(30)
+    p.frames(150)
+    drain(p, "act")
+    if p.scene() != "overworld":
+        settle(p)
+    landed = tile(p)
+    room.data["edges"][key] = ["act", landed]
+    dropped = [k for k, v in room.data["edges"].items()
+               if v[0] == "blocked" and k.split("|")[0] == room.skey(state)]
+    for k in dropped:
+        del room.data["edges"][k]
+    if landed != cur:
+        room.data["warps"].append([cur, landed])
+    room.data["cur"] = landed
+    room.data["state"] = room.state_for(state, landed)
+    room.data["steps"] += 1
+    room.data["acts"] = room.data.get("acts", 0) + 1
+    room.save()
+    say(f"  A at {cur} ({len(dropped)} refusals re-opened)")
+    return landed
+
+
 def step_and_record(p, room, d, want):
+    if d == "act":
+        return press_a(p, room), "act"
     cur = room.data["cur"]
     state = room.data["state"]
     key = room.ekey(state, cur, d)
@@ -217,7 +256,11 @@ def explore(p, room, max_steps):
         if tuple(cur) in goals:
             return True, False
         free = [d for d in node_untried(room, (cur[0], cur[1], state))
-                if (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]) not in tp.EXITS]
+                if d == "act" or
+                (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]) not in tp.EXITS]
+        if free and free == ["act"]:
+            step_and_record(p, room, "act", cur)
+            continue
         if free:
             d = min(free, key=lambda dd: h((cur[0] + DIRS[dd][0], cur[1] + DIRS[dd][1])))
             step_and_record(p, room, d, [cur[0] + DIRS[d][0], cur[1] + DIRS[d][1]])

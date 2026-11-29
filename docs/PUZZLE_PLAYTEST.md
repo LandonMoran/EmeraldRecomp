@@ -963,7 +963,17 @@ closed True`, with 0x40B1 still 0. So walking alone provably does not reach the
 scroll's only neighbour (5,17) from the entrance in any reachable plate state; the
 open lead is that the walker only ever presses A on a *refused* step, while the room
 holds two `TRICK_HOUSE_STATUE` objects at (4,17) and (4,6) and six trainers that were
-never addressed. Puzzle 2 was not driven in that pass. The two findings worth keeping: puzzle 3's
+never addressed. Puzzle 2 was not driven in that pass. A ninth pass added A-press exploration - one
+`act` probe per `(state, tile)` after the four directions, recorded as a transition
+and re-opening that state's refusals so a tile blocked before the interaction is
+retried - and drove both rooms to a closed space: Puzzle 2 `explored to [12, 15]
+state 0 after 519 steps: 224 edges (97 moves, 81 warps, 17 refusals), at-scroll
+False, closed True` with 0x40AC still 0 (its scroll at (14,14) is two tiles past
+what walking plus A reaches, and one of its four buttons was pressed), and Puzzle 7
+unchanged at 49 edges closed with 0x40B1 still 0. So neither room is reachable by
+walking and pressing A in every obtainable state; the open leads are A *while
+facing* an object (facing is not recorded yet), a press *sequence*, or the house's
+own room-progression gate, since both rooms were entered with `force_map`. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

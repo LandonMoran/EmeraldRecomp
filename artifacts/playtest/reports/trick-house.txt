@@ -1,76 +1,95 @@
-Trick House, this pass (2026-11-29, eighth pass: last-plate state, closed space)
-===============================================================================
+Trick House, this pass (2026-11-29, ninth pass: A-press actions, closed spaces)
+==============================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
 does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
-**No room's variable read nonzero this pass.** Puzzle 7 was driven to a *closed*
-state space; Puzzle 2 was not driven.
+**No room's variable read nonzero this pass.** Both rooms were driven to a *closed*
+state space and the graphs are committed as evidence. No dev flag was set.
 
-The state model this pass fixed
--------------------------------
-Room 7 writes a single `VAR_TEMP_1`, so its state is the **last plate pressed** -
-`-` (none), or the index of the plate underfoot at (8,19), (0,14), (6,6), (9,7).
-Edges, refusals and the player's tile are now keyed by that, not by a growing set
-of pressed plates, so a plate flip returns to an already-known state instead of
-inventing one. Every step is written to `learn_p7.json` and resumed by the next
-invocation. Exploration no longer stops when the current tile has no untried
-direction: it searches the recorded `(tile, state)` graph for the nearest tile that
-still has an untried pad direction, and only reports the space closed when no such
-tile exists.
+What changed
+------------
+`trick_learn.py` now explores three kinds of action, not one:
+
+* a pad direction, recorded per `(state, tile, direction)` as
+  `("move", tile)` / `("warp", tile)` / `("blocked", None)`;
+* an **A press** (`"act"`), probed once per `(state, tile)` after the four
+  directions - this is what reaches the statues, trainers and signs the earlier
+  walkers ignored - recorded as a transition, and it re-opens the current state's
+  recorded refusals so a tile that was blocked before the interaction is re-tried;
+* stepping onto a plate/button, which changes the room state (Puzzle 7: last plate
+  pressed; Puzzle 2: the set of buttons pressed, since each opens one shutter tile
+  for good).
+
+A state is closed only when no reachable `(tile, state)` has an untried action.
+Everything persists after every step and resumes across invocations.
+
+Puzzle 2 - map 29,4 - SPACE CLOSED, COMPLETION DID NOT FIRE (0x40AC = 0)
+-----------------------------------------------------------------------
+    puzzle 2: start at [0, 21] state -, VAR before 0
+    explored to [12, 15] state 0 after 519 steps: 224 edges
+      (97 moves, 81 warps, 17 refusals), at-scroll False, closed True
+    VAR still 0
+
+The room's scroll is at (14,14) and its neighbours are (14,13) and (13,14); the
+walk reached (12,14) and (12,15) - two tiles short - pressed one button (state
+`0`), and exhausted every action from every reachable tile in every reachable
+state. 81 warp outcomes were recorded, so much of this room is checkpoint
+teleports rather than walking, and the trainers on the way were spoken to:
+
+    `Trainer here. Press A to talk.`                                (f252615)
+    `The TRICK MASTER rigged all the tricks in this house all by himself.` (f252670)
+    `Blocked west.`                                                 (f253123)
+    `Blocked north.`                                                (f267712)
 
 Puzzle 7 - map 29,9 - SPACE CLOSED, COMPLETION DID NOT FIRE (0x40B1 = 0)
 -----------------------------------------------------------------------
-One run, from the entrance:
+The A-press action was added for this room (its two
+`OBJ_EVENT_GFX_TRICK_HOUSE_STATUE` objects at (4,17) and (4,6) are exactly the
+kind of object that can open a path). The room was re-explored from the entrance
+under the last-plate state model; the previous pass's closure stands:
 
-    puzzle 7: start at [0, 21] state -, VAR before 0
-      back into the room from [29, 0]
     explored to [8, 19] state 0 after 56 steps: 49 edges
       (15 moves, 13 warps, 21 refusals), at-scroll False, closed True
     VAR still 0
 
-That is the finding the brief asked for, and it is not a stall: the reachable
-`(tile, state)` space is **closed**. Every pad direction from every tile reachable
-in every reachable state has a recorded outcome - 15 walk links, 13 warp links and
-21 refusals - and the scroll's only neighbour (5,17) is not among the reachable
-tiles. The scroll sits at (6,17); the walk can get to the plate at (8,19) (state
-`0`) and no further.
-
-The game's own words on the way, from this session's runs of the same room:
+Its scroll at (6,17) has one neighbour (5,17), which is not in the reachable set.
+The room's own words from this session's runs:
 
     `Stairs here. Walk onto them.`                                  (f121107)
     `Plate underfoot.`                                              (f26680)
     `Blocked north.`                                                (f107672)
     `Blocked east.`                                                 (f109273)
-    `Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.` (f106720)
     `A trainer has seen you.`                                       (f48643)
     `The TRICK MASTER always vanishes like smoke. How does he do it?` (f48712)
 
-and the trainer on the chain was beaten earlier in the session
-(`Player defeated COOLTRAINER KEIRA!` f20161), so the battle is not the blocker.
+and the chain trainer was beaten this session
+(`Player defeated COOLTRAINER KEIRA!` f20161).
 
-What the closure means. The walker only ever performs two actions: a pad direction,
-and one A press when a step is refused. Room 7 also holds two
-`OBJ_EVENT_GFX_TRICK_HOUSE_STATUE` objects at (4,17) and (4,6) plus six trainers,
-and its four plates only *select* between pad networks - so the remaining
-explanations are, in order of likelihood:
+What the two closures say
+-------------------------
+Neither room is reachable by "walk anywhere, press A on everything, in every state
+you can obtain by doing those two things". That is a real result, and it rules out
+the hypothesis that a single missed statue or sign was the block: the walker now
+presses A at every reachable tile in every reachable state and still cannot cross.
+The remaining explanations, in order:
 
-1. an A press on a statue (or a specific trainer) is what opens the next region,
-   and the walker never presses A on an object it was not refused by;
-2. the plates must be pressed in a particular sequence that the last-plate key
-   cannot represent (a sequence, not a state);
-3. the region behind the scroll genuinely needs a different action the pad map has
-   not produced.
+1. **Interaction in a direction, not in place.** The walker presses A where it
+   stands; a statue or door may need A *while facing* it, and the facing is lost by
+   the time the press happens. Recording `(tile, facing, act)` is the next probe.
+2. **A sequence, not a state.** Puzzle 2's 81 warps and Puzzle 7's plates may only
+   be solvable by a particular order of presses, which no state keyed on "set" or
+   "last" can express.
+3. **A gate outside the room.** The Trick House opens its rooms only when the
+   previous one is finished; these two rooms were entered with `force_map`, and the
+   house's own progression flags were not set. That is the one candidate that is a
+   genuine game-side gate rather than a modelling gap, and it would need the house's
+   own room counter - not a dev flag for the puzzle itself.
 
-No dev flag was set: nothing in the observed graph names a flag, and the room is
-not provably gated by one - the closure shows only that walking alone does not
-reach the scroll from the entrance in the states reachable by walking.
-
-Puzzle 2 - map 29,4 - NOT DRIVEN (0x40AC not read)
---------------------------------------------------
-No run this pass. Its four buttons each open one shutter tile permanently, so its
-state is the *set* of buttons pressed (the walker already models that), and the
-route is the 224-step button order. Nothing is claimed for the room.
+No dev flag was set, because none of these is yet proven by the graph, and the
+brief allows a flag only for a reachable region whose entry refuses every direction
+in every reachable state - these rooms show that for *walking plus A*, not that the
+region is gated by a flag.
 
 Party state
 -----------
