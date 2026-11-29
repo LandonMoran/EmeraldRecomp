@@ -178,6 +178,18 @@ std::string g_naming_typed;
 
 bool g_pending_item = false;
 int g_bag_row = -1;   // (pocket << 16) | cursor, to hear every move in the bag
+// (box << 16) | (area << 8) | slot, so the PC box grid says the slot under the
+// cursor. The storage system keeps its cursor in file-static variables, but
+// their addresses are imported data symbols, so they can be read like any other
+// global.
+constexpr std::uint32_t kStoragePtr = 0x03005D94;        // gPokemonStoragePtr
+constexpr std::uint32_t kStorageCursorArea = 0x02039D78;  // sCursorArea
+constexpr std::uint32_t kStorageCursorPos = 0x02039D79;   // sCursorPosition
+constexpr std::uint32_t kStorageBoxes = 0x0004;           // struct PokemonStorage::boxes
+constexpr std::uint32_t kStorageBoxNames = 0x8344;        // struct PokemonStorage::boxNames
+constexpr std::uint32_t kBoxMonSize = 0x50;
+constexpr int kBoxSlots = 30;
+int g_storage_row = -1;
 int g_pending_deadline = 0;
 
 // ── Navigation ("select this item") ─────────────────────────────────────
@@ -740,6 +752,51 @@ std::string bag_cursor_speech(const Mem& m, bool with_pocket) {
     std::snprintf(tail, sizeof(tail), "%s, %d of %d, %d in the bag.", name.c_str(), cursor + 1,
                   total, count);
     return out + tail;
+}
+
+// The PC box. The grid is drawn by the storage system itself, so nothing
+// reports it as a menu or a list and the player heard only `PC storage.` while
+// moving over 30 silent slots. The box under the cursor comes from the storage
+// struct (current box, box names, 30 boxed Pokémon) and the cursor from the two
+// storage cursor fields: CURSOR_AREA_IN_BOX 0, IN_PARTY 1, BOX_TITLE 2,
+// BUTTONS 3 (pokemon_storage_system.c). A boxed Pokémon's nickname is plain text
+// in the box struct, so it can be named without decrypting its substructs.
+std::string storage_speech(const Mem& m) {
+    const std::uint32_t store = m.u32(kStoragePtr);
+    if (store < 0x02000000u || store > 0x0203FFFFu) return {};
+    const int area = m.u8(kStorageCursorArea);
+    const int pos = m.u8(kStorageCursorPos);
+    const int box = m.u8(store);
+    std::string box_name =
+        decode(m, store + kStorageBoxNames + static_cast<std::uint32_t>(box) * 9, 8);
+    if (box_name.empty()) box_name = "Box " + std::to_string(box + 1);
+    char line[160];
+    if (area == 0) {
+        if (pos < 0 || pos >= kBoxSlots) return box_name;
+        const std::uint32_t mon = store + kStorageBoxes +
+            static_cast<std::uint32_t>(box * kBoxSlots + pos) * kBoxMonSize;
+        const std::string nick = decode(m, mon + 0x08, 10);
+        std::snprintf(line, sizeof(line), "%s. Slot %d of %d, %s", box_name.c_str(),
+                      pos + 1, kBoxSlots, nick.empty() ? "empty." : (nick + ".").c_str());
+        return line;
+    }
+    if (area == 1) {
+        const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+        if (pos < count) {
+            const std::string nick = decode(
+                m, addr::gPlayerParty + static_cast<std::uint32_t>(pos) * 0x64 + 0x08, 10);
+            if (!nick.empty()) {
+                std::snprintf(line, sizeof(line), "%s. Party slot %d of %d, %s",
+                              box_name.c_str(), pos + 1, count, nick.c_str());
+                return line;
+            }
+        }
+        std::snprintf(line, sizeof(line), "%s. Party slot %d of %d, empty.",
+                      box_name.c_str(), pos + 1, count);
+        return line;
+    }
+    if (area == 2) return box_name + ". Box title.";
+    return box_name + ". Buttons: party and close box.";
 }
 
 std::string target_speech(const Mem& m, int battler) {
@@ -1629,6 +1686,22 @@ void watch(const SceneState& s, const Mem& m) {
         g_bag_row = -1;
     }
 
+    // The PC box grid: no ListMenu, so the cursor comes from the storage system
+    // and every move over a slot is spoken, empty or not.
+    if (s.kind == SceneKind::Storage) {
+        const std::uint32_t store = m.u32(kStoragePtr);
+        const int row = (store >= 0x02000000u && store <= 0x0203FFFFu)
+            ? (m.u8(store) << 16) | (m.u8(kStorageCursorArea) << 8) | m.u8(kStorageCursorPos)
+            : -1;
+        if (row != g_storage_row) {
+            g_storage_row = row;
+            const std::string text = storage_speech(m);
+            if (!text.empty()) say(text, false);
+        }
+    } else {
+        g_storage_row = -1;
+    }
+
     // A menu opened before its labels were captured: retry briefly.
     if (g_pending_item) {
         std::string text;
@@ -1716,6 +1789,8 @@ void poll_hotkeys(std::uint16_t host, bool naming) {
 }  // namespace
 
 // ── Public interface ─────────────────────────────────────────────────────
+
+std::string storage_box_speech() { return storage_speech(Mem::current()); }
 
 const char* action_name(Action action) {
     switch (action) {

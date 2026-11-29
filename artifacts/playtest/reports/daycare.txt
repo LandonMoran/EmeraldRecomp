@@ -67,3 +67,10 @@
 [north f365901] New area. Route 117 Pokémon Day Care.
 [north f365925] Overworld.
 [pick f366538] Door two steps south-west. Leads to Route 117. Press A to exit.
+# --- new pad session ---
+[scaffold] force_map -> [22, 0] at (16,17)
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f31894] Object here. Press A.
+[s f31918] Overworld.
+[s f32103] New area. Route 117 Pokémon Day Care.

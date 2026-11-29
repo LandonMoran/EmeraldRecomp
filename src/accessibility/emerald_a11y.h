@@ -168,4 +168,9 @@ void set_speak_game_text(bool on);
 void set_verbosity(int level);   // 0 = menus/battle/screens only, 1 = all text
 void set_rate(float rate);       // 0.5f .. 2.0f
 
+// The line the PC box grid would say for the live machine state, built by the
+// same function the screen uses, so a capture can check the words without
+// opening the PC (mirrors emerald_dev_speech for the read key).
+std::string storage_box_speech();
+
 }  // namespace emerald::accessibility

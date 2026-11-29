@@ -1,0 +1,76 @@
+# artifacts/playtest/reports/pc-box-speech.txt - appended by each pad session
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[c0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[c0 f24] Starting Pokémon Emerald.
+[c0 f591] Title and main menu.
+[c0 f738] NEW GAME, OPTION
+[c0 f1309] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[c0 f1856] This is what we call a “POKéMON.”.
+[c0 f2086] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[c0 f3742] And you are?
+[c0 f3955] Are you a boy? Or are you a girl?
+[c0 f4065] BOY.
+[c0 f4111] All right. What’s your name?
+[c0 f4278] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[c0 f4302] Name entry.
+[c0 f4338] Name: A
+[c0 f4384] Name: AA
+[c0 f4430] Name: AAA
+[c0 f4476] Name: AAAA
+[c0 f4522] Name: AAAAA
+[c0 f4568] Name: AAAAAA
+[c0 f4614] Name: AAAAAAA
+[c0 f4631] OK
+[c0 f4696] So it’s AAAAAAA?
+[c0 f4753] YES.
+[c0 f4849] Ah, okay! You’re AAAAAAA who’s moving to my hometown of LITTLEROOT. I get it now!
+[c0 f5373] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[c0 f6401] Something to read here. Press A.
+[c0 f6420] Step plate one step east.
+[c0 f6425] Overworld.
+[c0 f7266] The room changed east.
+[c0 f7662] A warp arrow. Step on it.
+[c0 f7682] Plate underfoot.
+[c0 f7738] A warp arrow. Step on it.
+[c0 f7758] Step plate one step west.
+[c0 f7854] New area. Littleroot Town.
+[c0 f8034] Object here. Press A.
+[c0 f8057] MOM: AAAAAAA, we’re here, honey! It must be tiring riding with our things in the moving truck. Well, this is LITTLEROOT TOWN. How do you like it? This is our new home! It has a quaint feel, but it seems to be an easy place to live, don’t you think? And, you get your own room, AAAAAAA! Let’s go inside.
+[c0 f10771] Door two steps north. Leads to Littleroot Town Brendans House. Press A to exit.
+[c0 f10775] You were moved 2 tiles east.
+[c0 f10787] Object here. Press A.
+[c0 f10904] A warp arrow. Step on it.
+[c0 f10904] Plate underfoot.
+[c0 f10904] New area. Littleroot Town Brendans House.
+[c0 f10932] MOM: See, AAAAAAA? Isn’t it nice in here, too?
+[c0 f11110] A warp arrow. Step on it.
+[c0 f11110] Door here. Leads to Littleroot Town. Press A to exit.
+[c0 f11117] The mover’s POKéMON do all the work of moving us in and cleaning up after. This is so convenient! AAAAAAA, your room is upstairs. Go check it out, dear! DAD bought you a new clock to mark our move here. Don’t forget to set it!
+[c0 f12063] New area. Mossdeep City Pokémon Center.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f31894] Object here. Press A.
+[s f31918] Overworld.
+[s f32728] Object here. Press A.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f31894] Object here. Press A.
+[s f31918] Overworld.
+[s f32728] Object here. Press A.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---

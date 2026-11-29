@@ -12,6 +12,7 @@
 #include <cstring>
 #include <string>
 
+#include "accessibility/emerald_a11y.h"
 #include "accessibility/emerald_nav.h"
 #include "accessibility/emerald_puzzle.h"
 #include "mini_json.h"
@@ -380,6 +381,14 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         gbarecomp::json::append_quoted(
             out, a11y::read_puzzle(m, &pz) ? a11y::puzzle_context_speech(pz)
                                            : std::string());
+        out += "}";
+    } else if (cmd == "emerald_dev_storage") {
+        // The exact line the PC box grid would speak for the live storage
+        // state: box name, the slot under the storage cursor, and whether that
+        // slot holds a Pokémon. Mirrors emerald_dev_speech, for the grid that
+        // has no text printer of its own.
+        out = "{\"ok\":true,\"speech\":";
+        gbarecomp::json::append_quoted(out, a11y::storage_box_speech());
         out += "}";
     } else if (cmd == "emerald_dev_probe") {
         // Why a read came back silent: the raw terrain numbers the speech is
