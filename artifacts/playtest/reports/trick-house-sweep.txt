@@ -40,3 +40,29 @@
 [scaffold] force_map -> [29, 5] at (8,28)
 # --- new pad session ---
 [scaffold] force_map -> [29, 7] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+[scaffold] force_map -> [29, 5] at (8,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+[scaffold] force_map -> [29, 5] at (8,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+[scaffold] force_map -> [29, 5] at (8,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 5] at (7,28)
+[scaffold] force_map -> [29, 5] at (8,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 10] at (7,28)
+# --- new pad session ---
+[scaffold] force_map -> [29, 10] at (14,24)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
