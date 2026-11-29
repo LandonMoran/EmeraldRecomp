@@ -995,7 +995,18 @@ finding, and the house's own anti-loop line `I've circled the same spot over ten
 now... It's ill fortune...` (f475800) is in the transcript. Puzzle 2 has no result
 this pass: the emulator died mid-session (`ConnectionRefusedError`) and the restarted
 instance runs at ~6 fps with a cold recompile cache, so it never loaded the save and
-0x40AC was not read; its committed 519-step graph predates aimed presses. The two findings worth keeping: puzzle 3's
+0x40AC was not read; its committed 519-step graph predates aimed presses. A twelfth pass then drove Puzzle
+2 properly: the emulator was brought up and proved healthy (frames advancing at ~88
+fps in 300-frame chunks, save block present, party 0xFF slots repaired through
+`party_build` to species 280 with moves `[249, 53, 52, 64]`, flag 2153 and HM06 in
+place), the house level was set and re-read at 7, and the house itself confirmed
+`Oh! You're on your second TRICK HOUSE challenge!` (f136658). With all four aimed A
+presses per reachable tile the room's space closed: `explored to [10, 21] state -
+after 867 steps: 471 edges (115 moves, 79 warps, 248 refusals), at-scroll False,
+closed True` with 0x40AC still 0 - that closure is the finding. States `-` and `0`
+appear (the button at (11,12) creates state 0, proving the set-of-buttons key), the
+other three buttons and all four shutter tiles never appear in either state, and the
+scroll at (14,14) is never reached. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

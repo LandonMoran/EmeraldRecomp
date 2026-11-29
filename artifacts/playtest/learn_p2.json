@@ -1,12 +1,10 @@
 {
  "puzzle": 2,
  "cur": [
-  12,
-  15
+  10,
+  21
  ],
- "state": [
-  0
- ],
+ "state": [],
  "edges": {
   "-|0,21,north": [
    "move",
@@ -96,14 +94,14 @@
    "warp",
    [
     0,
-    18
+    17
    ]
   ],
   "-|0,18,south": [
    "warp",
    [
     0,
-    20
+    19
    ]
   ],
   "-|0,20,east": [
@@ -121,17 +119,17 @@
    ]
   ],
   "-|2,19,north": [
-   "warp",
+   "move",
    [
     2,
-    17
+    18
    ]
   ],
   "-|2,17,north": [
    "warp",
    [
     2,
-    15
+    16
    ]
   ],
   "-|2,16,north": [
@@ -144,26 +142,26 @@
   "-|2,15,east": [
    "warp",
    [
-    4,
+    3,
     15
    ]
   ],
   "-|4,15,east": [
    "move",
    [
-    6,
+    5,
     15
    ]
   ],
   "-|6,15,west": [
-   "move",
+   "warp",
    [
-    4,
+    5,
     15
    ]
   ],
   "-|4,15,west": [
-   "warp",
+   "move",
    [
     3,
     15
@@ -184,11 +182,8 @@
    ]
   ],
   "-|3,17,north": [
-   "warp",
-   [
-    4,
-    17
-   ]
+   "blocked",
+   null
   ],
   "-|4,17,east": [
    "move",
@@ -198,10 +193,10 @@
    ]
   ],
   "-|5,17,south": [
-   "move",
+   "warp",
    [
     5,
-    19
+    18
    ]
   ],
   "-|5,19,north": [
@@ -228,14 +223,14 @@
   "-|4,17,south": [
    "warp",
    [
-    3,
+    4,
     18
    ]
   ],
   "-|3,17,east": [
    "warp",
    [
-    5,
+    4,
     17
    ]
   ],
@@ -268,17 +263,17 @@
    ]
   ],
   "-|8,17,south": [
-   "move",
+   "warp",
    [
     8,
-    19
+    18
    ]
   ],
   "-|8,19,north": [
    "move",
    [
     8,
-    17
+    18
    ]
   ],
   "-|8,18,north": [
@@ -310,10 +305,10 @@
    ]
   ],
   "-|7,19,north": [
-   "warp",
+   "move",
    [
-    8,
-    19
+    7,
+    18
    ]
   ],
   "-|8,18,east": [
@@ -331,16 +326,16 @@
    ]
   ],
   "-|8,19,west": [
-   "move",
+   "warp",
    [
-    6,
+    7,
     19
    ]
   ],
   "-|6,19,east": [
    "warp",
    [
-    8,
+    7,
     19
    ]
   ],
@@ -368,7 +363,7 @@
   "-|6,19,west": [
    "warp",
    [
-    4,
+    5,
     19
    ]
   ],
@@ -380,16 +375,13 @@
    ]
   ],
   "-|4,18,north": [
-   "move",
-   [
-    4,
-    17
-   ]
+   "blocked",
+   null
   ],
   "-|4,17,west": [
    "warp",
    [
-    2,
+    3,
     17
    ]
   ],
@@ -401,11 +393,8 @@
    ]
   ],
   "-|3,17,south": [
-   "warp",
-   [
-    4,
-    18
-   ]
+   "blocked",
+   null
   ],
   "-|4,18,east": [
    "warp",
@@ -431,7 +420,7 @@
   "-|7,19,west": [
    "warp",
    [
-    5,
+    6,
     19
    ]
   ],
@@ -471,24 +460,21 @@
    ]
   ],
   "-|4,17,north": [
-   "warp",
-   [
-    3,
-    17
-   ]
+   "blocked",
+   null
   ],
   "-|2,17,south": [
    "warp",
    [
     2,
-    19
+    18
    ]
   ],
   "-|2,19,south": [
    "warp",
    [
     2,
-    21
+    20
    ]
   ],
   "-|2,21,north": [
@@ -502,7 +488,7 @@
    "warp",
    [
     2,
-    18
+    19
    ]
   ],
   "-|2,18,north": [
@@ -522,7 +508,7 @@
   "-|2,15,west": [
    "warp",
    [
-    0,
+    1,
     15
    ]
   ],
@@ -536,14 +522,14 @@
   "-|1,15,east": [
    "warp",
    [
-    3,
+    2,
     15
    ]
   ],
   "-|3,15,east": [
    "warp",
    [
-    5,
+    4,
     15
    ]
   ],
@@ -569,9 +555,9 @@
    ]
   ],
   "-|3,15,west": [
-   "warp",
+   "move",
    [
-    1,
+    2,
     15
    ]
   ],
@@ -600,14 +586,14 @@
    "warp",
    [
     0,
-    19
+    18
    ]
   ],
   "-|0,19,south": [
    "warp",
    [
     0,
-    21
+    20
    ]
   ],
   "-|1,20,east": [
@@ -632,39 +618,33 @@
    ]
   ],
   "-|3,21,north": [
-   "warp",
-   [
-    4,
-    21
-   ]
+   "blocked",
+   null
   ],
   "-|4,21,east": [
-   "warp",
+   "move",
    [
-    6,
+    5,
     21
    ]
   ],
   "-|6,21,east": [
-   "warp",
+   "move",
    [
-    8,
+    7,
     21
    ]
   ],
   "-|8,21,east": [
    "warp",
    [
-    10,
+    9,
     21
    ]
   ],
   "-|10,21,north": [
-   "move",
-   [
-    10,
-    20
-   ]
+   "blocked",
+   null
   ],
   "-|10,20,north": [
    "warp",
@@ -1524,9 +1504,1063 @@
     11,
     13
    ]
+  ],
+  "-|1,20,west": [
+   "blocked",
+   null
+  ],
+  "-|0,20,west": [
+   "blocked",
+   null
+  ],
+  "-|0,19,east": [
+   "blocked",
+   null
+  ],
+  "-|0,19,west": [
+   "blocked",
+   null
+  ],
+  "-|0,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|0,18,east": [
+   "blocked",
+   null
+  ],
+  "-|0,18,west": [
+   "blocked",
+   null
+  ],
+  "-|0,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|0,17,east": [
+   "blocked",
+   null
+  ],
+  "-|0,17,west": [
+   "blocked",
+   null
+  ],
+  "-|0,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|0,16,west": [
+   "blocked",
+   null
+  ],
+  "-|0,16,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,16,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,16,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,16,actwest": [
+   "blocked",
+   null
+  ],
+  "-|0,15,west": [
+   "blocked",
+   null
+  ],
+  "-|0,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|0,14,north": [
+   "blocked",
+   null
+  ],
+  "-|0,14,west": [
+   "blocked",
+   null
+  ],
+  "-|0,14,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|0,14,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|0,14,acteast": [
+   "blocked",
+   null
+  ],
+  "-|0,14,actwest": [
+   "blocked",
+   null
+  ],
+  "-|1,14,east": [
+   "blocked",
+   null
+  ],
+  "-|1,14,north": [
+   "blocked",
+   null
+  ],
+  "-|1,14,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|1,14,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|1,14,acteast": [
+   "blocked",
+   null
+  ],
+  "-|1,14,actwest": [
+   "blocked",
+   null
+  ],
+  "-|1,15,south": [
+   "blocked",
+   null
+  ],
+  "-|1,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|1,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|1,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|1,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,15,north": [
+   "blocked",
+   null
+  ],
+  "-|2,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|3,15,north": [
+   "blocked",
+   null
+  ],
+  "-|3,15,south": [
+   "blocked",
+   null
+  ],
+  "-|3,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|3,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|3,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|3,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|4,15,north": [
+   "blocked",
+   null
+  ],
+  "-|4,15,south": [
+   "blocked",
+   null
+  ],
+  "-|4,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|4,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|4,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|4,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|5,15,north": [
+   "blocked",
+   null
+  ],
+  "-|5,15,south": [
+   "blocked",
+   null
+  ],
+  "-|5,15,west": [
+   "warp",
+   [
+    4,
+    15
+   ]
+  ],
+  "-|5,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|5,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|5,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|5,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|6,15,north": [
+   "blocked",
+   null
+  ],
+  "-|6,15,east": [
+   "blocked",
+   null
+  ],
+  "-|6,15,south": [
+   "blocked",
+   null
+  ],
+  "-|6,15,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|6,15,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|6,15,acteast": [
+   "blocked",
+   null
+  ],
+  "-|6,15,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,16,south": [
+   "blocked",
+   null
+  ],
+  "-|2,17,west": [
+   "blocked",
+   null
+  ],
+  "-|2,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|3,17,west": [
+   "move",
+   [
+    2,
+    17
+   ]
+  ],
+  "-|3,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|3,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|3,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|3,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|4,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|4,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|4,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|4,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|5,17,north": [
+   "blocked",
+   null
+  ],
+  "-|5,17,east": [
+   "blocked",
+   null
+  ],
+  "-|5,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|5,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|5,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|5,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|5,18,east": [
+   "blocked",
+   null
+  ],
+  "-|5,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|5,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|5,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|5,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|5,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|5,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|5,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|5,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|6,19,north": [
+   "blocked",
+   null
+  ],
+  "-|6,19,south": [
+   "blocked",
+   null
+  ],
+  "-|6,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|6,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|6,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|6,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|7,19,south": [
+   "blocked",
+   null
+  ],
+  "-|7,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|7,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|7,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|7,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|7,18,south": [
+   "move",
+   [
+    7,
+    19
+   ]
+  ],
+  "-|7,18,west": [
+   "blocked",
+   null
+  ],
+  "-|7,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|7,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|7,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|7,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|7,17,north": [
+   "blocked",
+   null
+  ],
+  "-|7,17,west": [
+   "blocked",
+   null
+  ],
+  "-|7,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|7,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|7,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|7,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|8,17,north": [
+   "blocked",
+   null
+  ],
+  "-|8,17,east": [
+   "blocked",
+   null
+  ],
+  "-|8,17,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|8,17,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|8,17,acteast": [
+   "blocked",
+   null
+  ],
+  "-|8,17,actwest": [
+   "blocked",
+   null
+  ],
+  "-|8,18,south": [
+   "move",
+   [
+    8,
+    19
+   ]
+  ],
+  "-|8,19,east": [
+   "blocked",
+   null
+  ],
+  "-|8,19,south": [
+   "blocked",
+   null
+  ],
+  "-|8,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|8,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|8,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|8,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|8,18,west": [
+   "blocked",
+   null
+  ],
+  "-|8,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|8,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|8,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|8,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|4,19,south": [
+   "blocked",
+   null
+  ],
+  "-|4,19,west": [
+   "blocked",
+   null
+  ],
+  "-|4,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|4,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|4,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|4,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|4,18,south": [
+   "move",
+   [
+    4,
+    19
+   ]
+  ],
+  "-|4,18,west": [
+   "warp",
+   [
+    3,
+    18
+   ]
+  ],
+  "-|4,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|4,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|4,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|4,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|3,18,north": [
+   "move",
+   [
+    3,
+    17
+   ]
+  ],
+  "-|2,18,east": [
+   "move",
+   [
+    3,
+    18
+   ]
+  ],
+  "-|3,18,east": [
+   "move",
+   [
+    4,
+    18
+   ]
+  ],
+  "-|3,18,west": [
+   "warp",
+   [
+    2,
+    18
+   ]
+  ],
+  "-|2,18,south": [
+   "warp",
+   [
+    2,
+    19
+   ]
+  ],
+  "-|2,19,east": [
+   "blocked",
+   null
+  ],
+  "-|2,19,west": [
+   "blocked",
+   null
+  ],
+  "-|2,19,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,19,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,19,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,19,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,20,east": [
+   "blocked",
+   null
+  ],
+  "-|2,20,west": [
+   "move",
+   [
+    1,
+    20
+   ]
+  ],
+  "-|2,20,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,20,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,20,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,20,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,18,west": [
+   "blocked",
+   null
+  ],
+  "-|2,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|3,18,south": [
+   "blocked",
+   null
+  ],
+  "-|3,18,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|3,18,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|3,18,acteast": [
+   "blocked",
+   null
+  ],
+  "-|3,18,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,16,west": [
+   "blocked",
+   null
+  ],
+  "-|2,16,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|2,16,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|2,16,acteast": [
+   "blocked",
+   null
+  ],
+  "-|2,16,actwest": [
+   "blocked",
+   null
+  ],
+  "-|2,21,south": [
+   "blocked",
+   null
+  ],
+  "-|3,21,east": [
+   "move",
+   [
+    4,
+    21
+   ]
+  ],
+  "-|4,21,north": [
+   "blocked",
+   null
+  ],
+  "-|4,21,south": [
+   "blocked",
+   null
+  ],
+  "-|4,21,west": [
+   "move",
+   [
+    3,
+    21
+   ]
+  ],
+  "-|3,21,south": [
+   "blocked",
+   null
+  ],
+  "-|3,21,west": [
+   "move",
+   [
+    2,
+    21
+   ]
+  ],
+  "-|3,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|3,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|3,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|3,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|4,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|4,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|4,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|4,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|5,21,north": [
+   "blocked",
+   null
+  ],
+  "-|5,21,east": [
+   "move",
+   [
+    6,
+    21
+   ]
+  ],
+  "-|6,21,north": [
+   "blocked",
+   null
+  ],
+  "-|6,21,south": [
+   "blocked",
+   null
+  ],
+  "-|6,21,west": [
+   "move",
+   [
+    5,
+    21
+   ]
+  ],
+  "-|5,21,south": [
+   "blocked",
+   null
+  ],
+  "-|5,21,west": [
+   "move",
+   [
+    4,
+    21
+   ]
+  ],
+  "-|5,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|5,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|5,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|5,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|6,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|6,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|6,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|6,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|7,21,north": [
+   "blocked",
+   null
+  ],
+  "-|7,21,east": [
+   "move",
+   [
+    8,
+    21
+   ]
+  ],
+  "-|8,21,north": [
+   "blocked",
+   null
+  ],
+  "-|8,21,south": [
+   "blocked",
+   null
+  ],
+  "-|8,21,west": [
+   "move",
+   [
+    7,
+    21
+   ]
+  ],
+  "-|7,21,south": [
+   "blocked",
+   null
+  ],
+  "-|7,21,west": [
+   "move",
+   [
+    6,
+    21
+   ]
+  ],
+  "-|7,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|7,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|7,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|7,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|8,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|8,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|8,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|8,21,actwest": [
+   "blocked",
+   null
+  ],
+  "-|9,21,north": [
+   "blocked",
+   null
+  ],
+  "-|9,21,east": [
+   "move",
+   [
+    10,
+    21
+   ]
+  ],
+  "-|10,21,east": [
+   "blocked",
+   null
+  ],
+  "-|10,21,south": [
+   "blocked",
+   null
+  ],
+  "-|10,21,west": [
+   "blocked",
+   null
+  ],
+  "-|10,21,actnorth": [
+   "blocked",
+   null
+  ],
+  "-|10,21,actsouth": [
+   "blocked",
+   null
+  ],
+  "-|10,21,acteast": [
+   "blocked",
+   null
+  ],
+  "-|10,21,actwest": [
+   "blocked",
+   null
   ]
  },
- "steps": 519,
+ "steps": 867,
  "started": true,
  "var_before": 0,
  "var_after": null,
@@ -2690,6 +3724,416 @@
    [
     12,
     15
+   ]
+  ],
+  [
+   [
+    3,
+    15
+   ],
+   [
+    2,
+    15
+   ]
+  ],
+  [
+   [
+    4,
+    15
+   ],
+   [
+    3,
+    15
+   ]
+  ],
+  [
+   [
+    5,
+    15
+   ],
+   [
+    4,
+    15
+   ]
+  ],
+  [
+   [
+    6,
+    15
+   ],
+   [
+    5,
+    15
+   ]
+  ],
+  [
+   [
+    4,
+    15
+   ],
+   [
+    5,
+    15
+   ]
+  ],
+  [
+   [
+    3,
+    15
+   ],
+   [
+    4,
+    15
+   ]
+  ],
+  [
+   [
+    1,
+    15
+   ],
+   [
+    3,
+    15
+   ]
+  ],
+  [
+   [
+    2,
+    15
+   ],
+   [
+    4,
+    15
+   ]
+  ],
+  [
+   [
+    1,
+    15
+   ],
+   [
+    2,
+    15
+   ]
+  ],
+  [
+   [
+    2,
+    15
+   ],
+   [
+    3,
+    15
+   ]
+  ],
+  [
+   [
+    5,
+    17
+   ],
+   [
+    4,
+    17
+   ]
+  ],
+  [
+   [
+    5,
+    19
+   ],
+   [
+    5,
+    18
+   ]
+  ],
+  [
+   [
+    8,
+    19
+   ],
+   [
+    7,
+    19
+   ]
+  ],
+  [
+   [
+    8,
+    19
+   ],
+   [
+    7,
+    18
+   ]
+  ],
+  [
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    18
+   ]
+  ],
+  [
+   [
+    8,
+    17
+   ],
+   [
+    8,
+    18
+   ]
+  ],
+  [
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    19
+   ]
+  ],
+  [
+   [
+    6,
+    19
+   ],
+   [
+    7,
+    19
+   ]
+  ],
+  [
+   [
+    4,
+    19
+   ],
+   [
+    6,
+    19
+   ]
+  ],
+  [
+   [
+    4,
+    19
+   ],
+   [
+    5,
+    19
+   ]
+  ],
+  [
+   [
+    3,
+    18
+   ],
+   [
+    4,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    19
+   ],
+   [
+    4,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    17
+   ],
+   [
+    3,
+    17
+   ]
+  ],
+  [
+   [
+    2,
+    19
+   ],
+   [
+    3,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    19
+   ],
+   [
+    2,
+    18
+   ]
+  ],
+  [
+   [
+    3,
+    17
+   ],
+   [
+    3,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    17
+   ],
+   [
+    2,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    18
+   ],
+   [
+    2,
+    19
+   ]
+  ],
+  [
+   [
+    2,
+    21
+   ],
+   [
+    2,
+    20
+   ]
+  ],
+  [
+   [
+    2,
+    18
+   ],
+   [
+    2,
+    19
+   ]
+  ],
+  [
+   [
+    2,
+    17
+   ],
+   [
+    2,
+    18
+   ]
+  ],
+  [
+   [
+    2,
+    18
+   ],
+   [
+    2,
+    19
+   ]
+  ],
+  [
+   [
+    2,
+    15
+   ],
+   [
+    2,
+    16
+   ]
+  ],
+  [
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    15
+   ]
+  ],
+  [
+   [
+    0,
+    18
+   ],
+   [
+    0,
+    17
+   ]
+  ],
+  [
+   [
+    0,
+    20
+   ],
+   [
+    0,
+    18
+   ]
+  ],
+  [
+   [
+    0,
+    20
+   ],
+   [
+    0,
+    19
+   ]
+  ],
+  [
+   [
+    0,
+    21
+   ],
+   [
+    0,
+    20
+   ]
+  ],
+  [
+   [
+    6,
+    21
+   ],
+   [
+    5,
+    21
+   ]
+  ],
+  [
+   [
+    8,
+    21
+   ],
+   [
+    7,
+    21
+   ]
+  ],
+  [
+   [
+    10,
+    21
+   ],
+   [
+    9,
+    21
    ]
   ]
  ],

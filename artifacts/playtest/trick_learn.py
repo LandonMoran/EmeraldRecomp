@@ -187,9 +187,9 @@ def press_a(p, room, action="actN"):
     key = room.ekey(state, cur, action)
     if facing:
         p.action(facing, 12)
-        p.frames(50)
-    p.confirm(30)
-    p.frames(150)
+        p.frames(24)
+    p.confirm(26)
+    p.frames(80)
     drain(p, "act")
     if p.scene() != "overworld":
         settle(p)
