@@ -59,3 +59,49 @@ with moves [249,53,52,64] in RAM (emerald.sav still stores species 255).
    - The open blocker is the engine, not the puzzle: after a trainer battle in
      this room the field intermittently ignores direction input while reporting
      open tiles in every direction. A player would hit the same stall.
+
+==============================================================================
+6. CORRECTION - THE STALLS WERE NOT AN ENGINE BUG
+   The earlier section blamed "the engine". That was wrong, and the evidence
+   that replaced it came from reading the mod and the room's own objects.
+   Three separate causes, all on the harness side:
+
+   (a) A trainer starting an encounter looks like a wall. At (14,10) every
+       direction did nothing, NAV printed nothing, and the scene read
+       "overworld" - because SCHOOL KID TED's trainerbattle_single script was
+       running. Pressing A then produced "SCHOOL KID TED would like to battle!"
+       The harness had recorded those tiles as blocked terrain and had been
+       pressing START (opening menus) instead of accepting the encounter.
+
+   (b) A defeated trainer parks in the corridor. objects() showed gfx 38 at
+       (10,20) - PAUL standing in the tile the pad refused - and later TED at
+       (13,10). The plan was computed without objects, so it walked into them.
+
+   (c) The real structural blocker, and the one that matters: a battle inside
+       the room reloads the map, which resets the door metatiles to their ROM
+       state (closed, collision 1), while VAR_TEMP_1..4 keep their values. The
+       buttons are coord_events that only fire while their VAR_TEMP is 0, so
+       after one battle they can never fire again - the room becomes
+       unsolvable in that visit. Observed directly: VAR_TEMP = [0,1,1,1] with
+       door (14,12) reading metatile 617 collision 1 in the file and the game
+       answering "Blocked south." from (14,11), one tile away from the scroll.
+       The map script's MAP_SCRIPT_ON_RESUME re-applies PressButtonN for each
+       VAR_TEMP that is set, which is how the retail game survives a battle
+       reload; in this run the doors were closed anyway, so that re-apply did
+       not happen on the battle return.
+
+   What the harness got wrong, precisely:
+     - refusals were recorded as blocked terrain instead of "an encounter or
+       script is pending";
+     - the route planner ignored object_events, so trainers stood on it;
+     - START was pressed to "unlock" the field, which opened the party menu and
+       made things worse.
+
+   What is still true and useful:
+     - the 224-step route from the map blocks is correct; 153 consecutive pad
+       steps landed exactly on the predicted tiles;
+     - the buttons and doors are as mapped: (11,12)->(1,13), (0,4)->(5,6),
+       (14,5)->(7,15), (7,11)->(14,12), and the scroll is the sign at (14,14);
+     - the scroll was not reached by walking in this visit, and VAR_TEMP_1..4
+       were cleared to 0 by the harness at the end, so the next visit starts
+       with the buttons able to fire again.
