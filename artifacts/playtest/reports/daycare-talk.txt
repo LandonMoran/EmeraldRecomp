@@ -1,0 +1,69 @@
+# artifacts/playtest/reports/daycare-talk.txt - appended by each pad session
+# --- new pad session ---
+[n0 f359180] Plate underfoot.
+[n0 f359188] Statues moved.
+[n0 f359189] Person west. Press A to talk.
+[n0 f359250] Step plate one step south.
+[n0 f359328] Statues moved.
+[n0 f359390] Step plate one step south.
+[n0 f359468] Statues moved.
+[n0 f359469] Trainer west. Press A to talk.
+[n0 f359580] Person west. Press A to talk.
+[n0 f359600] Step plate one step south.
+[n0 f359782] Trainer north. Press A to talk.
+[n0 f359930] Person east. Press A to talk.
+[n0 f360012] Step plate two steps south-east.
+[n0 f360070] Trainer here. Press A to talk.
+[n0 f360160] Plate underfoot.
+[n0 f360168] Statues moved.
+[n0 f360230] Step plate one step south.
+[n0 f360308] Statues moved.
+[n0 f360370] Step plate one step south.
+[n0 f360448] Statues moved.
+[n0 f360449] Person south. Press A to talk.
+[n0 f360490] Trainer east. Press A to talk.
+[n0 f360510] Step plate one step south.
+[n0 f360588] Statues moved.
+[n0 f360650] Step plate one step west.
+[n0 f360762] Person west. Press A to talk.
+[n0 f360782] Step plate two steps south-east.
+[n0 f360910] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[n0 f360930] Plate underfoot.
+[n0 f360938] Statues moved.
+[n0 f361000] Step plate one step south.
+[n0 f361050] Trainer north. Press A to talk.
+[n0 f361112] Person north. Press A to talk.
+[n0 f361392] Person east. Press A to talk.
+[n0 f361532] A warp panel. Step on it.
+[n0 f361651] A warp panel. Step on it.
+[n0 f361651] Person north. Press A to talk.
+[n0 f361840] Step plate two steps east.
+[n0 f361890] A warp panel. Step on it.
+[n0 f362001] A warp panel. Step on it.
+[n0 f362240] Object here. Press A.
+[n0 f362317] Blocked north.
+[n0 f362349] TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins. LIZA: You will become even stronger! We’ve battled you, so we know.
+[n0 f363160] New area. Mossdeep City Pokémon Center.
+[n0 f363622] Stairs two steps south-west. Walk onto them.
+[n0 f363797] Blocked north.
+[n0 f363955] Blocked north.
+[n0 f364065] Blocked north.
+[n0 f364079] I’m terribly sorry. The POKéMON WIRELESS CLUB is undergoing adjustments now.
+[n0 f364505] Blocked north.
+[n0 f364519] A booted up the PC.
+[n0 f364601] The room changed here.
+[n0 f364607] Blocked north.
+[n0 f364628] Which PC should be accessed?
+[n0 f364741] LOG OFF, 1 of 3.
+[n0 f364848] Accessed SOMEONE’S PC.
+[n0 f364958] POKéMON Storage System opened.
+[n0 f365144] WITHDRAW POKéMON, 1 of 3.
+[n0 f365147] Move POKéMON stored in BOXES to your party.
+[n0 f365223] BOX1
+[n0 f365230] PC storage.
+[n0 f365901] New area. Route 117 Pokémon Day Care.
+[n0 f365925] Overworld.
+[n0 f366538] Door two steps south-west. Leads to Route 117. Press A to exit.
+[n3 f366745] Blocked north.
+[face f366973] Blocked north.
+[pick f367141] Blocked south.

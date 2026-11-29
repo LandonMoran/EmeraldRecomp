@@ -1,0 +1,69 @@
+# artifacts/playtest/reports/daycare.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [22, 0] at (11,15)
+[enter] at (4, 8) on [22, 0]
+[north f359102] Step plate one step east.
+[north f359180] Plate underfoot.
+[north f359188] Statues moved.
+[north f359189] Person west. Press A to talk.
+[north f359250] Step plate one step south.
+[north f359328] Statues moved.
+[north f359390] Step plate one step south.
+[north f359468] Statues moved.
+[north f359469] Trainer west. Press A to talk.
+[north f359580] Person west. Press A to talk.
+[north f359600] Step plate one step south.
+[north f359782] Trainer north. Press A to talk.
+[north f359930] Person east. Press A to talk.
+[north f360012] Step plate two steps south-east.
+[north f360070] Trainer here. Press A to talk.
+[north f360160] Plate underfoot.
+[north f360168] Statues moved.
+[north f360230] Step plate one step south.
+[north f360308] Statues moved.
+[north f360370] Step plate one step south.
+[north f360448] Statues moved.
+[north f360449] Person south. Press A to talk.
+[north f360490] Trainer east. Press A to talk.
+[north f360510] Step plate one step south.
+[north f360588] Statues moved.
+[north f360650] Step plate one step west.
+[north f360762] Person west. Press A to talk.
+[north f360782] Step plate two steps south-east.
+[north f360910] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[north f360930] Plate underfoot.
+[north f360938] Statues moved.
+[north f361000] Step plate one step south.
+[north f361050] Trainer north. Press A to talk.
+[north f361112] Person north. Press A to talk.
+[north f361392] Person east. Press A to talk.
+[north f361532] A warp panel. Step on it.
+[north f361651] A warp panel. Step on it.
+[north f361651] Person north. Press A to talk.
+[north f361840] Step plate two steps east.
+[north f361890] A warp panel. Step on it.
+[north f362001] A warp panel. Step on it.
+[north f362240] Object here. Press A.
+[north f362317] Blocked north.
+[north f362349] TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins. LIZA: You will become even stronger! We’ve battled you, so we know.
+[north f363160] New area. Mossdeep City Pokémon Center.
+[north f363622] Stairs two steps south-west. Walk onto them.
+[north f363797] Blocked north.
+[north f363955] Blocked north.
+[north f364065] Blocked north.
+[north f364079] I’m terribly sorry. The POKéMON WIRELESS CLUB is undergoing adjustments now.
+[north f364505] Blocked north.
+[north f364519] A booted up the PC.
+[north f364601] The room changed here.
+[north f364607] Blocked north.
+[north f364628] Which PC should be accessed?
+[north f364741] LOG OFF, 1 of 3.
+[north f364848] Accessed SOMEONE’S PC.
+[north f364958] POKéMON Storage System opened.
+[north f365144] WITHDRAW POKéMON, 1 of 3.
+[north f365147] Move POKéMON stored in BOXES to your party.
+[north f365223] BOX1
+[north f365230] PC storage.
+[north f365901] New area. Route 117 Pokémon Day Care.
+[north f365925] Overworld.
+[pick f366538] Door two steps south-west. Leads to Route 117. Press A to exit.
