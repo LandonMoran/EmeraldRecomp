@@ -15,3 +15,11 @@
 [face-boulder-west] blocked at (11,23) facing 4
 [scaffold] force_map -> [24, 79] at (14,14)
 [scaffold] force_map -> [29, 3] at (14,27)
+# --- new pad session ---
+[scaffold] force_map -> [0, 41] at (33,8)
+[scaffold] force_map -> [29, 3] at (18,24)
+[tree-hm1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[tree-hm1 f344544] Deep water. You need Surf.
+[tree-hm1 f344568] Overworld.
+[tree-hm1 f344783] New area. Route 110 Trick House Puzzle 1.
+[tree-hm] blocked at (18,24) facing 2

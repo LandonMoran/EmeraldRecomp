@@ -753,9 +753,15 @@ been solved end to end, so this stays NOT TESTED.
 2. **Water now answers for itself.** Facing or standing on deep water reads
    `Deep water. You have Surf.` or `Deep water. You need Surf.`, and a waterfall
    the same with Waterfall (HM03 = item 341, HM07 = 345, from the bag's TM/HM
-   pocket). Captured on Route 126 at (26,1), where this save has no Surf:
-   `Deep water. You need Surf.` Before that the whole paragraph was gated on a
-   puzzle, so open water read as nothing at all.
+   pocket). Captured both ways on Route 126 at (26,1): `Deep water. You need
+   Surf.` before the HMs and `Deep water. You have Surf.` after. Before this the
+   whole paragraph was gated on a puzzle, so open water read as nothing at all.
+   The HMs themselves were granted with the test-only `emerald_dev_give` command
+   (a documented save edit, like the Petalburg gym-state disclosure): a
+   checkpoint that has not played to an HM cannot otherwise exercise the "you
+   have it" half. Having the HM in the bag is not the same as a party member
+   knowing the move, so the game still refuses the step - the line answers the
+   bag question, which is the one a blind player cannot check.
 3. **Object state** (boulder already moved, rock already broken, switch already
    used) is not spoken.
 3. **Tide and time-of-day** gates (Shoal Cave) have no announcement.

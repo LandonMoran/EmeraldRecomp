@@ -407,6 +407,35 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         out += ",\"layout\":\"";
         out += layout;
         out += "\"}";
+    } else if (cmd == "emerald_dev_give") {
+        // Test-only bag grant into the TM/HM pocket (u16 id, u16 quantity).
+        // Disclosed as a save edit: the field puzzles that need an HM cannot be
+        // walked on a checkpoint that has not played to that HM, and the speech
+        // has a "you have it" half that is otherwise never exercised.
+        const std::uint32_t sb1 = saveblock();
+        const int item = static_cast<int>(req.integer("item", -1));
+        const int qty = static_cast<int>(req.integer("qty", 1));
+        if (!valid_saveblock(sb1) || item <= 0) {
+            out = gbarecomp::json::error_reply("no save block or bad item");
+        } else {
+            const Mem m = Mem::current();
+            bool done = false;
+            for (int i = 0; i < 64 && !done; ++i) {
+                const std::uint32_t at =
+                    sb1 + addr::kBagTmHm + static_cast<std::uint32_t>(i) * 4;
+                const int id = m.u16(at);
+                if (id == item) {
+                    put16(at + 2, static_cast<std::uint16_t>(m.u16(at + 2) + qty));
+                    done = true;
+                } else if (id == 0) {
+                    put16(at, static_cast<std::uint16_t>(item));
+                    put16(at + 2, static_cast<std::uint16_t>(qty));
+                    done = true;
+                }
+            }
+            out = done ? "{\"ok\":true}"
+                       : gbarecomp::json::error_reply("pocket full");
+        }
     } else if (cmd == "emerald_dev_reset") {
         g_warp = WarpJob{};
         out = "{\"ok\":true}";
