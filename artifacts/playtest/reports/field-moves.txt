@@ -220,3 +220,113 @@
 [scaffold] force_map -> [29, 3] at (18,24)
 [walk] blocked at (18,24) facing 2
 [walk] blocked at (18,24) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f344927] New area. Route 110 Trick House Puzzle 1.
+[walk1 f345267] This tree looks like it can be CUT down! Would you like to CUT it?
+[walk1 f346157] YES.
+[walk1 f347505] YES.
+[walk] blocked at (18,24) facing 2
+[walk] blocked at (18,24) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f344927] New area. Route 110 Trick House Puzzle 1.
+[walk1 f345267] This tree looks like it can be CUT down! Would you like to CUT it?
+[walk1 f346157] YES.
+[walk1 f347505] YES.
+[walk1 f350899] New area. Petalburg City Pokémon Center.
+[walk1 f351155] Blocked north.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk] blocked at (14,11) facing 2
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [29, 3] at (18,24)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345611] New area. Route 110 Trick House Puzzle 1.
+[walk] blocked at (18,24) facing 2
+[walk1 f345951] This tree looks like it can be CUT down!
+[walk] blocked at (18,24) facing 2
+[scaffold] force_map -> [8, 4] at (14,10)
+[walk1 f346260] New area. Petalburg City Pokémon Center.
+[walk1 f346607] Blocked west.
+[walk] (14,11) facing 1
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345339] YES.
+[walk1 f345438] NO.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345339] YES.
+[walk1 f345438] NO.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345339] YES.
+[walk1 f345438] NO.
+[walk] blocked at (14,11) facing 2
+[walk1 f346915] YES.
+[walk1 f346964] NO.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345339] YES.
+[walk1 f345438] NO.
+[walk1 f346915] YES.
+[walk1 f346964] NO.
+[walk] blocked at (14,11) facing 2
+# --- new pad session ---
+[scaffold] force_map -> [8, 4] at (14,11)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f344568] Overworld.
+[walk1 f344799] Blocked north.
+[walk1 f344883] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[walk1 f345339] YES.
+[walk1 f345438] NO.
+[walk1 f346915] YES.
+[walk1 f346964] NO.
+[walk] blocked at (14,11) facing 2

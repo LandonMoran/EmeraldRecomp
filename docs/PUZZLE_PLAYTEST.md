@@ -778,14 +778,25 @@ That is a real conversation with an NPC, which the harness could not have before
 ## What is still open: the tree's YES/NO
 
 With A working, the tree asks its question and the mod announces the `YES.` and
-`NO.` items. The answer still never lands: the second press re-runs the
-interaction instead of choosing, so the tree stands. Holding the answer for 4, 8,
-24 and 40 frames all behave the same way, and B and Down change nothing - the
-question box is not live by the time the next press arrives, it has already been
-dismissed by the press that opened it. Next step is to answer within the same
-press (hold A through the box) or to find the frame on which the multichoice
-window is actually live, using the new `keys_seen` probe in `emerald_a11y_status`
-(every key bit the mod handed the game since the last read).
+`NO.` items - and the answer still never lands. Measured on the Petalburg nurse,
+whose question has a visible consequence: the party was at 0 and 51 HP, four A
+presses walked the printer through its states (`printer_state` 0 -> 2 -> 0) until
+`printers` dropped to 0, the box closed, and the question was printed again - and
+the party was still at 0 and 51 HP. So the text advances, the box closes, and the
+selection is not applied.
+
+Two probes now make that difference visible in `emerald_a11y_status`:
+
+- `keys_seen`: key bits the mod actually handed the game since the last read.
+  It reads `1` for an A press, so the press is delivered - this is not a dead pad.
+- `printers`, `printer_state`, `printer_window`: the text printer the dialogue is
+  waiting on, straight out of `sTextPrinters`.
+
+The remaining suspect is the yes/no task itself: `Task_HandleYesNoInput` waits 5
+frames and then takes `Menu_ProcessInputNoWrapClearOnChoose()`, and that path is
+not consuming our press even though the message box above it does. Next step is to
+read `gSpecialVar_Result` and the task list for `Task_HandleYesNoInput` while the
+box is up, instead of inferring the answer from the party's HP.
 
 **Status:** the room readout is captured (`reports/field-cues.txt`); no puzzle has
 been solved end to end, so this stays NOT TESTED.

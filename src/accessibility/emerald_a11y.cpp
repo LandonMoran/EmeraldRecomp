@@ -1762,7 +1762,8 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
     emerald::dev::frame();
-    if (!swallow_keys) g_keys_seen |= keys;
+    // keys is KEYINPUT active-low, so the pressed buttons are its complement.
+    if (!swallow_keys) g_keys_seen |= static_cast<unsigned>(~keys) & 0x03FFu;
     return swallow_keys ? 0 : keys;
 }
 
@@ -1958,6 +1959,25 @@ void tcp_status(std::string* out) {
         std::snprintf(keys, sizeof(keys), ",\"keys_seen\":%u", g_keys_seen);
         *out += keys;
         g_keys_seen = 0;
+    }
+    {
+        // The printer the dialogue is waiting on. A box that never finishes
+        // printing eats every A as "speed this up" and never advances, which
+        // looks exactly like a dead pad from the outside.
+        int active = 0, state = -1, window = -1;
+        for (int i = 0; i < 32; ++i) {
+            const std::uint32_t p = addr::sTextPrinters + static_cast<std::uint32_t>(i) * off::kTextPrinterSize;
+            if (!m.u8(p + off::kTextPrinterActive)) continue;
+            ++active;
+            if (state < 0) {
+                state = m.u8(p + off::kTextPrinterState);
+                window = m.u8(p + off::kTextPrinterWindow);
+            }
+        }
+        char text[80];
+        std::snprintf(text, sizeof(text), ",\"printers\":%d,\"printer_state\":%d,\"printer_window\":%d",
+                      active, state, window);
+        *out += text;
     }
     *out += ",\"status\":";
     gbarecomp::json::append_quoted(*out, status_text(s, m));
