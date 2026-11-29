@@ -1108,3 +1108,29 @@ None of the above is a regression: they are the same open items the rows above
 list, collected here so a release decision does not have to read the whole audit.
 With catching and travel settled, the Mossdeep statue route is the only item
 left in this section.
+
+## Reporting problems
+
+**PASS rows are earned, PARTIAL and NOT TESTED rows are not.** Each PASS above cites a
+run on this save: a verbatim line, a frame number, and the transcript under
+`artifacts/playtest/reports/`. If you play something the audit calls working and it
+misbehaves, that is a genuine bug and it should be reported: say what you did (map,
+tile, direction or press), the frame from `emerald_a11y_status`, and the exact text
+the game printed. A missing or wrong line is the most direct evidence this project can
+use.
+
+The items below are **not verified**. They are listed so nobody has to guess which
+parts of a real playthrough are unproven, not because they are known to be broken:
+
+* Trick House rooms 2, 3, 5 and 6 - none has reached its own FoundScroll text. Room 2
+  is the most driven: 940 observed transitions, presses and warps recorded, and the one
+  reachable button was seen opening shutter `(1,13)`; the scroll at `(14,14)` has still
+  never been reached and `VAR_TRICK_HOUSE_PUZZLE_2_STATE` reads 0.
+* Victory Road, Sky Pillar, and a from-scratch story run to the Elite Four - never
+  driven end to end.
+* The Trick House rooms are entered here with the developer map warp, with
+  `VAR_TRICK_HOUSE_LEVEL` set through the dev hook; a room's completion banked that way
+  must be disclosed as such.
+
+If any of these works cleanly for you, the run that proves it is what closes the row -
+paste the text and the frame number and it can be marked PASS on evidence.
