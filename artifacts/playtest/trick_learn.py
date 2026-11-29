@@ -125,6 +125,17 @@ class Room:
                sum(1 for v in self.data["edges"].values() if v[0] == "warp")
 
 
+def in_room(p, room, cur):
+    """A door that leaves the room is excluded work: record it as a refusal and
+    put the player back where it stood, instead of walking the back door forever."""
+    mp = p.map_name()
+    if mp[0] == 29:
+        return cur, False
+    p.force_map(29, 2 + room.puzzle, cur[0], cur[1])
+    p.frames(60)
+    return cur, True
+
+
 def node_untried(room, node):
     x, y, state = node
     dirs = [d for d in DIRS if not room.known(state, (x, y), d)]
@@ -183,6 +194,13 @@ def press_a(p, room, action="actN"):
     if p.scene() != "overworld":
         settle(p)
     landed = tile(p)
+    landed, left = in_room(p, room, cur)
+    if left:
+        room.data["edges"][key] = ["blocked", None]
+        say(f"  A{facing} at {cur} exited the room -> refusal")
+        room.data["steps"] += 1
+        room.save()
+        return cur
     room.data["edges"][key] = ["act", landed]
     dropped = [k for k, v in room.data["edges"].items()
                if v[0] == "blocked" and k.split("|")[0] == room.skey(state)]
@@ -225,6 +243,15 @@ def step_and_record(p, room, d, want):
             room.save()
             return landed, "scene"
         moved, o = p.step(d, settle=SETTLE)
+        if p.map_name()[0] != 29:
+            # walked out through the back door: excluded, so it is a refusal
+            p.force_map(29, 2 + room.puzzle, cur[0], cur[1])
+            p.frames(60)
+            room.data["edges"][key] = ["blocked", None]
+            room.data["steps"] += 1
+            room.save()
+            say(f"  {d} at {cur} left the room -> refusal")
+            return cur, "blocked"
         landed = [o["x"] - 7, o["y"] - 7]
     if moved:
         kind = "move" if landed == want else "warp"

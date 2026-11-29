@@ -984,7 +984,18 @@ aimed presses, Puzzle 7's graph no longer closes - it grew from 49 edges (closed
 224 across three resumed runs (290 / 441 / 560 steps) and still had not reached the
 scroll at (6,17) when the pass ended, so 0x40B1 stayed 0. The earlier closed verdict
 was an artefact of the action set and the house level, not a gate in the room. Puzzle
-2 was not re-driven this pass. The two findings worth keeping: puzzle 3's
+2 was not re-driven this pass. An eleventh pass then finished the job for Puzzle 7:
+the aimed presses now cover all four facings per `(tile, state)`, a step or press that
+leaves map group 29 is recorded as a refusal and undone (the walker had been looping
+through the entrance door 37 times in one stretch), and a single driver resumes the
+walker until it closes. Under `VAR_TRICK_HOUSE_LEVEL` = 7 the room's space grew to
+`explored to [7, 19] state 0 after 1453 steps: 408 edges (108 moves, 77 warps, 59
+refusals), at-scroll False, closed True` with 0x40B1 still 0 - that closure is the
+finding, and the house's own anti-loop line `I've circled the same spot over ten times
+now... It's ill fortune...` (f475800) is in the transcript. Puzzle 2 has no result
+this pass: the emulator died mid-session (`ConnectionRefusedError`) and the restarted
+instance runs at ~6 fps with a cold recompile cache, so it never loaded the save and
+0x40AC was not read; its committed 519-step graph predates aimed presses. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is

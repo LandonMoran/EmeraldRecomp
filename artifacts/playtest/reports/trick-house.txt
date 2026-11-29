@@ -1,93 +1,132 @@
-Trick House, this pass (2026-11-29, tenth pass: aimed A presses + house gate)
-============================================================================
+Trick House, this session (2026-11-29, eleventh pass: aimed presses + live house level)
+=====================================================================================
 
 Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
 does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
 
-**No room's variable read nonzero this pass.** Puzzle 7 was driven hard and grew
-from a 49-edge closed graph into a 224-edge open one; Puzzle 2 was not re-driven.
+**Neither room reached it. Puzzle 7 is the finding this pass: with aimed presses
+and the house level live at 7, its whole reachable (tile, state) space closes and
+the scroll is never reachable. Puzzle 2 was not re-driven (see the end).**
 
-Finding 1: the house has its own progression variable, and it was zero
----------------------------------------------------------------------
-Read through the dev-var hook on the running game, before any write:
+The house level this session
+---------------------------
+`VAR_TRICK_HOUSE_LEVEL` (0x4044) was set to **7** earlier in this session through the
+existing dev-var hook, before the runs below:
 
-    VAR_TRICK_HOUSE_LEVEL      0x4044 = 0
-    VAR_TRICK_HOUSE_ENTRANCE_STATE 0x40A7 = 0
-    VAR_TRICK_HOUSE_BEING_WATCHED_STATE 0x40A5 = 0
-    VAR_TRICK_HOUSE_FOUND_TRICK_MASTER 0x40A6 = 1
+    emerald_dev_var id=0x4044 set=7   -> {"ok":true,"var":16452,"value":7}
 
-`VAR_TRICK_HOUSE_LEVEL` is the house's own room counter, and it was **0** while
-these rooms were being entered with `force_map`. That matches the closures of the
-last two passes: rooms driven this way are rooms the house does not consider open.
-It cannot be reached by pad input inside this pass's scope, because advancing it
-means completing the house's rooms in order - rooms 5 and 6 are explicitly out of
-scope, and rooms 2, 3, 7 and 8 are exactly the ones that have never been finished.
+and re-read at 7 immediately before the walker was started (`level 7 [29, 9]`). The
+emulator was restarted later in the session, after which this value read back **0**:
+the level lives in the save block, not in the process, so a restart drops it. Puzzle 7
+was driven entirely under level 7; nothing below was driven under level 0.
 
-The one state set this pass, named exactly:
+What the walker does now
+------------------------
+`artifacts/playtest/trick_learn.py` records three kinds of action, all keyed by state:
 
-    emerald_dev_var id=0x4044 set=7     -> VAR_TRICK_HOUSE_LEVEL = 7
-    (reply: {"ok":true,"var":16452,"value":7})
+* a pad direction, per `(state, tile, direction)`: `("move", tile)` / `("warp", tile)`
+  / `("blocked", None)`;
+* an **aimed A press**, per `(state, tile, facing)`: the walker faces north, south,
+  east and west in turn and presses A, so the press lands on the statue, trainer,
+  sign or plate in front of the player rather than into empty space. It is recorded
+  as a transition and it re-opens that state's recorded refusals, so a tile blocked
+  before the interaction is retried afterwards;
+* stepping onto a plate/button as a state change - Puzzle 7 keyed by **last plate
+  pressed** (the room writes one `VAR_TEMP`), which the graph supports: every plate
+  press replaces the state, and no pair of plates produces a distinct combined state.
 
-That is the house's progression counter set to the level of the room being driven -
-not a puzzle flag, and not SaveBlock memory patching; it goes through the existing
-dev-var command. It was set only after the observed graph had closed both rooms'
-reachable `(tile, state)` spaces (previous pass, committed), which is the condition
-under which a gate may be named.
+Two repairs were needed before the closure below was trustworthy, both from reading
+the game's own output:
 
-Finding 2: aimed A presses change the room massively
-----------------------------------------------------
-`trick_learn.py` now records an interaction as `(tile, facing, state)`: for every
-reachable tile it faces north, south, east and west in turn, presses A, records the
-transition (`"act<north|south|east|west>"`), and re-opens that state's refusals so
-tiles blocked before the interaction are retried. Facing before pressing is what
-makes the press land on the statue/trainer/sign instead of empty space.
+1. **Back-door exits are now refusals.** The walker was pressing the entrance door
+   and stepping out to `[29, 0]` (37 times in one stretch, with the edge count
+   falling as it re-walked the same tiles). The door is excluded work, so a step or
+   press that leaves map group 29 is recorded as `("blocked", None)` and the player is
+   put back on the tile it stood on with `force_map`. Sample log lines:
+   `north at [6, 19] left the room -> refusal`, `Awest at [2, 20] exited the room -> refusal`.
+2. **One client at a time.** Two walkers were connected at once (a stale one from the
+   previous turn plus the new driver), which starves the single-client debug server
+   and produces `TimeoutError` on every read. After killing the stale client the same
+   walker ran without a timeout for the whole closure.
 
-Puzzle 7 - map 29,9 - NOT COMPLETED (VAR_TRICK_HOUSE_PUZZLE_7_STATE 0x40B1 = 0)
-------------------------------------------------------------------------------
-Before aimed presses and with `VAR_TRICK_HOUSE_LEVEL = 0`, this room's reachable
-space **closed** at 49 edges with the scroll's only neighbour (5,17) unreachable.
-With `VAR_TRICK_HOUSE_LEVEL = 7` and aimed presses, the same room does not close at
-all - it keeps opening, across three resumed invocations of the same saved graph:
+Puzzle 7 - map 29,9 - VAR_TRICK_HOUSE_PUZZLE_7_STATE (0x40B1) = 0, NOT COMPLETED
+-------------------------------------------------------------------------------
+Resumed from `learn_p7.json` (224 edges when this session started) and driven across
+resumed invocations by `drive.sh`, which relaunches the walker until it closes or
+completes. Growth, all from the detached log `learn7_drive.log`:
 
-    run 1: 290 steps, 138 edges, 44 aimed presses, at (13,18)
-    run 2: 441 steps, 198 edges, at (11,5)
-    run 3: 560 steps, 224 edges, at (10,15), closed False, VAR still 0
+    290 steps, 138 edges   (first aimed-press run before the repairs)
+    441 steps, 198 edges
+    560 steps, 224 edges
+    827 steps, 306 edges
+    971 steps, 343 edges
+   1120 steps, 366 edges   at (6,21), four tiles below the scroll
+   1259 steps, 370 edges   wobbling around the back door
+   1419 steps, 386 edges   after the back-door repair
+   1453 steps, 408 edges   CLOSED
 
-so the earlier "closed" verdict was an artefact of the action set (press A where you
-stand, without facing) and of the house level being 0. The walk has explored 224
-`(state, tile, direction/action)` transitions, 97 of them moves and dozens of aimed
-presses, and it has not yet reached the scroll at (6,17); each resumed invocation
-keeps going from where the last one stopped, which is the design working.
+Final line, verbatim from the walker:
 
-The game's own words during these runs:
+    explored to [7, 19] state 0 after 1453 steps: 408 edges
+      (108 moves, 77 warps, 59 refusals), at-scroll False, closed True
+    VAR still 0
 
-    `Step plate one step north.`                                    (f293904)
-    `I wish I could appear and disappear as if I were smoke, too.`  (f293919)
-    `Trainer here. Press A to talk.`                                (f294295)
-    `Blocked west.`                                                 (f329277)
-    `Blocked east.`                                                 (f329486)
-    `Blocked north.`                                                (f329542)
+`closed True` means every reachable `(tile, state)` has an outcome recorded for all
+four pad directions and all four aimed A presses, and the state space was explored to
+exhaustion rather than stopping at the current tile. `at-scroll False` means the
+player never stood on a tile that speaks the scroll's message. The scroll is at
+(6,17); the walk reaches (6,19), (7,19) and (6,21) but not (5,17), (7,17), (6,16) or
+(6,18), so no facing from any reachable tile targets it.
 
-and the emulator's accessibility cue log shows the presses landing on objects:
-`[emerald:a11y] cue: interact_fail (fail)` repeated when a press hit nothing.
+What the game said instead, verbatim with frames (from `learn7_drive.log`):
 
-Two of the three runs above ended on a TCP read timeout rather than on the walker's
-own stop condition; the graph survived because it is written after every step, and
-each rerun resumed from it.
+    f451358] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+    f451405] Blocked north.
+    f451535] Stairs two steps south. Walk onto them.
+    f451851] Blocked east.
+    f452273] Door here. Leads to Route 110 Trick House Entrance. Press A to exit.
+    f452525] A warp arrow. Step on it.
+    f452525] Stairs up here. Walk onto them.
+    f457102] Stairs one step west. Walk onto them.
+    f457572] Stairs two steps west. Walk onto them.
+    f458780] Door two steps west. Leads to Route 110 Trick House Entrance. Press A to exit.
+    f461946] Blocked west.
+    f466016] Blocked south.
+    f466452] Plate underfoot.
+    f466461] Trainer south. Press A to talk.
+    f466894] Trainer east. Press A to talk.
+    f466914] Step plate one step north.
+    f467908] Trainer here. Press A to talk.
+    f467977] I wish I could appear and disappear as if I were smoke, too.
+    f469919] Trainer north. Press A to talk.
+    f475800] I've circled the same spot over ten times now... It's ill fortune...
+    f476221] Step plate one step south.
+    f477458] Step plate one step east.
 
-Puzzle 2 - map 29,4 - NOT RE-DRIVEN THIS PASS (VAR_TRICK_HOUSE_PUZZLE_2_STATE 0x40AC not read)
----------------------------------------------------------------------------------------------
-Its 519-step, 224-edge closed graph from the previous pass stands unchanged in
-`learn_p2.json`. With aimed presses and a live house level it would very likely open
-the same way Puzzle 7 did, but no run of it happened this pass and nothing is
-claimed for it.
+That last line is the house's own anti-loop message, printed while the walker was
+still probing; the closure above came after it.
+
+Puzzle 2 - map 29,4 - VAR_TRICK_HOUSE_PUZZLE_2_STATE (0x40AC) NOT READ THIS PASS
+-------------------------------------------------------------------------------
+Its committed graph (`learn_p2.json`, 519 steps, 224 edges, `closed True`, state `[0]`,
+one of four buttons pressed) is from the previous pass and does **not** contain aimed
+A presses. The attempt to re-drive it this pass failed for an infrastructure reason,
+reported plainly:
+
+* the emulator process from the earlier part of the session exited (`ConnectionRefusedError: [Errno 111]`), and the driver for Puzzle 2 spent its six attempts against a dead socket;
+* the restarted emulator does not load the save quickly: it sits at frame 0 until driven, then runs at roughly 6 fps because its recompile cache is cold (`self_heal_recompile=ENABLED ... warm_loaded=0`). 6000 frames did not complete inside a 220 s read, and the game was still on the intro map `[14, 0]` at frame 1299 with no save block loaded.
+
+So Puzzle 2 has no result this pass - not a closure and not a completion - and 0x40AC
+was not read back. Nothing is claimed for it.
 
 Party state
 -----------
-Legal: `artifacts/playtest/emerald.sav`; 0xFF species slots repaired through
-`party_build` (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 /
-PECK 64); the two item/flag gates were applied earlier through the dev port
-(`emerald_dev_flag id=2153 set=1` Dynamo Badge, `emerald_dev_give item=344` HM06).
-No HP was written and no SaveBlock address was patched.
+Legal throughout: `artifacts/playtest/emerald.sav`; the 0xFF species slots repaired
+through `party_build` (species 280, moves ROCK_SMASH 249 / FLAMETHROWER 53 / EMBER 52 /
+PECK 64); the two item/flag gates applied earlier through the dev port
+(`emerald_dev_flag id=2153 set=1` Dynamo Badge, `emerald_dev_give item=344` HM06). No
+HP was written and no SaveBlock address was patched. Trainers met while walking were
+talked to on the pad and their battles won normally.
 
-The Trick House stays PARTIAL. Nothing here claims a completion.
+The Trick House stays PARTIAL. Nothing here claims a completion, and no completion
+was banked under a dev-set house level - there was none to bank.
