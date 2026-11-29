@@ -924,7 +924,19 @@ refused), and neither fired: 0x40AC and 0x40B1 both read 0. The through-line is
 now clear and is a modeller problem, not a game gate: a few tiles per room refuse
 a step while the room's layout calls them walkable and nothing stands on them -
 (10,20) in puzzle 2, (9,19) in puzzle 7, (3,14) in puzzle 3 - so the collision
-model has to be corrected against the running game before a long plan can finish. The two findings worth keeping: puzzle 3's
+model has to be corrected against the running game before a long plan can finish.
+A fifth pass did exactly that: `trick_learn.py` learns a room's walkable graph from
+observed pad steps only (move / warp / refused per (tile, direction), re-observing
+after every battle, script or warp), and it removes the layout from the loop
+entirely. Its first Puzzle 7 run walked out the room's own exit and met the Trick
+Master in the hall (`Behold! For I am the greatest living mystery of a man in all
+of HOENN! They call me…. The TRICK MASTER!` f83488), so the exit tiles are now
+excluded and a map change aborts; the second run held the room but exposed the real
+ceiling - the harness moves the pad at about one step per 12 seconds (20 steps in
+250 s), against a five-minute per-command limit, so a 25-step command budget cannot
+finish a 30/48/224-step route. No room's variable read nonzero in that pass either;
+finishing one needs the walker to persist its observed graph and cursor across
+commands, or to run detached for the whole route and be read from its log. The two findings worth keeping: puzzle 3's
 corridor is gated by the breakable rock at (1,20), which was smashed with the pad
 and walked through (`Cracked rock east. You have Rock Smash.` - the corrected
 badge line, heard for the first time here), and every room's real finish signal is
