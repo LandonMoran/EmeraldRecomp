@@ -45,6 +45,38 @@ the same `--save`, and the title menu offered `CONTINUE, NEW GAME, OPTION,
 PLAYER, B` with `TIME 0:02 BADGES 0`; loading it came back in `LITTLEROOT TOWN`.
 A hard kill loses everything since boot in this mode.
 
+## Making a saved game out of a checkpoint
+
+Checkpoints are savestates, and a session that loads one cannot be driven the
+way a normal boot can. The battery file can, though: load the checkpoint, save
+in the game (START → SAVE → YES → A), then end the session with `quit`. The exit
+flush writes the 128 KB flash image the checkpoint was carrying, so the next
+launch with `--save` offers `CONTINUE` for *that* save - badges, party, bag and
+all - in a session the pad can drive. Verified twice on 2026-11-29
+(`reports/save-from-checkpoint.txt`): `mossdeep-go` → SAVE (`SAVING… DON’T TURN
+OFF THE POWER.`, `A saved the game.`) → quit → relaunch offered `TIME 1:11
+BADGES 4` and CONTINUE came back inside the gym at (6,35).
+
+## Reaching a room, a counter or a shoreline on purpose
+
+Getting to the thing being tested is most of the work, so it is data, not
+bumping into walls:
+
+* `pad.force_map(group, num, x, y)` writes **map tiles** (the coordinates
+  `emerald_dev_state` reports). Do not add the object-event `+7` offset - doing
+  that teleports the player inside a wall, where every direction is blocked and
+  the room reads `Puzzle. Boxed in.`
+* After any forced map load, call `{"cmd":"emerald_dev_free"}`. The load leaves
+  `PLAYER_AVATAR_FLAG_CONTROLLABLE` clear, so the pad is ignored until the bit
+  is written; the command reports `before`/`after` (`1` → `33`).
+* `water.shore(layout, near=(x, y))` returns the passable tile closest to `near`
+  that has water in front of it, plus the side to face, read from the tileset's
+  `metatile_attributes.bin` behaviour byte. `water.tiles_with(layout, "MB_PC")`
+  does the same for any metatile behaviour.
+* `emerald_dev_give(item, qty, pocket)` puts an item where the game keeps it:
+  `items`, `poke balls`, `tm/hm` (the default), `berries`, `key items`. It
+  answers with the slot and the count read back through the save's XOR key.
+
 ## The transcripts the audit quotes
 
 | Transcript | What it proves |

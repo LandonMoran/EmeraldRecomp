@@ -417,7 +417,35 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         out += layout;
         out += "\"}";
     } else if (cmd == "emerald_dev_give") {
-        // Test-only bag grant into the TM/HM pocket (u16 id, u16 quantity).
+        // Test-only bag grant (u16 id, u16 quantity). The pocket defaults to
+        // TM/HM, the one the HM field-move tests need; `pocket` names another
+        // tab by the bag's display order (items, poke balls, tm/hm, berries,
+        // key items) so a rod or a bike can be granted where the game keeps it.
+        struct PocketSpec { const char* name; std::uint32_t offset; int slots; };
+        static const PocketSpec kPockets[] = {
+            {"items", addr::kBagItems, 30},      {"poke balls", addr::kBagPokeBalls, 16},
+            {"tm/hm", addr::kBagTmHm, 64},       {"berries", addr::kBagBerries, 46},
+            {"key items", addr::kBagKeyItems, 30},
+        };
+        const std::string pocket = req.str("pocket");
+        std::uint32_t pocket_offset = addr::kBagTmHm;
+        int pocket_slots = 64;
+        if (!pocket.empty()) {
+            bool known = false;
+            for (const PocketSpec& spec : kPockets) {
+                if (pocket == spec.name) {
+                    pocket_offset = spec.offset;
+                    pocket_slots = spec.slots;
+                    known = true;
+                    break;
+                }
+            }
+            if (!known) {
+                out = gbarecomp::json::error_reply("unknown pocket");
+                write(ctx, out.data(), out.size());
+                return 1;
+            }
+        }
         // Disclosed as a save edit: the field puzzles that need an HM cannot be
         // walked on a checkpoint that has not played to that HM, and the speech
         // has a "you have it" half that is otherwise never exercised.
@@ -433,25 +461,56 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
             // bag say things like "31698 in the bag" for one granted HM.
             const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
             const int key = (sb2 >= 0x02000000u && sb2 <= 0x02040000u) ? m.u16(sb2 + 0xAC) : 0;
-            bool done = false;
-            for (int i = 0; i < 64 && !done; ++i) {
+            int slot = -1;
+            for (int i = 0; i < pocket_slots && slot < 0; ++i) {
                 const std::uint32_t at =
-                    sb1 + addr::kBagTmHm + static_cast<std::uint32_t>(i) * 4;
+                    sb1 + pocket_offset + static_cast<std::uint32_t>(i) * 4;
                 const int id = m.u16(at);
                 if (id == item) {
                     const int have = m.u16(at + 2) ^ key;
                     put16(at + 2, static_cast<std::uint16_t>((have + qty) ^ key));
-                    done = true;
+                    slot = i;
                 } else if (id == 0) {
                     put16(at, static_cast<std::uint16_t>(item));
                     put16(at + 2, static_cast<std::uint16_t>(qty ^ key));
-                    done = true;
+                    slot = i;
                 }
             }
-            out = done ? "{\"ok\":true}"
-                       : gbarecomp::json::error_reply("pocket full");
+            if (slot < 0) {
+                out = gbarecomp::json::error_reply("pocket full");
+            } else {
+                // Read the count back the way the bag will: decrypted with the
+                // save key. A wrong key here is how a grant turns into
+                // "31698 in the bag", so the reply always carries the value the
+                // game itself would show.
+                const std::uint32_t at =
+                    sb1 + pocket_offset + static_cast<std::uint32_t>(slot) * 4;
+                out = "{\"ok\":true,\"pocket\":";
+                gbarecomp::json::append_quoted(out, pocket.empty() ? "tm/hm" : pocket);
+                out += ",\"slot\":" + std::to_string(slot + 1);
+                out += ",\"item\":" + std::to_string(m.u16(at));
+                out += ",\"qty\":" + std::to_string(m.u16(at + 2) ^ key);
+                out += "}";
+            }
         }
-    } else if (cmd == "emerald_dev_reset") {
+            } else if (cmd == "emerald_dev_free") {
+            // A map load that does not come from the player's own walk (the
+            // developer warp into a room, a savestate, a forced map) can leave
+            // the avatar with CONTROLLABLE clear while no script is running.
+            // The field then ignores the pad for the rest of the session: every
+            // direction reads "Blocked", warps refuse, and the room looks
+            // walled in. field_player_avatar.c:898 is where the engine sets
+            // that bit when a scene hands control back, so writing the same bit
+            // (and dropping FORCED_MOVE, which is what a scripted walk holds)
+            // reaches the state the game would have reached by itself.
+            const Mem m = Mem::current();
+            const std::uint8_t before = m.u8(addr::gPlayerAvatar);
+            const std::uint8_t after = static_cast<std::uint8_t>(
+                (before & ~kAvatarForcedMove) | kAvatarControllable);
+            put8(addr::gPlayerAvatar, after);
+            out = "{\"ok\":true,\"before\":" + std::to_string(before) +
+                  ",\"after\":" + std::to_string(after) + "}";
+        } else if (cmd == "emerald_dev_reset") {
         g_warp = WarpJob{};
         out = "{\"ok\":true}";
     } else {

@@ -566,3 +566,1301 @@
 [m f378298] 1 04CALM MIND
 [m f378299] 1 08BULK UP 1 34SHOCK WAVE 1
 [m f378300] 39ROCK TOMB 1 42FACADE CLOSE BAG
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+[s f7141] Blocked south.
+[s f9005] Blocked south.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+[s f7141] Blocked south.
+[s f9005] Blocked south.
+[s f9921] Blocked west.
+[s f10249] Blocked south.
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (48,22)
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+[s f7141] Blocked south.
+[s f9005] Blocked south.
+[s f9921] Blocked west.
+[s f10249] Blocked south.
+[s f10692] New area. Route 104.
+[s f10725] ROUTE 104
+[s f11413] BAG, A
+[s f11414] SAVE, OPTION
+[s f11415] EXIT
+[s f11424] Option 1 of 5.
+[s f11526] Option 2 of 5.
+[s f11588] Option 3 of 5.
+[s f11654] ROUTE 104 PLAYER
+[s f11655] A, BADGES 4 TIME 1:14
+[s f11656] Would you like to save the game?
+[s f11785] YES.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+[s f7141] Blocked south.
+[s f9005] Blocked south.
+[s f9921] Blocked west.
+[s f10249] Blocked south.
+[s f10692] New area. Route 104.
+[s f10725] ROUTE 104
+[s f11413] BAG, A
+[s f11414] SAVE, OPTION
+[s f11415] EXIT
+[s f11424] Option 1 of 5.
+[s f11526] Option 2 of 5.
+[s f11588] Option 3 of 5.
+[s f11654] ROUTE 104 PLAYER
+[s f11655] A, BADGES 4 TIME 1:14
+[s f11656] Would you like to save the game?
+[s f11785] YES.
+[s f12214] There is already a saved file. Is it okay to overwrite it?
+[scaffold] force_map -> [0, 19] at (48,21)
+[s f12485] ROUTE 104
+[s f13153] BAG, A
+[s f13154] SAVE, OPTION
+[s f13155] EXIT
+[s f13164] Option 3 of 5.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f1318] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f1319] TIME 1:11 BADGES 4
+[s f1479] A warp arrow. Step on it.
+[s f1479] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1503] Overworld.
+[s f1950] A warp arrow. Step on it.
+[s f1950] Stairs up here. Walk onto them.
+[s f2172] New area. Mossdeep City.
+[s f2205] MOSSDEEP CITY
+[s f2242] Object here. Press A.
+[s f2494] Person west. Press A to talk.
+[s f2761] Blocked south.
+[s f4833] Blocked west.
+[s f6113] Blocked south.
+[s f7141] Blocked south.
+[s f9005] Blocked south.
+[s f9921] Blocked west.
+[s f10249] Blocked south.
+[s f10692] New area. Route 104.
+[s f10725] ROUTE 104
+[s f11413] BAG, A
+[s f11414] SAVE, OPTION
+[s f11415] EXIT
+[s f11424] Option 1 of 5.
+[s f11526] Option 2 of 5.
+[s f11588] Option 3 of 5.
+[s f11654] ROUTE 104 PLAYER
+[s f11655] A, BADGES 4 TIME 1:14
+[s f11656] Would you like to save the game?
+[s f11785] YES.
+[s f12214] There is already a saved file. Is it okay to overwrite it?
+[s f12485] ROUTE 104
+[s f13153] BAG, A
+[s f13154] SAVE, OPTION
+[s f13155] EXIT
+[s f13164] Option 3 of 5.
+[s f13276] Option 4 of 5.
+[s f13348] Option 5 of 5.
+[s f13420] Option 1 of 5.
+[s f13492] Option 2 of 5.
+[s f13564] Option 3 of 5.
+[s f13636] Option 4 of 5.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f998] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f999] TIME 1:11 BADGES 4
+[s f1179] A warp arrow. Step on it.
+[s f1179] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1203] Overworld.
+[scaffold] force_map -> [0, 19] at (48,26)
+[s f1350] New area. Route 104.
+[s f1383] ROUTE 104
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f998] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f999] TIME 1:11 BADGES 4
+[s f1179] A warp arrow. Step on it.
+[s f1179] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1203] Overworld.
+[s f1350] New area. Route 104.
+[s f1383] ROUTE 104
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f998] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f999] TIME 1:11 BADGES 4
+[s f1179] A warp arrow. Step on it.
+[s f1179] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1203] Overworld.
+[s f1350] New area. Route 104.
+[s f1383] ROUTE 104
+[s f4037] BAG, A
+[s f4038] SAVE, OPTION
+[s f4039] EXIT
+[s f4048] Option 1 of 5.
+[s f4202] ITEMS, CLOSE BAG
+[s f4203] Return to the field.
+[s f4204] Items. Empty.
+[s f4227] Empty.
+[s f4228] Bag.
+[s f4362] Items. Empty.
+[s f4363] ITEMS POKé BALLS
+[s f4380] Poké balls. Empty.
+[s f4381] CLOSE BAG Return to the field.
+[s f4382] Empty.
+[s f4464] Poké balls. Empty.
+[s f4465] POKé BALLS TMs HMs
+[s f4482] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f4483] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f4484] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f4485] Bulks up the body to boost both ATTACK DEFENSE.
+[s f4487] TM08, 1 of 4, 1 in the bag.
+[s f4566] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f4567] TMs HMs BERRIES
+[s f4584] Berries. Empty.
+[s f4585] CLOSE BAG Return to the field.
+[s f4586] Empty.
+[s f4668] Berries. Empty.
+[s f4669] BERRIES, KEY ITEMS
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f599] Title and main menu.
+[s f998] CONTINUE, NEW GAME, OPTION, PLAYER, A
+[s f999] TIME 1:11 BADGES 4
+[s f1179] A warp arrow. Step on it.
+[s f1179] Door here. Leads to Mossdeep City. Press A to exit.
+[s f1203] Overworld.
+[s f1350] New area. Route 104.
+[s f1383] ROUTE 104
+[s f4037] BAG, A
+[s f4038] SAVE, OPTION
+[s f4039] EXIT
+[s f4048] Option 1 of 5.
+[s f4202] ITEMS, CLOSE BAG
+[s f4203] Return to the field.
+[s f4204] Items. Empty.
+[s f4227] Empty.
+[s f4228] Bag.
+[s f4362] Items. Empty.
+[s f4363] ITEMS POKé BALLS
+[s f4380] Poké balls. Empty.
+[s f4381] CLOSE BAG Return to the field.
+[s f4382] Empty.
+[s f4464] Poké balls. Empty.
+[s f4465] POKé BALLS TMs HMs
+[s f4482] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f4483] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f4484] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f4485] Bulks up the body to boost both ATTACK DEFENSE.
+[s f4487] TM08, 1 of 4, 1 in the bag.
+[s f4566] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f4567] TMs HMs BERRIES
+[s f4584] Berries. Empty.
+[s f4585] CLOSE BAG Return to the field.
+[s f4586] Empty.
+[s f4668] Berries. Empty.
+[s f4669] BERRIES, KEY ITEMS
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+[s f4873] Items. Empty.
+[s f4912] BAG, A
+[s f4913] SAVE, OPTION
+[s f4914] EXIT
+[s f4939] Overworld.
+[s f4947] Option 1 of 5.
+[s f5169] BAG, 1 of 5.
+[s f5334] ITEMS
+[s f5335] CLOSE BAG Return to the field.
+[s f5336] Items. Empty.
+[s f5359] Empty.
+[s f5360] Bag.
+[s f5504] Items. Empty.
+[s f5505] ITEMS POKé BALLS
+[s f5522] Poké balls. Empty.
+[s f5523] CLOSE BAG Return to the field.
+[s f5524] Empty.
+[s f5616] Poké balls. Empty.
+[s f5617] POKé BALLS TMs HMs
+[s f5634] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5635] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f5636] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f5637] Bulks up the body to boost both ATTACK DEFENSE.
+[s f5639] TM08, 1 of 4, 1 in the bag.
+[s f5728] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5729] TMs HMs BERRIES
+[s f5746] Berries. Empty.
+[s f5747] CLOSE BAG Return to the field.
+[s f5748] Empty.
+[s f5840] Berries. Empty.
+[s f5841] BERRIES, KEY ITEMS
+[s f5858] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5859] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f5861] OLD ROD, 1 of 1, 1 in the bag.
+[s f5953] OLD ROD is selected. USE, REGISTER
+[s f5953] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5954] CANCEL
+# --- new pad session ---
+[s f4483] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f4484] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f4485] Bulks up the body to boost both ATTACK DEFENSE.
+[s f4487] TM08, 1 of 4, 1 in the bag.
+[s f4566] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f4567] TMs HMs BERRIES
+[s f4584] Berries. Empty.
+[s f4585] CLOSE BAG Return to the field.
+[s f4586] Empty.
+[s f4668] Berries. Empty.
+[s f4669] BERRIES, KEY ITEMS
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+[s f4873] Items. Empty.
+[s f4912] BAG, A
+[s f4913] SAVE, OPTION
+[s f4914] EXIT
+[s f4939] Overworld.
+[s f4947] Option 1 of 5.
+[s f5169] BAG, 1 of 5.
+[s f5334] ITEMS
+[s f5335] CLOSE BAG Return to the field.
+[s f5336] Items. Empty.
+[s f5359] Empty.
+[s f5360] Bag.
+[s f5504] Items. Empty.
+[s f5505] ITEMS POKé BALLS
+[s f5522] Poké balls. Empty.
+[s f5523] CLOSE BAG Return to the field.
+[s f5524] Empty.
+[s f5616] Poké balls. Empty.
+[s f5617] POKé BALLS TMs HMs
+[s f5634] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5635] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f5636] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f5637] Bulks up the body to boost both ATTACK DEFENSE.
+[s f5639] TM08, 1 of 4, 1 in the bag.
+[s f5728] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5729] TMs HMs BERRIES
+[s f5746] Berries. Empty.
+[s f5747] CLOSE BAG Return to the field.
+[s f5748] Empty.
+[s f5840] Berries. Empty.
+[s f5841] BERRIES, KEY ITEMS
+[s f5858] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5859] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f5861] OLD ROD, 1 of 1, 1 in the bag.
+[s f5953] OLD ROD is selected. USE, REGISTER
+[s f5953] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5954] CANCEL
+[s f6135] Use by any body of water to fish for wild POKéMON.
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+# --- new pad session ---
+[s f4669] BERRIES, KEY ITEMS
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+[s f4873] Items. Empty.
+[s f4912] BAG, A
+[s f4913] SAVE, OPTION
+[s f4914] EXIT
+[s f4939] Overworld.
+[s f4947] Option 1 of 5.
+[s f5169] BAG, 1 of 5.
+[s f5334] ITEMS
+[s f5335] CLOSE BAG Return to the field.
+[s f5336] Items. Empty.
+[s f5359] Empty.
+[s f5360] Bag.
+[s f5504] Items. Empty.
+[s f5505] ITEMS POKé BALLS
+[s f5522] Poké balls. Empty.
+[s f5523] CLOSE BAG Return to the field.
+[s f5524] Empty.
+[s f5616] Poké balls. Empty.
+[s f5617] POKé BALLS TMs HMs
+[s f5634] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5635] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f5636] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f5637] Bulks up the body to boost both ATTACK DEFENSE.
+[s f5639] TM08, 1 of 4, 1 in the bag.
+[s f5728] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5729] TMs HMs BERRIES
+[s f5746] Berries. Empty.
+[s f5747] CLOSE BAG Return to the field.
+[s f5748] Empty.
+[s f5840] Berries. Empty.
+[s f5841] BERRIES, KEY ITEMS
+[s f5858] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5859] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f5861] OLD ROD, 1 of 1, 1 in the bag.
+[s f5953] OLD ROD is selected. USE, REGISTER
+[s f5953] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5954] CANCEL
+[s f6135] Use by any body of water to fish for wild POKéMON.
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+# --- new pad session ---
+[s f4669] BERRIES, KEY ITEMS
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+[s f4873] Items. Empty.
+[s f4912] BAG, A
+[s f4913] SAVE, OPTION
+[s f4914] EXIT
+[s f4939] Overworld.
+[s f4947] Option 1 of 5.
+[s f5169] BAG, 1 of 5.
+[s f5334] ITEMS
+[s f5335] CLOSE BAG Return to the field.
+[s f5336] Items. Empty.
+[s f5359] Empty.
+[s f5360] Bag.
+[s f5504] Items. Empty.
+[s f5505] ITEMS POKé BALLS
+[s f5522] Poké balls. Empty.
+[s f5523] CLOSE BAG Return to the field.
+[s f5524] Empty.
+[s f5616] Poké balls. Empty.
+[s f5617] POKé BALLS TMs HMs
+[s f5634] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5635] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f5636] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f5637] Bulks up the body to boost both ATTACK DEFENSE.
+[s f5639] TM08, 1 of 4, 1 in the bag.
+[s f5728] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5729] TMs HMs BERRIES
+[s f5746] Berries. Empty.
+[s f5747] CLOSE BAG Return to the field.
+[s f5748] Empty.
+[s f5840] Berries. Empty.
+[s f5841] BERRIES, KEY ITEMS
+[s f5858] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5859] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f5861] OLD ROD, 1 of 1, 1 in the bag.
+[s f5953] OLD ROD is selected. USE, REGISTER
+[s f5953] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5954] CANCEL
+[s f6135] Use by any body of water to fish for wild POKéMON.
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+# --- new pad session ---
+[s f4686] Key items. Empty.
+[s f4687] CLOSE BAG Return to the field.
+[s f4688] Empty.
+[s f4770] Key items. Empty.
+[s f4771] KEY ITEMS, ITEMS
+[s f4788] Items. Empty.
+[s f4789] CLOSE BAG Return to the field.
+[s f4790] Empty.
+[s f4873] Items. Empty.
+[s f4912] BAG, A
+[s f4913] SAVE, OPTION
+[s f4914] EXIT
+[s f4939] Overworld.
+[s f4947] Option 1 of 5.
+[s f5169] BAG, 1 of 5.
+[s f5334] ITEMS
+[s f5335] CLOSE BAG Return to the field.
+[s f5336] Items. Empty.
+[s f5359] Empty.
+[s f5360] Bag.
+[s f5504] Items. Empty.
+[s f5505] ITEMS POKé BALLS
+[s f5522] Poké balls. Empty.
+[s f5523] CLOSE BAG Return to the field.
+[s f5524] Empty.
+[s f5616] Poké balls. Empty.
+[s f5617] POKé BALLS TMs HMs
+[s f5634] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5635] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f5636] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f5637] Bulks up the body to boost both ATTACK DEFENSE.
+[s f5639] TM08, 1 of 4, 1 in the bag.
+[s f5728] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f5729] TMs HMs BERRIES
+[s f5746] Berries. Empty.
+[s f5747] CLOSE BAG Return to the field.
+[s f5748] Empty.
+[s f5840] Berries. Empty.
+[s f5841] BERRIES, KEY ITEMS
+[s f5858] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5859] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f5861] OLD ROD, 1 of 1, 1 in the bag.
+[s f5953] OLD ROD is selected. USE, REGISTER
+[s f5953] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f5954] CANCEL
+[s f6135] Use by any body of water to fish for wild POKéMON.
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+[s f8672] Person north. Press A to talk.
+[s f9889] BAG, 1 of 5.
+[s f10054] KEY ITEMS
+[s f10055] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f10057] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10080] OLD ROD, 1 of 1, 1 in the bag.
+[s f10081] Bag.
+[s f10214] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10215] KEY ITEMS, ITEMS
+[s f10232] Items. Empty.
+[s f10233] CLOSE BAG Return to the field.
+[s f10234] Empty.
+[s f10326] Items. Empty.
+[s f10327] ITEMS POKé BALLS
+[s f10344] Poké balls. Empty.
+[s f10345] CLOSE BAG Return to the field.
+[s f10346] Empty.
+[s f10438] Poké balls. Empty.
+[s f10439] POKé BALLS TMs HMs
+[s f10456] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10457] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f10458] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f10459] Bulks up the body to boost both ATTACK DEFENSE.
+[s f10461] TM08, 1 of 4, 1 in the bag.
+[s f10550] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10551] TMs HMs BERRIES
+[s f10568] Berries. Empty.
+[s f10569] CLOSE BAG Return to the field.
+[s f10570] Empty.
+[s f10663] Berries. Empty.
+[s f10702] BAG, A
+[s f10703] SAVE, OPTION
+[s f10704] EXIT
+[s f10729] Overworld.
+[s f10737] Option 1 of 5.
+[s f10866] BERRIES
+[s f10867] CLOSE BAG Return to the field.
+[s f10868] Berries. Empty.
+[s f10891] Empty.
+[s f10892] Bag.
+# --- new pad session ---
+[s f6135] Use by any body of water to fish for wild POKéMON.
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+[s f8672] Person north. Press A to talk.
+[s f9889] BAG, 1 of 5.
+[s f10054] KEY ITEMS
+[s f10055] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f10057] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10080] OLD ROD, 1 of 1, 1 in the bag.
+[s f10081] Bag.
+[s f10214] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10215] KEY ITEMS, ITEMS
+[s f10232] Items. Empty.
+[s f10233] CLOSE BAG Return to the field.
+[s f10234] Empty.
+[s f10326] Items. Empty.
+[s f10327] ITEMS POKé BALLS
+[s f10344] Poké balls. Empty.
+[s f10345] CLOSE BAG Return to the field.
+[s f10346] Empty.
+[s f10438] Poké balls. Empty.
+[s f10439] POKé BALLS TMs HMs
+[s f10456] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10457] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f10458] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f10459] Bulks up the body to boost both ATTACK DEFENSE.
+[s f10461] TM08, 1 of 4, 1 in the bag.
+[s f10550] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10551] TMs HMs BERRIES
+[s f10568] Berries. Empty.
+[s f10569] CLOSE BAG Return to the field.
+[s f10570] Empty.
+[s f10663] Berries. Empty.
+[s f10702] BAG, A
+[s f10703] SAVE, OPTION
+[s f10704] EXIT
+[s f10729] Overworld.
+[s f10737] Option 1 of 5.
+[s f10866] BERRIES
+[s f10867] CLOSE BAG Return to the field.
+[s f10868] Berries. Empty.
+[s f10891] Empty.
+[s f10892] Bag.
+[s f11157] Berries. Empty.
+[s f11196] BAG, A
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+# --- new pad session ---
+[s f6137] OLD ROD, 1 of 1, 1 in the bag.
+[s f6241] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f6280] BAG, A
+[s f6281] SAVE, OPTION
+[s f6282] EXIT
+[s f6307] Overworld.
+[s f6315] Option 1 of 5.
+[s f6366] Option 2 of 5.
+[s f6456] Option 3 of 5.
+[s f6546] Option 4 of 5.
+[s f6636] Option 5 of 5.
+[s f6726] Option 1 of 5.
+[s f6816] Option 2 of 5.
+[s f6906] Option 3 of 5.
+[s f6996] Option 4 of 5.
+[s f7086] Option 5 of 5.
+[s f7176] Option 1 of 5.
+[s f8672] Person north. Press A to talk.
+[s f9889] BAG, 1 of 5.
+[s f10054] KEY ITEMS
+[s f10055] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f10057] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10080] OLD ROD, 1 of 1, 1 in the bag.
+[s f10081] Bag.
+[s f10214] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f10215] KEY ITEMS, ITEMS
+[s f10232] Items. Empty.
+[s f10233] CLOSE BAG Return to the field.
+[s f10234] Empty.
+[s f10326] Items. Empty.
+[s f10327] ITEMS POKé BALLS
+[s f10344] Poké balls. Empty.
+[s f10345] CLOSE BAG Return to the field.
+[s f10346] Empty.
+[s f10438] Poké balls. Empty.
+[s f10439] POKé BALLS TMs HMs
+[s f10456] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10457] 1 08BULK UP 1 34SHOCK WAVE 1
+[s f10458] 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f10459] Bulks up the body to boost both ATTACK DEFENSE.
+[s f10461] TM08, 1 of 4, 1 in the bag.
+[s f10550] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10551] TMs HMs BERRIES
+[s f10568] Berries. Empty.
+[s f10569] CLOSE BAG Return to the field.
+[s f10570] Empty.
+[s f10663] Berries. Empty.
+[s f10702] BAG, A
+[s f10703] SAVE, OPTION
+[s f10704] EXIT
+[s f10729] Overworld.
+[s f10737] Option 1 of 5.
+[s f10866] BERRIES
+[s f10867] CLOSE BAG Return to the field.
+[s f10868] Berries. Empty.
+[s f10891] Empty.
+[s f10892] Bag.
+[s f11157] Berries. Empty.
+[s f11196] BAG, A
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+[s f12963] BAG, 1 of 5.
+[s f13128] BERRIES
+[s f13129] CLOSE BAG Return to the field.
+[s f13130] Berries. Empty.
+[s f13153] Empty.
+[s f13154] Bag.
+[s f13298] Berries. Empty.
+[s f13299] BERRIES, KEY ITEMS
+[s f13316] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13317] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+# --- new pad session ---
+[s f10550] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f10551] TMs HMs BERRIES
+[s f10568] Berries. Empty.
+[s f10569] CLOSE BAG Return to the field.
+[s f10570] Empty.
+[s f10663] Berries. Empty.
+[s f10702] BAG, A
+[s f10703] SAVE, OPTION
+[s f10704] EXIT
+[s f10729] Overworld.
+[s f10737] Option 1 of 5.
+[s f10866] BERRIES
+[s f10867] CLOSE BAG Return to the field.
+[s f10868] Berries. Empty.
+[s f10891] Empty.
+[s f10892] Bag.
+[s f11157] Berries. Empty.
+[s f11196] BAG, A
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+[s f12963] BAG, 1 of 5.
+[s f13128] BERRIES
+[s f13129] CLOSE BAG Return to the field.
+[s f13130] Berries. Empty.
+[s f13153] Empty.
+[s f13154] Bag.
+[s f13298] Berries. Empty.
+[s f13299] BERRIES, KEY ITEMS
+[s f13316] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13317] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+# --- new pad session ---
+[s f10568] Berries. Empty.
+[s f10569] CLOSE BAG Return to the field.
+[s f10570] Empty.
+[s f10663] Berries. Empty.
+[s f10702] BAG, A
+[s f10703] SAVE, OPTION
+[s f10704] EXIT
+[s f10729] Overworld.
+[s f10737] Option 1 of 5.
+[s f10866] BERRIES
+[s f10867] CLOSE BAG Return to the field.
+[s f10868] Berries. Empty.
+[s f10891] Empty.
+[s f10892] Bag.
+[s f11157] Berries. Empty.
+[s f11196] BAG, A
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+[s f12963] BAG, 1 of 5.
+[s f13128] BERRIES
+[s f13129] CLOSE BAG Return to the field.
+[s f13130] Berries. Empty.
+[s f13153] Empty.
+[s f13154] Bag.
+[s f13298] Berries. Empty.
+[s f13299] BERRIES, KEY ITEMS
+[s f13316] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13317] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+[s f15095] BAG, A
+[s f15096] SAVE, OPTION
+[s f15097] EXIT
+[s f15106] Option 1 of 5.
+[s f15260] KEY ITEMS
+[s f15261] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f15263] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15286] OLD ROD, 1 of 1, 1 in the bag.
+[s f15287] Bag.
+[s f15421] OLD ROD is selected. USE, REGISTER
+[s f15421] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15422] CANCEL
+[s f15650] Overworld.
+[s f15932] Oh! A bite!
+[s f15939] A POKéMON’s on the hook!
+# --- new pad session ---
+[s f11196] BAG, A
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+[s f12963] BAG, 1 of 5.
+[s f13128] BERRIES
+[s f13129] CLOSE BAG Return to the field.
+[s f13130] Berries. Empty.
+[s f13153] Empty.
+[s f13154] Bag.
+[s f13298] Berries. Empty.
+[s f13299] BERRIES, KEY ITEMS
+[s f13316] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13317] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+[s f15095] BAG, A
+[s f15096] SAVE, OPTION
+[s f15097] EXIT
+[s f15106] Option 1 of 5.
+[s f15260] KEY ITEMS
+[s f15261] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f15263] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15286] OLD ROD, 1 of 1, 1 in the bag.
+[s f15287] Bag.
+[s f15421] OLD ROD is selected. USE, REGISTER
+[s f15421] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15422] CANCEL
+[s f15650] Overworld.
+[s f15932] Oh! A bite!
+[s f15939] A POKéMON’s on the hook!
+# --- new pad session ---
+# --- new pad session ---
+[s f11197] SAVE, OPTION
+[s f11198] EXIT
+[s f11223] Overworld.
+[s f11231] Option 1 of 5.
+[s f12963] BAG, 1 of 5.
+[s f13128] BERRIES
+[s f13129] CLOSE BAG Return to the field.
+[s f13130] Berries. Empty.
+[s f13153] Empty.
+[s f13154] Bag.
+[s f13298] Berries. Empty.
+[s f13299] BERRIES, KEY ITEMS
+[s f13316] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13317] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+[s f15095] BAG, A
+[s f15096] SAVE, OPTION
+[s f15097] EXIT
+[s f15106] Option 1 of 5.
+[s f15260] KEY ITEMS
+[s f15261] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f15263] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15286] OLD ROD, 1 of 1, 1 in the bag.
+[s f15287] Bag.
+[s f15421] OLD ROD is selected. USE, REGISTER
+[s f15421] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15422] CANCEL
+[s f15650] Overworld.
+[s f15932] Oh! A bite!
+[s f15939] A POKéMON’s on the hook!
+[s f17259] Battle.
+[s f17538] Wild MAGIKARP appeared!
+[s f17792] Go! TORCHIC!
+[s f17991] Fight, top left.
+[s f18176] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f18375] TORCHIC won’t obey!
+[s f18525] Wild MAGIKARP used SPLASH!
+[s f18752] But nothing happened!
+[s f18914] Fight, top left.
+[s f18944] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f19142] TORCHIC ignored orders!
+[s f19305] TORCHIC used GROWL!
+[s f19528] Wild MAGIKARP’s ATTACK fell!
+[s f19715] Wild MAGIKARP used SPLASH!
+# --- new pad session ---
+[s f13319] OLD ROD, 1 of 1, 1 in the bag.
+[s f13420] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13421] KEY ITEMS, ITEMS
+[s f13438] Items. Empty.
+[s f13439] CLOSE BAG Return to the field.
+[s f13440] Empty.
+[s f13542] Items. Empty.
+[s f13543] ITEMS POKé BALLS
+[s f13560] Poké balls. Empty.
+[s f13561] CLOSE BAG Return to the field.
+[s f13562] Empty.
+[s f13664] Poké balls. Empty.
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+[s f15095] BAG, A
+[s f15096] SAVE, OPTION
+[s f15097] EXIT
+[s f15106] Option 1 of 5.
+[s f15260] KEY ITEMS
+[s f15261] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f15263] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15286] OLD ROD, 1 of 1, 1 in the bag.
+[s f15287] Bag.
+[s f15421] OLD ROD is selected. USE, REGISTER
+[s f15421] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15422] CANCEL
+[s f15650] Overworld.
+[s f15932] Oh! A bite!
+[s f15939] A POKéMON’s on the hook!
+[s f17259] Battle.
+[s f17538] Wild MAGIKARP appeared!
+[s f17792] Go! TORCHIC!
+[s f17991] Fight, top left.
+[s f18176] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f18375] TORCHIC won’t obey!
+[s f18525] Wild MAGIKARP used SPLASH!
+[s f18752] But nothing happened!
+[s f18914] Fight, top left.
+[s f18944] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f19142] TORCHIC ignored orders!
+[s f19305] TORCHIC used GROWL!
+[s f19528] Wild MAGIKARP’s ATTACK fell!
+[s f19715] Wild MAGIKARP used SPLASH!
+[s f19942] But nothing happened!
+[s f20105] Fight, top left.
+[s f20134] Bag, top right.
+[s f20217] KEY ITEMS
+[s f20218] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f20221] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f20244] OLD ROD, 1 of 1, 1 in the bag.
+[s f20245] Bag.
+# --- new pad session ---
+[s f13665] POKé BALLS TMs HMs
+[s f13682] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13683] 1 08BULK UP 1 34SHOCK WAVE
+[s f13684] 1 39ROCK TOMB 1 42FACADE CLOSE BAG
+[s f13685] Bulks up the body to boost both ATTACK DEFENSE.
+[s f13687] TM08, 1 of 4, 1 in the bag.
+[s f13786] TMs and HMs. TM08, 1 of 4, 1 in the bag.
+[s f13787] TMs HMs BERRIES
+[s f13804] Berries. Empty.
+[s f13805] CLOSE BAG Return to the field.
+[s f13806] Empty.
+[s f13908] Berries. Empty.
+[s f13909] BERRIES, KEY ITEMS
+[s f13926] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f13927] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f13929] OLD ROD, 1 of 1, 1 in the bag.
+[s f14031] OLD ROD is selected. USE, REGISTER
+[s f14031] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f14032] CANCEL
+[s f14279] Overworld.
+[s f14541] Oh! A bite!
+[s f14578] It got away…
+[s f15095] BAG, A
+[s f15096] SAVE, OPTION
+[s f15097] EXIT
+[s f15106] Option 1 of 5.
+[s f15260] KEY ITEMS
+[s f15261] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f15263] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15286] OLD ROD, 1 of 1, 1 in the bag.
+[s f15287] Bag.
+[s f15421] OLD ROD is selected. USE, REGISTER
+[s f15421] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f15422] CANCEL
+[s f15650] Overworld.
+[s f15932] Oh! A bite!
+[s f15939] A POKéMON’s on the hook!
+[s f17259] Battle.
+[s f17538] Wild MAGIKARP appeared!
+[s f17792] Go! TORCHIC!
+[s f17991] Fight, top left.
+[s f18176] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f18375] TORCHIC won’t obey!
+[s f18525] Wild MAGIKARP used SPLASH!
+[s f18752] But nothing happened!
+[s f18914] Fight, top left.
+[s f18944] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[s f19142] TORCHIC ignored orders!
+[s f19305] TORCHIC used GROWL!
+[s f19528] Wild MAGIKARP’s ATTACK fell!
+[s f19715] Wild MAGIKARP used SPLASH!
+[s f19942] But nothing happened!
+[s f20105] Fight, top left.
+[s f20134] Bag, top right.
+[s f20217] KEY ITEMS
+[s f20218] OLD ROD, CLOSE BAG Use by any body of water to fish for wild POKéMON.
+[s f20221] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f20244] OLD ROD, 1 of 1, 1 in the bag.
+[s f20245] Bag.
+[s f20369] Key items. OLD ROD, 1 of 1, 1 in the bag.
+[s f20419] 71 400/ 400 TORCHIC
+[s f20421] 6 MAGIKARPfemale
+[s f20447] Bag, top right.
+[s f20448] Battle.
+[s f20474] Run, bottom right.
+[s f20570] Got away safely!
