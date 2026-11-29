@@ -2111,3 +2111,182 @@
 [walk] blocked at (15,10) facing 4
 [walk] blocked at (15,10) facing 4
 [walk] blocked at (15,10) facing 4
+# --- new pad session ---
+[scaffold] force_map -> [29, 7] at (7,28)
+[th51 f52563] Trainer card.
+[th51 f52647] TIME 1 26
+[th51 f53629] A’s TRAINER CARD
+[th51 f54414] BAG POKéNAV
+[th51 f54415] A, SAVE
+[th51 f54416] OPTION, EXIT
+[th51 f54441] Overworld.
+[th51 f54449] Option 3 of 6.
+[th51 f54788] NAME: A
+[th51 f54789] IDNo.44239
+[th51 f54790] MONEY 23648
+[th51 f54792] TIME 1 26
+[th51 f54809] Trainer card.
+[th51 f55175] A’s TRAINER CARD
+[th51 f55560] BAG POKéNAV
+[th51 f55561] A, SAVE
+[th51 f55562] OPTION, EXIT
+[th51 f55587] Overworld.
+[th51 f55595] Option 3 of 6.
+[th51 f55934] NAME: A
+[th51 f55935] IDNo.44239
+[th51 f55936] MONEY 23648
+[th51 f55938] TIME 1 26
+[th51 f55955] Trainer card.
+[th51 f56261] A’s TRAINER CARD
+[th51 f56647] BAG POKéNAV
+[th51 f56648] A, SAVE
+[th51 f56649] OPTION, EXIT
+[th51 f56674] Overworld.
+[th51 f56682] Option 3 of 6.
+[th51 f57020] NAME: A
+[th51 f57021] IDNo.44239
+[th51 f57022] MONEY 23648
+[th51 f57024] TIME 1 27
+[th51 f57041] Trainer card.
+[th51 f57347] A’s TRAINER CARD
+[th51 f57732] BAG POKéNAV
+[th51 f57733] A, SAVE
+[th51 f57734] OPTION, EXIT
+[th51 f57759] Overworld.
+[th51 f57767] Option 3 of 6.
+[th51 f58059] Option 2 of 6.
+[th51 f58199] Option 1 of 6.
+[th51 f58339] Option 2 of 6.
+[th51 f58512] Check the map of the HOENN region.
+[th51 f58526] PokéNav.
+[th51 f58892] Check POKéMON in detail.
+[th51 f59082] Call a registered TRAINER.
+[th51 f59272] MENU CANCEL
+[th51 f59324] DEVON PRESMR. STONE, THE BIG HITBRAWLY
+[th51 f59325] SWELL SHOCKWATTSON
+[th51 f59329] No. registered 3 No. of battles 17
+[th51 f59330] RUSTBORO CITY
+[th51 f59684] DEWFORD TOWN
+[th51 f59874] MAUVILLE CITY
+[th51 f60064] CALL, CHECK, CANCEL, OK CANCEL
+[th51 f60889] WATTSON: Wahahahaha! You’ve really done it, haven’t you? I’ve been getting word about you! It seems I need to retrain some more still. I’d say I could use a wee bit more time to reopen my GYM. You’ll have to wait till then! Wahahahaha!
+[th51 f62801] No. registered 3 No. of battles 17
+[th51 f62803] MENU CANCEL
+[th51 f63180] CALL, CHECK, CANCEL, OK CANCEL
+[th51 f63950] New area. Route 110 Trick House Puzzle 2.
+[th51 f63974] Overworld.
+[th51 f64390] A warp arrow. Step on it.
+[th51 f64390] New area. Route 110 Trick House Puzzle 5.
+[th5] (0,20) facing 2
+[th51 f64726] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th5] (1,20) facing 4
+[th5] (2,20) facing 4
+[th51 f64936] Step plate two steps north.
+[th5] (2,19) facing 2
+[th5] (2,18) facing 2
+[th51 f65096] Overworld. Trick House, puzzle 5. Plate one step north. Corridor north 3, east 3, south 2. Untouched. Clock 9:28. CALL, CHECK, CANCEL, OK CANCEL
+[th51 f65118] Plate underfoot.
+[th5] (2,17) facing 2
+[th51 f65201] Person east. Press A to talk.
+[th51 f65220] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th53 f66098] MECHADOLL 1 QUIZ. One of these POKéMON is not found on ROUTE 110. Which one is it?
+[th53 f66719] ODDISH, POOCHYENA, TAILLOW
+[th53 f66729] Option 1 of 3.
+[th51 f66917] BZZZT. DISAPPOINTMENT., ERROR.
+[th52 f67153] WAHAHAHAHA! WAHAHAHAHA! CLICKETY-CLACK!
+[th53 f67342] YOUR NEXT CHALLENGE WE WAIT FOR.
+[th51 f67559] Stairs here. Walk onto them.
+[th5] (0,20) facing 2
+[th51 f67780] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th5] (1,20) facing 4
+[th5] (2,20) facing 4
+[th51 f67990] Step plate two steps north.
+[th5] (2,19) facing 2
+[th5] (2,18) facing 2
+[th51 f68150] Overworld. Trick House, puzzle 5. Plate one step north. Corridor north 3, east 3, south 2. Untouched. Clock 9:28. YOUR NEXT CHALLENGE WE WAIT FOR.
+[th5] (2,17) facing 2
+[th51 f68274] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th53 f69152] MECHADOLL 1 QUIZ. One of these POKéMON does not use LEECH LIFE. Which one is it?
+[th53 f69773] DUSTOX, ZUBAT, NINCADA
+[th53 f69783] Option 1 of 3.
+[th51 f69971] CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.
+[th52 f70317] Step plate one step south.
+[th5] (2,16) facing 2
+[th51 f70390] Overworld. Trick House, puzzle 5. Plate one step south. Corridor east 3, south 4. Untouched. Clock 9:28. CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.
+[th5] (2,15) facing 2
+[th51 f70515] Step plate two steps south.
+[th5] (3,15) facing 4
+[th5] (3,14) facing 2
+[th5] (3,13) facing 2
+[th5] (3,12) facing 2
+[th51 f70865] Overworld. Trick House, puzzle 5. Plate five steps south. Corridor north 9, south 4. Untouched. Clock 9:29. CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.
+[th5] (3,11) facing 2
+[th5] (3,10) facing 2
+[th51 f71077] Step plate two steps north.
+[th5] (3,9) facing 2
+[th5] (3,8) facing 2
+[th51 f71267] Plate underfoot.
+[th51 f71334] Person west. Press A to talk.
+[th5] (3,7) facing 2
+[th51 f71340] Overworld. Trick House, puzzle 5. Plate underfoot. Open north, east and south. Corridor north 5, east 9, south 9. Person west. Untouched. Clock 9:29. CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.
+[th51 f71353] CLICKETY-CLACK… MECHADOLL 2 AM I! MECHADOLL 1’S QUIZ DIFFICULTY LEVEL IS SET TOO LOW.
+[th52 f72060] MECHADOLL 2 QUIZ. Which of these POKéMON did WALLY borrow from your father?
+[th52 f72681] RALTS, ZIGZAGOON, SLAKOTH
+[th52 f72691] Option 1 of 3.
+[th53 f72879] BZZZT. DISAPPOINTMENT., ERROR.
+[th51 f73055] WAHAHAHAHA! WAHAHAHAHA! CLICKETY-CLACK!
+[th52 f73304] YOUR NEXT CHALLENGE WE WAIT FOR.
+[th53 f73521] Stairs here. Walk onto them.
+[th53 f73579] A warp arrow. Step on it.
+[th53 f73579] Door here. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th53 f73587] A warp arrow. Step on it.
+[th5] (1,21) facing 4
+[th5] (1,20) facing 2
+[th51 f73767] Overworld. Trick House, puzzle 5. Plate three steps north. Open east, south and west. Blocked north. Corridor east 2. Untouched. Clock 9:29. YOUR NEXT CHALLENGE WE WAIT FOR.
+[th5] (2,20) facing 4
+[th51 f73892] Step plate two steps north.
+[th5] (2,19) facing 2
+[th5] (2,18) facing 2
+[th51 f74074] Plate underfoot.
+[th5] (2,17) facing 2
+[th51 f74157] Person east. Press A to talk.
+[th51 f74176] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th53 f75054] MECHADOLL 1 QUIZ. One of these POKéMON is not found on ROUTE 110. Which one is it?
+[th53 f75675] ODDISH, POOCHYENA, TAILLOW
+[th53 f75685] Option 1 of 3.
+[th51 f75873] BZZZT. DISAPPOINTMENT., ERROR.
+[th52 f76109] WAHAHAHAHA! WAHAHAHAHA! CLICKETY-CLACK!
+[th53 f76298] YOUR NEXT CHALLENGE WE WAIT FOR.
+[th51 f76515] A warp arrow. Step on it.
+[th51 f76515] Stairs here. Walk onto them.
+[th5] (0,20) facing 2
+[th51 f76736] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th5] (1,20) facing 4
+[th51 f76821] Overworld. Trick House, puzzle 5. Plate three steps north. Open east, south and west. Blocked north. Corridor east 2. Untouched. Clock 9:30. YOUR NEXT CHALLENGE WE WAIT FOR.
+[th5] (2,20) facing 4
+[th51 f76946] Step plate two steps north.
+[th5] (2,19) facing 2
+[th5] (2,18) facing 2
+[th5] (2,17) facing 2
+[th51 f77230] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+[th53 f78108] MECHADOLL 1 QUIZ. One of these POKéMON is not found on ROUTE 110. Which one is it?
+[th53 f78729] ODDISH, POOCHYENA, TAILLOW
+[th53 f78739] Option 1 of 3.
+[th51 f78927] BZZZT. DISAPPOINTMENT., ERROR.
+[th52 f79163] WAHAHAHAHA! WAHAHAHAHA! CLICKETY-CLACK!
+[th53 f79352] YOUR NEXT CHALLENGE WE WAIT FOR.
+[th51 f79569] Stairs here. Walk onto them.
+[th5] (0,20) facing 2
+[th51 f79790] Door one step south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[th5] (1,20) facing 4
+[th51 f79875] Overworld. Trick House, puzzle 5. Plate three steps north. Open east, south and west. Blocked north. Corridor east 2. Untouched. Clock 9:30. YOUR NEXT CHALLENGE WE WAIT FOR.
+[th5] (2,20) facing 4
+[th51 f80000] Step plate two steps north.
+[th5] (2,19) facing 2
+[th5] (2,18) facing 2
+[th5] (2,17) facing 2
+[th51 f80284] CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY, THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE.
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [29, 7] at (7,28)
+# --- new pad session ---

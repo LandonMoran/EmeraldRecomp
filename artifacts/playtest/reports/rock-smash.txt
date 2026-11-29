@@ -1,0 +1,40 @@
+# artifacts/playtest/reports/rock-smash.txt - appended by each pad session
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [24, 4] at (30,12)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [11, 7] at (8,11)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> Route101 at (18,17)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [24, 4] at (30,12)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [24, 4] at (29,12)
+# --- new pad session ---
+[scaffold] force_map -> [24, 9] at (11,21)

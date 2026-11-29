@@ -1485,6 +1485,9 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             case Action::Start:
                 c.synth.tap(k::kGbaKeyStart, step ? kStepPressFrames : kMenuPressFrames, 2);
                 break;
+            case Action::SelectKey:
+                c.synth.tap(k::kGbaKeySelect, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
             case Action::SelectItem: start_nav(s, m, arg); break;
             case Action::NextItem: c.synth.tap(k::kGbaKeyDown, kMenuPressFrames, 2); break;
             case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, kMenuPressFrames, 2); break;
@@ -1824,6 +1827,7 @@ const char* action_name(Action action) {
         case Action::Repeat: return "repeat";
         case Action::StopSpeech: return "stop";
         case Action::SelectItem: return "select";
+        case Action::SelectKey: return "key_select";
         case Action::NextItem: return "next";
         case Action::PrevItem: return "prev";
         case Action::SaveState: return "save_state";
@@ -2139,7 +2143,7 @@ bool tcp_action(const std::string& name, int arg) {
             return true;
         }
     }
-    for (int i = 1; i <= static_cast<int>(Action::StateMenu); ++i) {
+    for (int i = 1; i <= static_cast<int>(Action::SelectKey); ++i) {
         const Action action = static_cast<Action>(i);
         if (name == action_name(action)) {
             push_action(action, arg);

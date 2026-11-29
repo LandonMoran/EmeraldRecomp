@@ -565,7 +565,7 @@ python3 tools/puzzle_inventory.py --decomp ../pokeemerald --out artifacts/puzzle
 | Puzzle | Map(s) | Blocking mechanic | Mechanic | Full run |
 | --- | --- | --- | --- | --- |
 | Strength boulders | 10 maps (list below) | push an object event with Strength | **PASS**: direction, the tile behind it, the wall/object case and the badge | Trick House puzzle 4 pushed and solved; Seafloor Room 1 pushed |
-| Rock Smash rocks | 14 maps | break an object event with Rock Smash | PARTIAL | NOT TESTED |
+| Rock Smash rocks | 14 maps | break an object event with Rock Smash | **PASS**: prompt, use, the rock leaving the map, and the walk through the gap | GraniteCave B2F (86,5) - `This rock appears to be breakable. Would you like to use ROCK SMASH?` -> `TORCHIC used ROCK SMASH!` -> object gone -> walked east 5,14 -> 8,14; RusturfTunnel's hiker also handed over `Obtained the HM04!` (`reports/rock-smash.txt`) |
 | Sky Pillar | `SkyPillar_1F..5F`, `Top` | cracked floors + Mach Bike rails | NOT TESTED | NOT TESTED |
 | Seafloor Cavern | `SeafloorCavern_Room1..9` | Strength boulders gate the currents | PARTIAL | NOT TESTED |
 | Victory Road | `VictoryRoad_*` | boulders, rocks, ledges | PARTIAL | NOT TESTED |
@@ -573,7 +573,7 @@ python3 tools/puzzle_inventory.py --decomp ../pokeemerald --out artifacts/puzzle
 | Mt Pyre | `MtPyre_2F..Summit` | hole warps (`CaveHole_*`) | PARTIAL (holes named and announced) | NOT TESTED |
 | New Mauville | `NewMauville_*` | switches, electric floors | NOT TESTED | NOT TESTED |
 | Aqua / Magma Hideout | `AquaHideout_*`, `MagmaHideout_*` | warp panels, boulders | NOT TESTED | NOT TESTED |
-| Trick House | `Route110_TrickHousePuzzle1..8` | eight separate puzzles | PARTIAL | rooms 1 and 4 solved; room 6 reached its locked door |
+| Trick House | `Route110_TrickHousePuzzle1..8` | eight separate puzzles | PARTIAL | rooms 1 and 4 solved; room 6 reached its locked door; puzzle 5's Mechadoll quiz read in full (question, options, verdict) though the room was not finished and the walker looped back out of its own entrance door - see below |
 | Abandoned Ship | `AbandonedShip_*` | stairs/underwater doors | NOT TESTED | NOT TESTED |
 
 "Mechanic PARTIAL" means the mod can identify the object or terrain, but not

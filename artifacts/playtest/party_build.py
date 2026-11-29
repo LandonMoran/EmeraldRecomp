@@ -176,6 +176,24 @@ def add_second(conn, source=0, index=1, personality=0x5A17C0DE, ivs=0x3FFFFFFF,
     return describe(check)
 
 
+def rewrite_species(conn, index, species):
+    """Give a party slot a real species, keeping its PID, OT and nickname.
+
+    The audited save was scaffolded with species 0xFF in every slot: the game
+    prints the nickname, so it reads "TORCHIC", but 0xFF is not a species - no
+    TM/HM compatibility, no learnset, no obedience ("TORCHIC won't obey!"), and
+    the HM menu answers "TORCHIC and ROCK SMASH are not compatible" for a
+    Torchic that can learn it. This turns such a slot into the Pokémon its
+    name says it is; nothing else about the slot changes.
+    """
+    raw = read_ewram(conn, G_PARTY + index * MON_SIZE, MON_SIZE)
+    mon = decrypt(raw)
+    fixed = encrypt(mon, mon["personality"], mon["ot_id"],
+                    nickname=mon["nickname"], species=species)
+    _write(conn, G_PARTY + index * MON_SIZE, fixed)
+    return describe(decrypt(read_ewram(conn, G_PARTY + index * MON_SIZE, MON_SIZE)))
+
+
 def conn_count(conn):
     return read_ewram(conn, G_PARTY_COUNT, 1)[0]
 
@@ -325,6 +343,11 @@ def main():
     ap.add_argument("--nickname", default="",
                     help="nickname in the game's charmap; empty means the species name")
     ap.add_argument("--source", type=int, default=0, help="slot to copy moves and EVs from")
+    ap.add_argument("--set-species", type=lambda v: int(v, 0), default=None,
+                    help="rewrite the slot's species in place (repairs a 0xFF slot)")
+    ap.add_argument("--moves", default="",
+                    help="comma-separated field moves to put in front of the slot's own"
+                         " (cut, strength, surf, rock_smash, waterfall, dive)")
     args = ap.parse_args()
 
     conn = Conn(port=args.port)
@@ -334,6 +357,11 @@ def main():
                           species=args.species, nickname=args.nickname)
         print("species name:", species_name(conn, info["species"]))
         print("slot %d:" % args.slot, info, "party count", conn_count(conn))
+    if args.set_species is not None:
+        print("repaired slot %d:" % args.slot, rewrite_species(conn, args.slot, args.set_species))
+    if args.moves:
+        names = [m.strip() for m in args.moves.split(",") if m.strip()]
+        print("moves now:", set_moves(conn, args.slot, names))
     if args.dump or not args.add:
         n = conn_count(conn)
         print("party count", n)

@@ -59,6 +59,11 @@ enum class Action : int {
     LoadState = 15,
     NextStateSlot = 16,
     StateMenu = 17,    // open/close the spoken save-state sheet
+    // The guest Select button. Emerald opens the PokéNav with it, and no other
+    // action produced that key: the pad could walk the whole field but could
+    // never open the one screen that carries Match Call, which is where trainer
+    // rematches live. Tapping it is the same press a player makes.
+    SelectKey = 18,
 };
 const char* action_name(Action action);
 

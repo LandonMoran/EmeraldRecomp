@@ -416,6 +416,48 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         out += ",\"layout\":\"";
         out += layout;
         out += "\"}";
+    } else if (cmd == "emerald_dev_bag") {
+        // Read-only bag dump: every pocket, every occupied slot, in the order the
+        // bag draws them. Driving a pocket by "press down until it says the name"
+        // is how a teach attempt ended up giving a Poké Ball to the starter; with
+        // the indices in hand the harness can use the select action instead.
+        struct PocketSpec { const char* name; std::uint32_t offset; int slots; };
+        static const PocketSpec kPockets[] = {
+            {"items", addr::kBagItems, 30},      {"poke balls", addr::kBagPokeBalls, 16},
+            {"tm/hm", addr::kBagTmHm, 64},       {"berries", addr::kBagBerries, 46},
+            {"key items", addr::kBagKeyItems, 30},
+        };
+        const std::uint32_t sb1 = saveblock();
+        if (!valid_saveblock(sb1)) {
+            out = gbarecomp::json::error_reply("no save block");
+        } else {
+            const Mem m = Mem::current();
+            const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+            const int key = (sb2 >= 0x02000000u && sb2 <= 0x02040000u) ? m.u16(sb2 + 0xAC) : 0;
+            out = "{\"ok\":true,\"pockets\":{";
+            bool first_pocket = true;
+            for (const PocketSpec& spec : kPockets) {
+                if (!first_pocket) out += ",";
+                first_pocket = false;
+                out += "\"";
+                out += spec.name;
+                out += "\":[";
+                bool first_item = true;
+                for (int i = 0; i < spec.slots; ++i) {
+                    const std::uint32_t at =
+                        sb1 + spec.offset + static_cast<std::uint32_t>(i) * 4;
+                    const int id = m.u16(at);
+                    if (id == 0) break;
+                    if (!first_item) out += ",";
+                    first_item = false;
+                    out += "{\"index\":" + std::to_string(i) +
+                           ",\"id\":" + std::to_string(id) +
+                           ",\"qty\":" + std::to_string(m.u16(at + 2) ^ key) + "}";
+                }
+                out += "]";
+            }
+            out += "}}";
+        }
     } else if (cmd == "emerald_dev_give") {
         // Test-only bag grant (u16 id, u16 quantity). The pocket defaults to
         // TM/HM, the one the HM field-move tests need; `pocket` names another
