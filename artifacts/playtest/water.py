@@ -21,8 +21,11 @@ from maps import BY_ID, Grid
 
 ROOT = "third_party/pokeemerald"
 
-# MB_* behaviours emerald_terrain.cpp classifies as water.
-WATER = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15}
+# MB_* behaviours an Old Rod bites in. 0x10 is what Route 104's pond is made of
+# and what the bite proved, 0x0F/0x11/0x14 are the pond/deep/ocean entries the
+# header names; the earlier set (0x10..0x15) also pulled in waterfalls and
+# puddles, whose shore tile on Route 117 is a dive spot where A does nothing.
+WATER = {0x0F, 0x10, 0x11, 0x14}
 
 
 def _snake(tileset):

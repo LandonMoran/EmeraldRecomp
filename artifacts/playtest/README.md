@@ -77,6 +77,12 @@ bumping into walls:
   The behaviour byte is `attrib & 0xFF`, using the layout's own primary and
   secondary tilesets; the header's enum is one ahead of the tables, which is
   why `behaviour_names()` subtracts one.
+* Fishing is a bag action, not a field press: opening the START menu, BAG, the
+  KEY ITEMS pocket (Right does not switch pockets on this build, Left does) and
+  OLD ROD -> USE is what puts a rod in the water. `water.WATER` is 0x0F/0x10/0x11/
+  0x14: 0x10 is what Route 104's pond is made of and what the bite proved, and the
+  wider set the first version used included waterfalls and puddles whose shore
+  tile is a dive spot where A does nothing.
 * `party_build.py --add [--slot N]` writes one extra party member (slot 1 is
   the second slot) with its own personality and checksum. The daycare wants two
   left behind after a deposit, so it needs three; the contests and the doubles

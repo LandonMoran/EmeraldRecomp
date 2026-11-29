@@ -1,0 +1,30 @@
+# artifacts/playtest/reports/verify-contest.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [13, 4] at (21,10)
+# --- new pad session ---
+
+# Re-run on the rebuilt binary: Lilycove contest lobby, NORMAL rank, COOLNESS,
+# party TORCHIC. These lines come from this pass (frames unstamped in it); the
+# same lines with frame numbers are in contest-moves.txt.
+Hello! This is the reception counter for POKeMON CONTESTS.
+Obtained the CASE!
+A put away the CASE in the KEY ITEMS POCKET.
+ENTER, INFO, EXIT
+Which Rank would you like to enter?
+NORMAL RANK, SUPER RANK
+Which CONTEST would you like to enter?
+COOLNESS CONTEST
+Which POKeMON would you like to enter?
+TORCHIC, level 71, male, 400 out of 400 HP.
+Okay, your POKeMON will be entered in this CONTEST. Your POKeMON is Entry No. 4.
+New area. Contest Hall Cool.
+MC: Hello! We're just getting started with a NORMAL Rank POKeMON COOLNESS CONTEST!
+MC: Entry No. 4! A's TORCHIC!
+MC: We've just seen the four POKeMON contestants. Now it's time for primary judging!
+Voting under way...
+Voting is now complete!
+Appeal no. 1! Which move will be played?
+SCRATCH, EMBER, PECK, GROWL A highly appealing move.
+RIKELEC appealed with ROAR!
+It scrambled up the order for the next turn.
+RIKELEC's coolness went over great.
