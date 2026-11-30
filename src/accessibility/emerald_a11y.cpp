@@ -48,6 +48,7 @@
 #endif
 #include "touch/emerald_touch.h"
 #include "emerald_state_slots.h"
+#include "emerald_text_decode.h"
 #include "runtime_bus_bridge.h"   // g_runtime_state_epoch (bumped on restore)
 
 #include <filesystem>
@@ -218,91 +219,18 @@ void trim(std::string* s) {
     *s = s->substr(begin, end - begin);
 }
 
-// How many parameter bytes follow a 0xFC control code, after the command byte
-// itself (src/text.c RenderText). Getting this wrong is not harmless: the
-// contest's move list wraps every move name in a colour code, and a one-byte
-// skip left the colour and shadow bytes to be spelled out as letters
-// ("SPIT UP RRRRFJ FR ' F F ' F ' a g K F V").
-int ctrl_code_params(std::uint8_t cmd) {
-    switch (cmd) {
-        case 0x04: return 3;  // colour + highlight + shadow
-        case 0x01: case 0x02: case 0x03: case 0x05: case 0x06: case 0x08:
-        case 0x0B: case 0x0C: case 0x0D: case 0x0E: case 0x10: case 0x11:
-        case 0x12: case 0x13: case 0x14:
-            return 1;
-        default: return 0;    // reset font, pause until press, wait for SE, ...
-    }
-}
-
 // Gen III charmap → UTF-8, read one byte at a time through the bounds-checked
-// bus view. 0xFC/0xFD introduce control codes and string variables; those are
-// skipped rather than spelled out.
+// bus view. The table, the control-code lengths and the symbol coverage live in
+// emerald_text_decode.h so a unit test can decode a literal string without an
+// emulator; this wrapper only supplies the bus.
 std::string decode(const Mem& m, std::uint32_t address, std::size_t max_len,
                    bool keep_line_breaks = false) {
-    std::string out;
-    if (!address) return out;
-    for (std::size_t i = 0; i < max_len; ++i) {
-        const std::uint8_t c = m.u8(address + static_cast<std::uint32_t>(i));
-        if (c == 0xFF) break;
-        if (c == 0xFC || c == 0xFD) {
-            const std::uint8_t cmd = m.u8(address + static_cast<std::uint32_t>(i) + 1);
-            // FD takes one byte, the string-variable id. FC takes its command
-            // byte plus that command's parameters.
-            i += c == 0xFC ? 1u + static_cast<std::size_t>(ctrl_code_params(cmd)) : 2u;
-            continue;
-        }
-        // Line breaks and page breaks are layout, not words: a space keeps
-        // "honey!It must be" from running together, and a page break reads as a
-        // sentence end so the voice pauses where the game shows a new box.
-        if (c == 0xFE || c == 0xFA || c == 0xF9) {
-            out += (keep_line_breaks && c == 0xFE) ? '\n' : ' ';
-            continue;
-        }
-        if (c == 0xFB) {
-            // Page break: a sentence end, unless the sentence already ended.
-            const char last = out.empty() ? ' ' : out.back();
-            if (last == '.' || last == '!' || last == '?' || last == '"')
-                out += ' ';
-            else
-                out += ". ";
-            continue;
-        }
-        if (c == 0x00) {
-            out += ' ';
-        } else if (c >= 0xBB && c <= 0xD4) {
-            out += static_cast<char>('A' + (c - 0xBB));
-        } else if (c >= 0xD5 && c <= 0xEE) {
-            out += static_cast<char>('a' + (c - 0xD5));
-        } else if (c >= 0xA1 && c <= 0xAA) {
-            out += static_cast<char>('0' + (c - 0xA1));
-        } else {
-            switch (c) {
-                case 0xAB: out += '!'; break;
-                case 0xAC: out += '?'; break;
-                case 0xAD: out += '.'; break;
-                case 0xAE: out += '-'; break;
-                case 0xB0: out += "\xE2\x80\xA6"; break;        // …
-                case 0xB1: out += "\xE2\x80\x9C"; break;        // “
-                case 0xB2: out += "\xE2\x80\x9D"; break;        // ”
-                case 0xB3: out += "\xE2\x80\x98"; break;        // ‘
-                case 0xB4: out += "\xE2\x80\x99"; break;        // ’
-                // Gender is a font glyph (charmap: '♂' = B5, '♀' = B6). Speech
-                // says the word: U+2642 is treated as emoji by several engines,
-                // so "male sign" or nothing at all came out of it.
-                case 0xB5: out += "male"; break;
-                case 0xB6: out += "female"; break;
-                case 0xB8: out += ','; break;
-                case 0xBA: out += '/'; break;
-                case 0x1B: out += "\xC3\xA9"; break;            // é
-                case 0x5C: out += '('; break;
-                case 0x5D: out += ')'; break;
-                case 0xF0: out += ':'; break;
-                default: break;
-            }
-        }
-    }
-    trim(&out);
-    return out;
+    if (!address) return std::string();
+    return decode_charmap(
+        [&m, address](std::size_t i) {
+            return m.u8(address + static_cast<std::uint32_t>(i));
+        },
+        max_len, keep_line_breaks);
 }
 
 // ── Speech ───────────────────────────────────────────────────────────────
@@ -1440,10 +1368,12 @@ void poll_message_text(const SceneState& s, const Mem& m) {
     }
     if (!visible) return;
 
-    // gStringVar4 is 1000 bytes, i.e. at most 500 UTF-16 units. The intro's
-    // long page ran past a 400-unit read and was spoken cut off mid-sentence
-    // ("...I've been"), so read the whole buffer.
-    std::string text = decode(m, addr::gStringVar4, 500);
+    // gStringVar4 is 1000 bytes (string_util.h: `extern u8 gStringVar4[0x3E8]`),
+    // and max_len counts bytes, not characters. This read used to stop at 500 -
+    // half the buffer - so the intro's long page was still spoken cut off
+    // mid-sentence on the fallback path even after the printer probe was widened
+    // to the whole 1000. The printer probe reads 1000 for the same buffer.
+    std::string text = decode(m, addr::gStringVar4, 1000);
     while (!text.empty() && text.back() == ' ') text.pop_back();
     if (text.size() < 2) return;
     if (text == g_message) return;

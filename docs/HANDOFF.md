@@ -55,7 +55,7 @@ force-update them unless the directories are actually empty.
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **7/7 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
+| Unit tests | **8/8 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
 | Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
@@ -117,13 +117,15 @@ Four player-reported Android problems were addressed on
 | this pass | **Speech rate is slow / medium / fast, and it is heard.** The three values were slow/normal/fast with multipliers 0.8/1.3, close enough to 1.0 that a player changing the row heard nothing — and the launcher row only rewrote the file, so the launcher itself never changed speed. The row now applies the new rate to the launcher's own voice before it speaks the confirmation, the game reads 0.7/1.0/1.5, and the stored value is `medium` (an older `normal` file is read as medium, not reset). `SpeechRate.java` is the one table shared by the row, the state file and Android. |
 | this pass | **The voice inside the engine is chosen, not assumed.** The launcher had a **Voice engine** row but nothing that named a voice: `setLanguage()` installs that engine's default voice for the locale, so any engine choice still sounded like stock Google TTS. New **Voice** row lists `TextToSpeech.getVoices()` for the chosen engine (locale, quality, network need, with "Engine default" first), stores the voice name in app preferences, and applies it with `setVoice()` after `setLanguage()` in both the launcher (`SetupVoice`) and the game (`EmeraldAccessibility`). Changing the engine clears the stored voice, because voice names are engine-specific. |
 | this pass | **A recreated activity no longer keeps cue ids from a dead pool.** `A11yCues.attach()` built a new `SoundPool` but kept the id/loaded/waiting tables from the previous one, so every cue looked "already loaded" against ids the new pool had never seen. `attach()` now empties the tables and releases the old pool first. |
+| this pass | **The text decoder was wrong in three ways, and one fallback read half its buffer.** Against the decomp's `src/text.c`, PLAY_BGM and PLAY_SE carry a 16-bit id (two parameter bytes, not one); a `0xFD` placeholder skipped one byte too many, eating the first character after it; and `&`, `+`, `%`, `=`, `;`, `<`, `>`, `·` and `×` decoded to nothing, so "TATE & LIZA" read "TATE  LIZA" and "about 70% of the sea" read "about 70 of the sea". The `gStringVar4` fallback also decoded 500 of the string buffer's 1000 bytes, so its long intro pages were still cut mid-sentence. The decoder now lives in `src/accessibility/emerald_text_decode.h` with `tests/text_decode_test.cpp` (29 checks) pinning every case. |
 | this pass | **Pad A is a real confirm.** `dispatchKeyEvent` translates the pad's `BUTTON_A`/`BUTTON_1` into `DPAD_CENTER` and lets the platform activate whatever has focus, so list rows and dialogs — not just buttons — are reachable from a controller on the launcher. |
 
 Compile checks performed in this workspace (not device tests):
 
 * `emerald_a11y.cpp` builds with the project's configured Ninja target.
-* All seven `emerald_*` unit tests pass: extended view, hotkeys, settings, HP
-  readout, terrain, Trick House tables, state slots.
+* All eight `emerald_*` unit tests pass: extended view, hotkeys, settings, HP
+  readout, terrain, Trick House tables, state slots, and the charmap decoder
+  (`tests/text_decode_test.cpp`, 29 checks).
 * All spoken-Android Java files compile with `javac 17` against the Robolectric
   `android-all` jar, together with the engine's `GbaSetupActivity`,
   `GbaGameActivity`, `GbaGameConfig`, `GbaNative`, `NativeSaveStore` and a
@@ -414,7 +416,7 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
 ## Fresh-agent smoke test
 
 Five minutes, no rebuild needed. Expected: the docs commit on top of
-`0ddf4d3`, all three paths present, 7/7 tests passing.
+`0ddf4d3`, all three paths present, 8/8 tests passing.
 
 ```sh
 cd "$(git rev-parse --show-toplevel)"
