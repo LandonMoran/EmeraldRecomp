@@ -53,6 +53,10 @@ void ObjectView::dormant(const ViewMemory& m, const FieldView& field) {
         const auto info = m.u32(0x08505620 + o[5] * 4);
         const auto* gfx = m.bytes(info, 36);
         if (!region || !s || !(s[62] & 1) || !gfx || o[5] >= 239) continue;
+        // Match prepare(): a sprite the engine marked invisible is not an NPC
+        // to cache. The off-screen flag is kept as the one exception because
+        // the guest uses it for sprites it has stopped publishing.
+        if ((s[62] & 4) && !(o[1] & 0x40)) continue;
         const int w = s16(gfx+8), h = s16(gfx+10);
         if (w < 8 || h < 8 || w > 64 || h > 64) continue;
         int x = s16(s+32) + s16(s+36) + s8(s[40]);

@@ -1,0 +1,133 @@
+// CuePlayerTest — what the cue player asks Android to do, and what a player
+// hears when a sample does not decode.
+//
+// The production class is compiled unchanged against tests/jvm/stubs, where
+// SoundPool and ToneGenerator record every call. onLoadComplete is delivered by
+// the test, as the platform delivers it asynchronously, so the state machine
+// that decides between "wait for decode", "play the sample" and "sound the
+// fallback tone" is exercised instead of assumed.
+//
+// The regression: when SoundPool reported a decode failure (status != 0), the
+// sample id stayed cached and stayed in the waiting list. The request that was
+// waiting got no sound and no tone, and every later request for that same asset
+// did nothing at all — a permanent silence for that cue, with only a log line.
+// A device whose decoder refuses the packaged Vorbis stream therefore had no
+// cues at all, which is the reported symptom.
+//
+// Against the previous A11yCues.java this file fails the first and third checks
+// of decodeFailureStillSounds(); against the fixed class all checks pass.
+
+package com.mstan.emeraldrecomp.accessibility;
+
+import android.app.Activity;
+import android.content.res.AssetFileDescriptor;
+import android.media.SoundPool;
+import android.media.ToneGenerator;
+
+public final class CuePlayerTest {
+    private static int checks = 0;
+    private static int fails = 0;
+
+    private static void check(String what, boolean ok) {
+        ++checks;
+        System.out.println((ok ? "ok   " : "FAIL ") + what);
+        if (!ok) ++fails;
+    }
+
+    private static Activity freshActivity() {
+        A11yCues.shutdown();
+        SoundPool.reset();
+        ToneGenerator.reset();
+        AssetFileDescriptor.closed = 0;
+        Activity activity = new Activity();
+        check("attach installs the cue player", A11yCues.attach(activity));
+        return activity;
+    }
+
+    /** A decode failure is answered with the tone, and does not wedge the asset. */
+    private static void decodeFailureStillSounds() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        A11yCues.play("door");
+        check("a first request loads the sample", SoundPool.loads == 1);
+        check("nothing plays before the decode completes", SoundPool.plays == 0);
+        check("no tone while the sample is still decoding", ToneGenerator.started == 0);
+
+        pool.complete(101, -1);
+        check("a failed decode falls back to a tone", ToneGenerator.started == 1);
+        check("the failed sample is never played", SoundPool.plays == 0);
+
+        A11yCues.play("door");
+        check("the next request still sounds", ToneGenerator.started == 2);
+        check("the dead sample is not reloaded forever", SoundPool.loads == 1);
+        check("the next request is not silent", SoundPool.plays == 0);
+    }
+
+    /** The normal path: wait for decode, then play the sample. */
+    private static void decodedSamplePlays() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        A11yCues.play("sign");
+        pool.complete(101, 0);
+        check("a decoded sample is played", SoundPool.plays == 1);
+        check("no tone when the sample decoded", ToneGenerator.started == 0);
+        A11yCues.play("sign");
+        check("a second request reuses the decoded sample", SoundPool.plays == 2);
+        check("a decoded sample is loaded once", SoundPool.loads == 1);
+    }
+
+    /** No asset at all: the tone answers immediately, every time. */
+    private static void missingAssetSoundsTone() {
+        Activity activity = freshActivity();
+        activity.getAssets().fdFails = true;
+        activity.getAssets().openFails = true;
+        A11yCues.play("npc");
+        check("a missing asset sounds the tone at once", ToneGenerator.started == 1);
+        check("a missing asset is never loaded", SoundPool.loads == 0);
+        A11yCues.play("npc");
+        check("a missing asset sounds the tone again", ToneGenerator.started == 2);
+    }
+
+    /**
+     * A decode from a released pool must not poison the new pool's table.
+     * SoundPool ids restart per pool, so a late old-pool result for id 101
+     * would mark the new pool's still-decoding 101 as ready; the request would
+     * play too early and the platform would drop it silently.
+     */
+    private static void stalePoolCallbackIgnored() {
+        freshActivity();
+        SoundPool old = SoundPool.last;
+        A11yCues.play("door");          // old pool load id 101
+        freshActivity();                // attach a replacement pool
+        SoundPool current = SoundPool.last;
+        A11yCues.play("door");          // new pool load id 101, still decoding
+        check("the new pool has not decoded its sample yet", SoundPool.plays == 0);
+        old.complete(101, 0);           // in-flight result from the dead pool
+        check("a dead pool's callback does not release the new sample",
+              SoundPool.plays == 0);
+        current.complete(101, 0);
+        check("the new pool's own decode plays the cue", SoundPool.plays == 1);
+    }
+
+    /** The asset descriptor is closed on the success path (no fd leak). */
+    private static void descriptorIsClosed() {
+        freshActivity();
+        A11yCues.play("item");
+        check("the asset descriptor is closed after load", AssetFileDescriptor.closed == 1);
+    }
+
+    public static void main(String[] args) {
+        decodeFailureStillSounds();
+        decodedSamplePlays();
+        missingAssetSoundsTone();
+        stalePoolCallbackIgnored();
+        descriptorIsClosed();
+        A11yCues.shutdown();
+        if (fails == 0) {
+            System.out.println("cue player checks passed (" + checks + " checks)");
+            return;
+        }
+        System.out.println(fails + " of " + checks + " cue player checks FAILED");
+        System.exit(1);
+    }
+}

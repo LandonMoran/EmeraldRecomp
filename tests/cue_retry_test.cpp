@@ -1,0 +1,156 @@
+// cue_retry_test.cpp — an interaction's earcon must survive the rate limiter.
+//
+// The layering rule in emerald_cues.h is "a cue dropped by a cooldown must not
+// be remembered as announced". Navigation honours that (it only records a cue
+// as announced when play_cue returned true) but the interaction result cues did
+// not: note_game_text() and the failed-interaction deadline in cues_frame()
+// called play_cue() once and threw the false away. A press made within twelve
+// frames of a door, a map change or a sign therefore had no success sound and
+// no failure sound either — the cue existed in the table and reached the sink
+// in isolation, but the real sequence dropped it forever.
+//
+// These checks drive the real emerald_cues.cpp (no copies) with a recording
+// sink. Against the previous code, checks 1 and 2 never see their cue at all;
+// against the fix, both arrive once the global gap clears and never repeat.
+//
+// Build: g++ -std=c++20 -Isrc tests/cue_retry_test.cpp \
+//            src/accessibility/emerald_cues.cpp
+
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "accessibility/emerald_a11y.h"
+#include "accessibility/emerald_cues.h"
+
+namespace a11y = emerald::accessibility;
+
+static int g_failures = 0;
+static int g_checks = 0;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        ++g_checks;                                                              \
+        if (!(cond)) {                                                           \
+            ++g_failures;                                                        \
+            std::printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond);          \
+        }                                                                        \
+    } while (0)
+
+// ── The sink ─────────────────────────────────────────────────────────────
+
+static std::vector<std::string> g_assets;
+
+namespace emerald::accessibility {
+void speak_now(const char*, bool, bool) {}
+}  // namespace emerald::accessibility
+
+static int count_asset(const char* asset) {
+    int n = 0;
+    for (const std::string& a : g_assets)
+        if (a == asset) ++n;
+    return n;
+}
+
+static void reset_all() {
+    a11y::cues_reset();
+    a11y::install_cue_sink([](const char* asset, const char*, int) {
+        if (asset) g_assets.emplace_back(asset);
+    });
+    g_assets.clear();
+}
+
+// The interaction result must arrive even when another cue took the gap first.
+// Old code: play_cue(InteractOk) returns false inside note_game_text(), nobody
+// retries, "ok" never appears in the sink for the whole session.
+static void check_success_survives_gap() {
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::MapTransition));   // frame 0, "map"
+    CHECK(count_asset("map") == 1);
+    // The player presses A while the map line is still fresh.
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    a11y::note_game_text();
+    // The cue is refused now — that part is intended rate limiting.
+    CHECK(count_asset("ok") == 0);
+    int first_ok = -1;
+    for (int f = 1; f <= 60; ++f) {
+        a11y::cues_frame();
+        if (first_ok < 0 && count_asset("ok") > 0) first_ok = f;
+    }
+    CHECK(first_ok > 0);
+    CHECK(first_ok <= 14);   // one global-gap window, not "eventually"
+    CHECK(count_asset("ok") == 1);
+    CHECK(count_asset("fail") == 0);   // text arrived: never a failure cue
+}
+
+// Same for the deadline: a failure cue that lands on a busy moment still sounds.
+// Old code: play_cue(InteractFail) at the deadline returns false inside
+// cues_frame(), the expectation is already cleared, and the cue is gone.
+static void check_failure_survives_gap() {
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Door));   // frame 0, priority 3
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 45
+    int fail_frame = -1;
+    for (int f = 1; f <= 80; ++f) {
+        // A stair cue two frames before the deadline occupies the gap.
+        if (f == 43) CHECK(a11y::play_cue(a11y::Cue::StairsUp));
+        a11y::cues_frame();
+        if (fail_frame < 0 && count_asset("fail") > 0) fail_frame = f;
+    }
+    CHECK(count_asset("fail") == 1);
+    CHECK(fail_frame >= 46);   // not before the deadline
+    CHECK(fail_frame <= 60);   // ...and not much after it
+    CHECK(count_asset("ok") == 0);
+}
+
+// A retried cue is delivered once, not once per frame while the gap is open.
+static void check_no_repeat() {
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Sign));
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    a11y::note_game_text();
+    for (int f = 0; f < 120; ++f) a11y::cues_frame();
+    CHECK(count_asset("ok") == 1);
+}
+
+// A press that produces text long after the gap is unaffected: the cue sounds
+// immediately, as before.
+static void check_uncontended_path_unchanged() {
+    reset_all();
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    a11y::note_game_text();
+    CHECK(count_asset("ok") == 1);
+    for (int f = 0; f < 30; ++f) a11y::cues_frame();
+    CHECK(count_asset("ok") == 1);
+    CHECK(count_asset("fail") == 0);
+}
+
+// Two presses in the same window: the second success cue waits for its own
+// cooldown rather than stacking, and does not turn into a failure sound.
+static void check_second_press_after_first() {
+    reset_all();
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    a11y::note_game_text();   // "ok" at frame 0
+    CHECK(count_asset("ok") == 1);
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 45
+    for (int f = 0; f < 10; ++f) a11y::cues_frame();
+    a11y::note_game_text();   // inside the 40-frame cooldown: dropped
+    for (int f = 0; f < 60; ++f) a11y::cues_frame();
+    CHECK(count_asset("ok") == 1);   // still exactly one
+    CHECK(count_asset("fail") == 0);
+}
+
+int main() {
+    check_success_survives_gap();
+    check_failure_survives_gap();
+    check_no_repeat();
+    check_uncontended_path_unchanged();
+    check_second_press_after_first();
+    if (g_failures == 0) {
+        std::printf("cue_retry_test: %d checks passed\n", g_checks);
+        return 0;
+    }
+    std::printf("cue_retry_test: %d of %d checks FAILED\n", g_failures, g_checks);
+    return 1;
+}

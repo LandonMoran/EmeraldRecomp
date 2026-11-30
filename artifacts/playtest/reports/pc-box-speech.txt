@@ -1,0 +1,1017 @@
+# artifacts/playtest/reports/pc-box-speech.txt - appended by each pad session
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[c0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[c0 f24] Starting Pokémon Emerald.
+[c0 f591] Title and main menu.
+[c0 f738] NEW GAME, OPTION
+[c0 f1309] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[c0 f1856] This is what we call a “POKéMON.”.
+[c0 f2086] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[c0 f3742] And you are?
+[c0 f3955] Are you a boy? Or are you a girl?
+[c0 f4065] BOY.
+[c0 f4111] All right. What’s your name?
+[c0 f4278] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[c0 f4302] Name entry.
+[c0 f4338] Name: A
+[c0 f4384] Name: AA
+[c0 f4430] Name: AAA
+[c0 f4476] Name: AAAA
+[c0 f4522] Name: AAAAA
+[c0 f4568] Name: AAAAAA
+[c0 f4614] Name: AAAAAAA
+[c0 f4631] OK
+[c0 f4696] So it’s AAAAAAA?
+[c0 f4753] YES.
+[c0 f4849] Ah, okay! You’re AAAAAAA who’s moving to my hometown of LITTLEROOT. I get it now!
+[c0 f5373] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[c0 f6401] Something to read here. Press A.
+[c0 f6420] Step plate one step east.
+[c0 f6425] Overworld.
+[c0 f7266] The room changed east.
+[c0 f7662] A warp arrow. Step on it.
+[c0 f7682] Plate underfoot.
+[c0 f7738] A warp arrow. Step on it.
+[c0 f7758] Step plate one step west.
+[c0 f7854] New area. Littleroot Town.
+[c0 f8034] Object here. Press A.
+[c0 f8057] MOM: AAAAAAA, we’re here, honey! It must be tiring riding with our things in the moving truck. Well, this is LITTLEROOT TOWN. How do you like it? This is our new home! It has a quaint feel, but it seems to be an easy place to live, don’t you think? And, you get your own room, AAAAAAA! Let’s go inside.
+[c0 f10771] Door two steps north. Leads to Littleroot Town Brendans House. Press A to exit.
+[c0 f10775] You were moved 2 tiles east.
+[c0 f10787] Object here. Press A.
+[c0 f10904] A warp arrow. Step on it.
+[c0 f10904] Plate underfoot.
+[c0 f10904] New area. Littleroot Town Brendans House.
+[c0 f10932] MOM: See, AAAAAAA? Isn’t it nice in here, too?
+[c0 f11110] A warp arrow. Step on it.
+[c0 f11110] Door here. Leads to Littleroot Town. Press A to exit.
+[c0 f11117] The mover’s POKéMON do all the work of moving us in and cleaning up after. This is so convenient! AAAAAAA, your room is upstairs. Go check it out, dear! DAD bought you a new clock to mark our move here. Don’t forget to set it!
+[c0 f12063] New area. Mossdeep City Pokémon Center.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f31894] Object here. Press A.
+[s f31918] Overworld.
+[s f32728] Object here. Press A.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f31894] Object here. Press A.
+[s f31918] Overworld.
+[s f32728] Object here. Press A.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[s f20447] Bag, top right.
+[s f20448] Battle.
+[s f20474] Run, bottom right.
+[s f20570] Got away safely!
+[s f20937] New area. Mossdeep City Pokémon Center.
+[s f20940] Blocked north.
+[s f20961] Overworld.
+[s f21665] Blocked north.
+[s f22133] Blocked north.
+[s f22411] I’m terribly sorry. The POKéMON WIRELESS CLUB is undergoing adjustments now.
+[s f22886] New area. Mossdeep City Pokémon Center.
+[s f23525] Object here. Press A.
+[s f24169] Blocked north.
+[s f24809] Blocked north.
+[s f25449] Blocked north.
+[s f26086] Object here. Press A.
+[s f28347] POKéMON magazines! POKéMON PAL…. POKéMON HANDBOOK… ADORABLE POKéMON…
+[s f28968] Stairs two steps south. Walk onto them.
+[s f30130] Blocked north.
+[s f30711] Blocked north.
+[s f31288] Person east. Press A to talk.
+[s f31291] Blocked north.
+[s f31489] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[s f33012] YES, NO
+[s f33024] Option 1 of 2.
+[s f33140] Okay, I’ll take your POKéMON for a few seconds.
+[s f33565] Thank you for waiting. We’ve restored your POKéMON to full health.
+[s f33856] We hope to see you again!
+[s f35161] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[s f35708] YES, NO
+[s f35720] Option 1 of 2.
+[s f35752] Okay, I’ll take your POKéMON for a few seconds.
+[s f36054] New area. Littleroot Town Brendans House.
+[s f36057] Blocked north.
+[s f36166] Something to read here. Press A.
+[s f36255] A booted up the PC.
+[s f36337] The room changed here.
+[s f36486] What would you like to do?
+[s f36590] ITEM STORAGE, MAILBOX
+[s f36591] DECORATION, TURN OFF
+[s f36600] Option 1 of 4.
+[s f36698] The room changed here.
+[s f37088] New area. Littleroot Town Mays House.
+[s f37091] Blocked north.
+[s f37200] Something to read here. Press A.
+[s f37289] There’s an e-mail from POKéMON TRAINER SCHOOL. … … … … … …. A POKéMON may learn up to four moves. A TRAINER’s expertise is tested on the move sets chosen for POKéMON. … … … … … …
+[s f38562] New area. Mossdeep City Pokémon Center.
+[s f38565] Blocked north.
+[s f38881] Blocked north.
+[s f39197] Blocked north.
+[s f39513] Blocked north.
+[s f39829] Blocked north.
+[s f40145] Blocked north.
+[s f40461] Blocked north.
+[s f40777] Blocked north.
+[s f41093] Blocked north.
+[s f41409] Blocked north.
+[s f41725] Blocked north.
+[s f42041] Blocked north.
+[s f42357] Blocked north.
+[s f43937] Blocked north.
+[s f44253] Blocked north.
+[s f44569] Blocked north.
+[s f45229] Blocked north.
+[s f45427] A booted up the PC.
+[s f45509] The room changed here.
+[s f45744] Which PC should be accessed?
+[s f45860] LOG OFF SOMEONE’S PC
+[s f45861] A’s PC
+[s f45870] Option 1 of 3.
+[s f45996] Accessed SOMEONE’S PC.
+# --- new pad session ---
+[s f21665] Blocked north.
+[s f22133] Blocked north.
+[s f22411] I’m terribly sorry. The POKéMON WIRELESS CLUB is undergoing adjustments now.
+[s f22886] New area. Mossdeep City Pokémon Center.
+[s f23525] Object here. Press A.
+[s f24169] Blocked north.
+[s f24809] Blocked north.
+[s f25449] Blocked north.
+[s f26086] Object here. Press A.
+[s f28347] POKéMON magazines! POKéMON PAL…. POKéMON HANDBOOK… ADORABLE POKéMON…
+[s f28968] Stairs two steps south. Walk onto them.
+[s f30130] Blocked north.
+[s f30711] Blocked north.
+[s f31288] Person east. Press A to talk.
+[s f31291] Blocked north.
+[s f31489] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[s f33012] YES, NO
+[s f33024] Option 1 of 2.
+[s f33140] Okay, I’ll take your POKéMON for a few seconds.
+[s f33565] Thank you for waiting. We’ve restored your POKéMON to full health.
+[s f33856] We hope to see you again!
+[s f35161] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[s f35708] YES, NO
+[s f35720] Option 1 of 2.
+[s f35752] Okay, I’ll take your POKéMON for a few seconds.
+[s f36054] New area. Littleroot Town Brendans House.
+[s f36057] Blocked north.
+[s f36166] Something to read here. Press A.
+[s f36255] A booted up the PC.
+[s f36337] The room changed here.
+[s f36486] What would you like to do?
+[s f36590] ITEM STORAGE, MAILBOX
+[s f36591] DECORATION, TURN OFF
+[s f36600] Option 1 of 4.
+[s f36698] The room changed here.
+[s f37088] New area. Littleroot Town Mays House.
+[s f37091] Blocked north.
+[s f37200] Something to read here. Press A.
+[s f37289] There’s an e-mail from POKéMON TRAINER SCHOOL. … … … … … …. A POKéMON may learn up to four moves. A TRAINER’s expertise is tested on the move sets chosen for POKéMON. … … … … … …
+[s f38562] New area. Mossdeep City Pokémon Center.
+[s f38565] Blocked north.
+[s f38881] Blocked north.
+[s f39197] Blocked north.
+[s f39513] Blocked north.
+[s f39829] Blocked north.
+[s f40145] Blocked north.
+[s f40461] Blocked north.
+[s f40777] Blocked north.
+[s f41093] Blocked north.
+[s f41409] Blocked north.
+[s f41725] Blocked north.
+[s f42041] Blocked north.
+[s f42357] Blocked north.
+[s f43937] Blocked north.
+[s f44253] Blocked north.
+[s f44569] Blocked north.
+[s f45229] Blocked north.
+[s f45427] A booted up the PC.
+[s f45509] The room changed here.
+[s f45744] Which PC should be accessed?
+[s f45860] LOG OFF SOMEONE’S PC
+[s f45861] A’s PC
+[s f45870] Option 1 of 3.
+[s f45996] Accessed SOMEONE’S PC.
+[s f46408] POKéMON Storage System opened.
+[s f46660] WITHDRAW POKéMON
+[s f46661] DEPOSIT POKéMON MOVE POKéMON
+[s f46662] MOVE ITEMS, SEE YA!
+[s f46663] Move POKéMON stored in BOXES to your party.
+[s f46674] Option 1 of 5.
+[s f47394] Option 2 of 5.
+[s f47395] Store POKéMON in your party in BOXES.
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+# --- new pad session ---
+[s f33140] Okay, I’ll take your POKéMON for a few seconds.
+[s f33565] Thank you for waiting. We’ve restored your POKéMON to full health.
+[s f33856] We hope to see you again!
+[s f35161] Hello, and welcome to the POKéMON CENTER. We restore your tired POKéMON to full health. Would you like to rest your POKéMON?
+[s f35708] YES, NO
+[s f35720] Option 1 of 2.
+[s f35752] Okay, I’ll take your POKéMON for a few seconds.
+[s f36054] New area. Littleroot Town Brendans House.
+[s f36057] Blocked north.
+[s f36166] Something to read here. Press A.
+[s f36255] A booted up the PC.
+[s f36337] The room changed here.
+[s f36486] What would you like to do?
+[s f36590] ITEM STORAGE, MAILBOX
+[s f36591] DECORATION, TURN OFF
+[s f36600] Option 1 of 4.
+[s f36698] The room changed here.
+[s f37088] New area. Littleroot Town Mays House.
+[s f37091] Blocked north.
+[s f37200] Something to read here. Press A.
+[s f37289] There’s an e-mail from POKéMON TRAINER SCHOOL. … … … … … …. A POKéMON may learn up to four moves. A TRAINER’s expertise is tested on the move sets chosen for POKéMON. … … … … … …
+[s f38562] New area. Mossdeep City Pokémon Center.
+[s f38565] Blocked north.
+[s f38881] Blocked north.
+[s f39197] Blocked north.
+[s f39513] Blocked north.
+[s f39829] Blocked north.
+[s f40145] Blocked north.
+[s f40461] Blocked north.
+[s f40777] Blocked north.
+[s f41093] Blocked north.
+[s f41409] Blocked north.
+[s f41725] Blocked north.
+[s f42041] Blocked north.
+[s f42357] Blocked north.
+[s f43937] Blocked north.
+[s f44253] Blocked north.
+[s f44569] Blocked north.
+[s f45229] Blocked north.
+[s f45427] A booted up the PC.
+[s f45509] The room changed here.
+[s f45744] Which PC should be accessed?
+[s f45860] LOG OFF SOMEONE’S PC
+[s f45861] A’s PC
+[s f45870] Option 1 of 3.
+[s f45996] Accessed SOMEONE’S PC.
+[s f46408] POKéMON Storage System opened.
+[s f46660] WITHDRAW POKéMON
+[s f46661] DEPOSIT POKéMON MOVE POKéMON
+[s f46662] MOVE ITEMS, SEE YA!
+[s f46663] Move POKéMON stored in BOXES to your party.
+[s f46674] Option 1 of 5.
+[s f47394] Option 2 of 5.
+[s f47395] Store POKéMON in your party in BOXES.
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+# --- new pad session ---
+[s f36337] The room changed here.
+[s f36486] What would you like to do?
+[s f36590] ITEM STORAGE, MAILBOX
+[s f36591] DECORATION, TURN OFF
+[s f36600] Option 1 of 4.
+[s f36698] The room changed here.
+[s f37088] New area. Littleroot Town Mays House.
+[s f37091] Blocked north.
+[s f37200] Something to read here. Press A.
+[s f37289] There’s an e-mail from POKéMON TRAINER SCHOOL. … … … … … …. A POKéMON may learn up to four moves. A TRAINER’s expertise is tested on the move sets chosen for POKéMON. … … … … … …
+[s f38562] New area. Mossdeep City Pokémon Center.
+[s f38565] Blocked north.
+[s f38881] Blocked north.
+[s f39197] Blocked north.
+[s f39513] Blocked north.
+[s f39829] Blocked north.
+[s f40145] Blocked north.
+[s f40461] Blocked north.
+[s f40777] Blocked north.
+[s f41093] Blocked north.
+[s f41409] Blocked north.
+[s f41725] Blocked north.
+[s f42041] Blocked north.
+[s f42357] Blocked north.
+[s f43937] Blocked north.
+[s f44253] Blocked north.
+[s f44569] Blocked north.
+[s f45229] Blocked north.
+[s f45427] A booted up the PC.
+[s f45509] The room changed here.
+[s f45744] Which PC should be accessed?
+[s f45860] LOG OFF SOMEONE’S PC
+[s f45861] A’s PC
+[s f45870] Option 1 of 3.
+[s f45996] Accessed SOMEONE’S PC.
+[s f46408] POKéMON Storage System opened.
+[s f46660] WITHDRAW POKéMON
+[s f46661] DEPOSIT POKéMON MOVE POKéMON
+[s f46662] MOVE ITEMS, SEE YA!
+[s f46663] Move POKéMON stored in BOXES to your party.
+[s f46674] Option 1 of 5.
+[s f47394] Option 2 of 5.
+[s f47395] Store POKéMON in your party in BOXES.
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+[s f48908] Continue BOX operations?
+[s f48909] YES.
+[s f49052] NO.
+[s f49174] WITHDRAW POKéMON
+[s f49175] DEPOSIT POKéMON MOVE POKéMON
+[s f49176] MOVE ITEMS, SEE YA!
+[s f49177] Move POKéMON stored in BOXES to your party.
+[s f49202] Overworld.
+[s f49242] Option 1 of 5.
+[s f49462] BOX1. Slot 17 of 30, empty.
+[s f49468] BOX1. Slot 1 of 30, empty.
+[s f49479] BOX1
+[s f49486] PC storage.
+[s f49738] BOX1. Slot 7 of 30, empty.
+# --- new pad session ---
+[s f39513] Blocked north.
+[s f39829] Blocked north.
+[s f40145] Blocked north.
+[s f40461] Blocked north.
+[s f40777] Blocked north.
+[s f41093] Blocked north.
+[s f41409] Blocked north.
+[s f41725] Blocked north.
+[s f42041] Blocked north.
+[s f42357] Blocked north.
+[s f43937] Blocked north.
+[s f44253] Blocked north.
+[s f44569] Blocked north.
+[s f45229] Blocked north.
+[s f45427] A booted up the PC.
+[s f45509] The room changed here.
+[s f45744] Which PC should be accessed?
+[s f45860] LOG OFF SOMEONE’S PC
+[s f45861] A’s PC
+[s f45870] Option 1 of 3.
+[s f45996] Accessed SOMEONE’S PC.
+[s f46408] POKéMON Storage System opened.
+[s f46660] WITHDRAW POKéMON
+[s f46661] DEPOSIT POKéMON MOVE POKéMON
+[s f46662] MOVE ITEMS, SEE YA!
+[s f46663] Move POKéMON stored in BOXES to your party.
+[s f46674] Option 1 of 5.
+[s f47394] Option 2 of 5.
+[s f47395] Store POKéMON in your party in BOXES.
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+[s f48908] Continue BOX operations?
+[s f48909] YES.
+[s f49052] NO.
+[s f49174] WITHDRAW POKéMON
+[s f49175] DEPOSIT POKéMON MOVE POKéMON
+[s f49176] MOVE ITEMS, SEE YA!
+[s f49177] Move POKéMON stored in BOXES to your party.
+[s f49202] Overworld.
+[s f49242] Option 1 of 5.
+[s f49462] BOX1. Slot 17 of 30, empty.
+[s f49468] BOX1. Slot 1 of 30, empty.
+[s f49479] BOX1
+[s f49486] PC storage.
+[s f49738] BOX1. Slot 7 of 30, empty.
+[s f50132] Continue BOX operations?
+[s f50133] YES.
+[s f50306] NO.
+[s f50429] WITHDRAW POKéMON
+[s f50430] DEPOSIT POKéMON MOVE POKéMON
+[s f50431] MOVE ITEMS, SEE YA!
+[s f50432] Move POKéMON stored in BOXES to your party.
+[s f50457] Overworld.
+[s f50497] Option 1 of 5.
+[s f50674] Option 2 of 5.
+[s f50675] Store POKéMON in your party in BOXES.
+[s f50684] Option 2 of 5.
+[s f50802] BOX1. Slot 7 of 30, empty.
+[s f50808] BOX1. Party slot 1 of 2, TORCHIC
+[s f50812] TORCHIC
+[s f50813] /? 71
+[s f50819] BOX1
+[s f50826] PC storage.
+[s f51094] TORCHIC is selected.
+[s f51095] STORE, SUMMARY, MARK, RELEASE
+[s f51096] CANCEL
+# --- new pad session ---
+[s f46660] WITHDRAW POKéMON
+[s f46661] DEPOSIT POKéMON MOVE POKéMON
+[s f46662] MOVE ITEMS, SEE YA!
+[s f46663] Move POKéMON stored in BOXES to your party.
+[s f46674] Option 1 of 5.
+[s f47394] Option 2 of 5.
+[s f47395] Store POKéMON in your party in BOXES.
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+[s f48908] Continue BOX operations?
+[s f48909] YES.
+[s f49052] NO.
+[s f49174] WITHDRAW POKéMON
+[s f49175] DEPOSIT POKéMON MOVE POKéMON
+[s f49176] MOVE ITEMS, SEE YA!
+[s f49177] Move POKéMON stored in BOXES to your party.
+[s f49202] Overworld.
+[s f49242] Option 1 of 5.
+[s f49462] BOX1. Slot 17 of 30, empty.
+[s f49468] BOX1. Slot 1 of 30, empty.
+[s f49479] BOX1
+[s f49486] PC storage.
+[s f49738] BOX1. Slot 7 of 30, empty.
+[s f50132] Continue BOX operations?
+[s f50133] YES.
+[s f50306] NO.
+[s f50429] WITHDRAW POKéMON
+[s f50430] DEPOSIT POKéMON MOVE POKéMON
+[s f50431] MOVE ITEMS, SEE YA!
+[s f50432] Move POKéMON stored in BOXES to your party.
+[s f50457] Overworld.
+[s f50497] Option 1 of 5.
+[s f50674] Option 2 of 5.
+[s f50675] Store POKéMON in your party in BOXES.
+[s f50684] Option 2 of 5.
+[s f50802] BOX1. Slot 7 of 30, empty.
+[s f50808] BOX1. Party slot 1 of 2, TORCHIC
+[s f50812] TORCHIC
+[s f50813] /? 71
+[s f50819] BOX1
+[s f50826] PC storage.
+[s f51094] TORCHIC is selected.
+[s f51095] STORE, SUMMARY, MARK, RELEASE
+[s f51096] CANCEL
+[s f51814] TORCHIC is selected.
+[s f51815] STORE, SUMMARY, MARK, RELEASE
+[s f51816] CANCEL
+[s f52106] Deposit in which BOX?
+[s f52107] BOX1 0/30
+[s f52457] BOX14 0/30
+[s f52603] BOX1 0/30
+[s f52895] BOX14 0/30
+# --- new pad session ---
+[s f47404] Option 2 of 5.
+[s f47510] Option 3 of 5.
+[s f47511] Organize the POKéMON in BOXES and in your party.
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+[s f48908] Continue BOX operations?
+[s f48909] YES.
+[s f49052] NO.
+[s f49174] WITHDRAW POKéMON
+[s f49175] DEPOSIT POKéMON MOVE POKéMON
+[s f49176] MOVE ITEMS, SEE YA!
+[s f49177] Move POKéMON stored in BOXES to your party.
+[s f49202] Overworld.
+[s f49242] Option 1 of 5.
+[s f49462] BOX1. Slot 17 of 30, empty.
+[s f49468] BOX1. Slot 1 of 30, empty.
+[s f49479] BOX1
+[s f49486] PC storage.
+[s f49738] BOX1. Slot 7 of 30, empty.
+[s f50132] Continue BOX operations?
+[s f50133] YES.
+[s f50306] NO.
+[s f50429] WITHDRAW POKéMON
+[s f50430] DEPOSIT POKéMON MOVE POKéMON
+[s f50431] MOVE ITEMS, SEE YA!
+[s f50432] Move POKéMON stored in BOXES to your party.
+[s f50457] Overworld.
+[s f50497] Option 1 of 5.
+[s f50674] Option 2 of 5.
+[s f50675] Store POKéMON in your party in BOXES.
+[s f50684] Option 2 of 5.
+[s f50802] BOX1. Slot 7 of 30, empty.
+[s f50808] BOX1. Party slot 1 of 2, TORCHIC
+[s f50812] TORCHIC
+[s f50813] /? 71
+[s f50819] BOX1
+[s f50826] PC storage.
+[s f51094] TORCHIC is selected.
+[s f51095] STORE, SUMMARY, MARK, RELEASE
+[s f51096] CANCEL
+[s f51814] TORCHIC is selected.
+[s f51815] STORE, SUMMARY, MARK, RELEASE
+[s f51816] CANCEL
+[s f52106] Deposit in which BOX?
+[s f52107] BOX1 0/30
+[s f52457] BOX14 0/30
+[s f52603] BOX1 0/30
+[s f52895] BOX14 0/30
+[s f53041] BOX1 0/30
+[s f53168] /? 71
+[s f53534] BOX1. Party slot 2 of 2, empty.
+[s f53972] BOX1. Party slot 3 of 2, empty.
+[s f54118] BOX1. Party slot 1 of 2, empty.
+# --- new pad session ---
+[s f47521] Option 3 of 5.
+[s f47626] Option 2 of 5.
+[s f47627] Store POKéMON in your party in BOXES.
+[s f47636] Option 2 of 5.
+[s f47722] Option 1 of 5.
+[s f47723] Move POKéMON stored in BOXES to your party.
+[s f47732] Option 1 of 5.
+[s f47840] BOX1. Slot 1 of 30, empty.
+[s f47857] BOX1
+[s f47864] PC storage.
+[s f48156] BOX1. Slot 2 of 30, empty.
+[s f48282] BOX1. Slot 3 of 30, empty.
+[s f48408] BOX1. Slot 4 of 30, empty.
+[s f48534] BOX1. Slot 5 of 30, empty.
+[s f48660] BOX1. Slot 11 of 30, empty.
+[s f48786] BOX1. Slot 17 of 30, empty.
+[s f48908] Continue BOX operations?
+[s f48909] YES.
+[s f49052] NO.
+[s f49174] WITHDRAW POKéMON
+[s f49175] DEPOSIT POKéMON MOVE POKéMON
+[s f49176] MOVE ITEMS, SEE YA!
+[s f49177] Move POKéMON stored in BOXES to your party.
+[s f49202] Overworld.
+[s f49242] Option 1 of 5.
+[s f49462] BOX1. Slot 17 of 30, empty.
+[s f49468] BOX1. Slot 1 of 30, empty.
+[s f49479] BOX1
+[s f49486] PC storage.
+[s f49738] BOX1. Slot 7 of 30, empty.
+[s f50132] Continue BOX operations?
+[s f50133] YES.
+[s f50306] NO.
+[s f50429] WITHDRAW POKéMON
+[s f50430] DEPOSIT POKéMON MOVE POKéMON
+[s f50431] MOVE ITEMS, SEE YA!
+[s f50432] Move POKéMON stored in BOXES to your party.
+[s f50457] Overworld.
+[s f50497] Option 1 of 5.
+[s f50674] Option 2 of 5.
+[s f50675] Store POKéMON in your party in BOXES.
+[s f50684] Option 2 of 5.
+[s f50802] BOX1. Slot 7 of 30, empty.
+[s f50808] BOX1. Party slot 1 of 2, TORCHIC
+[s f50812] TORCHIC
+[s f50813] /? 71
+[s f50819] BOX1
+[s f50826] PC storage.
+[s f51094] TORCHIC is selected.
+[s f51095] STORE, SUMMARY, MARK, RELEASE
+[s f51096] CANCEL
+[s f51814] TORCHIC is selected.
+[s f51815] STORE, SUMMARY, MARK, RELEASE
+[s f51816] CANCEL
+[s f52106] Deposit in which BOX?
+[s f52107] BOX1 0/30
+[s f52457] BOX14 0/30
+[s f52603] BOX1 0/30
+[s f52895] BOX14 0/30
+[s f53041] BOX1 0/30
+[s f53168] /? 71
+[s f53534] BOX1. Party slot 2 of 2, empty.
+[s f53972] BOX1. Party slot 3 of 2, empty.
+[s f54118] BOX1. Party slot 1 of 2, empty.
+[s f54556] BOX1. Party slot 3 of 2, empty.
+[s f54848] BOX1. Party slot 4 of 2, empty.
+[s f54994] BOX1. Party slot 1 of 2, empty.
+[s f55140] BOX1. Party slot 2 of 2, empty.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[s f51816] CANCEL
+[s f52106] Deposit in which BOX?
+[s f52107] BOX1 0/30
+[s f52457] BOX14 0/30
+[s f52603] BOX1 0/30
+[s f52895] BOX14 0/30
+[s f53041] BOX1 0/30
+[s f53168] /? 71
+[s f53534] BOX1. Party slot 2 of 2, empty.
+[s f53972] BOX1. Party slot 3 of 2, empty.
+[s f54118] BOX1. Party slot 1 of 2, empty.
+[s f54556] BOX1. Party slot 3 of 2, empty.
+[s f54848] BOX1. Party slot 4 of 2, empty.
+[s f54994] BOX1. Party slot 1 of 2, empty.
+[s f55140] BOX1. Party slot 2 of 2, empty.
+[s f55282] Continue BOX operations?
+[s f55283] YES.
+[s f55403] WITHDRAW POKéMON
+[s f55404] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f55405] SEE YA!
+[s f55406] Store POKéMON in your party in BOXES.
+[s f55431] Overworld.
+[s f55474] Which PC should be accessed?
+[s f55576] LOG OFF SOMEONE’S PC A’s PC
+[s f55586] Option 1 of 3.
+[s f55671] New area. Route 117 Pokémon Day Care.
+[s f55794] Object here. Press A.
+[s f55893] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f56565] YES, NO
+[s f56577] Option 1 of 2.
+[s f56728] Oh? But you have just one POKéMON. Come back another time.
+[s f57909] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f58581] YES, NO
+[s f58593] Option 1 of 2.
+[s f58762] Option 2 of 2.
+[s f58880] Oh, fine, then. Come again.
+[s f59625] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f60317] YES, NO
+[s f60329] Option 1 of 2.
+[s f60520] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f61939] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f62771] YES, NO
+[s f62783] Option 1 of 2.
+[s f63114] Which POKéMON should we raise for you?
+[s f63445] 71
+[s f63448] 71 male 400/ /400
+[s f63456] CANCEL Choose a POKéMON.
+[s f63480] Party.
+[s f63563] STORE, SUMMARY, CANCEL
+[s f63564] Do what with this ?
+[s f63573] Option 1 of 3.
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+# --- new pad session ---
+[s f54994] BOX1. Party slot 1 of 2, empty.
+[s f55140] BOX1. Party slot 2 of 2, empty.
+[s f55282] Continue BOX operations?
+[s f55283] YES.
+[s f55403] WITHDRAW POKéMON
+[s f55404] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f55405] SEE YA!
+[s f55406] Store POKéMON in your party in BOXES.
+[s f55431] Overworld.
+[s f55474] Which PC should be accessed?
+[s f55576] LOG OFF SOMEONE’S PC A’s PC
+[s f55586] Option 1 of 3.
+[s f55671] New area. Route 117 Pokémon Day Care.
+[s f55794] Object here. Press A.
+[s f55893] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f56565] YES, NO
+[s f56577] Option 1 of 2.
+[s f56728] Oh? But you have just one POKéMON. Come back another time.
+[s f57909] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f58581] YES, NO
+[s f58593] Option 1 of 2.
+[s f58762] Option 2 of 2.
+[s f58880] Oh, fine, then. Come again.
+[s f59625] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f60317] YES, NO
+[s f60329] Option 1 of 2.
+[s f60520] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f61939] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f62771] YES, NO
+[s f62783] Option 1 of 2.
+[s f63114] Which POKéMON should we raise for you?
+[s f63445] 71
+[s f63448] 71 male 400/ /400
+[s f63456] CANCEL Choose a POKéMON.
+[s f63480] Party.
+[s f63563] STORE, SUMMARY, CANCEL
+[s f63564] Do what with this ?
+[s f63573] Option 1 of 3.
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+# --- new pad session ---
+[s f55282] Continue BOX operations?
+[s f55283] YES.
+[s f55403] WITHDRAW POKéMON
+[s f55404] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f55405] SEE YA!
+[s f55406] Store POKéMON in your party in BOXES.
+[s f55431] Overworld.
+[s f55474] Which PC should be accessed?
+[s f55576] LOG OFF SOMEONE’S PC A’s PC
+[s f55586] Option 1 of 3.
+[s f55671] New area. Route 117 Pokémon Day Care.
+[s f55794] Object here. Press A.
+[s f55893] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f56565] YES, NO
+[s f56577] Option 1 of 2.
+[s f56728] Oh? But you have just one POKéMON. Come back another time.
+[s f57909] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f58581] YES, NO
+[s f58593] Option 1 of 2.
+[s f58762] Option 2 of 2.
+[s f58880] Oh, fine, then. Come again.
+[s f59625] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f60317] YES, NO
+[s f60329] Option 1 of 2.
+[s f60520] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f61939] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f62771] YES, NO
+[s f62783] Option 1 of 2.
+[s f63114] Which POKéMON should we raise for you?
+[s f63445] 71
+[s f63448] 71 male 400/ /400
+[s f63456] CANCEL Choose a POKéMON.
+[s f63480] Party.
+[s f63563] STORE, SUMMARY, CANCEL
+[s f63564] Do what with this ?
+[s f63573] Option 1 of 3.
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+# --- new pad session ---
+[s f55431] Overworld.
+[s f55474] Which PC should be accessed?
+[s f55576] LOG OFF SOMEONE’S PC A’s PC
+[s f55586] Option 1 of 3.
+[s f55671] New area. Route 117 Pokémon Day Care.
+[s f55794] Object here. Press A.
+[s f55893] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f56565] YES, NO
+[s f56577] Option 1 of 2.
+[s f56728] Oh? But you have just one POKéMON. Come back another time.
+[s f57909] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f58581] YES, NO
+[s f58593] Option 1 of 2.
+[s f58762] Option 2 of 2.
+[s f58880] Oh, fine, then. Come again.
+[s f59625] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f60317] YES, NO
+[s f60329] Option 1 of 2.
+[s f60520] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f61939] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f62771] YES, NO
+[s f62783] Option 1 of 2.
+[s f63114] Which POKéMON should we raise for you?
+[s f63445] 71
+[s f63448] 71 male 400/ /400
+[s f63456] CANCEL Choose a POKéMON.
+[s f63480] Party.
+[s f63563] STORE, SUMMARY, CANCEL
+[s f63564] Do what with this ?
+[s f63573] Option 1 of 3.
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+# --- new pad session ---
+[s f58581] YES, NO
+[s f58593] Option 1 of 2.
+[s f58762] Option 2 of 2.
+[s f58880] Oh, fine, then. Come again.
+[s f59625] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f60317] YES, NO
+[s f60329] Option 1 of 2.
+[s f60520] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f61939] I’m the DAY-CARE LADY. We can raise POKéMON for you. Would you like us to raise one?
+[s f62771] YES, NO
+[s f62783] Option 1 of 2.
+[s f63114] Which POKéMON should we raise for you?
+[s f63445] 71
+[s f63448] 71 male 400/ /400
+[s f63456] CANCEL Choose a POKéMON.
+[s f63480] Party.
+[s f63563] STORE, SUMMARY, CANCEL
+[s f63564] Do what with this ?
+[s f63573] Option 1 of 3.
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+[s f73984] BOX1. Party slot 2 of 2, empty.
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.

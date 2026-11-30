@@ -73,8 +73,18 @@ private:
     int frames_ = 0;
 };
 
+// One menu/list press is four frames. Emerald samples the pad once per frame
+// and drops a press that lands between two samples of the same key, so a
+// one-frame navigation tap moved nothing at all and the cursor never changed -
+// which the spoken layer can only report as silence. Four frames are one poll
+// plus margin and still far short of a menu's own auto-repeat, so one tap is
+// one row.
+constexpr int kNavPressFrames = 4;
+constexpr int kNavReleaseFrames = 2;
+
 // Step builders.
-Step step_press(std::uint16_t keys, int press_frames = 2, int release_frames = 2);
+Step step_press(std::uint16_t keys, int press_frames = kNavPressFrames,
+                int release_frames = kNavReleaseFrames);
 Step step_wait(int frames);
 // Drive a cursor to `target` with directional taps, verifying the cursor the
 // game reports after every press. `choose` returns the key moving `current`
@@ -103,6 +113,10 @@ bool field_tap(Core& core, const SceneState& s, const gbarecomp::Gesture& g,
                float nx, float ny);
 bool field_drag(Core& core, const SceneState& s, const gbarecomp::Gesture& g);
 void field_frame(Core& core, FrameCtx& ctx);
+void field_walk_to(int x, int y);   // arm a route to a map tile (TCP driven)
+void field_walk_cancel();           // drop the armed/active route
+void field_restore_reset(Core& core);  // drop route + stroke after a state restore
+void menus_restore_reset();            // drop menu/list/remote drags after a restore
 void field_overlay(gbarecomp::HostOverlay& ov);
 void battle_overlay(gbarecomp::HostOverlay& ov, const SceneState& s);
 bool battle_panel_tap(Core& core, const SceneState& s, float dx, float dy);
@@ -113,6 +127,9 @@ struct Core {
     MacroRunner macro;
     SceneState scene;
     std::uint64_t frame = 0;
+    // g_runtime_state_epoch at the last frame. A change means the machine was
+    // restored or rebound, and every in-flight plan belongs to the old state.
+    std::uint64_t state_epoch = ~0ull;
     std::uint32_t extra_left = 0, extra_top = 0;
     std::uint32_t view_w = 240, view_h = 160;
     const gbarecomp::TouchFrameInfo* info = nullptr;  // valid during input_frame

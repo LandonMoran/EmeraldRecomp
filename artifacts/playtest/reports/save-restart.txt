@@ -1,0 +1,3 @@
+# artifacts/playtest/reports/save-restart.txt - appended by each pad session
+# --- new pad session ---
+# --- new pad session ---

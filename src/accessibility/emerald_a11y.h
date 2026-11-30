@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include "accessibility/emerald_settings.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -57,6 +59,11 @@ enum class Action : int {
     LoadState = 15,
     NextStateSlot = 16,
     StateMenu = 17,    // open/close the spoken save-state sheet
+    // The guest Select button. Emerald opens the PokéNav with it, and no other
+    // action produced that key: the pad could walk the whole field but could
+    // never open the one screen that carries Match Call, which is where trainer
+    // rematches live. Tapping it is the same press a player makes.
+    SelectKey = 18,
 };
 const char* action_name(Action action);
 
@@ -80,7 +87,13 @@ using SpeakFn = void (*)(const char* text, int interrupt);
 void install_sink(SpeakFn speak, void (*stop)(), void (*rate)(float));
 
 // Speak through the active sink (also used by the platform greeting and tests).
-void speak_now(const char* text, bool interrupt);
+//
+// allow_repeat says these exact words may be spoken even if they were the last
+// thing said: the ordinary path drops an identical sentence repeated inside 90
+// frames so that a message refreshed every frame does not stutter, but a fact
+// that has just become true again - a ledge walked back up to, the same pit
+// fallen into twice - is news and must not be swallowed by it.
+void speak_now(const char* text, bool interrupt, bool allow_repeat = false);
 
 // Controller hotkeys. The game is played with a pad, so the spoken screen has
 // to be reachable from the pad itself — not only from the touch sheet or the
@@ -149,7 +162,9 @@ void set_state_slot(int slot);
 void activate_from_options();
 // Adopt the persisted option values (as the launcher or the Mods menu wrote
 // them) and apply them. Called at activation.
-void adopt_options(const char* game_text, const char* detail, const char* rate);
+// Every spoken option in one call: speech settings, the pad button for each
+// command, and the host key for each command. See emerald_settings.h.
+void adopt_options(const SpokenOptionValues& values);
 void reset();
 void register_text_probe();   // observes AddTextPrinter; safe to call repeatedly
 void enable(bool on);
@@ -157,5 +172,10 @@ bool enabled();
 void set_speak_game_text(bool on);
 void set_verbosity(int level);   // 0 = menus/battle/screens only, 1 = all text
 void set_rate(float rate);       // 0.5f .. 2.0f
+
+// The line the PC box grid would say for the live machine state, built by the
+// same function the screen uses, so a capture can check the words without
+// opening the PC (mirrors emerald_dev_speech for the read key).
+std::string storage_box_speech();
 
 }  // namespace emerald::accessibility

@@ -30,8 +30,21 @@ public final class A11yCues {
     private static final String DIR = "a11y/sfx/";
 
     private static final HashMap<String, Integer> sIds = new HashMap<>();
+    // SoundPool decodes asynchronously: load() returns an id at once, and a
+    // play() on an id that has not finished decoding is silently dropped. Every
+    // cue was played that way, so the first time a cue was ever needed it made
+    // no sound - and a sign is usually approached once, which is why the sign
+    // cue in particular was never heard. Ids are played only once the loader
+    // says they are ready; a request that arrives early waits for that.
+    private static final java.util.HashSet<Integer> sLoaded = new java.util.HashSet<>();
+    private static final java.util.ArrayList<Integer> sWaiting = new java.util.ArrayList<>();
+    // id -> asset, so a failed decode can be reported, retired and answered with
+    // the tone that exists for it. Without this the id stayed cached, stayed in
+    // sWaiting and every later request for that asset did nothing at all.
+    private static final HashMap<Integer, String> sAssetById = new HashMap<>();
     private static AssetManager sAssets;
-    private static SoundPool sPool;
+    private static android.content.Context sContext;
+    private static volatile SoundPool sPool;
     private static ToneGenerator sTones;
     private static boolean sEnabled = true;
 
@@ -39,33 +52,133 @@ public final class A11yCues {
 
     /** Called from the native bridge once the activity exists. */
     static boolean attach(Activity activity) {
+        // The pool and the tone fallback are set up separately: one failing must
+        // not silence the other, which is what a single try block did (a device
+        // whose ToneGenerator throws was also left with no pool at all).
+        // A second attach (a recreated activity) replaces the pool. The ids
+        // cached for the old pool mean nothing to the new one, and a cue left
+        // in sWaiting would wait for a load-complete that never arrives, so
+        // the tables are emptied and the old pool released before the new one
+        // is built.
+        final SoundPool old = sPool;
+        // Detach before clearing and releasing: a load-complete delivered while
+        // the tables are emptied, or during release, sees pool != sPool and
+        // returns instead of repopulating them.
+        sPool = null;
+        synchronized (A11yCues.class) {
+            sIds.clear();
+            sLoaded.clear();
+            sWaiting.clear();
+            sAssetById.clear();
+        }
+        if (old != null) {
+            try {
+                old.release();
+            } catch (Throwable ignored) {
+            }
+        }
+        sAssets = activity.getAssets();
+        sContext = activity.getApplicationContext();
         try {
-            sAssets = activity.getAssets();
+            // Sonification, not USAGE_ASSISTANCE_ACCESSIBILITY. Android treats
+            // the accessibility usage as *speech* for volume and ducking, so
+            // every short cue lowered the game's own audio for its duration -
+            // music and footsteps pumping a few times a second reads as "the
+            // audio is laggy", and a footstep under a ducked stream is a
+            // footstep you cannot hear. Sonification is the usage intended for
+            // earcons and does not duck media.
             final AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             sPool = new SoundPool.Builder()
                     .setMaxStreams(2)
                     .setAudioAttributes(attrs)
                     .build();
-            sTones = new ToneGenerator(AudioManager.STREAM_ACCESSIBILITY, 60);
-            return true;
+            sPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
+                @Override
+                public void onLoadComplete(SoundPool pool, int sampleId, int status) {
+                    // A recreated activity releases the old pool, but a decode
+                    // that was already in flight can still deliver its result.
+                    // The listener closes over the static tables, not the pool,
+                    // so an old id would otherwise be marked loaded in the new
+                    // pool's tables. SoundPool ids restart per pool, so that id
+                    // can be the one the new pool is still decoding: the next
+                    // request sees "loaded", plays it early, and the platform
+                    // drops a play on a sample that is not ready - the cue is
+                    // silent, with no error. Ignore anything from a dead pool.
+                    if (pool != sPool) return;
+                    if (status != 0) {
+                        // A decoder that refuses this file will refuse it every
+                        // time, so the id is retired instead of left pending:
+                        // the request that was waiting is answered with the
+                        // synthesized tone, and the cache remembers the asset as
+                        // unplayable (0) so later requests go straight to that
+                        // tone instead of waiting forever for a decode that
+                        // never comes. Before this, every cue whose sample failed
+                        // to decode was silent for the whole session.
+                        Log.w(TAG, "cue sample " + sampleId + " failed to decode: " + status);
+                        synchronized (A11yCues.class) {
+                            sLoaded.remove(sampleId);
+                            final boolean wanted = sWaiting.remove((Integer) sampleId);
+                            final String asset = sAssetById.remove(sampleId);
+                            if (asset != null) sIds.put(asset, 0);
+                            if (wanted && asset != null) fallback(asset);
+                        }
+                        return;
+                    }
+                    synchronized (A11yCues.class) {
+                        sLoaded.add(sampleId);
+                        final Integer key = sampleId;
+                        if (sWaiting.remove(key)) playLoaded(sampleId);
+                    }
+                }
+            });
         } catch (Throwable t) {
-            Log.w(TAG, "cue audio unavailable", t);
-            return false;
+            Log.w(TAG, "cue audio pool unavailable", t);
+            sPool = null;
         }
+        try {
+            sTones = new ToneGenerator(AudioManager.STREAM_ACCESSIBILITY, 60);
+        } catch (Throwable t) {
+            Log.w(TAG, "cue tone fallback unavailable", t);
+            sTones = null;
+        }
+        return sPool != null || sTones != null;
     }
 
     /** Play one cue asset ("door", "stairs_up", "ok", ...). */
     static void play(String asset) {
         if (!sEnabled || asset == null || asset.isEmpty()) return;
-        int id = load(asset);
-        if (id != 0 && sPool != null) {
-            sPool.play(id, 1.0f, 1.0f, 1, 0, 1.0f);
+        // The game thread calls this; onLoadComplete runs on the pool's own
+        // thread. Both touch the id tables.
+        synchronized (A11yCues.class) {
+            playLocked(asset);
+        }
+    }
+
+    private static void playLocked(String asset) {
+        final int id = load(asset);
+        if (id == 0 || sPool == null) {
+            fallback(asset);
             return;
         }
-        fallback(asset);
+        if (sLoaded.contains(id)) {
+            playLoaded(id);
+        } else if (!sWaiting.contains(id)) {
+            // Not decoded yet. The play happens in onLoadComplete; the asset
+            // exists, so a synthesized tone here would double up on it.
+            sWaiting.add(id);
+        }
+    }
+
+    private static void playLoaded(int id) {
+        if (sPool == null) return;
+        try {
+            sPool.play(id, 1.0f, 1.0f, 1, 0, 1.0f);
+        } catch (Throwable t) {
+            Log.w(TAG, "cue playback failed", t);
+        }
     }
 
     static void setEnabled(boolean on) {
@@ -86,7 +199,11 @@ public final class A11yCues {
             sTones = null;
         }
         sIds.clear();
+        sLoaded.clear();
+        sWaiting.clear();
+        sAssetById.clear();
         sAssets = null;
+        sContext = null;
     }
 
     private static int load(String asset) {
@@ -94,15 +211,44 @@ public final class A11yCues {
         if (cached != null) return cached;
         int id = 0;
         if (sAssets != null && sPool != null) {
-            try (AssetFileDescriptor fd = sAssets.openFd(DIR + asset + ".ogg")) {
+            final String path = DIR + asset + ".ogg";
+            try (AssetFileDescriptor fd = sAssets.openFd(path)) {
                 id = sPool.load(fd, 1);
-            } catch (Throwable t) {
-                // Missing asset: recorded once, then the tone fallback covers it.
-                Log.i(TAG, "no asset for cue '" + asset + "', using synthesized tone");
+            } catch (Throwable notAFile) {
+                // openFd only works for assets stored uncompressed. A build that
+                // compresses them makes every cue fail here, and the fallback is
+                // a tone on the accessibility stream - which some phones leave at
+                // zero volume, so the result is no cues at all with no error to
+                // hear. Copy the asset out and load it by path instead.
+                id = loadFromCopy(asset, path);
             }
         }
         sIds.put(asset, id);
+        if (id != 0) sAssetById.put(id, asset);
         return id;
+    }
+
+    /** Load a cue whose asset is packed compressed: copy it out, then load it. */
+    private static int loadFromCopy(String asset, String path) {
+        if (sAssets == null || sPool == null || sContext == null) return 0;
+        final java.io.File file = new java.io.File(sContext.getCacheDir(), "cue-" + asset + ".ogg");
+        if (!file.isFile() || file.length() == 0) {
+            try (java.io.InputStream in = sAssets.open(path);
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                final byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            } catch (Throwable copyFailed) {
+                Log.i(TAG, "no asset for cue '" + asset + "', using synthesized tone", copyFailed);
+                return 0;
+            }
+        }
+        try {
+            return sPool.load(file.getAbsolutePath(), 1);
+        } catch (Throwable loadFailed) {
+            Log.w(TAG, "could not load copied cue '" + asset + "'", loadFailed);
+            return 0;
+        }
     }
 
     /** Synthesized stand-in, chosen per event class so the cues stay distinct. */

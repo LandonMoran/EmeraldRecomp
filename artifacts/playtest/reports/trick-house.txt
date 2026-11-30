@@ -1,0 +1,91 @@
+Trick House, this session (2026-11-29, sixteenth pass: Puzzle 2, ordered key, clean walk)
+=======================================================================================
+
+Completion is the game's own signal: `Route110_TrickHousePuzzleN_EventScript_FoundScroll`
+does `setvar VAR_TRICK_HOUSE_PUZZLE_N_STATE, 1`, read back with `emerald_dev_var`.
+
+**Puzzle 2 did not complete: `VAR_TRICK_HOUSE_PUZZLE_2_STATE` (0x40AC) reads 0 at house
+level 7. The ordered-key walk was stopped short of closure (the user ended the run), so
+neither completion nor exhaustion is claimed. What this pass did establish is stated
+below with the numbers. Puzzle 7's evidence is untouched.**
+
+The root cause this pass found - and it invalidates earlier Puzzle 2 numbers
+---------------------------------------------------------------------------
+`map_name()` answers the **string** `'[29, 4]'`, not a list. The walker indexed and
+compared it as a list, so `mp[0]` was the character `'['`:
+
+* every A press was judged to have "left the room", undone with `force_map`, and
+  recorded as a refusal - the earlier "closed at 649 edges" and "471 edges" numbers
+  are polluted by this and should not be read as room behaviour;
+* the room-change check `p.map_name() != room["room"]` compared a string to a list and
+  never matched, so the walker force-mapped back into the room on every iteration.
+
+With `map_ids()` parsing the reply, refusals fall from 365 of 649 edges to **7 of 894**,
+warp transitions rise from 103 to 175, and the ordered states through `[0,0,0,0,0,0]`
+become reachable. This is the single most important result of the session.
+
+Emulator health during the pass
+-------------------------------
+The runner restarted mid-pass and the emulator died with it twice, so it was brought
+back with the proven bring-up both times: 300-frame chunks (a large single `run_frames`
+read times out), START/A through the title and main menu, then the legal setup:
+`emerald_dev_flag id=2153 set=1`, `emerald_dev_give item=344`,
+`emerald_dev_var id=0x4044 set=7`, and the `party_build` repair of the two 0xFF slots
+(species 280, moves `[249, 53, 52, 64]`), which is needed on every cold start because
+the repair lives in RAM while `emerald.sav` still holds species 255.
+
+Verified state at the last live read:
+
+    map [29, 4]  VAR_TRICK_HOUSE_LEVEL 7  VAR_TRICK_HOUSE_PUZZLE_2_STATE 0
+
+The walk, and what it found
+---------------------------
+Stopped at, verbatim from the walker:
+
+    explored to [13, 21] state 0,0,0,0,0,0 after 2910 steps: 730 edges
+      (249 moves, 147 warps, 6 refusals), at-scroll False, closed False
+    VAR still 0
+
+and continued to **3438 steps / 894 edges** before it was stopped, with:
+
+    edge kinds: move 299, warp 175, act 413, blocked 7
+    unconfirmed press outcomes: 0
+    ordered states: -, 0, 0,0, 0,0,0, 0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,0
+    push edges: 5
+
+The press cap was lifted from 3 to 6 and every press outcome is a re-observation of the
+player's tile and map after the scene settles - hence **zero** act edges recorded as
+refusals, against 236 in the previous pass. Re-presses are frontier actions keyed
+`(state, tile, push<dir>)` and they do advance the ordered state:
+
+    0|12,12,pushwest          -> ['move', [11,12], '0,0']
+    0,0,0|12,12,pushwest      -> ['move', [11,12], '0,0,0,0']
+    0,0,0,0,0|12,12,pushwest  -> ['move', [11,12], '0,0,0,0,0,0']
+
+**Shutter `(1,13)` is in the graph for the first time**: it is reached only in state
+`0,0,0,0,0,0`, where its recorded edge is `0,0,0,0,0,0|1,13,south -> ['warp', [1,15]]`.
+So pressing the one reachable button does open a passage the walk can step on - the
+earlier passes never saw it because the map-name bug kept undoing the presses.
+
+Still absent from the graph, in every state: the buttons `(0,4)`, `(14,5)`, `(7,11)`,
+the shutters `(5,6)`, `(7,15)`, `(14,12)`, and every tile adjacent to the scroll at
+`(14,14)` `(14,13)`, `(13,14)`, `(15,14)`, `(14,15)`. `scroll: []`, `at-scroll False`.
+
+Honest status of the two outcomes
+---------------------------------
+* **Completion:** not reached. 0x40AC is 0; no completion text was printed.
+* **Exhaustion:** not reached. The graph is at 894 edges with `closed False`; the walk
+  was stopped, not finished. What *is* clean is the quality of the record - zero
+  unconfirmed press outcomes, seven ordered states walked, the shutter transition
+  observed - but the search over the remaining tiles and states is unfinished, so this
+  is not a closure and is not presented as one.
+
+Party state
+-----------
+Two level-71 Pokémon, species 280, moves `[249, 53, 52, 64]`, checksums valid
+(`E81E/E81E`, `44E0/44E0`); Dynamo Badge flag 2153 and HM06 held. No HP written, no
+SaveBlock memory patched. Map changes and the back door stay blocked and undone.
+
+No completion was banked, so there is no dev-set-level completion to disclose.
+
+The Trick House stays PARTIAL.

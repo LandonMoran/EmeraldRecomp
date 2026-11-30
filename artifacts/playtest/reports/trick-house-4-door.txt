@@ -1,0 +1,392 @@
+# artifacts/playtest/reports/trick-house-4-door.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 6] at (7,28)
+[start] at (0, 21), 2 boulders, 1 people
+[arrive f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[arrive f344534] Object here. Press A.
+[arrive f344558] Overworld.
+[arrive f344603] A warp arrow. Step on it.
+[arrive f344603] New area. Route 110 Trick House Puzzle 4.
+[arrive f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f346479] Boulder east. Push east: open. You have Strength.
+[arrive f347619] Boulder south. Push south: open. You have Strength.
+[arrive f347999] Boulder north. Push north: open. You have Strength.
+[arrive f348466] Ledge two steps south. Jump south to cross it.
+[arrive f348569] Ledge two steps south. Jump south to cross it.
+[arrive f348656] Ledge two steps south. Jump south to cross it.
+[arrive f348751] Ledge two steps south. Jump south to cross it.
+[arrive f349131] Something to read here. Press A.
+[arrive f349154] Blocked north.
+[arrive f349194] A found a scroll.
+[arrive f349356] A memorized the secret code written on the scroll.
+[arrive f349382] Boulder east. Push east: a wall. You have Strength.
+[arrive f349702] Stairs here. Walk onto them.
+[step] (0,20) facing 2
+[step] (0,19) facing 2
+[w3 f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[step] (0,18) facing 2
+[step] (0,17) facing 2
+[step] (0,16) facing 2
+[step] (0,15) facing 2
+[step] (0,14) facing 2
+[step] (0,13) facing 2
+[step] (0,12) facing 2
+[step] (0,11) facing 2
+[step] (0,10) facing 2
+[step] (0,9) facing 2
+[step] (0,8) facing 2
+[step] (1,8) facing 4
+[step] (2,8) facing 4
+[step] (3,8) facing 4
+[step] (3,7) facing 2
+[step] (4,7) facing 4
+[refused] north from (4, 7) (A memorized the secret code written on the scroll.)
+[w20 f351760] Boulder north. Push north: open. You have Strength.
+[step] (4,6) facing 2
+[refused] north from (4, 6) (A memorized the secret code written on the scroll.)
+[step] (4,5) facing 2
+[step] (5,5) facing 4
+[step] (6,5) facing 4
+[step] (7,5) facing 4
+[step] (7,4) facing 2
+[step] (7,3) facing 2
+[step] (7,2) facing 2
+[step] (8,2) facing 4
+[w30 f352710] Boulder south. Push south: open. You have Strength.
+[step] (9,2) facing 4
+[refused] south from (9, 2) (A memorized the secret code written on the scroll.)
+[step] (9,3) facing 1
+[refused] south from (9, 3) (A memorized the secret code written on the scroll.)
+[step] (9,4) facing 1
+[refused] south from (9, 4) (A memorized the secret code written on the scroll.)
+[step] (9,5) facing 1
+[refused] south from (9, 5) (A memorized the secret code written on the scroll.)
+[step] (9,6) facing 1
+[refused] south from (9, 6) (A memorized the secret code written on the scroll.)
+[step] (9,7) facing 1
+[step] (10,7) facing 4
+[step] (11,7) facing 4
+[w43 f354025] Trainer here. Press A to talk.
+[step] (12,7) facing 4
+[w44 f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+# --- new pad session ---
+[start] at (12, 7), 10 boulders, 1 people
+[arrive f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[arrive f344534] Object here. Press A.
+[arrive f344558] Overworld.
+[arrive f344603] A warp arrow. Step on it.
+[arrive f344603] New area. Route 110 Trick House Puzzle 4.
+[arrive f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f346479] Boulder east. Push east: open. You have Strength.
+[arrive f347619] Boulder south. Push south: open. You have Strength.
+[arrive f347999] Boulder north. Push north: open. You have Strength.
+[arrive f348466] Ledge two steps south. Jump south to cross it.
+[arrive f348569] Ledge two steps south. Jump south to cross it.
+[arrive f348656] Ledge two steps south. Jump south to cross it.
+[arrive f348751] Ledge two steps south. Jump south to cross it.
+[arrive f349131] Something to read here. Press A.
+[arrive f349154] Blocked north.
+[arrive f349194] A found a scroll.
+[arrive f349356] A memorized the secret code written on the scroll.
+[arrive f349382] Boulder east. Push east: a wall. You have Strength.
+[arrive f349702] Stairs here. Walk onto them.
+[arrive f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f351760] Boulder north. Push north: open. You have Strength.
+[arrive f352710] Boulder south. Push south: open. You have Strength.
+[arrive f354025] Trainer here. Press A to talk.
+[arrive f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[refused] north from (12, 7) (The TRICK HOUSE is getting trickier, isn’t it?)
+[plan] no route from (12, 7) to (13, 2)
+[end] at (12, 7), goal (13, 2)
+# --- new pad session ---
+[recover f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[recover f344534] Object here. Press A.
+[recover f344558] Overworld.
+[recover f344603] A warp arrow. Step on it.
+[recover f344603] New area. Route 110 Trick House Puzzle 4.
+[recover f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[recover f346479] Boulder east. Push east: open. You have Strength.
+[recover f347619] Boulder south. Push south: open. You have Strength.
+[recover f347999] Boulder north. Push north: open. You have Strength.
+[recover f348466] Ledge two steps south. Jump south to cross it.
+[recover f348569] Ledge two steps south. Jump south to cross it.
+[recover f348656] Ledge two steps south. Jump south to cross it.
+[recover f348751] Ledge two steps south. Jump south to cross it.
+[recover f349131] Something to read here. Press A.
+[recover f349154] Blocked north.
+[recover f349194] A found a scroll.
+[recover f349356] A memorized the secret code written on the scroll.
+[recover f349382] Boulder east. Push east: a wall. You have Strength.
+[recover f349702] Stairs here. Walk onto them.
+[recover f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[recover f351760] Boulder north. Push north: open. You have Strength.
+[recover f352710] Boulder south. Push south: open. You have Strength.
+[recover f354025] Trainer here. Press A to talk.
+[recover f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[recover f371125] Battle.
+[recover f371304] BATTLE GIRL PAULA would like to battle!
+[recover f371434] BATTLE GIRL PAULA sent out BRELOOM!
+[recover f371667] Go! TORCHIC!
+[recover f371865] Fight, top left.
+[recover f371882] CUT, NORMAL, PP 30 of 30. 1 of 4
+[recover f371921] TORCHIC used CUT!
+# --- new pad session ---
+[start] at (12, 7), 10 boulders, 1 people
+[arrive f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[arrive f344534] Object here. Press A.
+[arrive f344558] Overworld.
+[arrive f344603] A warp arrow. Step on it.
+[arrive f344603] New area. Route 110 Trick House Puzzle 4.
+[arrive f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f346479] Boulder east. Push east: open. You have Strength.
+[arrive f347619] Boulder south. Push south: open. You have Strength.
+[arrive f347999] Boulder north. Push north: open. You have Strength.
+[arrive f348466] Ledge two steps south. Jump south to cross it.
+[arrive f348569] Ledge two steps south. Jump south to cross it.
+[arrive f348656] Ledge two steps south. Jump south to cross it.
+[arrive f348751] Ledge two steps south. Jump south to cross it.
+[arrive f349131] Something to read here. Press A.
+[arrive f349154] Blocked north.
+[arrive f349194] A found a scroll.
+[arrive f349356] A memorized the secret code written on the scroll.
+[arrive f349382] Boulder east. Push east: a wall. You have Strength.
+[arrive f349702] Stairs here. Walk onto them.
+[arrive f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f351760] Boulder north. Push north: open. You have Strength.
+[arrive f352710] Boulder south. Push south: open. You have Strength.
+[arrive f354025] Trainer here. Press A to talk.
+[arrive f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[arrive f371125] Battle.
+[arrive f371304] BATTLE GIRL PAULA would like to battle!
+[arrive f371434] BATTLE GIRL PAULA sent out BRELOOM!
+[arrive f371667] Go! TORCHIC!
+[arrive f371865] Fight, top left.
+[arrive f371882] CUT, NORMAL, PP 30 of 30. 1 of 4
+[arrive f371921] TORCHIC used CUT!
+[battle1 f372233] Foe BRELOOM fainted!
+[battle3 f372331] TORCHIC gained a boosted 1431 EXP. Points!
+[battle8 f372534] Player defeated BATTLE GIRL PAULA!
+[battle13 f372747] Aaak!
+[battle14 f372785] A got 648 for winning!
+[battle] 19 presses, scene overworld
+[w1 f373044] Overworld.
+[refused] north from (12, 7) (A got 648 for winning!)
+[battle] 13 presses, scene overworld
+[w2 f373669] Boulder north. Push north: open. You have Strength.
+[step] (12,6) facing 2
+[battle1 f373767] STRENGTH made it possible to move boulders around.
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[refused] north from (12, 6) (STRENGTH made it possible to move boulders around.)
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[step] (12,5) facing 2
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[refused] west from (12, 5) (STRENGTH made it possible to move boulders around.)
+[battle] 13 presses, scene overworld
+[step] (11,5) facing 3
+[battle] 13 presses, scene overworld
+[step] (11,4) facing 2
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[step] (12,4) facing 4
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[refused] north from (12, 4) (STRENGTH made it possible to move boulders around.)
+[battle] 13 presses, scene overworld
+[step] (12,3) facing 2
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[refused] east from (12, 3) (STRENGTH made it possible to move boulders around.)
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[w12b f383246] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[step] (13,3) facing 4
+[battle] 13 presses, scene overworld
+[prompt] STRENGTH made it possible to move boulders around.
+[refused] north from (13, 3) (STRENGTH made it possible to move boulders around.)
+[battle] 13 presses, scene overworld
+[w14 f385017] A door that is shut.
+[w14 f385017] Door here. Leads to Route 110 Trick House End. Press A to exit.
+[step] (13,2) facing 2
+[battle1 f385107] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[battle] 13 presses, scene overworld
+[end] at (13, 2), goal (13, 2)
+[read-turn f385665] Blocked north.

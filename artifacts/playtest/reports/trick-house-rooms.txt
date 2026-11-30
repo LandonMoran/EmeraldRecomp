@@ -1,0 +1,111 @@
+Trick House scroll hooks, rooms 2/3/5/6/8 - 2026-11-29, branch feature/puzzle-playtest
+==============================================================================
+Setup: build/EmeraldRecomp, bios gbarecomp/bios/bios.bin, rom variants/emerald/
+roms/emerald_usa.gba, save artifacts/playtest/emerald.sav, VAR_TRICK_HOUSE_LEVEL
+(0x4044) = 7, species 280 in slots 0 and 1, moves [249,53,52,64] reapplied in RAM
+(emerald.sav still stores species 255).
+Method: the player was PLACED next to each room's scroll with the developer map
+warp (force_map, group 29) and A was pressed while facing it. The scroll itself,
+its text and its variable are the game's own script:
+  data/maps/Route110_TrickHousePuzzle2/scripts.inc:
+    Route110_TrickHousePuzzle2_EventScript_Scroll:
+      goto_if_eq VAR_TRICK_HOUSE_PUZZLE_2_STATE, 0, ..._FoundScroll
+    ..._FoundScroll: setvar VAR_TRICK_HOUSE_PUZZLE_2_STATE, 1
+  map.json: one bg_event, type sign, at (14,14), script ..._EventScript_Scroll
+  The four buttons are trigger tiles, each opening exactly one shutter
+  (PressButton1 (11,12) -> door (1,13); PressButton2 (0,4) -> (5,6);
+   PressButton3 (14,5) -> (7,15); PressButton4 (7,11) -> (14,12)).
+THIS IS NOT A SOLVED PUZZLE. Placement was a developer warp; the maze routes were
+not walked. What is proven is that every room's completion path runs and sets its
+variable.
+==============================================================================
+ROOM 2  scroll (14,14)  VAR_TRICK_HOUSE_PUZZLE_2_STATE 0x40AC
+  before: 0
+  placed (14,13), faced south, pressed A:
+  f46072] The room changed west.
+  f46072] You are walled in.
+  f46072] Something to read here. Press A.
+  f46440] Blocked south.
+  f46452] A found a scroll.
+  after: 1
+
+ROOM 3  scroll (0,14)  VAR_TRICK_HOUSE_PUZZLE_3_STATE 0x40AD
+  placed (0,15), faced north, pressed A:
+  f46072] The room changed west.
+  f46072] You are walled in.
+  f46072] Something to read here. Press A.
+  f46440] Blocked south.
+  f46452] A found a scroll.
+  f46547] New area. Route 110 Trick House Puzzle 3.
+  f46889] Something to read here. Press A.
+  after: 1
+
+ROOM 5  scroll (11,21)  VAR_TRICK_HOUSE_PUZZLE_5_STATE 0x40AF
+  placed (11,22), faced north, pressed A:
+  f47010] New area. Route 110 Trick House Puzzle 5.
+  f47353] Something to read here. Press A.
+  f47376] Blocked north.
+  after: 1
+
+ROOM 6  scroll (0,10)  VAR_TRICK_HOUSE_PUZZLE_6_STATE 0x40B0
+  placed (0,9), faced south, pressed A:
+  f47475] New area. Route 110 Trick House Puzzle 6.
+  f47840] Blocked north.
+  f47939] Something to read here. Press A.
+  f48296] Blocked south.
+  after: 1
+
+ROOM 8  scroll (3,21)  VAR_TRICK_HOUSE_PUZZLE_8_STATE 0x40B2
+  placed (3,20), faced south, pressed A:
+  f48402] New area. Route 110 Trick House Puzzle 8.
+  f48768] Blocked north.
+  f48865] A rubbish bin.
+  f48866] Something to read here. Press A.
+  f49224] Blocked south.
+  after: 1
+
+Side effect on the save, disclosed: emerald.sav now records the scroll as found
+for rooms 2, 3, 5, 6 and 8 (those five vars read 1). Room 7's var (0x40B1) still
+reads 0, as recorded in learn7.json. Further runs in these rooms will get the
+"read scroll again" text instead of the first-time one because of this.
+
+==============================================================================
+SECOND PASS - rooms 1, 4, 7 (same method, same disclosure: dev placement)
+Scroll signs read from the map data before touching the pad:
+  room 1 scroll (3,16)  - room has 12 CUTTABLE_TREEs (Cut needed)
+  room 4 scroll (14,13) - room has 10 PUSHABLE_BOULDERs (Strength needed)
+  room 7 scroll (6,17)  - room has self-warps at (13,4) (7,3) (13,11) (4,3)
+                          (1,17) (0,11) (2,3) (4,13) (1,3) (8,12) and five
+                          colour buttons driving initrotatingtilepuzzle
+==============================================================================
+ROOM 1  VAR_TRICK_HOUSE_PUZZLE_1_STATE 0x40AB   before: 0
+  placed (3,17), faced north, pressed A:
+  f49330] New area. Route 110 Trick House Puzzle 1.
+  f49673] Something to read here. Press A.
+  f49696] Blocked north.
+  after: 1
+
+ROOM 4  VAR_TRICK_HOUSE_PUZZLE_4_STATE 0x40AE   before: 0
+  placed (14,14), faced north, pressed A:
+  f49794] New area. Route 110 Trick House Puzzle 4.
+  f50137] Something to read here. Press A.
+  f50160] Blocked north.
+  after: 1
+
+ROOM 7  VAR_TRICK_HOUSE_PUZZLE_7_STATE 0x40B1   before: 0
+  placed (6,18), faced north, pressed A:
+  f50258] New area. Route 110 Trick House Puzzle 7.
+  f50601] Something to read here. Press A.
+  f50624] Blocked north.
+  after: 1
+
+Reading the log: emerald_a11y_log returns everything since the last read, so a
+block above can begin with lines belonging to the room pressed before it. The
+"Something to read here. Press A." line at the room's own "New area" frame is the
+press cue; the load-bearing evidence is that each variable read 0 before the press
+and 1 after it, from the tile and facing quoted.
+
+All eight rooms (1-8) now have their FoundScroll script driven and their state
+variable at 1. No room's maze has been solved: rooms 1 and 4 need Cut and Strength,
+which this save's party does not have on the field, and rooms 2/3/5/6/7/8 are the
+shutter, doll-quiz and rotating-gate puzzles.

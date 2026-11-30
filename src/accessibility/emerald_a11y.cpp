@@ -17,9 +17,12 @@
 
 #include "emerald_a11y.h"
 
+#include "emerald_text_filter.h"  // readouts (health box) vs speech
 #include "emerald_cues.h"    // audio cues + interaction outcomes
 #include "emerald_hotkeys.h"  // pad commands, chord decoding
 #include "emerald_nav.h"     // exits, stairs, adjacent people/items
+#include "emerald_puzzle.h"  // terrain, room changes, forced moves
+#include "dev/emerald_devtools.h"  // dev-only warp service (compiled out normally)
 #include "emerald_settings.h"  // pad-editable spoken settings
 
 #include <algorithm>
@@ -45,6 +48,7 @@
 #endif
 #include "touch/emerald_touch.h"
 #include "emerald_state_slots.h"
+#include "emerald_text_decode.h"
 #include "runtime_bus_bridge.h"   // g_runtime_state_epoch (bumped on restore)
 
 #include <filesystem>
@@ -66,6 +70,7 @@ using emerald::touch::SceneState;
 using emerald::touch::scene_name;
 namespace addr = emerald::guest::addr;
 namespace off = emerald::guest::off;
+namespace fn = emerald::guest::fn;
 
 constexpr int kMaxItems = 32;
 // One printed page of Emerald text is up to ~600 characters (Birch's world
@@ -90,6 +95,13 @@ std::uint64_t g_frame = 0;
 std::string g_last_spoken;
 std::uint64_t g_last_said_frame = 0;
 std::string g_message;          // latest spoken game text (for repeat/status)
+// The party box is drawn in pieces - "20" then "/", then the max HP - and the
+// current-HP piece is repainted once per step of the bar while HP animates. A
+// line built from it is held here until the number stops moving, so a potion
+// says the result once instead of once per frame.
+std::string g_party_pending;
+std::uint64_t g_party_pending_at = 0;
+bool g_kind_announced = false;   // the current screen has said its name
 
 // ── Diagnostic log (TCP) ─────────────────────────────────────────────────
 
@@ -117,12 +129,29 @@ std::vector<PrintEvent> g_prints;
 // Diagnostics: proves whether the printer hook is being entered at all, which
 // is the difference between "the game is silent" and "the hook is dead".
 std::uint64_t g_prints_seen = 0;
+std::uint64_t g_last_print_frame = 0;   // when the printer hook last saw a print
 std::string g_last_print;
+// Every key bit the mod handed the game since the last status read. The pad
+// needs this to tell "the game ignored me" from "the tap never arrived", which
+// is exactly the difference that stalled the first tree and the Trick House
+// dolls.
 
-// Labels drawn into the current menu window, in draw order. The game prints its
-// own option strings (including the player's name in the Start menu), so this
-// is the label list without guessing anything.
-std::vector<std::string> g_labels;
+// Labels drawn into a menu window, in draw order. The game prints its own
+// option strings (including the player's name in the Start menu), so this is
+// the label list without guessing anything.
+//
+// A menu prints its entries on the frame it opens; the classifier only calls it
+// a menu a frame or two later, which is a surface change, and the surface change
+// used to drop exactly those labels. So two generations are kept: the one being
+// filled and the one that arrived just before, matched back by window id. That
+// is what makes the Start menu audible - every door to the party, the bag and
+// saving goes through it.
+struct LabelSet {
+    std::uint8_t window = 0xFF;
+    std::vector<std::string> labels;
+};
+LabelSet g_labels;
+LabelSet g_labels_prev;
 
 // ── Watched state ────────────────────────────────────────────────────────
 
@@ -151,6 +180,19 @@ bool g_naming_button = false;
 std::string g_naming_typed;
 
 bool g_pending_item = false;
+int g_bag_row = -1;   // (pocket << 16) | cursor, to hear every move in the bag
+// (box << 16) | (area << 8) | slot, so the PC box grid says the slot under the
+// cursor. The storage system keeps its cursor in file-static variables, but
+// their addresses are imported data symbols, so they can be read like any other
+// global.
+constexpr std::uint32_t kStoragePtr = 0x03005D94;        // gPokemonStoragePtr
+constexpr std::uint32_t kStorageCursorArea = 0x02039D78;  // sCursorArea
+constexpr std::uint32_t kStorageCursorPos = 0x02039D79;   // sCursorPosition
+constexpr std::uint32_t kStorageBoxes = 0x0004;           // struct PokemonStorage::boxes
+constexpr std::uint32_t kStorageBoxNames = 0x8344;        // struct PokemonStorage::boxNames
+constexpr std::uint32_t kBoxMonSize = 0x50;
+constexpr int kBoxSlots = 30;
+int g_storage_row = -1;
 int g_pending_deadline = 0;
 
 // ── Navigation ("select this item") ─────────────────────────────────────
@@ -179,68 +221,17 @@ void trim(std::string* s) {
 }
 
 // Gen III charmap → UTF-8, read one byte at a time through the bounds-checked
-// bus view. 0xFC/0xFD introduce control codes and string variables; those are
-// skipped rather than spelled out.
+// bus view. The table, the control-code lengths and the symbol coverage live in
+// emerald_text_decode.h so a unit test can decode a literal string without an
+// emulator; this wrapper only supplies the bus.
 std::string decode(const Mem& m, std::uint32_t address, std::size_t max_len,
                    bool keep_line_breaks = false) {
-    std::string out;
-    if (!address) return out;
-    for (std::size_t i = 0; i < max_len; ++i) {
-        const std::uint8_t c = m.u8(address + static_cast<std::uint32_t>(i));
-        if (c == 0xFF) break;
-        if (c == 0xFC || c == 0xFD) {
-            ++i;
-            continue;
-        }
-        // Line breaks and page breaks are layout, not words: a space keeps
-        // "honey!It must be" from running together, and a page break reads as a
-        // sentence end so the voice pauses where the game shows a new box.
-        if (c == 0xFE || c == 0xFA || c == 0xF9) {
-            out += (keep_line_breaks && c == 0xFE) ? '\n' : ' ';
-            continue;
-        }
-        if (c == 0xFB) {
-            // Page break: a sentence end, unless the sentence already ended.
-            const char last = out.empty() ? ' ' : out.back();
-            if (last == '.' || last == '!' || last == '?' || last == '"')
-                out += ' ';
-            else
-                out += ". ";
-            continue;
-        }
-        if (c == 0x00) {
-            out += ' ';
-        } else if (c >= 0xBB && c <= 0xD4) {
-            out += static_cast<char>('A' + (c - 0xBB));
-        } else if (c >= 0xD5 && c <= 0xEE) {
-            out += static_cast<char>('a' + (c - 0xD5));
-        } else if (c >= 0xA1 && c <= 0xAA) {
-            out += static_cast<char>('0' + (c - 0xA1));
-        } else {
-            switch (c) {
-                case 0xAB: out += '!'; break;
-                case 0xAC: out += '?'; break;
-                case 0xAD: out += '.'; break;
-                case 0xAE: out += '-'; break;
-                case 0xB0: out += "\xE2\x80\xA6"; break;        // …
-                case 0xB1: out += "\xE2\x80\x9C"; break;        // “
-                case 0xB2: out += "\xE2\x80\x9D"; break;        // ”
-                case 0xB3: out += "\xE2\x80\x98"; break;        // ‘
-                case 0xB4: out += "\xE2\x80\x99"; break;        // ’
-                case 0xB5: out += "\xE2\x99\x82"; break;        // ♂
-                case 0xB6: out += "\xE2\x99\x80"; break;        // ♀
-                case 0xB8: out += ','; break;
-                case 0xBA: out += '/'; break;
-                case 0x1B: out += "\xC3\xA9"; break;            // é
-                case 0x5C: out += '('; break;
-                case 0x5D: out += ')'; break;
-                case 0xF0: out += ':'; break;
-                default: break;
-            }
-        }
-    }
-    trim(&out);
-    return out;
+    if (!address) return std::string();
+    return decode_charmap(
+        [&m, address](std::size_t i) {
+            return m.u8(address + static_cast<std::uint32_t>(i));
+        },
+        max_len, keep_line_breaks);
 }
 
 // ── Speech ───────────────────────────────────────────────────────────────
@@ -251,7 +242,12 @@ void log_line(const std::string& text, int interrupt) {
     while (g_log.size() > kLogSize) g_log.pop_front();
 }
 
-void say(std::string text, bool interrupt) {
+// allow_repeat: say it even if these exact words were the last thing said. The
+// default drops an identical sentence repeated inside 90 frames so a line that
+// is refreshed every frame does not stutter; a caller passing true is saying
+// the fact has just become true again (you walked back up to the ledge, you fell
+// in the same pit twice) and the repeat is the point.
+void say(std::string text, bool interrupt, bool allow_repeat = false) {
     std::string out;
     bool space = false;
     for (char ch : text) {
@@ -276,7 +272,9 @@ void say(std::string text, bool interrupt) {
                    (static_cast<unsigned char>(out.back()) & 0xC0) == 0x80)
                 out.pop_back();
     }
-    if (!interrupt && out == g_last_spoken && g_frame - g_last_said_frame < 90) return;
+    if (!interrupt && !allow_repeat && out == g_last_spoken &&
+        g_frame - g_last_said_frame < 90)
+        return;
     g_last_spoken = out;
     g_last_said_frame = g_frame;
     log_line(out, interrupt ? 1 : 0);
@@ -343,9 +341,18 @@ void close_state_menu(const char* speech) {
     if (speech && *speech) say(speech, true);
 }
 
-void open_state_menu() {
+bool open_state_menu() {
+    // The sheet can only do anything through the host event sink. Offering its
+    // five gestures first and answering "save states need the game window"
+    // after the player taps Save is a promise the session cannot keep (desktop
+    // touch, or Android before the bridge attaches). Say so up front instead.
+    if (!g_slot_hotkey) {
+        say(slot_unavailable_speech(), true);
+        return false;
+    }
     g_state_menu = true;
     say(slot_sheet_speech(g_state_slot), true);
+    return true;
 }
 
 void begin_state_op(bool save, int slot) {
@@ -406,8 +413,15 @@ void poll_state_op() {
 // Save states are a field action: offering them mid-menu or mid-battle would
 // put a state in the middle of a screen the player is reading.
 bool state_menu_allowed(const SceneState& s) {
+    // A tap in the top-left fifth is inside the corner zone, but while text is
+    // up that tap means "advance the message". Stealing it opened the save
+    // sheet on the first tap of every dialogue box — and the sheet's own tap
+    // would then save instead of advancing. It is a field action, so it waits
+    // until no printer or script wait owns the input.
     return s.kind == SceneKind::Overworld && !s.menu.live && !s.list.live &&
-           !s.battle.active;
+           !s.battle.active && !s.text.waiting && !s.text.printing &&
+           !s.text.script_wait_button && !s.field.controls_locked &&
+           !s.field.fading;
 }
 
 bool corner_tap(const gbarecomp::TouchFrameInfo* frame) {
@@ -493,6 +507,36 @@ bool window_is_battle_labels(const SceneState& s, std::uint32_t window) {
     return s.battle.active && s.battle.control != BattleControl::None && window != 0;
 }
 
+// Which windows have been seen holding menu labels. A menu prints its entries
+// the frame it opens, and the classifier needs a frame or two to call it a menu;
+// on a reopen the prints can arrive before that, and they were then read out as
+// dialogue while the labels behind them stayed empty - so the Start menu said
+// "POKéMON BAG" once and then only "Option 2 of 6". A window that has held menu
+// labels keeps being read as one for as long as a menu is up.
+std::uint32_t g_menu_windows = 0;
+
+bool window_holds_labels(const SceneState& s, std::uint32_t window) {
+    // A label window is only a label window while the menu that drew it is up.
+    // This set used to survive the whole session, so once any script Yes/No
+    // prompt had printed into the message window, every battle sentence
+    // printed into that same window afterwards was filed as a menu label - and
+    // labels are never spoken as dialogue. That is the "printer misses text"
+    // report: the text was captured, then silently dropped here.
+    const bool surface = s.menu.live || s.start_menu ||
+                         (s.battle.active && s.battle.control != BattleControl::None);
+    if (!surface) {
+        g_menu_windows = 0;
+        return false;
+    }
+    if (window_is_menu(s, window) || window_is_battle_labels(s, window)) {
+        if (window < 32) g_menu_windows |= 1u << window;
+        return true;
+    }
+    // The battle message window (B_WIN_MSG = 0) is text whatever else is up.
+    if (s.battle.active && window == 0) return false;
+    return window < 32 && (g_menu_windows & (1u << window)) != 0;
+}
+
 // ── Labels ───────────────────────────────────────────────────────────────
 
 const char* const kActionLabels[4] = {"Fight", "Bag", "Pok\xC3\xA9mon", "Run"};
@@ -523,7 +567,13 @@ std::string list_item_name(const Mem& m, const ListState& l, int index) {
 
 std::string menu_label(const MenuState& menu, int index) {
     const int slot = index - menu.min;
-    if (slot >= 0 && slot < static_cast<int>(g_labels.size())) return g_labels[slot];
+    const auto in = [&](const LabelSet& set) -> const std::string* {
+        if (set.window != menu.window) return nullptr;
+        if (slot < 0 || slot >= static_cast<int>(set.labels.size())) return nullptr;
+        return &set.labels[slot];
+    };
+    if (const std::string* live = in(g_labels)) return *live;
+    if (const std::string* before = in(g_labels_prev)) return *before;
     return {};
 }
 
@@ -548,6 +598,198 @@ std::string move_speech(const Mem& m, const emerald::touch::BattleState& b, int 
                                                                         : type.c_str(),
                   m.u8(mon + 0x24 + slot), max_pp);
     return out + tail;
+}
+
+// Every battler on the field, with the one number a fight cannot be played
+// without. The game draws HP bars; a player who cannot see them has no way to
+// know whether to attack, switch or heal, and the message log only says
+// "fainted" once it is too late to decide anything.
+std::string battle_field_speech(const Mem& m) {
+    const int count = std::min<int>(4, m.u8(addr::gBattlersCount));
+    std::string out;
+    for (int i = 0; i < count; ++i) {
+        const std::uint32_t mon = addr::gBattleMons + static_cast<std::uint32_t>(i) * 0x58;
+        const int max_hp = m.u16(mon + 0x2C);
+        if (max_hp <= 0) continue;
+        const int hp = m.u16(mon + 0x28);
+        const int level = m.u8(mon + 0x2A);
+        std::string name = decode(m, mon + 0x30, 11);
+        if (name.empty()) name = "Pok\xC3\xA9mon";
+        const bool foe = (i & 1) != 0;
+        char part[128];
+        std::snprintf(part, sizeof(part), "%s%s%s level %d, %d of %d HP%s.",
+                      out.empty() ? "" : " ", foe ? "Foe " : "", name.c_str(), level,
+                      hp, max_hp, hp == 0 ? ", fainted" : "");
+        out += part;
+    }
+    return out;
+}
+
+// The party, as a whole. The party screen's own labels only give names, so
+// choosing which Pokémon to send out was a guess between identical-looking
+// entries: the numbers that decide it live in the party structures.
+std::string party_field_speech(const Mem& m) {
+    const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+    std::string out;
+    for (int i = 0; i < count; ++i) {
+        const std::uint32_t mon = addr::gPlayerParty + static_cast<std::uint32_t>(i) * 0x64;
+        const int level = m.u8(mon + 0x54);
+        const int hp = m.u16(mon + 0x56);
+        const int max_hp = m.u16(mon + 0x58);
+        std::string name = decode(m, mon + 0x08, 10);
+        if (max_hp <= 0) {
+            // An egg has no level or HP, and the old readout skipped every
+            // zero-max-HP slot. A party carrying one therefore read as if the
+            // egg were not there at all. Eggs display under the game's own
+            // "EGG" name; fainted Pokémon have hp 0 but a non-zero max, so
+            // they still take the ordinary path.
+            if (name == "EGG") {
+                if (!out.empty()) out += ' ';
+                out += "EGG.";
+            }
+            continue;
+        }
+        if (name.empty()) name = "Pok\xC3\xA9mon";
+        char part[128];
+        std::snprintf(part, sizeof(part), "%s%s level %d, %d out of %d HP%s.",
+                      out.empty() ? "" : " ", name.c_str(), level, hp, max_hp,
+                      hp == 0 ? ", fainted" : "");
+        out += part;
+    }
+    return out;
+}
+
+// The bag. Its screen is not a ListMenu whose entries are the items: the only
+// entry the list carries is "CLOSE BAG", and the item rows are drawn by the bag
+// menu itself without passing through the text printer, so a player with a Poké
+// Ball in the pocket heard "Bag. CLOSE BAG, 1 of 1." and nothing else. The
+// contents are read from the save block instead, and named from the game's own
+// item table.
+std::string item_name(const Mem& m, int id) {
+    if (id <= 0) return {};
+    std::string name = decode(m, addr::gItems + static_cast<std::uint32_t>(id) * addr::kItemSize, 14);
+    return name;
+}
+
+// The bag works like any other menu, so it reads like one: whichever row the
+// cursor is on, with where it sits and how many are carried. The bag's own
+// pocket and cursor live in gBagPosition; its rows are not a ListMenu, so
+// nothing else reports them.
+struct BagPocket {
+    std::uint32_t offset;
+    int slots;
+    const char* name;
+};
+// gBagPosition.pocket is the *display* order of the tabs - ITEMS, POKE BALLS,
+// TM/HM, BERRIES, KEY ITEMS (constants/item.h's ITEMS_POCKET..KEY_ITEMS_POCKET) -
+// not the POCKET_* enum, which numbers key items second. Reading it as the enum
+// made the Poké Balls tab answer "Empty" while the ball was plainly there.
+const BagPocket kBagPockets[5] = {
+    {addr::kBagItems, 30, "Items"},
+    {addr::kBagPokeBalls, 16, "Pok\xC3\xA9 balls"},
+    {addr::kBagTmHm, 64, "TMs and HMs"},
+    {addr::kBagBerries, 46, "Berries"},
+    {addr::kBagKeyItems, 30, "Key items"},
+};
+
+int bag_pocket(const Mem& m) {
+    const int pocket = m.u8(addr::gBagPosition + addr::kBagPocket);
+    return pocket >= 0 && pocket < 5 ? pocket : -1;
+}
+
+int bag_cursor(const Mem& m, int pocket) {
+    if (pocket < 0) return 0;
+    return m.u16(addr::gBagPosition + addr::kBagCursor + static_cast<std::uint32_t>(pocket) * 2);
+}
+
+// "Poké balls. POKé BALL, 1 of 1, 1 in the bag." A quantity is stored XORed with
+// the save's encryption key (item.c's GetBagItemQuantity), so the raw word is not
+// the number carried: one Poké Ball reads back as 4762 until the key is applied.
+std::string bag_cursor_speech(const Mem& m, bool with_pocket) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 > 0x02040000u) return {};
+    const int pocket = bag_pocket(m);
+    if (pocket < 0) return {};
+    const int key = m.u16(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
+    const BagPocket& p = kBagPockets[pocket];
+    const int cursor = bag_cursor(m, pocket);
+
+    int total = 0;
+    int id = 0;
+    int count = 0;
+    for (int i = 0; i < p.slots; ++i) {
+        const std::uint32_t slot = sb1 + p.offset + static_cast<std::uint32_t>(i) * 4;
+        const int slotId = m.u16(slot);
+        if (slotId <= 0) continue;
+        if (total == cursor) {
+            id = slotId;
+            count = m.u16(slot + 2) ^ key;
+        }
+        ++total;
+    }
+
+    std::string out;
+    if (with_pocket) {
+        out += p.name;
+        out += ". ";
+    }
+    if (total == 0) return out + "Empty.";
+    if (cursor >= total) return out + "Close bag.";
+    std::string name = item_name(m, id);
+    if (name.empty()) name = "Item " + std::to_string(id);
+    char tail[96];
+    std::snprintf(tail, sizeof(tail), "%s, %d of %d, %d in the bag.", name.c_str(), cursor + 1,
+                  total, count);
+    return out + tail;
+}
+
+// The PC box. The grid is drawn by the storage system itself, so nothing
+// reports it as a menu or a list and the player heard only `PC storage.` while
+// moving over 30 silent slots. The box under the cursor comes from the storage
+// struct (current box, box names, 30 boxed Pokémon) and the cursor from the two
+// storage cursor fields: CURSOR_AREA_IN_BOX 0, IN_PARTY 1, BOX_TITLE 2,
+// BUTTONS 3 (pokemon_storage_system.c). A boxed Pokémon's nickname is plain text
+// in the box struct, so it can be named without decrypting its substructs.
+std::string storage_speech(const Mem& m) {
+    const std::uint32_t store = m.u32(kStoragePtr);
+    if (store < 0x02000000u || store > 0x0203FFFFu) return {};
+    const int area = m.u8(kStorageCursorArea);
+    const int pos = m.u8(kStorageCursorPos);
+    // TOTAL_BOXES_COUNT is 14 (pokemon_storage_system.h). A currentBox outside
+    // 0..13 means the struct is mid-write or corrupt; indexing boxNames with it
+    // used to walk past the end of the storage struct into unrelated EWRAM and
+    // read whatever bytes were there as a box name and a party nickname.
+    const int box = std::min<int>(13, m.u8(store));
+    std::string box_name =
+        decode(m, store + kStorageBoxNames + static_cast<std::uint32_t>(box) * 9, 8);
+    if (box_name.empty()) box_name = "Box " + std::to_string(box + 1);
+    char line[160];
+    if (area == 0) {
+        if (pos < 0 || pos >= kBoxSlots) return box_name;
+        const std::uint32_t mon = store + kStorageBoxes +
+            static_cast<std::uint32_t>(box * kBoxSlots + pos) * kBoxMonSize;
+        const std::string nick = decode(m, mon + 0x08, 10);
+        std::snprintf(line, sizeof(line), "%s. Slot %d of %d, %s", box_name.c_str(),
+                      pos + 1, kBoxSlots, nick.empty() ? "empty." : (nick + ".").c_str());
+        return line;
+    }
+    if (area == 1) {
+        const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+        if (pos < count) {
+            const std::string nick = decode(
+                m, addr::gPlayerParty + static_cast<std::uint32_t>(pos) * 0x64 + 0x08, 10);
+            if (!nick.empty()) {
+                std::snprintf(line, sizeof(line), "%s. Party slot %d of %d, %s",
+                              box_name.c_str(), pos + 1, count, nick.c_str());
+                return line;
+            }
+        }
+        std::snprintf(line, sizeof(line), "%s. Party slot %d of %d, empty.",
+                      box_name.c_str(), pos + 1, count);
+        return line;
+    }
+    if (area == 2) return box_name + ". Box title.";
+    return box_name + ". Buttons: party and close box.";
 }
 
 std::string target_speech(const Mem& m, int battler) {
@@ -667,8 +909,20 @@ int list_index(const ListState& l) { return l.scroll + l.selected; }
 
 // Fill `out` with what the current selection is. Returns false when the label
 // could not be resolved (so the caller can wait a frame for captured labels).
-bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
-    if (s.menu.live) {
+bool item_speech(const SceneState& s, const Mem& m, std::string* out,
+                 bool navigating = false) {
+    // While a message box is up the cursor is not what the player is looking at,
+    // and reading it out answers the question that was asked two presses ago.
+    // Saying nothing leaves the caller free to speak the message instead.
+    //
+    // That reasoning does not hold while the player is moving the cursor: a
+    // Yes/No prompt draws its question in the message window and then the player
+    // moves between YES and NO, and the guard made every one of those moves
+    // silent. A navigation caller passes navigating=true and always hears the
+    // row it landed on.
+    const bool text_up = !navigating && !s.battle.active &&
+                         m.u8(addr::sFieldMessageBoxMode) != 0;
+    if (s.menu.live && !text_up) {
         const MenuState& menu = s.menu;
         const int count = menu.max - menu.min + 1;
         const int pos = menu.cursor - menu.min + 1;
@@ -681,6 +935,15 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
         if (count > 2) *out += ", " + std::to_string(pos) + " of " + std::to_string(count);
         *out += ".";
         return true;
+    }
+    // The bag's rows are its own, so both the list path and read-status ask the
+    // pockets rather than the list: that is where the quantity is.
+    if (s.kind == SceneKind::Bag) {
+        const std::string here = bag_cursor_speech(m, false);
+        if (!here.empty()) {
+            *out = here;
+            return true;
+        }
     }
     if (s.list.live) {
         const ListState& l = s.list;
@@ -700,7 +963,14 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
             case BattleControl::SafariAction: {
                 *out = action_label(b.control, b.action_cursor);
                 if (out->empty()) *out = "Choice";
-                *out += ", " + std::to_string(b.action_cursor + 1) + " of 4.";
+                // The action menu is a 2x2 grid, not a list: FIGHT and BAG on the
+                // top row, POKéMON and RUN below. "1 of 4" made a player press
+                // down for BAG and land on POKéMON, so the position is what is
+                // said - it is what the screen shows.
+                static const char* const kWhere[4] = {
+                    "top left", "top right", "bottom left", "bottom right"};
+                const int at = b.action_cursor & 3;
+                *out += ", " + std::string(kWhere[at]) + ".";
                 return true;
             }
             case BattleControl::Move: {
@@ -719,9 +989,21 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
             case BattleControl::YesNo:
                 *out = b.target_cursor == 0 ? "Yes." : "No.";
                 return true;
-            case BattleControl::MoveSwitch:
-                *out = "Choose a move to forget.";
+            case BattleControl::MoveSwitch: {
+                // SELECT on the move list is not "forget a move": it swaps the
+                // highlighted move with the slot the second cursor is on
+                // (battle_controller_player.c HandleMoveSwitching: both moves
+                // and their PP are exchanged). The old line said "forget", so a
+                // player who only wanted to reorder their moves heard that they
+                // were about to delete one, and the destination slot was never
+                // named at all.
+                const int slots = std::max(1, static_cast<int>(b.moves));
+                *out = "Moving " + move_speech(m, b, b.move_cursor) +
+                       " Swap with slot " + std::to_string(b.target_cursor + 1) +
+                       " of " + std::to_string(slots) + ": " +
+                       move_speech(m, b, b.target_cursor);
                 return true;
+            }
             case BattleControl::Other:
             case BattleControl::None:
                 break;
@@ -731,6 +1013,356 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
 }
 
 // ── Status text (what read-status says) ──────────────────────────────────
+
+std::string menu_all_speech(const MenuState& menu) {
+    const int count = menu.max - menu.min + 1;
+    std::string items;
+    int listed = 0;
+    for (int i = menu.min; i <= menu.max; ++i) {
+        const std::string label = menu_label(menu, i);
+        if (label.empty()) continue;
+        if (!items.empty()) items += ", ";
+        items += label;
+        ++listed;
+    }
+    std::string out = "Menu, " + std::to_string(count) +
+                      (count == 1 ? " option" : " options");
+    if (listed > 0) out += ": " + items;
+    out += '.';
+    const int pos = menu.cursor - menu.min + 1;
+    const std::string selected = menu_label(menu, menu.cursor);
+    out += " Selected: ";
+    out += selected.empty() ? ("option " + std::to_string(pos)) : selected;
+    out += ", " + std::to_string(pos) + " of " + std::to_string(count) + ".";
+    return out;
+}
+
+std::string list_all_speech(const Mem& m, const ListState& l) {
+    std::string out = "List, " + std::to_string(l.total) +
+                      (l.total == 1 ? " item. " : " items. ");
+    // Long lists are read by name, but bounded: a bag list can carry a whole
+    // pocket, and the count plus the rest is enough after two dozen entries.
+    const int cap = std::min(l.total, 24);
+    for (int i = 0; i < cap; ++i) {
+        const std::string label = list_item_name(m, l, i);
+        if (label.empty()) continue;
+        out += std::to_string(i + 1) + ": " + label + ". ";
+    }
+    if (l.total > cap) out += "and " + std::to_string(l.total - cap) + " more. ";
+    const int index = list_index(l);
+    const std::string selected = list_item_name(m, l, index);
+    out += "Selected: ";
+    out += selected.empty() ? ("item " + std::to_string(index + 1)) : selected;
+    out += ", " + std::to_string(index + 1) + " of " + std::to_string(l.total) + ".";
+    return out;
+}
+
+// The bag's rows never reach ListMenu, so its whole contents come from the save
+// block: every occupied slot in the pocket, with the quantity in the bag.
+std::string bag_all_speech(const Mem& m) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 > 0x02040000u) return {};
+    const int pocket = bag_pocket(m);
+    if (pocket < 0) return {};
+    const int key = m.u16(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
+    const BagPocket& p = kBagPockets[pocket];
+    std::string items;
+    int total = 0;
+    for (int i = 0; i < p.slots; ++i) {
+        const std::uint32_t slot = sb1 + p.offset + static_cast<std::uint32_t>(i) * 4;
+        const int id = m.u16(slot);
+        if (id <= 0) continue;
+        const int count = m.u16(slot + 2) ^ key;
+        std::string name = item_name(m, id);
+        if (name.empty()) name = "Item " + std::to_string(id);
+        if (!items.empty()) items += ", ";
+        items += name;
+        if (count != 1) items += " times " + std::to_string(count);
+        ++total;
+    }
+    std::string out = p.name;
+    out += ". ";
+    if (total == 0) return out + "Empty.";
+    out += std::to_string(total) + (total == 1 ? " item: " : " items: ") + items + ". ";
+    const std::string selected = bag_cursor_speech(m, false);
+    if (!selected.empty()) out += "Selected: " + selected;
+    return out;
+}
+
+// Options is not an sMenu: its six rows live in the option_menu task while the
+// screen is open, and SaveBlock2 is written only when the screen is left. The
+// read key used to answer just "Options." at any point. Reading SaveBlock2
+// alone would also answer the values from before the player's edits, so the
+// live task data[1..6] is preferred and SaveBlock2 is the fallback while the
+// screen is still fading in or has already saved.
+std::string options_speech(const Mem& m) {
+    static const char* const kTextSpeed[] = {"SLOW", "MID", "FAST"};
+    static const char* const kOnOff[] = {"ON", "OFF"};
+    static const char* const kBattleStyle[] = {"SHIFT", "SET"};
+    static const char* const kSound[] = {"MONO", "STEREO"};
+    static const char* const kButton[] = {"NORMAL", "LR", "L equals A"};
+    static const char* const kRow[] = {"TEXT SPEED", "BATTLE SCENE", "BATTLE STYLE",
+                                       "SOUND", "BUTTON MODE", "FRAME", "CANCEL"};
+    int cursor = -1, text = -1, scene = -1, style = -1, sound = -1, button = -1,
+        frame = -1;
+    bool live = false;
+    for (int i = 0; i < 16 && !live; ++i) {
+        const std::uint32_t task =
+            addr::gTasks + static_cast<std::uint32_t>(i) * off::kTaskSize;
+        if (!m.u8(task + off::kTaskActive)) continue;
+        if ((m.u32(task + off::kTaskFunc) & ~1u) != fn::Task_OptionMenuProcessInput)
+            continue;
+        auto d = [&](int n) {
+            return static_cast<int>(m.s16(task + off::kTaskData + n * 2));
+        };
+        cursor = d(0);
+        text = d(1);
+        scene = d(2);
+        style = d(3);
+        sound = d(4);
+        button = d(5);
+        frame = d(6);
+        live = true;
+    }
+    if (!live) {
+        const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+        if (sb2 >= 0x02000000u && sb2 <= 0x02040000u) {
+            const std::uint16_t bits = m.u16(sb2 + 0x14);
+            button = m.u8(sb2 + 0x13);
+            text = bits & 7;
+            frame = (bits >> 3) & 0x1F;
+            sound = (bits >> 8) & 1;
+            style = (bits >> 9) & 1;
+            scene = (bits >> 10) & 1;
+        }
+    }
+    if (text < 0) return "Options.";
+    std::string out = "Options.";
+    if (text >= 0 && text < 3) out += " Text speed " + std::string(kTextSpeed[text]) + ".";
+    if (scene == 0 || scene == 1)
+        out += " Battle scene " + std::string(kOnOff[scene]) + ".";
+    if (style == 0 || style == 1)
+        out += " Battle style " + std::string(kBattleStyle[style]) + ".";
+    if (sound == 0 || sound == 1)
+        out += " Sound " + std::string(kSound[sound]) + ".";
+    if (button >= 0 && button < 3)
+        out += " Button mode " + std::string(kButton[button]) + ".";
+    if (frame >= 0 && frame < 20)
+        out += " Frame type " + std::to_string(frame + 1) + ".";
+    if (cursor >= 0 && cursor < 7)
+        out += " Selected: " + std::string(kRow[cursor]) + ".";
+    return out;
+}
+
+// The Pokédex's counters are sprite digits, not strings. The Hoenn view counts
+// in Hoenn order and the National view in national order, so a raw popcount of
+// the national bitset is only right in National mode. The table below is the
+// first 202 entries of sHoennToNationalOrder (src/pokemon.c), i.e. the Hoenn
+// Dex's own order; the rest of that table is the old-Unown order and is not
+// part of the 202-entry Hoenn Dex.
+static const std::uint16_t kHoennToNational[202] = {
+    252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263,
+    264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275,
+    276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287,
+    288, 289, 63, 64, 65, 290, 291, 292, 293, 294, 295, 296,
+    297, 118, 119, 129, 130, 298, 183, 184, 74, 75, 76, 299,
+    300, 301, 41, 42, 169, 72, 73, 302, 303, 304, 305, 306,
+    66, 67, 68, 307, 308, 309, 310, 311, 312, 81, 82, 100,
+    101, 313, 314, 43, 44, 45, 182, 84, 85, 315, 316, 317,
+    318, 319, 320, 321, 322, 323, 218, 219, 324, 88, 89, 109,
+    110, 325, 326, 27, 28, 327, 227, 328, 329, 330, 331, 332,
+    333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344,
+    345, 346, 347, 348, 174, 39, 40, 349, 350, 351, 120, 121,
+    352, 353, 354, 355, 356, 357, 358, 359, 37, 38, 172, 25,
+    26, 54, 55, 360, 202, 177, 178, 203, 231, 232, 127, 214,
+    111, 112, 361, 362, 363, 364, 365, 366, 367, 368, 369, 222,
+    170, 171, 370, 116, 117, 230, 371, 372, 373, 374, 375, 376,
+    377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+};
+
+std::string pokedex_speech(const Mem& m) {
+    const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+    if (sb2 < 0x02000000u || sb2 > 0x02040000u) return "Pok\xC3\xA9" "dex.";
+    const std::uint32_t dex = sb2 + 0x18;   // struct Pokedex
+    auto owned = [&](int national) {
+        const int n = national - 1;
+        return (m.u8(dex + 0x10 + n / 8) >> (n & 7)) & 1;
+    };
+    auto seen = [&](int national) {
+        const int n = national - 1;
+        return (m.u8(dex + 0x44 + n / 8) >> (n & 7)) & 1;
+    };
+    const bool national = m.u8(dex + 1) == 1 && m.u8(dex + 2) == 0xDA;
+    int owned_count = 0, seen_count = 0;
+    if (national) {
+        for (int n = 1; n <= 386; ++n) {
+            owned_count += owned(n);
+            seen_count += seen(n);
+        }
+    } else {
+        for (int i = 0; i < 202; ++i) {
+            owned_count += owned(kHoennToNational[i]);
+            seen_count += seen(kHoennToNational[i]);
+        }
+    }
+    char out[160];
+    std::snprintf(out, sizeof(out), "Pok\xC3\xA9" "dex. %s mode. %d seen, %d caught.",
+                  national ? "National" : "Hoenn", seen_count, owned_count);
+    return out;
+}
+
+// The trainer card is drawn with its own text but the card's values are what a
+// player asks the read key for after the screen has settled. Name, ID, money,
+// play time and badge count come straight from decomp offsets; a missing or
+// half-loaded save block falls back to the screen name rather than inventing
+// zeros.
+std::string trainer_card_speech(const Mem& m) {
+    const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb2 < 0x02000000u || sb2 > 0x02040000u) return "Trainer card.";
+    if (sb1 < 0x02000000u || sb1 > 0x02040000u) return "Trainer card.";
+    std::string name = decode(m, sb2, 8);
+    if (name.empty()) name = "Player";
+    const int id = m.u16(sb2 + 0x0A);
+    const std::uint32_t money = m.u32(sb1 + 0x490);
+    const int hours = m.u16(sb2 + 0x0E);
+    const int minutes = m.u8(sb2 + 0x10);
+    int badges = 0;
+    for (int i = 0; i < 8; ++i) {
+        const int flag = 0x867 + i;   // FLAG_BADGE01_GET .. FLAG_BADGE08_GET
+        if (m.u8(sb1 + 0x1270 + flag / 8) & (1u << (flag & 7))) ++badges;
+    }
+    char out[220];
+    std::snprintf(out, sizeof(out),
+                  "Trainer card. %s, ID %05d. %lu yen. Play time %d hour%s %d minute%s. "
+                  "%d badge%s.",
+                  name.c_str(), id, static_cast<unsigned long>(money), hours,
+                  hours == 1 ? "" : "s", minutes, minutes == 1 ? "" : "s", badges,
+                  badges == 1 ? "" : "s");
+    return out;
+}
+
+// The summary screen keeps its live data in a heap struct, not in SaveBlock2:
+// sMonSummaryScreen is a pointer in EWRAM (0x0203CF1C in BPEE) and its
+// PokemonSummaryScreenData fields are the same names the decomp uses. The
+// screen's own page cursor is at +0x40C0; the copied PokeSummary is at +0x70.
+// Reading the pointer is what makes page changes work before the screen is
+// closed; when there is no live screen, the last viewed party index and the
+// party are the save-backed fallback.
+std::string summary_speech(const Mem& m) {
+    static const char* const kPage[] = {"Info", "Skills", "Battle Moves", "Contest Moves"};
+    const std::uint32_t ptr = m.u32(addr::SummaryScreenData);
+    const bool live = ptr >= 0x02000000u && ptr < 0x02040000u;
+    const std::uint32_t sum = live ? ptr + 0x70 : 0;
+    int page = 0;
+    bool egg = false;
+    int level = 0, hp = 0, max_hp = 0, atk = 0, def = 0, spatk = 0, spdef = 0, speed = 0;
+    int held_item = 0;
+    std::string name;
+    std::uint16_t moves[4] = {};
+    std::uint8_t pp[4] = {};
+    if (live) {
+        page = m.u8(ptr + 0x40C0);   // currPageIndex
+        if (page < 0 || page > 3) page = 0;
+        egg = m.u8(sum + 0x04) != 0;  // summary.isEgg
+        if (egg) page = 0;
+        level = m.u8(sum + 0x05);
+        hp = m.u16(sum + 0x20);
+        max_hp = m.u16(sum + 0x22);
+        atk = m.u16(sum + 0x24);
+        def = m.u16(sum + 0x26);
+        spatk = m.u16(sum + 0x28);
+        spdef = m.u16(sum + 0x2A);
+        speed = m.u16(sum + 0x2C);
+        held_item = m.u16(sum + 0x2E);  // summary.item
+        for (int i = 0; i < 4; ++i) {
+            moves[i] = m.u16(sum + 0x14 + i * 2);
+            pp[i] = m.u8(sum + 0x1C + i);
+        }
+        name = decode(m, ptr + 0x0C + 0x08, 10);  // currentMon.box.nickname
+        if (name.empty() && m.u16(sum) != 0)
+            name = decode(m, addr::gSpeciesNames + m.u16(sum) * 11, 11);
+    } else {
+        const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+        if (count <= 0) return "Summary. No Pok\xC3\xA9mon data.";
+        const int index = std::min(count - 1, static_cast<int>(m.u8(addr::SummaryLastViewedMon)));
+        const std::uint32_t mon = addr::gPlayerParty + static_cast<std::uint32_t>(index) * 0x64;
+        egg = (m.u8(mon + 0x13) & 0x04) != 0;  // BoxPokemon.isEgg
+        level = m.u8(mon + 0x54);
+        hp = m.u16(mon + 0x56);
+        max_hp = m.u16(mon + 0x58);
+        atk = m.u16(mon + 0x5A);
+        def = m.u16(mon + 0x5C);
+        speed = m.u16(mon + 0x5E);
+        spatk = m.u16(mon + 0x60);
+        spdef = m.u16(mon + 0x62);
+        name = decode(m, mon + 0x08, 10);
+    }
+    if (name.empty()) name = "Pok\xC3\xA9mon";
+    std::string out = "Summary. " + std::string(kPage[page]) + " page. " + name;
+    if (egg) {
+        out += ". This egg has not hatched.";
+        return out;
+    }
+    out += ", level " + std::to_string(level) + ". HP " + std::to_string(hp) + " out of " +
+           std::to_string(max_hp) + ".";
+    if (page == 0 && held_item > 0) {
+        std::string item = item_name(m, held_item);
+        if (item.empty()) item = "item " + std::to_string(held_item);
+        out += " Holding " + item + ".";
+    }
+    if (page == 1) {
+        out += " Attack " + std::to_string(atk) + ", defense " + std::to_string(def) +
+               ", special attack " + std::to_string(spatk) + ", special defense " +
+               std::to_string(spdef) + ", speed " + std::to_string(speed) + ".";
+    } else if (page == 2) {
+        std::string list;
+        for (int i = 0; i < 4; ++i) {
+            if (moves[i] == 0) continue;
+            if (!list.empty()) list += " ";
+            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            if (move.empty()) move = "Move " + std::to_string(moves[i]);
+            list += "Move " + std::to_string(i + 1) + ": " + move + ", " +
+                    std::to_string(pp[i]) + " PP.";
+        }
+        out += list.empty() ? " No moves." : " " + list;
+    } else if (page == 3) {
+        // The contest page draws its own category icon and appeal/jam hearts;
+        // none of those are text, so reusing the battle-move line left a blind
+        // player with no idea which contest a move belongs to or how it scores.
+        std::string list;
+        for (int i = 0; i < 4; ++i) {
+            if (moves[i] == 0) continue;
+            if (!list.empty()) list += " ";
+            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            if (move.empty()) move = "Move " + std::to_string(moves[i]);
+            if (moves[i] >= 355) {  // gContestMoves has MOVES_COUNT (355) entries
+                list += "Move " + std::to_string(i + 1) + ": " + move + ".";
+                continue;
+            }
+            const std::uint32_t contest = addr::gContestMoves + static_cast<std::uint32_t>(moves[i]) * 8;
+            const int effect = m.u8(contest);
+            const int category = m.u8(contest + 1) & 7;
+            const auto category_name = [&](int c) {
+                if (c < 0 || c > 4) return std::string();
+                const std::uint32_t ptr = m.u32(addr::gContestMoveTypeTextPointers + static_cast<std::uint32_t>(c) * 4);
+                if (ptr < 0x08000000u || ptr >= 0x0A000000u) return std::string();
+                return decode(m, ptr, 12);
+            };
+            std::string contest_name = category_name(category);
+            if (contest_name.empty()) contest_name = "contest category " + std::to_string(category);
+            list += "Move " + std::to_string(i + 1) + ": " + move + ", " + contest_name;
+            if (effect >= 0 && effect < 64) {
+                const std::uint32_t fx = addr::gContestEffects + static_cast<std::uint32_t>(effect) * 3;
+                list += ", appeal " + std::to_string(m.u8(fx + 1)) +
+                        ", jam " + std::to_string(m.u8(fx + 2));
+            }
+            list += ".";
+        }
+        out += list.empty() ? " No moves." : " " + list;
+    }
+    return out;
+}
 
 std::string status_text(const SceneState& s, const Mem& m) {
     if (s.kind == SceneKind::Naming) {
@@ -745,14 +1377,52 @@ std::string status_text(const SceneState& s, const Mem& m) {
         item_speech(s, m, &what);
 
     switch (s.kind) {
-        case SceneKind::Overworld:
-            return what.empty() ? "Overworld." : "Overworld. " + what;
-        case SceneKind::Battle:
-            return what.empty() ? "Battle." : "Battle. " + what;
-        case SceneKind::Bag:
-            return what.empty() ? "Bag." : "Bag. " + what;
-        case SceneKind::Party:
-            return what.empty() ? "Party." : "Party. " + what;
+        case SceneKind::Overworld: {
+            // On a puzzle map, plain "Overworld." leaves out the only thing
+            // that matters: where the switch is, whether it is down, and which
+            // way out of this tile. Saying it here costs nothing on ordinary
+            // ground because a map with no puzzle adds nothing.
+            PuzzleState pz;
+            const std::string context =
+                read_puzzle(m, &pz) ? puzzle_context_speech(pz) : std::string();
+            std::string text = what.empty() ? "Overworld." : "Overworld. " + what;
+            if (!context.empty()) text += " " + context;
+            return text;
+        }
+        case SceneKind::Battle: {
+            const std::string field = battle_field_speech(m);
+            if (field.empty()) return what.empty() ? "Battle." : "Battle. " + what;
+            return "Battle. " + field + (what.empty() ? "" : " " + what);
+        }
+        case SceneKind::Bag: {
+            // The cursor row is the whole answer; appending the generic surface
+            // text would say the same item twice.
+            const std::string here = bag_cursor_speech(m, true);
+            if (here.empty()) return what.empty() ? "Bag." : "Bag. " + what;
+            return "Bag. " + here;
+        }
+        case SceneKind::Party: {
+            const std::string members = party_field_speech(m);
+            if (members.empty()) return what.empty() ? "Party." : "Party. " + what;
+            return "Party. " + members + (what.empty() ? "" : " " + what);
+        }
+        case SceneKind::Storage: {
+            // The PC box grid is drawn by the storage system, not a menu/list,
+            // so the read command fell through to "PC storage." while the
+            // player was on a named box and a 30-slot grid. The same speech
+            // that announces each cursor move answers the read instead.
+            const std::string here = storage_speech(m);
+            if (here.empty()) return "PC storage.";
+            return "PC storage. " + here;
+        }
+        case SceneKind::Options:
+            return options_speech(m);
+        case SceneKind::TrainerCard:
+            return trainer_card_speech(m);
+        case SceneKind::Pokedex:
+            return pokedex_speech(m);
+        case SceneKind::Summary:
+            return summary_speech(m);
         case SceneKind::TitleMenus:
             return what.empty() ? "Title and main menu." : "Main menu. " + what;
         case SceneKind::Boot:
@@ -763,6 +1433,20 @@ std::string status_text(const SceneState& s, const Mem& m) {
             return what.empty() ? std::string(name) + "." : std::string(name) + ". " + what;
         }
     }
+}
+
+// What the read command answers. Menus, lists and the bag are read whole - the
+// player asked for the screen, not for the row the cursor happens to be on -
+// and every other surface keeps the status wording (scene, position, battle HP,
+// the selected move).
+std::string screen_speech(const SceneState& s, const Mem& m) {
+    if (s.menu.live) return menu_all_speech(s.menu);
+    if (s.kind == SceneKind::Bag) {
+        const std::string bag = bag_all_speech(m);
+        if (!bag.empty()) return "Bag. " + bag;
+    }
+    if (s.list.live) return list_all_speech(m, s.list);
+    return status_text(s, m);
 }
 
 // ── Scene/screen speech ──────────────────────────────────────────────────
@@ -828,11 +1512,45 @@ void announce_scene(SceneKind kind) {
 // AddTextPrinter receives a whole string, often several lines at once: a Yes/No
 // prompt arrives as "YES\nNO", the title menu as "NEW GAME\nOPTION". The lines
 // are what the player reads as separate entries, so each one is its own label.
-void add_label(const std::string& text) {
+void add_label(std::uint32_t window, const std::string& text) {
     if (text.empty()) return;
-    if (g_labels.empty() || g_labels.back() != text) g_labels.push_back(text);
-    if (g_labels.size() > static_cast<std::size_t>(kMaxItems))
-        g_labels.erase(g_labels.begin());
+    if (g_labels.window != static_cast<std::uint8_t>(window)) {
+        g_labels_prev = std::move(g_labels);
+        g_labels = LabelSet{};
+        g_labels.window = static_cast<std::uint8_t>(window);
+    }
+    if (g_labels.labels.empty() || g_labels.labels.back() != text) g_labels.labels.push_back(text);
+    if (g_labels.labels.size() > static_cast<std::size_t>(kMaxItems))
+        g_labels.labels.erase(g_labels.labels.begin());
+}
+
+// The party screen prints its rows as separate pieces: nickname, level, gender
+// glyph and the current HP followed by the slash that the max-HP piece continues
+// (party_menu.c: DisplayPartyPokemonHP ends the string with CHAR_SLASH). Said as
+// printed that is "AAAAAAAAAA 8 male 20/", which stops mid-thought. The row is
+// rebuilt into one whole sentence from the party itself, so the player hears
+// "AAAAAAAAAA, level 8, male, 20 out of 26 HP."
+std::string party_box_line(const Mem& m, const std::string& text) {
+    std::string gender;
+    if (text.find("female") != std::string::npos) gender = "female";
+    else if (text.find("male") != std::string::npos) gender = "male";
+    if (gender.empty()) return {};   // not a party row (a prompt, a menu block)
+    const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+    for (int i = 0; i < count; ++i) {
+        const std::uint32_t mon = addr::gPlayerParty + static_cast<std::uint32_t>(i) * 0x64;
+        const std::string name = decode(m, mon + 0x08, 10);
+        if (name.empty() || text.rfind(name, 0) != 0) continue;
+        const int level = m.u8(mon + 0x54);
+        const int hp = m.u16(mon + 0x56);
+        const int max_hp = m.u16(mon + 0x58);
+        if (max_hp <= 0) continue;
+        char line[160];
+        std::snprintf(line, sizeof(line), "%s, level %d, %s, %d out of %d HP%s.",
+                      name.c_str(), level, gender.c_str(), hp, max_hp,
+                      hp == 0 ? ", fainted" : "");
+        return line;
+    }
+    return {};
 }
 
 void consume_prints(const SceneState& s, const Mem& m) {
@@ -855,8 +1573,33 @@ void consume_prints(const SceneState& s, const Mem& m) {
         // printed "YES\nNO" from dialogue into that menu's two labels.
         if (g_frame < p.frame + 2) { later.push_back(p); continue; }
         if (window_is_list(s, p.window)) continue;   // names come from ListMenu
-        if (window_is_menu(s, p.window) || window_is_battle_labels(s, p.window)) {
-            for (const std::string& line : p.lines) add_label(line);
+        if (window_holds_labels(s, p.window)) {
+            // A menu redraws every entry whenever the cursor moves, so the same
+            // block is printed again and again. Appending each copy left the
+            // list holding one copy per redraw; once it passed kMaxItems the
+            // front was trimmed away and every slot pointed at an older copy, or
+            // past the end ("Option 5 of 8" where a name belongs). A block whose
+            // first entry is already the first label IS that redraw: restart the
+            // window's list instead of growing it.
+            const std::string* first = nullptr;
+            for (const std::string& line : p.lines) {
+                if (line.empty() || emerald::accessibility::is_hp_readout(line)) continue;
+                first = &line;
+                break;
+            }
+            if (first && g_labels.window == static_cast<std::uint8_t>(p.window) &&
+                g_labels.labels.size() > 1 && *first == g_labels.labels.front())
+                g_labels.labels.clear();
+            for (const std::string& line : p.lines) {
+                // A health box repaints its numbers through the same printer while
+                // the bar animates, so a single potion prints "23/", "/24", ...
+                // "28/" and each one was announced as a menu entry. Digits and
+                // slashes are a readout, not something to move a cursor onto:
+                // the healed total is spoken by the party line and by the game's
+                // own "HP was restored" sentence. Money is all digits with no
+                // slash and is left alone.
+                if (!emerald::accessibility::is_hp_readout(line)) add_label(p.window, line);
+            }
             continue;
         }
         // Battle narration lives in the message window (B_WIN_MSG = 0). Other
@@ -893,6 +1636,24 @@ void consume_prints(const SceneState& s, const Mem& m) {
     }
     g_prints.swap(later);
     if (message.empty()) return;
+    // A party row is spoken as one sentence once its HP stops moving (see
+    // party_box_line and the settle check in watch()). This is matched on the row
+    // itself, not on the scene: the box prints on the frame the screen opens,
+    // before the classifier has had the frames it needs to call it a party menu.
+    {
+        std::string row = party_box_line(m, message);
+        if (!row.empty()) {
+            g_party_pending = row;
+            g_party_pending_at = g_frame;
+            return;
+        }
+    }
+    // A health box repaints its numbers through this printer while the bar
+    // animates, so healing prints "23/", "/24" ... "28/" and each fragment was
+    // spoken as its own sentence. Digits and slashes are a readout: the game
+    // says "HP was restored by N points" itself and the party line gives the
+    // total. Money is digits with no slash and is left alone.
+    if (emerald::accessibility::is_hp_readout(message)) return;
     if (message == g_message) return;
     g_message = message;
     say(message, false);
@@ -908,13 +1669,21 @@ void consume_prints(const SceneState& s, const Mem& m) {
 // it. Read-only, and it speaks each distinct string once.
 void poll_message_text(const SceneState& s, const Mem& m) {
     if (!g_speak_text || g_verbosity < 1) return;
-    // Once the printer entry hook has fired, it is the authority: it sees the
-    // exact string the game is printing, on the frame it prints it. Polling
-    // gStringVar4 as well would repeat the last box's text after every battle
-    // message, because the buffer still holds it while another printer draws.
-    if (g_prints_seen > 0) return;
+    // The printer entry hook is one call site with a code-generation entry
+    // guard: when that guard is not taken, or when a message is printed through
+    // another printer, no event is queued at all. Switching this poll off for
+    // the rest of the session the first time the hook ever fired (which is what
+    // `g_prints_seen > 0` used to do) lost every such message - the reported
+    // "the printer doesn't catch everything". Poll instead as a backstop,
+    // but only once the hook has been quiet long enough that it cannot already
+    // have spoken this text (gStringVar4 still holds the last box's string, so
+    // an early poll would repeat it after every battle message).
+    if (g_prints_seen > 0 && g_frame - g_last_print_frame < 60) return;
     if (s.kind == SceneKind::Unknown || s.kind == SceneKind::Naming) return;
 
+    // A menu's rows are labels, not prose: the label path reads them, and
+    // polling them here would say each row twice.
+    if (s.menu.live || s.list.live) return;
     bool visible = false;
     if (!s.battle.active && m.u8(addr::sFieldMessageBoxMode) != 0) visible = true;
     if (!visible) {
@@ -922,17 +1691,31 @@ void poll_message_text(const SceneState& s, const Mem& m) {
             const std::uint32_t p = addr::sTextPrinters +
                 i * emerald::guest::off::kTextPrinterSize;
             if (m.u8(p + emerald::guest::off::kTextPrinterActive) == 0) continue;
-            if (m.u8(p + emerald::guest::off::kTextPrinterWindow) != 0) continue;  // message window
+            // In a battle every window except the message window is a health
+            // box; outside one, any active printer is text someone is reading.
+            // Restricting the fallback to window 0 left the intro's pages to
+            // the printer hook alone, which is how part of the professor's
+            // speech went unspoken.
+            if (s.battle.active && m.u8(p + emerald::guest::off::kTextPrinterWindow) != 0)
+                continue;
             visible = true;
             break;
         }
     }
     if (!visible) return;
 
-    // gStringVar4 is 1000 bytes, i.e. at most 500 UTF-16 units. The intro's
-    // long page ran past a 400-unit read and was spoken cut off mid-sentence
-    // ("...I've been"), so read the whole buffer.
-    std::string text = decode(m, addr::gStringVar4, 500);
+    // Scripts expand into gStringVar4 (1000 bytes, string_util.h), but battle
+    // narration goes through BattleStringExpandPlaceholdersToDisplayedString
+    // into gDisplayedStringBattle (300 bytes, battle.h) and from there into
+    // BattlePutTextOnWindow. Reading gStringVar4 in a battle therefore spoke the
+    // last field sentence, or nothing, whenever the entry hook had not fired.
+    // max_len counts bytes, not characters: the old 500-byte read cut the
+    // intro's long page in half even after the printer probe was widened, so
+    // the whole script buffer is read on the field path.
+    const bool battle = s.battle.active;
+    std::string text = battle
+        ? decode(m, addr::gDisplayedStringBattle, 300)
+        : decode(m, addr::gStringVar4, 1000);
     while (!text.empty() && text.back() == ' ') text.pop_back();
     if (text.size() < 2) return;
     if (text == g_message) return;
@@ -949,7 +1732,8 @@ int battle_cursor(const emerald::touch::BattleState& b) {
         case BattleControl::SafariAction: return b.action_cursor;
         case BattleControl::Move: return b.move_cursor;
         case BattleControl::Target:
-        case BattleControl::YesNo: return b.target_cursor;
+        case BattleControl::YesNo:
+        case BattleControl::MoveSwitch: return b.target_cursor;
         default: return -9999;
     }
 }
@@ -968,6 +1752,8 @@ int surface_count(const SceneState& s, const Mem& m) {
         if (s.battle.control == BattleControl::Move)
             return std::max(1, static_cast<int>(s.battle.moves));
         if (s.battle.control == BattleControl::YesNo) return 2;
+        if (s.battle.control == BattleControl::MoveSwitch)
+            return std::max(1, static_cast<int>(s.battle.moves));
         if (s.battle.control == BattleControl::Target)
             return std::min<int>(4, m.u8(addr::gBattlersCount));
     }
@@ -989,7 +1775,8 @@ std::uint16_t step_key(const SceneState& s, int current, int target) {
     if (s.battle.active) {
         if (s.battle.control == BattleControl::Action ||
             s.battle.control == BattleControl::SafariAction ||
-            s.battle.control == BattleControl::Move) {
+            s.battle.control == BattleControl::Move ||
+            s.battle.control == BattleControl::MoveSwitch) {
             if ((current & 1) != (target & 1)) return (target & 1) ? kGbaKeyRight : kGbaKeyLeft;
             if ((current & 2) != (target & 2)) return (target & 2) ? kGbaKeyDown : kGbaKeyUp;
             return 0;
@@ -1041,11 +1828,18 @@ void nav_frame(Core& c, const SceneState& s) {
 }
 
 // A pad direction means two different things depending on where you are.
-// In a menu it nudges the cursor one place, which is a single-frame tap. In
-// the field the game latches a walk from a *held* key and ignores a one-frame
-// tap (it only turns you in place), so a pad direction there is a step
-// request: hold long enough for one tile, then release. That is also what a
-// blind player expects from a swipe -- one gesture, one tile.
+// In a menu it nudges the cursor one place. In the field the game latches a
+// walk from a *held* key and ignores a one-frame tap (it only turns you in
+// place), so a pad direction there is a step request: hold long enough for one
+// tile, then release. That is also what a blind player expects from a swipe --
+// one gesture, one tile.
+//
+// A one-frame menu tap is not enough either: Emerald samples the pad once per
+// frame and drops a press that lands between two samples of the same key, so a
+// short tap moved nothing in the battle menu and a doubled battle loop could
+// sit on a move it never selected. Four frames is one poll plus margin, and
+// still far short of the menu's own auto-repeat, so one action is one place.
+constexpr int kMenuPressFrames = 4;
 constexpr int kStepPressFrames = 16;
 // A step that begins by turning spends the turn before it can walk: holding
 // only long enough for the walk left the player facing the right way and still
@@ -1075,7 +1869,7 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
         queued.swap(g_actions);
     }
     const bool step = field_step_scene(s);
-    const int dir_press = step ? kStepPressFrames : 1;
+    const int dir_press = step ? kStepPressFrames : kMenuPressFrames;
     const int dir_release = step ? kStepReleaseFrames : 2;
     for (const auto& [raw, arg] : queued) {
         note_action(raw);   // A/B start an interaction; text (or silence) resolves it
@@ -1093,17 +1887,34 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             case Action::Right:
                 c.synth.tap(k::kGbaKeyRight, step_press_for(m, step, dir_press, 4), dir_release);
                 break;
-            case Action::Confirm: c.synth.tap(k::kGbaKeyA, 2, 2); break;
-            case Action::Cancel: c.synth.tap(k::kGbaKeyB, 2, 2); break;
-            case Action::Start: c.synth.tap(k::kGbaKeyStart, 2, 2); break;
+            // In the field these have to be held like a direction. A two-frame
+            // tap that starts between two samples of the pad was dropped: standing
+            // on the tile in front of the Petalburg nurse, "Object here. Press A."
+            // followed by A produced no dialogue at all. Sixteen frames is one
+            // step press, and the game only acts on the leading edge, so a tap
+            // this long still means one interaction.
+            case Action::Confirm:
+                c.synth.tap(k::kGbaKeyA, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
+            case Action::Cancel:
+                c.synth.tap(k::kGbaKeyB, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
+            case Action::Start:
+                c.synth.tap(k::kGbaKeyStart, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
+            case Action::SelectKey:
+                c.synth.tap(k::kGbaKeySelect, step ? kStepPressFrames : kMenuPressFrames, 2);
+                break;
             case Action::SelectItem: start_nav(s, m, arg); break;
-            case Action::NextItem: c.synth.tap(k::kGbaKeyDown, 1, 2); break;
-            case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, 1, 2); break;
+            case Action::NextItem: c.synth.tap(k::kGbaKeyDown, kMenuPressFrames, 2); break;
+            case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, kMenuPressFrames, 2); break;
             case Action::ReadStatus: {
-                // Scene + selection, plus the text the game last printed when
-                // there is no surface to read (dialogue, cutscene lines): the
-                // message is the useful thing to hear again at a prompt.
-                std::string text = status_text(s, m);
+                // Scene + selection, plus every entry when the screen is a
+                // menu, a list or the bag (screen_speech), and the text the
+                // game last printed when there is no surface to read
+                // (dialogue, cutscene lines): the message is the useful thing
+                // to hear again at a prompt.
+                std::string text = screen_speech(s, m);
                 if (surface_count(s, m) <= 0 && !g_message.empty()) {
                     if (!text.empty()) text += ' ';
                     text += g_message;
@@ -1148,7 +1959,8 @@ void watch(const SceneState& s, const Mem& m) {
     g_surface_changed = surface != g_surface;
     if (g_surface_changed) {
         g_surface = surface;
-        g_labels.clear();
+        g_labels_prev = std::move(g_labels);
+        g_labels = LabelSet{};
         g_pending_item = false;
     }
 
@@ -1162,17 +1974,41 @@ void watch(const SceneState& s, const Mem& m) {
         g_had_scene = true;
         g_kind = s.kind;
         g_kind_since = g_frame;
+        g_kind_announced = false;
     }
-    if (g_frame - g_kind_since >= kSceneStableFrames) announce_scene(s.kind);
+    if (g_frame - g_kind_since >= kSceneStableFrames) {
+        announce_scene(s.kind);
+        g_kind_announced = true;
+    }
 
     consume_prints(s, m);
     poll_message_text(s, m);
+
+    // Speak a held party row only after the HP stops changing, so the animated
+    // bar produces one sentence rather than one per step - and only after the
+    // screen has been named. The row prints on the frame the screen opens, while
+    // the classifier needs more frames than that to know it is the party menu, so
+    // without this wait the row arrived before "Party.". The cap keeps a
+    // flickering classifier from holding the line forever.
+    if (!g_party_pending.empty() && g_frame - g_party_pending_at >= 12 &&
+        (g_kind_announced || g_frame - g_party_pending_at >= 90)) {
+        if (g_party_pending != g_message) {
+            g_message = g_party_pending;
+            say(g_party_pending, false);
+        }
+        g_party_pending.clear();
+    }
 
     // A battle starting is announced by the game itself — the encounter
     // effect and the battle music — so the layer adds nothing there, exactly as
     // it adds nothing when Emerald plays its own menu and cursor sounds.
 
     // Menus (Start menu, script multichoice, Yes/No, context menus).
+    //
+    // Every navigation line interrupts. A cursor move makes the previous row
+    // stale, so queueing it behind the row still being spoken is what left the
+    // menus a second behind the pad and made a fast scroll sound like a
+    // backlog: the answer is only useful while the row is under the cursor.
     if (s.menu.live) {
         const bool opened = !g_menu_live || s.menu.window != g_menu_window || g_surface_changed;
         if (opened) {
@@ -1183,12 +2019,17 @@ void watch(const SceneState& s, const Mem& m) {
                 g_pending_item = true;
                 g_pending_deadline = static_cast<int>(g_frame) + 8;
             } else {
-                say(text, false);
+                say(text, true);
             }
         } else if (s.menu.cursor != g_menu_cursor) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (text.empty()) {
+                g_pending_item = true;
+                g_pending_deadline = static_cast<int>(g_frame) + 8;
+            } else {
+                say(text, true);
+            }
         }
         g_menu_cursor = s.menu.cursor;
     } else {
@@ -1205,12 +2046,12 @@ void watch(const SceneState& s, const Mem& m) {
             g_list_live = true;
             g_list_task = s.list.task;
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         } else if (index != g_list_index) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         }
         g_list_index = index;
     } else {
@@ -1226,12 +2067,12 @@ void watch(const SceneState& s, const Mem& m) {
         if (opened) {
             g_control = s.battle.control;
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         } else if (cursor != g_battle_cursor) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         }
         g_battle_cursor = cursor;
     } else {
@@ -1252,12 +2093,12 @@ void watch(const SceneState& s, const Mem& m) {
                 // deletes, Start finishes. They are still the game's keys; the
                 // reader only names them.
                 say(naming_page_name(key.page) + ". " + naming_speech(key, typed) +
-                        " Select changes the page, B deletes, Start finishes.", false);
+                        " Select changes the page, B deletes, Start finishes.", true);
             } else if (key.page != g_naming_page) {
-                say(naming_page_name(key.page) + ". " + naming_speech(key, typed), false);
+                say(naming_page_name(key.page) + ". " + naming_speech(key, typed), true);
             } else if (key.row != g_naming_row || key.column != g_naming_column ||
                        key.button != g_naming_button) {
-                say(naming_char_speech(key.key), false);
+                say(naming_char_speech(key.key), true);
             } else if (typed != g_naming_typed) {
                 say(typed.empty() ? "Name cleared." : "Name: " + typed, false);
             }
@@ -1279,15 +2120,49 @@ void watch(const SceneState& s, const Mem& m) {
         g_naming_typed.clear();
     }
 
+    // The bag: its rows are drawn by the bag menu, so there is no menu cursor to
+    // follow. Its pocket and cursor are in gBagPosition, and every change of
+    // either is a row the player just moved to.
+    if (s.kind == SceneKind::Bag && !s.menu.live && !s.list.live) {
+        const int pocket = bag_pocket(m);
+        const int cursor = bag_cursor(m, pocket);
+        const int row = pocket < 0 ? -1 : (pocket << 16) | (cursor & 0xFFFF);
+        if (row != g_bag_row) {
+            const bool pocket_changed = g_bag_row < 0 || (g_bag_row >> 16) != pocket;
+            g_bag_row = row;
+            const std::string text = bag_cursor_speech(m, pocket_changed);
+            if (!text.empty()) say(text, true);
+        }
+    } else {
+        g_bag_row = -1;
+    }
+
+    // The PC box grid: no ListMenu, so the cursor comes from the storage system
+    // and every move over a slot is spoken, empty or not.
+    if (s.kind == SceneKind::Storage) {
+        const std::uint32_t store = m.u32(kStoragePtr);
+        const int row = (store >= 0x02000000u && store <= 0x0203FFFFu)
+            ? (m.u8(store) << 16) | (m.u8(kStorageCursorArea) << 8) | m.u8(kStorageCursorPos)
+            : -1;
+        if (row != g_storage_row) {
+            g_storage_row = row;
+            const std::string text = storage_speech(m);
+            if (!text.empty()) say(text, true);
+        }
+    } else {
+        g_storage_row = -1;
+    }
+
     // A menu opened before its labels were captured: retry briefly.
     if (g_pending_item) {
         std::string text;
-        if (item_speech(s, m, &text)) {
+        const bool named = item_speech(s, m, &text, true);
+        const bool due = static_cast<int>(g_frame) >= g_pending_deadline;
+        if (!text.empty() && (named || due)) {
             g_pending_item = false;
-            say(text, false);
-        } else if (static_cast<int>(g_frame) >= g_pending_deadline) {
+            say(text, true);
+        } else if (due) {
             g_pending_item = false;
-            say(text, false);
         }
     }
 
@@ -1305,25 +2180,38 @@ void watch(const SceneState& s, const Mem& m) {
 // during play, so the pad cannot change how the game talks by accident.
 SpokenSettings g_settings;
 
-void apply_settings() {
-    set_speak_game_text(g_settings.read_game_text);
-    set_verbosity(g_settings.detail_everything ? 1 : 0);
-    set_rate(rate_multiplier(g_settings.rate));
-}
-
-// ── Controller hotkeys ───────────────────────────────────────────────────
-
 // Host key state only, once per guest frame: a hotkey fires once per press, so
 // holding a shoulder button does not repeat speech. The state is the pad's own
 // keyinput, before synthesis, so touch gestures and the touch policy never
 // trigger it. emerald_hotkeys.h owns the decoding, including the staggered
-// presses of a real pad (Select then L stops, Select alone repeats). Settings
-// are not on the pad: nothing pressed during play changes how the game talks.
+// presses of a real pad (stop button then read stops, repeat alone repeats),
+// and the binds themselves come from the options below, so any command can
+// move to another button or be switched off.
 HotkeyTracker g_hotkeys;
+
+void apply_settings() {
+    set_speak_game_text(g_settings.read_game_text);
+    set_verbosity(g_settings.detail_everything ? 1 : 0);
+    set_rate(rate_multiplier(g_settings.rate));
+    HotkeyBinds binds;
+    binds.read = g_settings.read_key;
+    binds.repeat = g_settings.repeat_key;
+    binds.stop = g_settings.stop_key;
+    binds.save = g_settings.save_key;
+    binds.load = g_settings.load_key;
+    binds.next_slot = g_settings.next_slot_key;
+    binds.state_menu = g_settings.state_menu_key;
+    g_hotkeys.set_binds(binds);
+}
+
+// ── Controller hotkeys ───────────────────────────────────────────────────
 
 // Android attaches the Java bridge before the SDL view exists, and a failed
 // attach used to leave the whole run silent (say() can only log). Retry a few
-// times, at most every two seconds, until a speech sink is installed.
+// times, at most every two seconds, until both a speech sink and a cue sink are
+// installed. The cue sink used to be outside this check: once speech attached,
+// a missing Java cue class was never tried again and every cue was a log line
+// for the rest of the session.
 #if defined(__ANDROID__)
 std::uint64_t g_last_sink_attempt = 0;
 unsigned g_sink_attempts = 0;
@@ -1331,11 +2219,13 @@ unsigned g_sink_attempts = 0;
 
 void retry_speech_sink_if_needed() {
 #if defined(__ANDROID__)
-    if (g_speak_fn || g_sink_attempts >= 8) return;
+    if (g_speak_fn && cue_sink_installed()) return;
+    if (g_sink_attempts >= 8) return;
     if (g_last_sink_attempt && g_frame - g_last_sink_attempt < 120) return;
     g_last_sink_attempt = g_frame;
     ++g_sink_attempts;
     install_platform_bridge();
+    if (g_speak_fn && cue_sink_installed()) g_sink_attempts = 0;
 #endif
 }
 
@@ -1344,13 +2234,72 @@ void poll_hotkeys(std::uint16_t host, bool naming) {
         case Hotkey::Read: push_action(Action::ReadStatus); break;
         case Hotkey::Repeat: push_action(Action::Repeat); break;
         case Hotkey::Stop: push_action(Action::StopSpeech); break;
+        case Hotkey::SaveState: push_action(Action::SaveState, 0); break;
+        case Hotkey::LoadState: push_action(Action::LoadState, 0); break;
+        case Hotkey::NextSlot: push_action(Action::NextStateSlot); break;
+        case Hotkey::StateMenu: push_action(Action::StateMenu); break;
         case Hotkey::None: break;
     }
 }
 
+
 }  // namespace
 
 // ── Public interface ─────────────────────────────────────────────────────
+
+std::string storage_box_speech() { return storage_speech(Mem::current()); }
+
+// g_runtime_state_epoch when this layer last looked. The engine bumps it on a
+// save-state load, a hard reset and an instance rebind; all three replace the
+// machine these caches describe.
+std::uint64_t g_seen_state_epoch = ~0ull;
+
+// A restore is a discontinuity: the message on screen, the menu the cursor was
+// on, the list task, the scene announcement and every cue cooldown belong to
+// the state that was replaced. Without this, loading a slot while the same
+// dialogue page is up kept `g_message` equal to it and the page was silently
+// not spoken again, a restored menu that reused the old window id was treated
+// as still open, and a cue that had just played suppressed the same cue in the
+// newly loaded map. The text is re-read from the restored printers next frame;
+// the scene is announced again once it has held.
+void reset_after_restore() {
+    g_prints.clear();
+    g_last_print_frame = 0;
+    g_message.clear();
+    g_last_spoken.clear();
+    g_party_pending.clear();
+    g_labels = LabelSet{};
+    g_labels_prev = LabelSet{};
+    g_menu_windows = 0;
+    g_menu_live = false;
+    g_menu_window = 0xFF;
+    g_menu_cursor = -9999;
+    g_list_live = false;
+    g_list_task = 0xFF;
+    g_list_index = -9999;
+    g_control = BattleControl::None;
+    g_battle_cursor = -9999;
+    g_naming_live = false;
+    g_naming_page = -1;
+    g_naming_row = -9999;
+    g_naming_column = -9999;
+    g_naming_button = false;
+    g_naming_typed.clear();
+    g_pending_item = false;
+    g_pending_deadline = 0;
+    g_bag_row = -1;
+    g_storage_row = -1;
+    g_nav.active = false;
+    g_surface = 0xFFFFFFFFu;
+    g_surface_changed = true;
+    g_had_scene = false;
+    g_kind = SceneKind::Unknown;
+    g_kind_since = g_frame;
+    g_kind_announced = false;
+    g_announced_kind = SceneKind::Unknown;
+    g_announced_valid = false;
+    cues_reset();
+}
 
 const char* action_name(Action action) {
     switch (action) {
@@ -1365,6 +2314,7 @@ const char* action_name(Action action) {
         case Action::Repeat: return "repeat";
         case Action::StopSpeech: return "stop";
         case Action::SelectItem: return "select";
+        case Action::SelectKey: return "key_select";
         case Action::NextItem: return "next";
         case Action::PrevItem: return "prev";
         case Action::SaveState: return "save_state";
@@ -1376,28 +2326,47 @@ const char* action_name(Action action) {
 }
 
 std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
-    if (!frame) return emerald::touch::input_frame(frame);
-    const std::uint16_t keys = emerald::touch::input_frame(frame);
+    // The touch policy dereferences this pointer on its first line, so a null
+    // frame must stop here. Passing it on was the opposite of a guard: it
+    // turned a missing frame into a crash inside the touch layer.
+    if (!frame) return 0;
     g_frame = frame->frame_count;
+    // A load/reset/rebind replaces the machine these caches describe. The
+    // touch layer resets its own plans on the same epoch change; this layer has
+    // to drop what it remembered about the old screen (see reset_after_restore).
+    if (g_seen_state_epoch != g_runtime_state_epoch) {
+        const bool restored = g_seen_state_epoch != ~0ull;
+        g_seen_state_epoch = g_runtime_state_epoch;
+        if (restored) reset_after_restore();
+    }
     if (!g_enabled) {
         g_hotkeys.reset(frame->host_keyinput);
         g_prints.clear();
-        return keys;
+        return emerald::touch::input_frame(frame);
     }
     Core& c = emerald::touch::core();
     const SceneState& s = c.scene;
-    const Mem m = Mem::current();
     // The spoken save-state sheet is opened by a tap in the top-left corner and
-    // owns the gestures while it is up. Its frame produces no synthesized keys:
-    // opening, saving and closing must never also play the game.
-    bool swallow_keys = false;
+    // owns the gestures while it is up. It is handled *before* the touch policy:
+    // the opening tap used to be routed into the game first, so opening the
+    // sheet walked the player a tile or pressed A on the text it was covering,
+    // and every tap while the sheet was up reached the game as well. While the
+    // sheet owns input no synthesized key may be produced, and no gesture may
+    // be consumed by a scene the player cannot see.
+    const Mem m = Mem::current();
     if (g_state_menu) {
         state_menu_gestures(frame);
-        swallow_keys = true;
-    } else if (state_menu_allowed(s) && corner_tap(frame)) {
-        open_state_menu();
-        swallow_keys = true;
+        // The sheet still needs the pad: on a keyboard-only host it is opened
+        // with the State Menu hotkey, so that same hotkey has to close it. Only
+        // gestures are withheld from the game; pad commands are deliberate.
+        retry_speech_sink_if_needed();
+        poll_hotkeys(frame->host_keyinput, s.kind == SceneKind::Naming);
+        consume_actions(c, s, m);
+        poll_state_op();
+        return 0;
     }
+    if (state_menu_allowed(s) && corner_tap(frame) && open_state_menu()) return 0;
+    const std::uint16_t keys = emerald::touch::input_frame(frame);
     // Pad commands, serviced this frame. The naming screen is the one scene
     // that reads Select, so its repeat modifier is R.
     retry_speech_sink_if_needed();
@@ -1408,8 +2377,10 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     // Audio cues age their interaction expectations, then the navigation layer
     // reports exits, floor changes and whatever the player just walked up to.
     cues_frame();
+    puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
-    return swallow_keys ? 0 : keys;
+    emerald::dev::frame();
+    return keys;
 }
 
 void install_sink(SpeakFn speak, void (*stop)(), void (*rate)(float)) {
@@ -1419,29 +2390,62 @@ void install_sink(SpeakFn speak, void (*stop)(), void (*rate)(float)) {
     if (g_rate_fn) g_rate_fn(g_rate);
 }
 
-void speak_now(const char* text, bool interrupt) {
-    if (text) say(text, interrupt);
+void speak_now(const char* text, bool interrupt, bool allow_repeat) {
+    if (text) say(text, interrupt, allow_repeat);
 }
 
 const char* controller_hotkeys_help() {
     // Three commands, no chord to remember for settings: those are changed on
     // the launcher (Android) or in the Mods menu, never by the pad.
+    // Spoken from the live binds, so a remap or a command switched off is said
+    // with the buttons the player actually has.
+    static std::string help;
+    help.clear();
+    if (g_settings.read_key == kPadNone) {
+        help = "The read command is off.";
+        if (g_settings.repeat_key != kPadNone) {
+            help += " Press ";
+            help += pad_key_name(g_settings.repeat_key);
+            help += " to repeat.";
+        }
+    } else {
+        help = std::string("Press ") + pad_key_name(g_settings.read_key) +
+               " to read the screen";
+        if (g_settings.repeat_key != kPadNone &&
+            g_settings.repeat_key == g_settings.read_key) {
+            // Two commands on one button: the read is what fires, and saying so
+            // is better than promising a repeat that cannot happen.
+            help += ", and repeat shares it, so reading wins";
+        } else if (g_settings.repeat_key != kPadNone) {
+            help += ", ";
+            help += pad_key_name(g_settings.repeat_key);
+            help += " to repeat";
+        }
+        // A stop chord needs two different buttons; with both on one, holding it
+        // then pressing it again is not something a pad can report.
+        if (g_settings.stop_key != kPadNone && g_settings.read_key != kPadNone &&
+            g_settings.stop_key != g_settings.read_key) {
+            help += ", and ";
+            help += pad_key_name(g_settings.stop_key);
+            help += " then ";
+            help += pad_key_name(g_settings.read_key);
+            help += " to stop speech";
+        }
+        help += '.';
+    }
 #if defined(__ANDROID__)
-    return "Press L to read the screen, Select to repeat, "
-           "and Select then L to stop speech. Tap the top-left corner of the "
-           "screen to save or load a state. To change the spoken settings, "
-           "quit the game and set them on the launcher screen.";
+    help +=
+        " Tap the top-left corner of the screen to save or load a state. To "
+        "change the spoken settings, quit the game and set them on the "
+        "launcher screen.";
 #else
-    return "Press L to read the screen, Select to repeat, "
-           "and Select then L to stop speech. The spoken settings are in the "
-           "Mods menu.";
+    help += " The spoken settings are in the Mods menu.";
 #endif
+    return help.c_str();
 }
 
-void adopt_options(const char* game_text, const char* detail, const char* rate) {
-    g_settings.read_game_text = game_text_on(game_text);
-    g_settings.detail_everything = detail_everything(detail);
-    g_settings.rate = rate_index(rate);
+void adopt_options(const SpokenOptionValues& values) {
+    g_settings = settings_from(values);
     apply_settings();
 }
 
@@ -1455,13 +2459,16 @@ void enable(bool on) {
     if (g_enabled == on) return;
     g_enabled = on;
     g_prints.clear();
-    g_labels.clear();
+    g_labels = LabelSet{};
+    g_labels_prev = LabelSet{};
     g_pending_item = false;
     g_state_menu = false;
     g_state_op = StateOp{};
     g_nav.active = false;
     cues_reset();
     nav_reset();
+    puzzle_reset();
+    emerald::dev::reset();
     g_had_scene = false;
     g_kind = SceneKind::Unknown;
     g_menu_live = false;
@@ -1503,7 +2510,8 @@ void reset() {
     // feature's activation pass runs.
     register_text_probe();
     enable(false);
-    g_labels.clear();
+    g_labels = LabelSet{};
+    g_labels_prev = LabelSet{};
     g_prints.clear();
     g_nav = Nav{};
 }
@@ -1564,6 +2572,7 @@ int text_printer_probe(std::uint32_t address, int thumb, ArmCpuState* cpu) {
     }
     if (event.lines.empty()) return 0;
     ++g_prints_seen;
+    g_last_print_frame = g_frame;
     g_last_print = event.text;
     if (g_prints.size() >= 48) g_prints.erase(g_prints.begin());
     g_prints.push_back(std::move(event));
@@ -1602,7 +2611,7 @@ void tcp_status(std::string* out) {
     if (s.menu.live) {
         for (int i = s.menu.min; i <= s.menu.max && i - s.menu.min < kMaxItems; ++i) {
             std::string label = menu_label(s.menu, i);
-            if (label.empty()) label = "Option " + std::to_string(i - s.menu.min + 1);
+            if (label.empty()) label = "Option " + std::to_string(i - s.menu.min + 1);  // no name captured
             if (!first) *out += ",";
             first = false;
             gbarecomp::json::append_quoted(*out, label);
@@ -1620,14 +2629,35 @@ void tcp_status(std::string* out) {
     *out += "}";
 }
 
-void tcp_action(const std::string& name, int arg) {
-    for (int i = 1; i <= static_cast<int>(Action::StateMenu); ++i) {
+// Returns false for a name that is not an action. The caller reports that: an
+// unknown action used to be accepted silently, so a harness sending "north"
+// instead of "up" saw ok:true and an unmoving player, which reads as a broken
+// game rather than a typo.
+bool tcp_action(const std::string& name, int arg) {
+    // Compass aliases: navigation and the playtest harness think in compass
+    // directions, the pad in up/down/left/right. Both are accepted.
+    static const struct {
+        const char* name;
+        Action action;
+    } kAliases[] = {
+        {"north", Action::Up},   {"south", Action::Down},
+        {"west", Action::Left},  {"east", Action::Right},
+        {"a", Action::Confirm},  {"b", Action::Cancel},
+    };
+    for (const auto& alias : kAliases) {
+        if (name == alias.name) {
+            push_action(alias.action, arg);
+            return true;
+        }
+    }
+    for (int i = 1; i <= static_cast<int>(Action::SelectKey); ++i) {
         const Action action = static_cast<Action>(i);
         if (name == action_name(action)) {
             push_action(action, arg);
-            return;
+            return true;
         }
     }
+    return false;
 }
 
 }  // namespace
@@ -1665,7 +2695,12 @@ int tcp_command(const char* request, void (*write)(void*, const char*, std::size
         return 1;
     }
     if (cmd == "emerald_a11y_action") {
-        tcp_action(req.str("action"), static_cast<int>(req.integer("index", 0)));
+        const std::string name = req.str("action");
+        if (!tcp_action(name, static_cast<int>(req.integer("index", 0)))) {
+            out = gbarecomp::json::error_reply("unknown action: " + name);
+            emit();
+            return 1;
+        }
         out = "{\"ok\":true}";
         emit();
         return 1;

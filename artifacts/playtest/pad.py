@@ -14,6 +14,7 @@ exactly one tile. In menus the same action is still a single-frame tap.
 Everything here is harness code. Nothing in this file ships with the mod.
 """
 
+import os
 import struct
 import sys
 import time
@@ -40,10 +41,19 @@ class Pad:
         self.s = bot.conn()
         self.s.settimeout(20)
         self.log_index = 0
+        self.log_seq = 0
         self.transcript = transcript
         self.lines = []
         if transcript:
-            open(transcript, "w").close()
+            # Append, never truncate: a run is usually several Pad sessions
+            # (inspect, then walk, then fight), and opening with "w" deleted the
+            # lines an earlier session had already captured. That is how the
+            # first catch lost the "Gotcha!" line it was meant to prove.
+            if not os.path.exists(transcript):
+                with open(transcript, "w") as fh:
+                    fh.write(f"# {transcript} - appended by each pad session\n")
+            with open(transcript, "a") as fh:
+                fh.write(f"# --- new pad session ---\n")
 
     # ── transport ────────────────────────────────────────────────────────
     def ask(self, **kw):
@@ -106,8 +116,14 @@ class Pad:
     def words(self):
         r = self.ask(cmd="emerald_a11y_log")
         u = r.get("utterances") or []
-        new = u[self.log_index:]
-        self.log_index = len(u)
+        # Index into the list, not into its positions: emerald_a11y_log is a
+        # ring buffer of about 250 lines, so once a long walk wraps it, a
+        # positional cursor points past the end and every later utterance is
+        # silently dropped. A walk with battles in it wraps easily. Seq numbers
+        # survive the wrap.
+        new = [x for x in u if x.get("seq", 0) > self.log_seq]
+        if new:
+            self.log_seq = max(x["seq"] for x in new)
         return [(x["frame"], x["text"]) for x in new]
 
     def say(self, tag, text=""):
@@ -176,8 +192,13 @@ class Pad:
             self.confirm(30)
         return False
 
-    def npc_tiles(self):
-        """Tiles occupied by other people/objects on this map (plan around them)."""
+    def npc_tiles(self, exclude_graphics=()):
+        """Tiles occupied by other people/objects on this map (plan around them).
+
+        `exclude_graphics` leaves out objects you intend to walk into: a cuttable
+        tree (82) is an object event too, and treating it as a person turned a
+        solvable Trick House room into "no route".
+        """
         out = set()
         me = self.pid()
         mg, mn = self.obj()["map_group"], self.obj()["map_num"]
@@ -193,9 +214,70 @@ class Pad:
                 continue
             if e[9] != mn or e[10] != mg:    # other map
                 continue
+            if e[5] in exclude_graphics:     # a tree we mean to cut
+                continue
             out.add((struct.unpack("<h", e[0x10:0x12])[0],
                      struct.unpack("<h", e[0x12:0x14])[0]))
         return out
+
+    def objects(self, limit=16):
+        """Every object event on this map, as (graphics, x, y) in map tiles.
+
+        Boulders and rocks are objects that move, so a route planner has to read
+        where they are now rather than where the map file put them. Object-event
+        coordinates carry the engine's MAP_OFFSET, so -7 turns them into the same
+        tiles the layout grid uses.
+        """
+        out = []
+        me = self.pid()
+        mg, mn = self.obj()["map_group"], self.obj()["map_num"]
+        for i in range(limit):
+            e = rd(self.s, "read_ewram", GOBJ + 0x24 * i, 0x24)
+            if not (e[0] & 0x01) or (e[2] & 0x01):     # inactive, or the player
+                continue
+            if e[9] != mn or e[10] != mg:
+                continue
+            out.append((e[5],
+                        struct.unpack("<h", e[0x10:0x12])[0] - 7,
+                        struct.unpack("<h", e[0x12:0x14])[0] - 7))
+        return out
+
+    def statue_tiles(self, settle=6):
+        """Statue tiles on this map, off-screen ones included.
+
+        `npc_tiles` has to drop off-screen objects because it answers "who is
+        next to me", but a statue leaving the camera sets that flag too, so the
+        same filter makes the statue set depend on where the player is looking
+        rather than on the board. Mossdeep's switches move these objects, so the
+        set has to be read whole - and twice in agreement, because a statue that
+        is mid-slide reports the tile it is passing over.
+        """
+        out = None
+        for _ in range(settle):
+            tiles = set()
+            me = self.pid()
+            mg, mn = self.obj()["map_group"], self.obj()["map_num"]
+            for i in range(16):
+                if i == me:
+                    continue
+                e = rd(self.s, "read_ewram", GOBJ + 0x24 * i, 0x24)
+                if not (e[0] & 0x01):        # not active
+                    continue
+                if e[1] & 0x20:              # invisible (offscreen is fine here)
+                    continue
+                if e[2] & 0x01:              # the player
+                    continue
+                if e[9] != mn or e[10] != mg:
+                    continue
+                if e[5] != 224:              # OBJ_EVENT_GFX_TRICK_HOUSE_STATUE
+                    continue
+                tiles.add((struct.unpack("<h", e[0x10:0x12])[0] - 7,
+                           struct.unpack("<h", e[0x12:0x14])[0] - 7))
+            if tiles == out:
+                return tiles
+            out = tiles
+            self.frames(24)
+        return out or set()
 
     # ── harness scaffolding ──────────────────────────────────────────────
     def force_map(self, group, num, x, y, settle=240):

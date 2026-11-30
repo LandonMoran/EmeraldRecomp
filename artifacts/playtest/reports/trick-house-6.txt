@@ -1,0 +1,109 @@
+# artifacts/playtest/reports/trick-house-6.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [29, 8] at (7,28)
+[start] at (0, 21), 0 boulders, 0 people
+[arrive f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[arrive f344534] Object here. Press A.
+[arrive f344558] Overworld.
+[arrive f344603] A warp arrow. Step on it.
+[arrive f344603] New area. Route 110 Trick House Puzzle 4.
+[arrive f345066] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f346479] Boulder east. Push east: open. You have Strength.
+[arrive f347619] Boulder south. Push south: open. You have Strength.
+[arrive f347999] Boulder north. Push north: open. You have Strength.
+[arrive f348466] Ledge two steps south. Jump south to cross it.
+[arrive f348569] Ledge two steps south. Jump south to cross it.
+[arrive f348656] Ledge two steps south. Jump south to cross it.
+[arrive f348751] Ledge two steps south. Jump south to cross it.
+[arrive f349131] Something to read here. Press A.
+[arrive f349154] Blocked north.
+[arrive f349194] A found a scroll.
+[arrive f349356] A memorized the secret code written on the scroll.
+[arrive f349382] Boulder east. Push east: a wall. You have Strength.
+[arrive f349702] Stairs here. Walk onto them.
+[arrive f350165] Ledge two steps east. It only jumps south. You are on the far side.
+[arrive f351760] Boulder north. Push north: open. You have Strength.
+[arrive f352710] Boulder south. Push south: open. You have Strength.
+[arrive f354025] Trainer here. Press A to talk.
+[arrive f354046] The TRICK HOUSE is getting trickier, isn’t it?
+[arrive f371125] Battle.
+[arrive f371304] BATTLE GIRL PAULA would like to battle!
+[arrive f371434] BATTLE GIRL PAULA sent out BRELOOM!
+[arrive f371667] Go! TORCHIC!
+[arrive f371865] Fight, top left.
+[arrive f371882] CUT, NORMAL, PP 30 of 30. 1 of 4
+[arrive f371921] TORCHIC used CUT!
+[arrive f372233] Foe BRELOOM fainted!
+[arrive f372331] TORCHIC gained a boosted 1431 EXP. Points!
+[arrive f372534] Player defeated BATTLE GIRL PAULA!
+[arrive f372747] Aaak!
+[arrive f372785] A got 648 for winning!
+[arrive f373044] Overworld.
+[arrive f373669] Boulder north. Push north: open. You have Strength.
+[arrive f373767] STRENGTH made it possible to move boulders around.
+[arrive f383246] Door two steps north. Leads to Route 110 Trick House End. Press A to exit.
+[arrive f385017] A door that is shut.
+[arrive f385017] Door here. Leads to Route 110 Trick House End. Press A to exit.
+[arrive f385107] The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”
+[arrive f385665] Blocked north.
+[arrive f385902] A warp arrow. Step on it.
+[arrive f385902] New area. Route 110 Trick House Puzzle 6.
+[battle] 13 presses, scene overworld
+[step] (0,20) facing 2
+[battle] 13 presses, scene overworld
+[step] (0,19) facing 2
+[battle] 13 presses, scene overworld
+[step] (0,18) facing 2
+[battle] 13 presses, scene overworld
+[step] (0,17) facing 2
+[battle] 13 presses, scene overworld
+[step] (1,17) facing 4
+[battle] 13 presses, scene overworld
+[step] (1,16) facing 2
+[battle] 13 presses, scene overworld
+[step] (1,15) facing 2
+[battle] 13 presses, scene overworld
+[step] (2,15) facing 4
+[battle] 13 presses, scene overworld
+[refused] east from (2, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] east from (2, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] east from (2, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[step] (1,15) facing 3
+[battle] 13 presses, scene overworld
+[step] (1,16) facing 1
+[battle] 13 presses, scene overworld
+[step] (1,17) facing 1
+[battle] 13 presses, scene overworld
+[step] (1,18) facing 1
+[battle] 13 presses, scene overworld
+[refused] east from (1, 18) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] east from (1, 18) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] east from (1, 18) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[w19 f398246] Door two steps south. Leads to Route 110 Trick House Entrance. Press A to exit.
+[step] (1,19) facing 1
+[battle] 13 presses, scene overworld
+[step] (2,19) facing 4
+[battle] 13 presses, scene overworld
+[step] (3,19) facing 4
+[battle] 13 presses, scene overworld
+[step] (3,18) facing 2
+[battle] 13 presses, scene overworld
+[step] (3,17) facing 2
+[battle] 13 presses, scene overworld
+[step] (3,16) facing 2
+[battle] 13 presses, scene overworld
+[step] (4,16) facing 4
+[battle] 13 presses, scene overworld
+[step] (4,15) facing 2
+[battle] 13 presses, scene overworld
+[refused] north from (4, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] north from (4, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)
+[battle] 13 presses, scene overworld
+[refused] north from (4, 15) (The door is locked. …On closer inspection, this is written on it: “Write the secret code here.”)

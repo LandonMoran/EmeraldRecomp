@@ -1,0 +1,29 @@
+# artifacts/playtest/reports/save-from-checkpoint.txt - appended by each pad session
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f264884] A warp arrow. Step on it.
+[s f264884] Door here. Leads to Mossdeep City. Press A to exit.
+[s f264908] Overworld.
+[s f265191] BAG.
+[s f265286] A, 2 of 5.
+[s f265348] SAVE, 3 of 5.
+[s f265414] MOSSDEEP CITY
+[s f265415] PLAYER, A, BADGES 4 TIME 1:11
+[s f265416] Would you like to save the game?
+[s f265529] YES.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f264884] A warp arrow. Step on it.
+[s f264884] Door here. Leads to Mossdeep City. Press A to exit.
+[s f264908] Overworld.
+[s f265191] BAG.
+[s f265286] A, 2 of 5.
+[s f265348] SAVE, 3 of 5.
+[s f265414] MOSSDEEP CITY
+[s f265415] PLAYER, A, BADGES 4 TIME 1:11
+[s f265416] Would you like to save the game?
+[s f265545] YES.
+[s f265766] SAVING… DON’T TURN OFF THE POWER.
+[s f266082] A saved the game.

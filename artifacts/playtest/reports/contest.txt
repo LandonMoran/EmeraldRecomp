@@ -1,0 +1,1001 @@
+# artifacts/playtest/reports/contest.txt - appended by each pad session
+# --- new pad session ---
+[s f63769] Overworld.
+[s f63773] Fine, we’ll raise your for a while. Come back for it later.
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+[s f73984] BOX1. Party slot 2 of 2, empty.
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+# --- new pad session ---
+[s f64167] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f64406] YES, NO
+[s f64418] Option 1 of 2.
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+[s f73984] BOX1. Party slot 2 of 2, empty.
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+# --- new pad session ---
+[s f64464] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f65815] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f66114] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f66397] YES, NO
+[s f66409] Option 1 of 2.
+[s f66414] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f67315] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f67614] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f67897] YES, NO
+[s f67909] Option 1 of 2.
+[s f68824] Huh? Now, now. If you leave that POKéMON with me, you’ll be left with just one. You will be better off if you catch some more, I dare say.
+[s f69845] Ah, it’s you! Good to see you. Your POKéMON can only be doing good!
+[s f70184] We can raise two of your POKéMON. Would you like us to raise one more?
+[s f70378] YES, NO
+[s f70390] Option 1 of 2.
+[s f70446] Will you take your POKéMON back?
+[s f70567] YES, NO
+[s f70579] Option 1 of 2.
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+[s f73984] BOX1. Party slot 2 of 2, empty.
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+[s f78136] Would you like to enter your POKéMON in our CONTESTS?
+[s f78326] ENTER, INFO, EXIT
+[s f78336] Option 1 of 3.
+[s f78496] Which Rank would you like to enter?
+[s f78640] NORMAL RANK, SUPER RANK
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+# --- new pad session ---
+[s f70678] Fine. Come again.
+[s f70915] New area. Mossdeep City Pokémon Center.
+[s f70918] Blocked north.
+[s f71137] A booted up the PC.
+[s f71219] The room changed here.
+[s f71512] Which PC should be accessed?
+[s f71628] LOG OFF SOMEONE’S PC
+[s f71629] A’s PC
+[s f71638] Option 1 of 3.
+[s f71802] Accessed SOMEONE’S PC.
+[s f72112] POKéMON Storage System opened.
+[s f73070] WITHDRAW POKéMON
+[s f73071] DEPOSIT POKéMON MOVE POKéMON
+[s f73072] MOVE ITEMS, SEE YA!
+[s f73073] Move POKéMON stored in BOXES to your party.
+[s f73084] Option 1 of 5.
+[s f73984] BOX1. Party slot 2 of 2, empty.
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+[s f78136] Would you like to enter your POKéMON in our CONTESTS?
+[s f78326] ENTER, INFO, EXIT
+[s f78336] Option 1 of 3.
+[s f78496] Which Rank would you like to enter?
+[s f78640] NORMAL RANK, SUPER RANK
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+[s f79066] 71 male ABLE
+[s f79075] CANCEL
+[s f79076] Choose a POKéMON.
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+# --- new pad session ---
+[s f73990] BOX1. Slot 1 of 30, TORCHIC.
+[s f73994] TORCHIC
+[s f73995] /? 71
+[s f74001] BOX1
+[s f74008] PC storage.
+[s f74358] BOX1. Slot 2 of 30, empty.
+[s f74494] BOX1. Slot 3 of 30, empty.
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+[s f78136] Would you like to enter your POKéMON in our CONTESTS?
+[s f78326] ENTER, INFO, EXIT
+[s f78336] Option 1 of 3.
+[s f78496] Which Rank would you like to enter?
+[s f78640] NORMAL RANK, SUPER RANK
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+[s f79066] 71 male ABLE
+[s f79075] CANCEL
+[s f79076] Choose a POKéMON.
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+# --- new pad session ---
+[s f74630] BOX1. Slot 4 of 30, empty.
+[s f74766] BOX1. Slot 5 of 30, empty.
+[s f74902] BOX1. Slot 6 of 30, empty.
+[s f75038] BOX1. Slot 12 of 30, empty.
+[s f75170] Continue BOX operations?
+[s f75171] YES.
+[s f75311] WITHDRAW POKéMON
+[s f75312] DEPOSIT POKéMON MOVE POKéMON MOVE ITEMS
+[s f75313] SEE YA!
+[s f75314] Move POKéMON stored in BOXES to your party.
+[s f75339] Overworld.
+[s f75380] Option 1 of 5.
+[s f75402] Which PC should be accessed?
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+[s f78136] Would you like to enter your POKéMON in our CONTESTS?
+[s f78326] ENTER, INFO, EXIT
+[s f78336] Option 1 of 3.
+[s f78496] Which Rank would you like to enter?
+[s f78640] NORMAL RANK, SUPER RANK
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+[s f79066] 71 male ABLE
+[s f79075] CANCEL
+[s f79076] Choose a POKéMON.
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+[s f86291] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f86292] RIKELEC /A
+[s f86318] Contest.
+[s f86433] Appeal no. 1! Which move will be played?
+[s f86756] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F V
+[s f86769] MEGA PUNCH A highly appealing move.
+[s f87080] appealed with SPIT UP!
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+# --- new pad session ---
+[s f75518] LOG OFF SOMEONE’S PC A’s PC
+[s f75528] Option 1 of 3.
+[s f75633] The room changed here.
+[s f75755] New area. Lilycove City Contest Lobby.
+[s f75878] Object here. Press A.
+[s f75977] Hello! This is the reception counter for POKéMON CONTESTS. Oh? It appears that you don’t have a CASE yet. In that case, we need to provide you with this!
+[s f77086] Obtained the CASE!
+[s f77248] A put away the CASE in the KEY ITEMS POCKET.
+[s f77426] Okay, now that we’ve cleared that up…. Hello! This is the reception counter for POKéMON CONTESTS.
+[s f78136] Would you like to enter your POKéMON in our CONTESTS?
+[s f78326] ENTER, INFO, EXIT
+[s f78336] Option 1 of 3.
+[s f78496] Which Rank would you like to enter?
+[s f78640] NORMAL RANK, SUPER RANK
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+[s f79066] 71 male ABLE
+[s f79075] CANCEL
+[s f79076] Choose a POKéMON.
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+[s f86291] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f86292] RIKELEC /A
+[s f86318] Contest.
+[s f86433] Appeal no. 1! Which move will be played?
+[s f86756] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F V
+[s f86769] MEGA PUNCH A highly appealing move.
+[s f87080] appealed with SPIT UP!
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+[s f89065] It tried to startle the other POKéMON.
+[s f89313] couldn’t help uttering a cry.
+[s f89581] RIKELEC couldn’t help uttering a cry.
+[s f89863] WHIRIS’s coolness went over great.
+[s f90374] POOCHY appealed with HOWL!
+[s f90581] POOCHY’s condition rose above usual.
+[s f90942] POOCHY’s coolness went over great.
+[s f91436] failed to stand out at all…
+[s f91677] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f91678] /CHANCE RIKELEC /A
+[s f91773] Appeal no. 2! Which move will be played?
+[s f91976] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f91989] MEGA PUNCH A highly appealing move.
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+# --- new pad session ---
+[s f78641] HYPER RANK, MASTER RANK, EXIT
+[s f78651] Option 1 of 5.
+[s f78676] Which CONTEST would you like to enter?
+[s f78832] COOLNESS CONTEST
+[s f78833] BEAUTY CONTEST, CUTENESS CONTEST
+[s f78834] SMARTNESS CONTEST, TOUGHNESS CONTEST
+[s f78835] EXIT
+[s f78845] Option 1 of 6.
+[s f78856] Which POKéMON would you like to enter?
+[s f79066] 71 male ABLE
+[s f79075] CANCEL
+[s f79076] Choose a POKéMON.
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+[s f86291] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f86292] RIKELEC /A
+[s f86318] Contest.
+[s f86433] Appeal no. 1! Which move will be played?
+[s f86756] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F V
+[s f86769] MEGA PUNCH A highly appealing move.
+[s f87080] appealed with SPIT UP!
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+[s f89065] It tried to startle the other POKéMON.
+[s f89313] couldn’t help uttering a cry.
+[s f89581] RIKELEC couldn’t help uttering a cry.
+[s f89863] WHIRIS’s coolness went over great.
+[s f90374] POOCHY appealed with HOWL!
+[s f90581] POOCHY’s condition rose above usual.
+[s f90942] POOCHY’s coolness went over great.
+[s f91436] failed to stand out at all…
+[s f91677] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f91678] /CHANCE RIKELEC /A
+[s f91773] Appeal no. 2! Which move will be played?
+[s f91976] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f91989] MEGA PUNCH A highly appealing move.
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+[s f92906] POOCHY’s coolness went over great.
+[s f93417] WHIRIS appealed with SCREECH!
+[s f93597] It tried to startle the other POKéMON.
+[s f93853] POOCHY couldn’t help uttering a cry.
+[s f94132] WHIRIS’s smartness didn’t go over well here…
+[s f94595] RIKELEC appealed with THUNDER!
+[s f94966] It tried to startle the other POKéMON.
+[s f95237] POOCHY turned back out of distraction.
+[s f95502] WHIRIS turned back out of distraction.
+[s f95773] RIKELEC’s coolness went over great.
+[s f96288] appealed with SPIT UP!
+# --- new pad session ---
+[s f79100] Party.
+[s f79271] Overworld.
+[s f79273] Okay, your POKéMON will be entered in this CONTEST. Your POKéMON is Entry No. 4. The CONTEST will begin shortly.
+[s f79975] A path closed west.
+[s f80014] The room changed west.
+[s f80065] Please come in through here. Good luck!
+[s f80331] You were moved 2 tiles west.
+[s f80343] Door two steps north. Leads to Lilycove City Contest Hall. Press A to exit.
+[s f80363] You were moved 2 tiles north-west.
+[s f80391] Person south. Press A to talk.
+[s f80395] You were moved 2 tiles north.
+[s f80468] New area. Contest Hall Cool.
+[s f80519] MC: Hello! We’re just getting started with a NORMAL Rank POKéMON COOLNESS CONTEST! The participating TRAINERS and their POKéMON are as follows:
+[s f81378] Person north. Press A to talk.
+[s f81447] Object here. Press A.
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+[s f86291] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f86292] RIKELEC /A
+[s f86318] Contest.
+[s f86433] Appeal no. 1! Which move will be played?
+[s f86756] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F V
+[s f86769] MEGA PUNCH A highly appealing move.
+[s f87080] appealed with SPIT UP!
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+[s f89065] It tried to startle the other POKéMON.
+[s f89313] couldn’t help uttering a cry.
+[s f89581] RIKELEC couldn’t help uttering a cry.
+[s f89863] WHIRIS’s coolness went over great.
+[s f90374] POOCHY appealed with HOWL!
+[s f90581] POOCHY’s condition rose above usual.
+[s f90942] POOCHY’s coolness went over great.
+[s f91436] failed to stand out at all…
+[s f91677] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f91678] /CHANCE RIKELEC /A
+[s f91773] Appeal no. 2! Which move will be played?
+[s f91976] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f91989] MEGA PUNCH A highly appealing move.
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+[s f92906] POOCHY’s coolness went over great.
+[s f93417] WHIRIS appealed with SCREECH!
+[s f93597] It tried to startle the other POKéMON.
+[s f93853] POOCHY couldn’t help uttering a cry.
+[s f94132] WHIRIS’s smartness didn’t go over well here…
+[s f94595] RIKELEC appealed with THUNDER!
+[s f94966] It tried to startle the other POKéMON.
+[s f95237] POOCHY turned back out of distraction.
+[s f95502] WHIRIS turned back out of distraction.
+[s f95773] RIKELEC’s coolness went over great.
+[s f96288] appealed with SPIT UP!
+[s f96598] disappointed by repeating an appeal.
+[s f97095] didn’t stand out very much…
+[s f97437] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f97438] /CHANCE RIKELEC /A
+[s f97532] Appeal no. 3! Which move will be played?
+[s f97736] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F X
+[s f97746] MEGA PUNCH A highly appealing move.
+[s f98060] appealed with SPIT UP!
+[s f98370] disappointed by repeating an appeal.
+[s f98903] WHIRIS appealed with HYPER VOICE!
+[s f99141] It tried to startle the other POKéMON.
+[s f99389] couldn’t help uttering a cry.
+[s f99671] WHIRIS’s coolness got the crowd going.
+[s f100217] POOCHY appealed with HOWL!
+[s f100416] POOCHY’s condition rose above usual.
+# --- new pad session ---
+[s f81543] MC: Entry No. 1! SYDNEY’s WHIRIS!
+[s f81941] Object here. Press A.
+[s f82037] MC: Entry No. 2! JIMMY’s POOCHY!
+[s f82400] Object here. Press A.
+[s f82496] MC: Entry No. 3! CHANCE’s RIKELEC!
+[s f82947] Object here. Press A.
+[s f83043] MC: Entry No. 4! A’s !
+[s f83471] MC: We’ve just seen the four POKéMON contestants. Now it’s time for primary judging! The audience will vote on their favorite POKéMON contestants. Without any further ado, let the voting begin!
+[s f84466] Voting under way…
+[s f84748] Voting is now complete! While the votes are being tallied, let’s move on to secondary judging! The second stage of judging is the much anticipated appeal time! May the contestants amaze us with superb appeals of dazzling moves! Let’s see a little enthusiasm! Let’s appeal!
+[s f86291] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f86292] RIKELEC /A
+[s f86318] Contest.
+[s f86433] Appeal no. 1! Which move will be played?
+[s f86756] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F V
+[s f86769] MEGA PUNCH A highly appealing move.
+[s f87080] appealed with SPIT UP!
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+[s f89065] It tried to startle the other POKéMON.
+[s f89313] couldn’t help uttering a cry.
+[s f89581] RIKELEC couldn’t help uttering a cry.
+[s f89863] WHIRIS’s coolness went over great.
+[s f90374] POOCHY appealed with HOWL!
+[s f90581] POOCHY’s condition rose above usual.
+[s f90942] POOCHY’s coolness went over great.
+[s f91436] failed to stand out at all…
+[s f91677] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f91678] /CHANCE RIKELEC /A
+[s f91773] Appeal no. 2! Which move will be played?
+[s f91976] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f91989] MEGA PUNCH A highly appealing move.
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+[s f92906] POOCHY’s coolness went over great.
+[s f93417] WHIRIS appealed with SCREECH!
+[s f93597] It tried to startle the other POKéMON.
+[s f93853] POOCHY couldn’t help uttering a cry.
+[s f94132] WHIRIS’s smartness didn’t go over well here…
+[s f94595] RIKELEC appealed with THUNDER!
+[s f94966] It tried to startle the other POKéMON.
+[s f95237] POOCHY turned back out of distraction.
+[s f95502] WHIRIS turned back out of distraction.
+[s f95773] RIKELEC’s coolness went over great.
+[s f96288] appealed with SPIT UP!
+[s f96598] disappointed by repeating an appeal.
+[s f97095] didn’t stand out very much…
+[s f97437] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f97438] /CHANCE RIKELEC /A
+[s f97532] Appeal no. 3! Which move will be played?
+[s f97736] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F X
+[s f97746] MEGA PUNCH A highly appealing move.
+[s f98060] appealed with SPIT UP!
+[s f98370] disappointed by repeating an appeal.
+[s f98903] WHIRIS appealed with HYPER VOICE!
+[s f99141] It tried to startle the other POKéMON.
+[s f99389] couldn’t help uttering a cry.
+[s f99671] WHIRIS’s coolness got the crowd going.
+[s f100217] POOCHY appealed with HOWL!
+[s f100416] POOCHY’s condition rose above usual.
+[s f100792] POOCHY’s coolness went over great.
+[s f101296] RIKELEC appealed with THUNDER WAVE!
+[s f101550] It tried to startle the other POKéMON.
+[s f101816] looked down out of distraction.
+[s f102052] WHIRIS couldn’t help leaping up.
+[s f102316] POOCHY turned back out of distraction.
+[s f102589] RIKELEC’s coolness went over great.
+[s f103083] failed to stand out at all…
+[s f103374] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f103375] /CHANCE RIKELEC /A
+[s f103470] Appeal no. 4! Which move will be played?
+[s f103772] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f103784] MEGA PUNCH
+[s f103785] A highly appealing move.
+[s f104096] RIKELEC appealed with ROAR!
+[s f104290] It scrambled up the order for the next turn.
+[s f104700] RIKELEC’s coolness went over great.
+# --- new pad session ---
+[s f87544] RIKELEC appealed with SPARK!
+[s f87782] It tried to startle the other POKéMON.
+[s f88038] couldn’t help leaping up.
+[s f88319] RIKELEC’s coolness went over great.
+[s f88827] WHIRIS appealed with HYPER VOICE!
+[s f89065] It tried to startle the other POKéMON.
+[s f89313] couldn’t help uttering a cry.
+[s f89581] RIKELEC couldn’t help uttering a cry.
+[s f89863] WHIRIS’s coolness went over great.
+[s f90374] POOCHY appealed with HOWL!
+[s f90581] POOCHY’s condition rose above usual.
+[s f90942] POOCHY’s coolness went over great.
+[s f91436] failed to stand out at all…
+[s f91677] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f91678] /CHANCE RIKELEC /A
+[s f91773] Appeal no. 2! Which move will be played?
+[s f91976] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f91989] MEGA PUNCH A highly appealing move.
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+[s f92906] POOCHY’s coolness went over great.
+[s f93417] WHIRIS appealed with SCREECH!
+[s f93597] It tried to startle the other POKéMON.
+[s f93853] POOCHY couldn’t help uttering a cry.
+[s f94132] WHIRIS’s smartness didn’t go over well here…
+[s f94595] RIKELEC appealed with THUNDER!
+[s f94966] It tried to startle the other POKéMON.
+[s f95237] POOCHY turned back out of distraction.
+[s f95502] WHIRIS turned back out of distraction.
+[s f95773] RIKELEC’s coolness went over great.
+[s f96288] appealed with SPIT UP!
+[s f96598] disappointed by repeating an appeal.
+[s f97095] didn’t stand out very much…
+[s f97437] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f97438] /CHANCE RIKELEC /A
+[s f97532] Appeal no. 3! Which move will be played?
+[s f97736] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F X
+[s f97746] MEGA PUNCH A highly appealing move.
+[s f98060] appealed with SPIT UP!
+[s f98370] disappointed by repeating an appeal.
+[s f98903] WHIRIS appealed with HYPER VOICE!
+[s f99141] It tried to startle the other POKéMON.
+[s f99389] couldn’t help uttering a cry.
+[s f99671] WHIRIS’s coolness got the crowd going.
+[s f100217] POOCHY appealed with HOWL!
+[s f100416] POOCHY’s condition rose above usual.
+[s f100792] POOCHY’s coolness went over great.
+[s f101296] RIKELEC appealed with THUNDER WAVE!
+[s f101550] It tried to startle the other POKéMON.
+[s f101816] looked down out of distraction.
+[s f102052] WHIRIS couldn’t help leaping up.
+[s f102316] POOCHY turned back out of distraction.
+[s f102589] RIKELEC’s coolness went over great.
+[s f103083] failed to stand out at all…
+[s f103374] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f103375] /CHANCE RIKELEC /A
+[s f103470] Appeal no. 4! Which move will be played?
+[s f103772] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f103784] MEGA PUNCH
+[s f103785] A highly appealing move.
+[s f104096] RIKELEC appealed with ROAR!
+[s f104290] It scrambled up the order for the next turn.
+[s f104700] RIKELEC’s coolness went over great.
+[s f105215] WHIRIS appealed with ASTONISH!
+[s f105399] It tried to startle the other POKéMON.
+[s f105670] RIKELEC couldn’t help uttering a cry.
+[s f105960] WHIRIS’s smartness didn’t go over well here…
+[s f106424] POOCHY appealed with ROAR!
+[s f106614] It scrambled up the order for the next turn.
+[s f107054] POOCHY’s coolness went over great.
+[s f107565] appealed with SPIT UP!
+[s f107882] disappointed by repeating an appeal.
+[s f108417] failed to stand out at all…
+[s f108690] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f108691] /CHANCE RIKELEC /A
+[s f108786] Appeal no. 5! Which move will be played?
+[s f109088] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f109094] MEGA PUNCH A highly appealing move.
+[s f109412] POOCHY appealed with HOWL!
+[s f109612] POOCHY’s condition rose above usual.
+[s f110003] POOCHY’s coolness went over great.
+# --- new pad session ---
+[s f92300] POOCHY appealed with ROAR!
+[s f92489] It scrambled up the order for the next turn.
+[s f92906] POOCHY’s coolness went over great.
+[s f93417] WHIRIS appealed with SCREECH!
+[s f93597] It tried to startle the other POKéMON.
+[s f93853] POOCHY couldn’t help uttering a cry.
+[s f94132] WHIRIS’s smartness didn’t go over well here…
+[s f94595] RIKELEC appealed with THUNDER!
+[s f94966] It tried to startle the other POKéMON.
+[s f95237] POOCHY turned back out of distraction.
+[s f95502] WHIRIS turned back out of distraction.
+[s f95773] RIKELEC’s coolness went over great.
+[s f96288] appealed with SPIT UP!
+[s f96598] disappointed by repeating an appeal.
+[s f97095] didn’t stand out very much…
+[s f97437] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f97438] /CHANCE RIKELEC /A
+[s f97532] Appeal no. 3! Which move will be played?
+[s f97736] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F X
+[s f97746] MEGA PUNCH A highly appealing move.
+[s f98060] appealed with SPIT UP!
+[s f98370] disappointed by repeating an appeal.
+[s f98903] WHIRIS appealed with HYPER VOICE!
+[s f99141] It tried to startle the other POKéMON.
+[s f99389] couldn’t help uttering a cry.
+[s f99671] WHIRIS’s coolness got the crowd going.
+[s f100217] POOCHY appealed with HOWL!
+[s f100416] POOCHY’s condition rose above usual.
+[s f100792] POOCHY’s coolness went over great.
+[s f101296] RIKELEC appealed with THUNDER WAVE!
+[s f101550] It tried to startle the other POKéMON.
+[s f101816] looked down out of distraction.
+[s f102052] WHIRIS couldn’t help leaping up.
+[s f102316] POOCHY turned back out of distraction.
+[s f102589] RIKELEC’s coolness went over great.
+[s f103083] failed to stand out at all…
+[s f103374] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f103375] /CHANCE RIKELEC /A
+[s f103470] Appeal no. 4! Which move will be played?
+[s f103772] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f103784] MEGA PUNCH
+[s f103785] A highly appealing move.
+[s f104096] RIKELEC appealed with ROAR!
+[s f104290] It scrambled up the order for the next turn.
+[s f104700] RIKELEC’s coolness went over great.
+[s f105215] WHIRIS appealed with ASTONISH!
+[s f105399] It tried to startle the other POKéMON.
+[s f105670] RIKELEC couldn’t help uttering a cry.
+[s f105960] WHIRIS’s smartness didn’t go over well here…
+[s f106424] POOCHY appealed with ROAR!
+[s f106614] It scrambled up the order for the next turn.
+[s f107054] POOCHY’s coolness went over great.
+[s f107565] appealed with SPIT UP!
+[s f107882] disappointed by repeating an appeal.
+[s f108417] failed to stand out at all…
+[s f108690] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f108691] /CHANCE RIKELEC /A
+[s f108786] Appeal no. 5! Which move will be played?
+[s f109088] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f109094] MEGA PUNCH A highly appealing move.
+[s f109412] POOCHY appealed with HOWL!
+[s f109612] POOCHY’s condition rose above usual.
+[s f110003] POOCHY’s coolness went over great.
+[s f110514] appealed with SPIT UP!
+[s f110831] disappointed by repeating an appeal.
+[s f111386] RIKELEC appealed with THUNDER WAVE!
+[s f111647] It tried to startle the other POKéMON.
+[s f111918] POOCHY turned back out of distraction.
+[s f112183] looked down out of distraction.
+[s f112443] RIKELEC’s coolness got the crowd going.
+[s f112990] WHIRIS appealed with HYPER VOICE!
+[s f113228] It tried to startle the other POKéMON.
+[s f113484] POOCHY couldn’t help uttering a cry.
+[s f113750] couldn’t help uttering a cry.
+[s f114018] RIKELEC couldn’t help uttering a cry.
+[s f114300] WHIRIS’s coolness went over great.
+[s f114795] failed to stand out at all…
+[s f115086] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f115087] RIKELEC /A
+[s f115170] We’re all out of Appeal Time!
+[s f115481] Overworld.
+[s f115499] MC: That’s it for judging!
+# --- new pad session ---
+[s f97746] MEGA PUNCH A highly appealing move.
+[s f98060] appealed with SPIT UP!
+[s f98370] disappointed by repeating an appeal.
+[s f98903] WHIRIS appealed with HYPER VOICE!
+[s f99141] It tried to startle the other POKéMON.
+[s f99389] couldn’t help uttering a cry.
+[s f99671] WHIRIS’s coolness got the crowd going.
+[s f100217] POOCHY appealed with HOWL!
+[s f100416] POOCHY’s condition rose above usual.
+[s f100792] POOCHY’s coolness went over great.
+[s f101296] RIKELEC appealed with THUNDER WAVE!
+[s f101550] It tried to startle the other POKéMON.
+[s f101816] looked down out of distraction.
+[s f102052] WHIRIS couldn’t help leaping up.
+[s f102316] POOCHY turned back out of distraction.
+[s f102589] RIKELEC’s coolness went over great.
+[s f103083] failed to stand out at all…
+[s f103374] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f103375] /CHANCE RIKELEC /A
+[s f103470] Appeal no. 4! Which move will be played?
+[s f103772] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f103784] MEGA PUNCH
+[s f103785] A highly appealing move.
+[s f104096] RIKELEC appealed with ROAR!
+[s f104290] It scrambled up the order for the next turn.
+[s f104700] RIKELEC’s coolness went over great.
+[s f105215] WHIRIS appealed with ASTONISH!
+[s f105399] It tried to startle the other POKéMON.
+[s f105670] RIKELEC couldn’t help uttering a cry.
+[s f105960] WHIRIS’s smartness didn’t go over well here…
+[s f106424] POOCHY appealed with ROAR!
+[s f106614] It scrambled up the order for the next turn.
+[s f107054] POOCHY’s coolness went over great.
+[s f107565] appealed with SPIT UP!
+[s f107882] disappointed by repeating an appeal.
+[s f108417] failed to stand out at all…
+[s f108690] /SYDNEY WHIRIS /JIMMY POOCHY
+[s f108691] /CHANCE RIKELEC /A
+[s f108786] Appeal no. 5! Which move will be played?
+[s f109088] SPIT UP RRRRFJ FR ’ F F ’ F ’ a g K F P
+[s f109094] MEGA PUNCH A highly appealing move.
+[s f109412] POOCHY appealed with HOWL!
+[s f109612] POOCHY’s condition rose above usual.
+[s f110003] POOCHY’s coolness went over great.
+[s f110514] appealed with SPIT UP!
+[s f110831] disappointed by repeating an appeal.
+[s f111386] RIKELEC appealed with THUNDER WAVE!
+[s f111647] It tried to startle the other POKéMON.
+[s f111918] POOCHY turned back out of distraction.
+[s f112183] looked down out of distraction.
+[s f112443] RIKELEC’s coolness got the crowd going.
+[s f112990] WHIRIS appealed with HYPER VOICE!
+[s f113228] It tried to startle the other POKéMON.
+[s f113484] POOCHY couldn’t help uttering a cry.
+[s f113750] couldn’t help uttering a cry.
+[s f114018] RIKELEC couldn’t help uttering a cry.
+[s f114300] WHIRIS’s coolness went over great.
+[s f114795] failed to stand out at all…
+[s f115086] /SYDNEY WHIRIS /JIMMY POOCHY /CHANCE
+[s f115087] RIKELEC /A
+[s f115170] We’re all out of Appeal Time!
+[s f115481] Overworld.
+[s f115499] MC: That’s it for judging!
+[s f115748] Thank you all for a most wonderful display of quality appeals! This concludes all judging! Thank you for your fine efforts!
+[s f116514] Now, all that remains is the pulse- pounding proclamation of the winner. The JUDGE looks ready to make the announcement!
+[s f117078] JUDGE: We will now declare the winner!
+[s f117301] WHIRIS /SYDNEY POOCHY /JIMMY RIKELEC
+[s f117302] /CHANCE /A
+[s f117327] Announcing the results!
+[s f117589] The preliminary results!
+[s f118062] Round 2 results!
+[s f118636] CHANCE’s RIKELEC won!
+[s f119036] MC: Entry No. 3! CHANCE and RIKELEC, congratulations!
+[s f119545] MC: Here you are! Please accept your prize!
+[s f119739] Object here. Press A.
+[s f119792] MC: Congratulations! Please do compete again!

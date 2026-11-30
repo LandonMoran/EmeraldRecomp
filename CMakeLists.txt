@@ -25,6 +25,9 @@ else()
     set(_netplay_default ON)
 endif()
 option(GBARECOMP_NETPLAY "Build desktop link-cable netplay" ${_netplay_default})
+option(EMERALD_DEVTOOLS
+    "Build the developer-only teleport/diagnostics commands (never ship this)"
+    OFF)
 set(RECOMP_UI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui"
     CACHE PATH "Path to the shared recomp-ui checkout")
 set(GBARECOMP_RUNTIME_UI_ROOT "${RECOMP_UI_ROOT}"
@@ -58,9 +61,84 @@ target_include_directories(emerald_settings_test PRIVATE src)
 # check that every option id and value the pad writes is a real choice.
 add_test(NAME emerald_settings_test COMMAND emerald_settings_test
          WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+add_executable(emerald_hp_readout_test
+    tests/a11y_hp_readout_test.cpp src/accessibility/emerald_text_filter.cpp)
+target_include_directories(emerald_hp_readout_test PRIVATE src)
+add_test(NAME emerald_hp_readout_test COMMAND emerald_hp_readout_test)
+# Interaction result cues (ok / fail) as behaviour: the real cue layer against a
+# recording sink. The regression is a cue dropped by the rate limiter and never
+# retried, which is silent even though the cue exists and the sink works.
+add_executable(emerald_cue_retry_test
+    tests/cue_retry_test.cpp src/accessibility/emerald_cues.cpp)
+target_include_directories(emerald_cue_retry_test PRIVATE src)
+add_test(NAME emerald_cue_retry_test COMMAND emerald_cue_retry_test)
+# The spoken layer driven through the real emerald_a11y.cpp and a synthetic
+# guest image. One entry per regression, so each fails independently against
+# the pre-fix source: PC box read/bounds, the null frame, the save-state sheet,
+# the restore cache reset, the battle move-reorder screen, options, trainer
+# card, party egg, Pokédex, summary (including held item/contest), and battle
+# text fallback.
+add_executable(emerald_pc_box_speech_test
+    tests/pc_box_speech_test.cpp
+    src/accessibility/emerald_a11y.cpp
+    src/accessibility/emerald_text_filter.cpp
+    src/accessibility/emerald_cues.cpp
+    src/accessibility/emerald_nav.cpp
+    src/accessibility/emerald_puzzle.cpp
+    src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_terrain.cpp
+    src/accessibility/emerald_trick_house.cpp)
+target_include_directories(emerald_pc_box_speech_test PRIVATE
+    src
+    "${GBARECOMP_ROOT}/src/armv4t"
+    "${GBARECOMP_ROOT}/src/gba"
+    "${GBARECOMP_ROOT}/src/runtime"
+    "${GBARECOMP_ROOT}/src/debug"
+    $<TARGET_PROPERTY:gbarecomp_runtime,INTERFACE_INCLUDE_DIRECTORIES>)
+add_test(NAME emerald_pc_box_read_test COMMAND emerald_pc_box_speech_test read)
+add_test(NAME emerald_pc_box_bounds_test COMMAND emerald_pc_box_speech_test bounds)
+add_test(NAME emerald_a11y_null_frame_test COMMAND emerald_pc_box_speech_test null)
+# The save-state sheet is the only surface opened by a gesture; these pin its
+# ordering, its availability check and its dialogue gate, plus the cache reset
+# a state restore needs.
+add_test(NAME emerald_save_sheet_input_test COMMAND emerald_pc_box_speech_test sheet)
+add_test(NAME emerald_state_restore_reset_test COMMAND emerald_pc_box_speech_test restore)
+add_test(NAME emerald_battle_move_switch_test COMMAND emerald_pc_box_speech_test move_switch)
+add_test(NAME emerald_options_readout_test COMMAND emerald_pc_box_speech_test options)
+add_test(NAME emerald_trainer_card_readout_test COMMAND emerald_pc_box_speech_test trainer_card)
+add_test(NAME emerald_party_egg_readout_test COMMAND emerald_pc_box_speech_test party_egg)
+add_test(NAME emerald_pokedex_readout_test COMMAND emerald_pc_box_speech_test pokedex)
+add_test(NAME emerald_summary_readout_test COMMAND emerald_pc_box_speech_test summary)
+add_test(NAME emerald_summary_item_contest_test COMMAND emerald_pc_box_speech_test summary_extra)
+add_test(NAME emerald_battle_text_fallback_test COMMAND emerald_pc_box_speech_test battle_fallback)
+add_executable(emerald_terrain_test
+    tests/emerald_terrain_test.cpp src/accessibility/emerald_terrain.cpp)
+target_include_directories(emerald_terrain_test PRIVATE src)
+add_test(NAME emerald_terrain_test COMMAND emerald_terrain_test)
+add_executable(emerald_trick_house_test
+    tests/emerald_trick_house_test.cpp src/accessibility/emerald_trick_house.cpp)
+target_include_directories(emerald_trick_house_test PRIVATE src)
+add_test(NAME emerald_trick_house_test COMMAND emerald_trick_house_test)
 add_executable(emerald_state_slots_test tests/state_slots_test.cpp)
 target_include_directories(emerald_state_slots_test PRIVATE src)
 add_test(NAME emerald_state_slots_test COMMAND emerald_state_slots_test)
+add_executable(emerald_a11y_text_test tests/text_decode_test.cpp)
+target_include_directories(emerald_a11y_text_test PRIVATE src)
+add_test(NAME emerald_a11y_text_test COMMAND emerald_a11y_text_test)
+# The navigation and puzzle layers as behaviour: the real .cpp files against a
+# synthetic guest memory image. tests/stubs holds the four engine headers those
+# translation units include (see the note in tests/nav_puzzle_test.cpp); the
+# shipped target still compiles against the engine itself.
+add_executable(emerald_nav_puzzle_test
+    tests/nav_puzzle_test.cpp
+    src/accessibility/emerald_nav.cpp
+    src/accessibility/emerald_puzzle.cpp
+    src/accessibility/emerald_cues.cpp
+    src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_terrain.cpp
+    src/accessibility/emerald_trick_house.cpp)
+target_include_directories(emerald_nav_puzzle_test PRIVATE src tests/stubs)
+add_test(NAME emerald_nav_puzzle_test COMMAND emerald_nav_puzzle_test)
 add_executable(emerald_view_capture_check
     tools/widescreen_capture_check.cpp src/emerald_extended_view.cpp src/emerald_object_view.cpp)
 target_include_directories(emerald_view_capture_check PRIVATE src "${GBARECOMP_ROOT}/src/gba")
@@ -93,14 +171,25 @@ function(add_gba_variant TARGET NAME PORT WIN_TITLE GAME_NAME ROM_SHA1 ROM_CRC32
             src/emerald_ui_view.cpp
             src/mods/emerald_absolute_rtc_plugin.cpp
             src/accessibility/emerald_a11y.cpp
+            src/accessibility/emerald_text_filter.cpp
             src/accessibility/emerald_cues.cpp
+            src/accessibility/emerald_map_names.cpp
             src/accessibility/emerald_nav.cpp
+            src/accessibility/emerald_puzzle.cpp
+            src/accessibility/emerald_terrain.cpp
+            src/accessibility/emerald_trick_house.cpp
             src/mods/emerald_accessibility_plugin.cpp
             src/touch/emerald_scene.cpp
             src/touch/emerald_touch.cpp
             src/touch/emerald_touch_menus.cpp
             src/touch/emerald_touch_battle.cpp
             src/touch/emerald_touch_field.cpp)
+        if(EMERALD_DEVTOOLS)
+            # Developer-only: warps the running game to a map tile through the
+            # game's own map load, and exposes field diagnostics over TCP.
+            # Not part of any player-facing build.
+            list(APPEND VARIANT_GAME_SOURCES src/dev/emerald_devtools.cpp)
+        endif()
     endif()
     if(ANDROID)
         # SDLActivity loads libmain.so; the shared gbarecomp Android shell
@@ -163,6 +252,10 @@ function(add_gba_variant TARGET NAME PORT WIN_TITLE GAME_NAME ROM_SHA1 ROM_CRC32
         GBARECOMP_BUILTIN_SHA1="${ROM_SHA1}"
         GBARECOMP_BUILTIN_CRC32=${ROM_CRC32}
         GBARECOMP_BUILTIN_REGION="USA")
+    if(EMERALD_DEVTOOLS)
+        target_compile_definitions(${TARGET} PRIVATE EMERALD_DEVTOOLS=1)
+    endif()
+
     if(GBARECOMP_NETPLAY)
         target_link_libraries(${TARGET} PRIVATE gbarecomp_netplay)
         gbarecomp_target_netplay_identity(${TARGET} "${CMAKE_CURRENT_SOURCE_DIR}" "${VARIANT_GENERATED_DIR}")

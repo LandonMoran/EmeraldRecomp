@@ -167,6 +167,22 @@ int main() {
         check(48, false, "savestate rewind duplicated NPC pose");
         npc.word(t+8, 0x4c03); objects->prepare(memory, field, 240, 854);
         require(!objects->dormant_objects(), "invisible movement template was revealed");
+        // A live object whose sprite is intentionally invisible must not be
+        // cached by the dormant path and painted back at its last position.
+        // The template is made visible again so the fixed path draws it at the
+        // template; the old path draws the cached invisible pose instead.
+        npc.word(t+8, 0x803);
+        npc.ewram[0x37350] = 1; npc.ewram[0x37351] = 0;
+        npc.ewram[0x37355] = 1; npc.ewram[0x37358] = 1;
+        npc.ewram[0x37359] = 0; npc.ewram[0x3735a] = 0;
+        npc.word(sprite, 0x8000); npc.word(sprite+2, 0x8000); npc.word(sprite+4, 0x2800);
+        npc.word(sprite+32, 56); npc.word(sprite+34, 224);
+        npc.word(sprite+40, 0xf0f8); npc.word(sprite+62, 7);
+        require(objects->prepare(memory, field, 240, 854), "invisible sprite fixture failed");
+        npc.ewram[0x37350] = 0;
+        require(objects->prepare(memory, field, 240, 854), "invisible dispatch fixture failed");
+        check(32, true, "visible template disappeared after invisible sprite dispatch");
+        check(48, false, "invisible sprite was resurrected by the dormant cache");
     }
     {
         Fixture maps;

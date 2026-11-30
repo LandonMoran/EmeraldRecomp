@@ -1,0 +1,506 @@
+[walk1 f373131] Step plate two steps south.
+[walk1 f373131] Door here. Press A to exit.
+[walk1 f373214] Trainer west. Press A to talk.
+[walk1 f373300] Person west. Press A to talk.
+[walk1 f373320] Plate underfoot.
+[walk1 f373632] Step plate one step east.
+[walk1 f373784] Person north. Press A to talk.
+[walk1 f373870] A warp panel. Step on it.
+[walk1 f373997] A warp panel. Step on it.
+[walk1 f374108] Step plate two steps east.
+[walk1 f374450] Trainer south. Press A to talk.
+[walk1 f374528] Person south. Press A to talk.
+[walk1 f374548] Plate underfoot.
+[walk1 f374642] Step plate one step south.
+[walk1 f374700] Door two steps north. Press A to exit.
+[walk1 f374720] Step plate one step north.
+[walk1 f374832] Trainer here. Press A to talk.
+[walk1 f375162] A warp panel. Step on it.
+[walk1 f375162] Door here. Press A to exit.
+[walk1 f375182] Plate underfoot.
+[walk1 f375240] A warp panel. Step on it.
+[walk1 f375260] Step plate one step south.
+[walk1 f375288] A warp panel. Step on it.
+[walk1 f375446] A warp panel. Step on it.
+[walk1 f375446] Door here. Press A to exit.
+[walk1 f375524] A warp panel. Step on it.
+[walk1 f375573] Step plate two steps north.
+[walk1 f375762] Plate underfoot.
+[walk1 f376342] A warp panel. Step on it.
+[walk1 f376342] Door here. Press A to exit.
+[walk1 f376362] Step plate one step north.
+[walk1 f376469] A warp panel. Step on it.
+[walk1 f376560] A warp panel. Step on it.
+[walk1 f376560] Door here. Press A to exit.
+[walk1 f376638] A warp panel. Step on it.
+[walk1 f376687] Step plate one step south.
+[walk1 f376790] Plate underfoot.
+[walk1 f376856] Person west. Press A to talk.
+[walk1 f376876] Step plate one step north.
+[walk1 f376962] Step plate one step south.
+[walk1 f377028] Trainer here. Press A to talk.
+[walk1 f377048] Plate underfoot.
+[walk1 f377340] Trainer west. Press A to talk.
+[walk1 f377360] Step plate one step south.
+[walk1 f377418] Door two steps north. Press A to exit.
+[walk1 f377438] Step plate one step north.
+[walk1 f377504] A warp panel. Step on it.
+[walk1 f377524] Plate underfoot.
+[walk1 f377816] Trainer west. Press A to talk.
+[walk1 f377836] Step plate one step north.
+[walk1 f377894] Person west. Press A to talk.
+[walk1 f377914] Step plate one step south.
+[walk1 f378000] Plate underfoot.
+[walk1 f378074] Trainer north. Press A to talk.
+[walk1 f378094] Step plate one step west.
+[walk1 f379548] Step plate two steps west.
+[walk1 f379720] Plate underfoot.
+[walk1 f379939] A warp arrow. Step on it.
+[walk1 f379939] Stairs here. Walk onto them.
+[walk1 f380848] Step plate two steps north.
+[walk1 f381012] Door two steps north. Press A to exit.
+[walk1 f381032] Plate underfoot.
+[walk1 f381041] Trainer west. Press A to talk.
+[walk1 f381320] Step plate one step north.
+[walk] (10,38) facing 1
+[walk1 f381500] Trainer north. Press A to talk.
+[walk] (9,38) facing 3
+[walk1 f381692] Person north. Press A to talk.
+[walk] (8,38) facing 3
+[walk1 f381900] A warp panel. Step on it.
+[walk] (8,39) facing 1
+[walk1 f382092] A warp panel. Step on it.
+[walk] (27,31) facing 1
+[walk1 f382370] Step plate two steps east.
+[walk] (28,31) facing 4
+[walk1 f382542] Trainer south. Press A to talk.
+[walk] (29,31) facing 4
+[walk1 f382742] Person south. Press A to talk.
+[walk1 f382762] Plate underfoot.
+[walk] (30,31) facing 4
+[walk1 f382970] Step plate one step south.
+[walk] (30,30) facing 2
+[walk1 f383142] Door two steps north. Press A to exit.
+[walk1 f383162] Step plate one step north.
+[walk] (30,29) facing 2
+[walk1 f383342] A warp panel. Step on it.
+[walk1 f383342] Door here. Press A to exit.
+[walk1 f383362] Plate underfoot.
+[walk] (30,28) facing 2
+[walk1 f383542] A warp panel. Step on it.
+[walk1 f383562] Step plate one step south.
+[walk1 f383591] A warp panel. Step on it.
+[walk1 f383591] Door here. Press A to exit.
+[walk] (16,25) facing 1
+[walk1 f383800] A warp panel. Step on it.
+[walk1 f383800] Door here. Press A to exit.
+[walk] (15,25) facing 3
+[walk1 f383992] A warp panel. Step on it.
+[walk1 f383992] Door here. Press A to exit.
+[walk1 f384041] A warp panel. Step on it.
+[walk1 f384041] Step plate two steps north.
+[walk] (15,19) facing 1
+[walk] (15,18) facing 2
+# --- new pad session ---
+[walk1 f235786] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[walk1 f235834] TORCHIC ignored orders!
+[walk1 f235988] TORCHIC used PECK!
+[walk1 f236302] Foe KIRLIA fainted!
+[walk1 f236402] TORCHIC gained a boosted 1620 EXP. Points!
+[walk1 f236605] TORCHIC grew to LV. 71!
+[walk1 f236862] Player defeated PSYCHIC PRESTON!
+[walk1 f237073] I lost! I must temper my spirit again!
+[walk1 f237234] A got 864 for winning!
+[walk1 f237474] Statues moved.
+[walk1 f237497] Overworld.
+[walk1 f237601] Trainer here. Press A to talk.
+[walk1 f237884] Blocked east.
+[walk1 f238289] Trainer here. Press A to talk.
+[walk1 f238533] Trainer here. Press A to talk.
+[walk1 f238585] Person north. Press A to talk.
+[walk1 f238630] Statues moved.
+[walk1 f239389] Statues moved.
+[walk1 f239469] Trainer north. Press A to talk.
+[walk1 f240087] Trainer here. Press A to talk.
+[walk1 f240139] Person north. Press A to talk.
+[walk1 f240184] Statues moved.
+[walk1 f240803] Statues moved.
+[walk1 f240883] Trainer north. Press A to talk.
+[walk1 f241501] Trainer here. Press A to talk.
+[walk1 f241553] Person north. Press A to talk.
+[walk1 f241598] Statues moved.
+[walk1 f242217] Statues moved.
+[walk1 f242297] Trainer north. Press A to talk.
+[walk1 f242915] Trainer here. Press A to talk.
+[walk1 f242967] Person north. Press A to talk.
+[walk1 f243012] Statues moved.
+[walk1 f243631] Statues moved.
+[walk1 f243711] Trainer north. Press A to talk.
+[walk1 f244329] Trainer here. Press A to talk.
+[walk1 f244381] Person north. Press A to talk.
+[walk1 f244426] Statues moved.
+[walk1 f245045] Statues moved.
+[walk1 f245125] Trainer north. Press A to talk.
+[walk1 f245743] Trainer here. Press A to talk.
+[walk1 f245795] Person north. Press A to talk.
+[walk1 f245840] Statues moved.
+[walk1 f246459] Statues moved.
+[walk1 f246539] Trainer north. Press A to talk.
+[walk1 f247157] Trainer here. Press A to talk.
+[walk1 f247209] Person north. Press A to talk.
+[walk1 f247254] Statues moved.
+[walk1 f247873] Statues moved.
+[walk1 f247953] Trainer north. Press A to talk.
+[walk1 f248571] Trainer here. Press A to talk.
+[walk1 f248623] Person north. Press A to talk.
+[walk1 f248668] Statues moved.
+[walk1 f249287] Statues moved.
+[walk1 f249367] Trainer north. Press A to talk.
+[walk1 f249985] Trainer here. Press A to talk.
+[walk1 f250037] Person north. Press A to talk.
+[walk1 f250082] Statues moved.
+[walk1 f250701] Statues moved.
+[walk1 f250781] Trainer north. Press A to talk.
+[walk1 f251399] Trainer here. Press A to talk.
+[walk1 f251451] Person north. Press A to talk.
+[walk1 f251496] Statues moved.
+[walk1 f229300] Statues moved.
+[walk1 f229300] Stairs here. Walk onto them.
+[walk] (12,42) facing 3
+[walk] (11,42) facing 3
+[walk1 f230181] Statues moved.
+[walk] (10,42) facing 3
+[walk] (10,41) facing 2
+[walk] (10,40) facing 2
+[walk] (10,39) facing 2
+[walk] (10,38) facing 2
+[walk1 f231139] Statues moved.
+[walk] (9,38) facing 3
+[walk1 f231305] Trainer north. Press A to talk.
+[walk] (8,38) facing 3
+[r9-0 f231390] Battles hinge on the strength of your spirit! The weak-spirited will never win!
+[r10-0 f234331] Battle.
+[r10-4 f234509] PSYCHIC PRESTON would like to battle!
+[r10-8 f234664] PSYCHIC PRESTON sent out KIRLIA!
+[r10-13 f234890] Go! TORCHIC!
+[r10-18 f235088] Fight, top left.
+[r10-19 f235126] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[r10-20 f235175] TORCHIC used SCRATCH!
+[r10-27 f235510] Foe KIRLIA fainted!
+[r10-29 f235616] TORCHIC gained a boosted 1620 EXP. Points!
+[r10-34 f235819] TORCHIC grew to LV. 71!
+[r10-40 f236076] Player defeated PSYCHIC PRESTON!
+[r10-45 f236287] I lost! I must temper my spirit again!
+[r10-49 f236448] A got 864 for winning!
+[r10-54 f236688] Statues moved.
+[r10-55 f236711] Overworld.
+[walk] (8,39) facing 1
+[walk1 f237007] A warp panel. Step on it.
+[walk1 f237056] Statues moved.
+[walk] (27,31) facing 1
+[walk1 f237265] Person north. Press A to talk.
+[walk1 f237285] Step plate two steps east.
+[walk] (28,31) facing 4
+[walk1 f237447] Trainer south. Press A to talk.
+[walk] (29,31) facing 4
+[r15-0 f237532] I may be past my prime, but I suggest you not patronize me.
+[r15-5 f237833] Trainer here. Press A to talk.
+[r15-5 f237837] Let me show you a perfectly awful, horrifying time!
+[r15-12 f238238] Battle.
+[r15-15 f238438] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN want to battle!
+[r15-drain0 f241154] GENTLEMAN CLIFFORD sent out GIRAFARIG! HEX MANIAC KATHLEEN sent out KADABRA!
+[r16-7 f241614] Go! TORCHIC and
+[r16-14 f241881] Fight, top left.
+[r16-15 f241916] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r16-16 f241954] GIRAFARIG, foe. 2 of 4.
+[r16-17 f242001] Fight, top left.
+[r16-18 f242042] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[r16-19 f242080] GIRAFARIG, foe. 2 of 4.
+[r16-20 f242132] Foe KADABRA used FUTURE SIGHT!
+[r16-25 f242371] Foe KADABRA foresaw an attack!
+[r16-30 f242561] is paralyzed! It can’t move!
+[r16-36 f242809] TORCHIC used SCRATCH!
+[r16-43 f243165] Foe GIRAFARIG fainted!
+[r16-45 f243276] TORCHIC gained a boosted 861 EXP. Points!
+[r16-49 f243439] gained a boosted 861 EXP. Points!
+[r16-53 f243630] grew to LV. 71!
+[r16-59 f243860] Fight, top left.
+[r16-60 f243896] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[r16-61 f243934] KADABRA, foe. 4 of 4.
+[r16-62 f243981] Fight, top left.
+[r16-63 f244022] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[r16-64 f244060] KADABRA, foe. 4 of 4.
+[r16-65 f244116] Foe KADABRA used PSYCHIC!
+[r16-72 f244501] A critical hit!
+[r16-76 f244706] TORCHIC’s SP. DEF fell!
+[r16-80 f244864] TORCHIC ignored orders!
+[r16-84 f245022] TORCHIC used GROWL!
+[r16-89 f245243] Foe KADABRA’s ATTACK fell!
+[r16-93 f245415] used SCRATCH!
+[r16-100 f245738] Foe KADABRA fainted!
+[r16-102 f245850] TORCHIC gained a boosted 837 EXP. Points!
+[r16-106 f246013] gained a boosted 837 EXP. Points!
+[r16-110 f246199] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN were defeated!
+[r17-0 f248965] Ah, you overflow with the power of youth!
+[r17-6 f249214] N-nooooo!
+[r17-8 f249294] A got 3744 for winning!
+[r17-14 f249558] Overworld.
+[walk1 f249672] Person south. Press A to talk.
+[walk1 f249692] Plate underfoot.
+[walk1 f249701] Statues moved.
+[walk] (30,31) facing 4
+[walk1 f249942] Person west. Press A to talk.
+[walk1 f249962] Step plate one step south.
+[walk] (30,30) facing 2
+[walk1 f250124] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f250144] Step plate one step north.
+[walk] (30,29) facing 2
+[r21-0 f250205] Trainer here. Press A to talk.
+[r21-0 f250209] Wroooar! Have a taste of my super POKéMON hard-battling power!
+[r21-6 f250663] Battle.
+[r21-9 f250840] PSYCHIC NICHOLAS would like to battle!
+[r21-14 f251020] PSYCHIC NICHOLAS sent out WOBBUFFET!
+[r21-20 f251279] Go! TORCHIC!
+[r21-25 f251478] Fight, top left.
+[r21-26 f251524] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[r21-27 f251573] TORCHIC used SCRATCH!
+[r21-34 f251926] Foe WOBBUFFET used SAFEGUARD!
+[r21-37 f252110] Foe’s party is covered by a veil!
+[r21-42 f252306] Fight, top left.
+[r21-43 f252328] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[r21-44 f252376] TORCHIC is paralyzed! It can’t move!
+[r21-50 f252620] Foe WOBBUFFET used COUNTER!
+[r21-53 f252756] But it failed!
+[r21-56 f252892] Fight, top left.
+[r21-57 f252916] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[r21-58 f252964] TORCHIC is paralyzed! It can’t move!
+[r21-64 f253207] Foe WOBBUFFET used DESTINY BOND!
+[r21-71 f253524] Foe WOBBUFFET is trying to take its foe with it!
+[r21-76 f253777] Fight, top left.
+[r21-77 f253786] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[r21-78 f253834] TORCHIC won’t obey!
+[r21-81 f253976] It hurt itself in its confusion!
+[r21-88 f254268] Foe WOBBUFFET used MIRROR COAT!
+[r21-92 f254416] But it failed!
+[r21-95 f254551] Fight, top left.
+[r21-96 f254584] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[r21-97 f254632] TORCHIC is paralyzed! It can’t move!
+[r21-103 f254876] Foe WOBBUFFET used MIRROR COAT!
+[r21-106 f255028] But it failed!
+[r21-110 f255192] Foe’s party is no longer protected by SAFEGUARD!
+[r21-116 f255438] Fight, top left.
+[r21-117 f255466] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[r21-118 f255515] TORCHIC used SCRATCH!
+[r21-124 f255783] Foe WOBBUFFET fainted!
+[r21-127 f255896] TORCHIC gained a boosted 2047 EXP. Points!
+[r21-132 f256105] Player defeated PSYCHIC NICHOLAS!
+[r21-137 f256315] Oh! Done in!
+[r21-139 f256392] A got 864 for winning!
+[r21-144 f256630] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[r21-145 f256654] Overworld.
+[walk1 f256769] A warp panel. Step on it.
+[walk1 f256789] Plate underfoot.
+[walk1 f256798] Statues moved.
+[walk] (30,28) facing 2
+[walk1 f257031] A warp panel. Step on it.
+[walk1 f257051] Step plate one step south.
+[walk1 f257080] A warp panel. Step on it.
+[walk1 f257080] Statues moved.
+[walk1 f257080] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (16,25) facing 1
+[walk1 f257289] A warp panel. Step on it.
+[walk1 f257289] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (15,25) facing 3
+[walk1 f257471] A warp panel. Step on it.
+[walk1 f257471] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f257520] A warp panel. Step on it.
+[walk1 f257520] Statues moved.
+[walk1 f257520] Step plate two steps north.
+[walk] (15,19) facing 1
+[walk1 f257737] Statues moved.
+[walk] (15,18) facing 2
+[walk1 f257931] Plate underfoot.
+[walk1 f257940] Statues moved.
+[walk] (15,17) facing 2
+[walk1 f258189] A warp panel. Step on it.
+[walk1 f258189] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f258209] Step plate one step north.
+[walk] (15,18) facing 1
+[walk1 f258380] Statues moved.
+[walk1 f258420] A warp panel. Step on it.
+[walk1 f258420] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (14,25) facing 1
+[walk1 f258629] A warp panel. Step on it.
+[walk1 f258629] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (15,25) facing 4
+[walk1 f258811] A warp panel. Step on it.
+[walk1 f258811] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (14,25) facing 3
+[031-west-warp-a0 f258868] A warp panel. Step on it.
+[031-west-warp-a0 f258868] Statues moved.
+[walk1 f259077] Statues moved.
+[walk] (15,18) facing 2
+[walk1 f259280] Statues moved.
+[walk] (15,17) facing 2
+[walk1 f259529] A warp panel. Step on it.
+[walk1 f259529] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f259549] Step plate one step north.
+[walk] (15,18) facing 1
+[walk1 f259720] Statues moved.
+[walk1 f259760] A warp panel. Step on it.
+[walk1 f259760] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (14,25) facing 1
+[walk1 f259969] A warp panel. Step on it.
+[walk1 f259969] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (15,25) facing 4
+[walk1 f260151] A warp panel. Step on it.
+[walk1 f260151] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (14,25) facing 3
+[037-west-warp-a0 f260208] A warp panel. Step on it.
+[037-west-warp-a0 f260208] Statues moved.
+[walk1 f260417] Statues moved.
+[walk] (15,18) facing 2
+[walk1 f260620] Statues moved.
+[walk] (15,17) facing 2
+[walk1 f260881] Step plate one step south.
+[walk] (15,16) facing 2
+[walk1 f261059] Person west. Press A to talk.
+[walk] (14,16) facing 3
+[walk1 f261249] Trainer west. Press A to talk.
+[walk1 f261269] Step plate two steps north-west.
+[walk] (14,15) facing 2
+[walk] (14,14) facing 2
+[walk1 f261629] Trainer south. Press A to talk.
+[walk1 f261649] Plate underfoot.
+[walk1 f261658] Statues moved.
+[walk1 f261658] Person north. Press A to talk.
+[walk] (13,14) facing 3
+[walk1 f261919] Step plate one step west.
+[walk] (14,14) facing 4
+[walk1 f262089] Trainer here. Press A to talk.
+[walk1 f262109] Step plate one step east.
+[walk] (14,13) facing 2
+[walk1 f262299] Plate underfoot.
+[walk1 f262308] Statues moved.
+[walk1 f262308] Person west. Press A to talk.
+[walk] (15,13) facing 4
+[walk1 f262569] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f262739] Trainer here. Press A to talk.
+[walk] (14,12) facing 3
+[walk] (14,11) facing 2
+[walk1 f263119] Trainer north. Press A to talk.
+[walk] (13,11) facing 3
+[r52-0 f263204] When you lose to me, don’t be too hard on yourself. It’s not that you’re weak--I’m just too strong!
+[r52-drain1 f266026] Trainer here. Press A to talk.
+[r52-drain1 f266030] Even at the risk of life, I will win this battle!
+[r53-0 f266389] Battle.
+[r53-5 f266590] PSYCHIC HANNAH and HEX MANIAC SYLVIA want to battle!
+[r53-drain0 f269293] PSYCHIC HANNAH sent out KIRLIA! HEX MANIAC SYLVIA sent out MEDITITE!
+[r54-8 f269707] Go! TORCHIC and
+[r54-14 f269975] Fight, top left.
+[r54-15 f269995] SCRATCH, NORMAL, PP 31 of 35. 1 of 4
+[r54-16 f270033] KIRLIA, foe. 2 of 4.
+[r54-17 f270080] Fight, top left.
+[r54-18 f270121] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r54-19 f270159] KIRLIA, foe. 2 of 4.
+[r54-20 f270212] TORCHIC won’t obey!
+[r54-23 f270356] It hurt itself in its confusion!
+[r54-30 f270672] TORCHIC fainted!
+[r54-32 f270794] won’t obey!
+[r54-35 f270930] Foe MEDITITE used MIND READER!
+[r54-41 f271172] Foe MEDITITE took aim at !
+[r54-46 f271359] Foe KIRLIA used IMPRISON!
+[r54-49 f271488] But it failed!
+[r54-52 f271623] Fight, top left.
+[r54-53 f271651] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r54-54 f271689] KIRLIA, foe. 2 of 4.
+[r54-55 f271743] is paralyzed! It can’t move!
+[r54-61 f271982] Foe MEDITITE used HI JUMP KICK!
+[r54-68 f272299] It’s super effective!
+[r54-71 f272456] Foe KIRLIA used PSYCHIC!
+[r54-78 f272789] Fight, top left.
+[r54-78 f272821] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r54-79 f272859] KIRLIA, foe. 2 of 4.
+[r54-80 f272914] pretended not to notice!
+[r54-84 f273106] Foe MEDITITE used HIDDEN POWER!
+[r54-91 f273492] A critical hit!
+[r54-93 f273617] It’s super effective!
+[r54-97 f273776] Foe KIRLIA used PSYCHIC!
+[r54-104 f274107] Fight, top left.
+[r54-104 f274123] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r54-105 f274161] KIRLIA, foe. 2 of 4.
+[r54-106 f274215] ignored orders!
+[r54-109 f274365] used EMBER!
+[r54-116 f274708] Foe MEDITITE fainted!
+[r54-118 f274815] gained a boosted 1053 EXP. Points!
+[r54-123 f275007] Foe KIRLIA used CALM MIND!
+[r54-129 f275294] Foe KIRLIA’s SP. ATK rose!
+[r54-133 f275460] Foe KIRLIA’s SP. DEF rose!
+[r54-137 f275634] Fight, top left.
+[r54-138 f275641] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[r54-139 f275691] ignored orders!
+[r54-142 f275841] used EMBER!
+[r54-149 f276192] Foe KIRLIA fainted!
+[r54-151 f276321] gained a boosted 1620 EXP. Points!
+[r54-155 f276500] PSYCHIC HANNAH and HEX MANIAC SYLVIA were defeated!
+[r54-162 f276777] You’re just too strong!
+[r54-166 f276972] What you do… It horrifies me…
+[r54-169 f277094] A got 1728 for winning!
+[r54-175 f277357] Overworld.
+[walk] (12,11) facing 3
+[walk] (11,11) facing 3
+[walk] (11,12) facing 1
+[walk] (11,13) facing 1
+[walk1 f278244] Step plate two steps east.
+[walk] (11,14) facing 1
+[walk] (11,15) facing 1
+[walk] (12,15) facing 4
+[walk1 f278794] Trainer south. Press A to talk.
+[walk] (13,15) facing 4
+[walk1 f278992] Person north. Press A to talk.
+[walk1 f279012] Plate underfoot.
+[walk1 f279021] Statues moved.
+[walk] (13,14) facing 2
+[walk1 f279262] Person east. Press A to talk.
+[walk1 f279282] Step plate one step north.
+[walk] (13,15) facing 1
+[walk] (12,15) facing 3
+[walk] (11,15) facing 3
+[walk] (11,14) facing 2
+[walk] (11,13) facing 2
+[walk] (11,12) facing 2
+[walk] (11,11) facing 2
+[walk] (12,11) facing 4
+[walk1 f280774] Trainer north. Press A to talk.
+[walk] (13,11) facing 4
+[walk] (14,11) facing 4
+[walk1 f281162] Trainer west. Press A to talk.
+[walk1 f281182] Step plate two steps south-east.
+[walk] (14,12) facing 1
+[walk] (15,12) facing 4
+[walk1 f281542] Person west. Press A to talk.
+[walk1 f281562] Plate underfoot.
+[walk1 f281571] Statues moved.
+[walk] (15,13) facing 1
+[walk1 f281832] Step plate one step south.
+[walk] (15,12) facing 2
+[walk] (15,11) facing 2
+[walk1 f282192] Person south. Press A to talk.
+[walk] (14,11) facing 3
+[walk1 f282374] Trainer north. Press A to talk.
+[walk] (13,11) facing 3
+[walk] (12,11) facing 3
+[walk] (11,11) facing 3
+[walk] (11,12) facing 1
+[walk] (11,13) facing 1
+[walk1 f283344] Step plate two steps east.
+[walk] (11,14) facing 1
+[walk] (11,15) facing 1
+[walk] (12,15) facing 4
+[walk1 f283894] Person east. Press A to talk.
+[walk] (13,15) facing 4
+[walk1 f284092] Trainer here. Press A to talk.
+[walk1 f284112] Plate underfoot.
+[walk1 f284121] Statues moved.
+[walk] (13,14) facing 2

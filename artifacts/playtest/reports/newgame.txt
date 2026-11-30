@@ -1,0 +1,381 @@
+# artifacts/playtest/reports/newgame.txt - appended by each pad session
+# --- new pad session ---
+[start f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[start f24] Starting Pokémon Emerald.
+[start f529] Title and main menu.
+[start f788] NEW GAME, OPTION
+[start f1369] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[a2 f2016] This is what we call a “POKéMON.”.
+[a5 f2292] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+# --- new pad session ---
+[d0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[d0 f24] Starting Pokémon Emerald.
+[d0 f529] Title and main menu.
+[d0 f788] NEW GAME, OPTION
+[d0 f1369] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[d0 f2016] This is what we call a “POKéMON.”.
+[d0 f2292] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[read f4028] Title and main menu. This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+# --- new pad session ---
+[n0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[n0 f24] Starting Pokémon Emerald.
+[n0 f561] Title and main menu.
+# --- new pad session ---
+[g0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[g0 f24] Starting Pokémon Emerald.
+[g0 f561] Title and main menu.
+[g1 f776] NEW GAME, OPTION
+# --- new pad session ---
+[g0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[g0 f24] Starting Pokémon Emerald.
+[g0 f561] Title and main menu.
+[g0 f776] NEW GAME, OPTION
+[g9 f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[g18 f1938] This is what we call a “POKéMON.”.
+[g22 f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[g51 f3984] And you are?
+[g54 f4197] Are you a boy? Or are you a girl?
+[g56 f4312] BOY.
+[g57 f4357] All right. What’s your name?
+[g59 f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[g59 f4534] Name entry.
+# --- new pad session ---
+[n1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[n1 f24] Starting Pokémon Emerald.
+[n1 f561] Title and main menu.
+[n1 f776] NEW GAME, OPTION
+[n1 f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[n1 f1938] This is what we call a “POKéMON.”.
+[n1 f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[n1 f3984] And you are?
+[n1 f4197] Are you a boy? Or are you a girl?
+[n1 f4312] BOY.
+[n1 f4357] All right. What’s your name?
+[n1 f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[n1 f4534] Name entry.
+[n2 f4604] B
+[n3 f4658] Name: B
+[n4 f4712] OK
+[p0 f4812] So it’s B?
+[p1 f4853] YES.
+[p2 f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[p11 f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[p29 f6653] Something to read here. Press A.
+[p29 f6672] Step plate one step east.
+[p29 f6677] Overworld.
+# --- new pad session ---
+[menu f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[menu f24] Starting Pokémon Emerald.
+[menu f561] Title and main menu.
+[menu f776] NEW GAME, OPTION
+[menu f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[menu f1938] This is what we call a “POKéMON.”.
+[menu f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[menu f3984] And you are?
+[menu f4197] Are you a boy? Or are you a girl?
+[menu f4312] BOY.
+[menu f4357] All right. What’s your name?
+[menu f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[menu f4534] Name entry.
+[menu f4604] B
+[menu f4658] Name: B
+[menu f4712] OK
+[menu f4812] So it’s B?
+[menu f4853] YES.
+[menu f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[menu f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[menu f6653] Something to read here. Press A.
+[menu f6672] Step plate one step east.
+[menu f6677] Overworld.
+# --- new pad session ---
+[w0 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[w0 f24] Starting Pokémon Emerald.
+[w0 f561] Title and main menu.
+[w0 f776] NEW GAME, OPTION
+[w0 f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[w0 f1938] This is what we call a “POKéMON.”.
+[w0 f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[w0 f3984] And you are?
+[w0 f4197] Are you a boy? Or are you a girl?
+[w0 f4312] BOY.
+[w0 f4357] All right. What’s your name?
+[w0 f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[w0 f4534] Name entry.
+[w0 f4604] B
+[w0 f4658] Name: B
+[w0 f4712] OK
+[w0 f4812] So it’s B?
+[w0 f4853] YES.
+[w0 f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[w0 f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[w0 f6653] Something to read here. Press A.
+[w0 f6672] Step plate one step east.
+[w0 f6677] Overworld.
+[w1 f7518] The room changed east.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f561] Title and main menu.
+[s f776] NEW GAME, OPTION
+[s f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[s f1938] This is what we call a “POKéMON.”.
+[s f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[s f3984] And you are?
+[s f4197] Are you a boy? Or are you a girl?
+[s f4312] BOY.
+[s f4357] All right. What’s your name?
+[s f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[s f4534] Name entry.
+[s f4604] B
+[s f4658] Name: B
+[s f4712] OK
+[s f4812] So it’s B?
+[s f4853] YES.
+[s f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[s f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[s f6653] Something to read here. Press A.
+[s f6672] Step plate one step east.
+[s f6677] Overworld.
+[s f7518] The room changed east.
+[s f7759] BAG, B
+[s f7760] SAVE, OPTION
+[s f7761] EXIT
+[s f7770] Option 1 of 5.
+[s f7838] Option 2 of 5.
+[s f7902] Option 3 of 5.
+[s f7966] Option 4 of 5.
+[s f8030] Option 5 of 5.
+[s f8094] Option 1 of 5.
+[s f8158] Option 2 of 5.
+[s f8222] Option 3 of 5.
+[s f8286] Option 4 of 5.
+[s f8350] Option 5 of 5.
+[s f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f561] Title and main menu.
+[s f776] NEW GAME, OPTION
+[s f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[s f1938] This is what we call a “POKéMON.”.
+[s f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[s f3984] And you are?
+[s f4197] Are you a boy? Or are you a girl?
+[s f4312] BOY.
+[s f4357] All right. What’s your name?
+[s f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[s f4534] Name entry.
+[s f4604] B
+[s f4658] Name: B
+[s f4712] OK
+[s f4812] So it’s B?
+[s f4853] YES.
+[s f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[s f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[s f6653] Something to read here. Press A.
+[s f6672] Step plate one step east.
+[s f6677] Overworld.
+[s f7518] The room changed east.
+[s f7759] BAG, B
+[s f7760] SAVE, OPTION
+[s f7761] EXIT
+[s f7770] Option 1 of 5.
+[s f7838] Option 2 of 5.
+[s f7902] Option 3 of 5.
+[s f7966] Option 4 of 5.
+[s f8030] Option 5 of 5.
+[s f8094] Option 1 of 5.
+[s f8158] Option 2 of 5.
+[s f8222] Option 3 of 5.
+[s f8286] Option 4 of 5.
+[s f8350] Option 5 of 5.
+[s f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f561] Title and main menu.
+[s f776] NEW GAME, OPTION
+[s f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[s f1938] This is what we call a “POKéMON.”.
+[s f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[s f3984] And you are?
+[s f4197] Are you a boy? Or are you a girl?
+[s f4312] BOY.
+[s f4357] All right. What’s your name?
+[s f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[s f4534] Name entry.
+[s f4604] B
+[s f4658] Name: B
+[s f4712] OK
+[s f4812] So it’s B?
+[s f4853] YES.
+[s f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[s f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[s f6653] Something to read here. Press A.
+[s f6672] Step plate one step east.
+[s f6677] Overworld.
+[s f7518] The room changed east.
+[s f7759] BAG, B
+[s f7760] SAVE, OPTION
+[s f7761] EXIT
+[s f7770] Option 1 of 5.
+[s f7838] Option 2 of 5.
+[s f7902] Option 3 of 5.
+[s f7966] Option 4 of 5.
+[s f8030] Option 5 of 5.
+[s f8094] Option 1 of 5.
+[s f8158] Option 2 of 5.
+[s f8222] Option 3 of 5.
+[s f8286] Option 4 of 5.
+[s f8350] Option 5 of 5.
+[s f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+[s f10961] Blocked south.
+# --- new pad session ---
+[s f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[s f24] Starting Pokémon Emerald.
+[s f561] Title and main menu.
+[s f776] NEW GAME, OPTION
+[s f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[s f1938] This is what we call a “POKéMON.”.
+[s f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[s f3984] And you are?
+[s f4197] Are you a boy? Or are you a girl?
+[s f4312] BOY.
+[s f4357] All right. What’s your name?
+[s f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[s f4534] Name entry.
+[s f4604] B
+[s f4658] Name: B
+[s f4712] OK
+[s f4812] So it’s B?
+[s f4853] YES.
+[s f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[s f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[s f6653] Something to read here. Press A.
+[s f6672] Step plate one step east.
+[s f6677] Overworld.
+[s f7518] The room changed east.
+[s f7759] BAG, B
+[s f7760] SAVE, OPTION
+[s f7761] EXIT
+[s f7770] Option 1 of 5.
+[s f7838] Option 2 of 5.
+[s f7902] Option 3 of 5.
+[s f7966] Option 4 of 5.
+[s f8030] Option 5 of 5.
+[s f8094] Option 1 of 5.
+[s f8158] Option 2 of 5.
+[s f8222] Option 3 of 5.
+[s f8286] Option 4 of 5.
+[s f8350] Option 5 of 5.
+[s f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+[s f10961] Blocked south.
+# --- new pad session ---
+[w f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[w f24] Starting Pokémon Emerald.
+[w f561] Title and main menu.
+[w f776] NEW GAME, OPTION
+[w f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[w f1938] This is what we call a “POKéMON.”.
+[w f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[w f3984] And you are?
+[w f4197] Are you a boy? Or are you a girl?
+[w f4312] BOY.
+[w f4357] All right. What’s your name?
+[w f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[w f4534] Name entry.
+[w f4604] B
+[w f4658] Name: B
+[w f4712] OK
+[w f4812] So it’s B?
+[w f4853] YES.
+[w f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[w f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[w f6653] Something to read here. Press A.
+[w f6672] Step plate one step east.
+[w f6677] Overworld.
+[w f7518] The room changed east.
+[w f7759] BAG, B
+[w f7760] SAVE, OPTION
+[w f7761] EXIT
+[w f7770] Option 1 of 5.
+[w f7838] Option 2 of 5.
+[w f7902] Option 3 of 5.
+[w f7966] Option 4 of 5.
+[w f8030] Option 5 of 5.
+[w f8094] Option 1 of 5.
+[w f8158] Option 2 of 5.
+[w f8222] Option 3 of 5.
+[w f8286] Option 4 of 5.
+[w f8350] Option 5 of 5.
+[w f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+[w f10961] Blocked south.
+# --- new pad session ---
+[w f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[w f24] Starting Pokémon Emerald.
+[w f561] Title and main menu.
+[w f776] NEW GAME, OPTION
+[w f1379] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[w f1938] This is what we call a “POKéMON.”.
+[w f2186] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[w f3984] And you are?
+[w f4197] Are you a boy? Or are you a girl?
+[w f4312] BOY.
+[w f4357] All right. What’s your name?
+[w f4510] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[w f4534] Name entry.
+[w f4604] B
+[w f4658] Name: B
+[w f4712] OK
+[w f4812] So it’s B?
+[w f4853] YES.
+[w f4955] Ah, okay! You’re B who’s moving to my hometown of LITTLEROOT. I get it now!
+[w f5531] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[w f6653] Something to read here. Press A.
+[w f6672] Step plate one step east.
+[w f6677] Overworld.
+[w f7518] The room changed east.
+[w f7759] BAG, B
+[w f7760] SAVE, OPTION
+[w f7761] EXIT
+[w f7770] Option 1 of 5.
+[w f7838] Option 2 of 5.
+[w f7902] Option 3 of 5.
+[w f7966] Option 4 of 5.
+[w f8030] Option 5 of 5.
+[w f8094] Option 1 of 5.
+[w f8158] Option 2 of 5.
+[w f8222] Option 3 of 5.
+[w f8286] Option 4 of 5.
+[w f8350] Option 5 of 5.
+[w f8501] The box is printed with a POKéMON logo. It’s a POKéMON brand moving and delivery service.
+[w f10961] Blocked south.
+[w f13242] New area. Littleroot Town.
+[w f13275] LITTLEROOT TOWN
+[w f13332] Route 101 south.
+[menu f13641] BAG, B
+[menu f13642] SAVE, OPTION
+[menu f13643] EXIT
+[menu f13652] Option 5 of 5.
+[d f13736] Option 1 of 5.
+[d f13804] Option 2 of 5.
+[d f13872] Option 3 of 5.
+[d f13940] Option 4 of 5.
+[d f14008] Option 5 of 5.
+[d f14076] Option 1 of 5.
+[d f14144] Option 2 of 5.
+[c1 f14212] Option 3 of 5.
+[c1 f14280] Route 101 south.
+[c1 f14284] LITTLEROOT TOWN
+[c1 f14285] PLAYER, B, BADGES 0 TIME 0:02
+[c1 f14286] Would you like to save the game?
+[c2 f14415] YES.
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---

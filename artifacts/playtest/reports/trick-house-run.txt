@@ -1,0 +1,65 @@
+Trick House - live run on the eight rooms (2026-11-29)
+=====================================================
+
+Rooms 1 and 4 were solved earlier (room 4 is the Strength room: boulder
+pushed, scroll read, locked door reached). This run went after the rest.
+
+Puzzle 5 (`Route110_TrickHousePuzzle5`, map 29,7)
+-------------------------------------------------
+`force_map(29,7,0,21)` plus `emerald_dev_free` puts the player on the room's
+own entrance tile. The room reads itself in full, and the read key is what a
+blind player steers by:
+
+    New area. Route 110 Trick House Puzzle 5.
+    Overworld. Trick House, puzzle 5. Plate underfoot. Open north, east and
+    south. Corridor north 5, east 9, south 9. Person ...
+    Step plate two steps north.
+    Plate underfoot.
+    Person west. Press A to talk.
+
+The "Person" in those lines is the room's mechanic: the MECHADOLL quiz dolls.
+Pressing A on one reads the whole quiz - question, options and verdict:
+
+    CLICKETY-CLACK... MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY,
+    THEN YOU WILL GO TO MECHADOLL 5.
+    MECHADOLL 1 QUIZ. One of these POKeMON does not use LEECH LIFE. Which
+    one is it?
+    DUSTOX, ZUBAT, NINCADA
+    Option 1 of 3.
+    CONGRATULATIONS. CORRECT YOU ARE. GO THROUGH. PLEASE.
+
+    CLICKETY-CLACK... MECHADOLL 2 AM I! MECHADOLL 1'S QUIZ DIFFICULTY LEVEL
+    IS SET TOO LOW.
+    MECHADOLL 2 QUIZ. Which of these POKeMON was chasing PROF. BIRCH?
+    POOCHYENA, SHROOMISH, ZIGZAGOON
+    Option 1 of 3.
+    BZZZT. DISAPPOINTMENT., ERROR.
+    WAHAHAHAHA! WAHAHAHAHA! CLICKETY-CLACK!
+    YOUR NEXT CHALLENGE WE WAIT FOR.
+
+Both are answerable by ear: a wrong choice is announced and the doll offers the
+next challenge rather than failing the room. (The Birch quiz is Zigzagoon in
+Emerald - Poochyena is the Ruby/Sapphire answer, which is why option 1 was
+rejected here.)
+
+The room then hands back the door text the walker checks for:
+
+    Stairs here. Walk onto them.
+    Door here. Leads to Route 110 Trick House Entrance. Press A to exit.
+    A warp arrow. Step on it.
+
+That pair of doors is the room's *entrance* - walking the warp sends the player
+back to the entrance corridor, and the room reads again from the bottom. The
+grid walker treats (13,1) as the exit, so with the entrance and exit doors both
+speaking the same "Leads to Route 110 Trick House Entrance" line it cannot tell
+which door it reached and loops. Closing puzzle 5 needs the exit tile confirmed
+against the room's own warp events rather than the layout's top row.
+
+Still un-walked
+---------------
+Rooms 2, 3, 6, 7 and 8. From the layouts and the earlier runs: 2, 3 and 7 take
+a warp chain the plain collision grid cannot see (a step lands somewhere other
+than the tile it entered), 6 reached its locked door, and 8 has a plain grid
+route that has not been driven. Every room does read its plates, corridors,
+people and objects, so the information a player needs is present; what is
+missing is a walker that reads the warp the way the room reports it.

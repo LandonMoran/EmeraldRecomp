@@ -74,6 +74,17 @@ int g_priority_of_last = -1;
 
 bool g_expect_open = false;
 int g_expect_deadline = 0;
+// A result cue the rate limiter refused is not news that never happened. The
+// interaction succeeded (or failed); only its earcon lost the slot to a cue that
+// sounded a frame or two earlier. Dropping it for good is why a press made right
+// after a door or a map line could be silent even though the layer had decided
+// to sound it. Held for one global-gap window, then given up (a success tone
+// arriving half a second late is worse than none, and the text is still spoken).
+bool g_ok_pending = false;
+int g_ok_frame = 0;
+bool g_fail_pending = false;
+int g_fail_frame = 0;
+constexpr int kResultCueRetryFrames = kGlobalGapFrames + 2;
 int g_frame = 0;
 
 const CueSpec& spec_of(Cue cue) {
@@ -102,23 +113,25 @@ const char* cue_table_row(int index) {
 
 void install_cue_sink(CueFn fn) { g_sink = fn; }
 
+bool cue_sink_installed() { return g_sink != nullptr; }
+
 bool spoken_alongside() { return g_spoken; }
 void set_spoken_alongside(bool on) { g_spoken = on; }
 
-void play_cue(Cue cue, const char* say) {
+bool play_cue(Cue cue, const char* say) {
     const int i = static_cast<int>(cue);
-    if (i < 0 || i >= static_cast<int>(Cue::Count)) return;
+    if (i < 0 || i >= static_cast<int>(Cue::Count)) return false;
     const CueSpec& spec = kCueTable[i];
 
     // Per-cue cooldown: the same event must not retrigger while the player is
     // still standing on it.
-    if (g_frame - g_last_frame_of.v[i] < spec.cooldown) return;
+    if (g_frame - g_last_frame_of.v[i] < spec.cooldown) return false;
 
     // Global gap: unless this cue outranks whatever just sounded, drop it
     // rather than queue (a queued cue would be stale by the time it plays).
     if (g_has_cued && g_frame - g_last_cue_frame < kGlobalGapFrames &&
         spec.priority <= g_priority_of_last) {
-        return;
+        return false;
     }
 
     g_last_frame_of.v[i] = g_frame;
@@ -136,6 +149,7 @@ void play_cue(Cue cue, const char* say) {
                      spoken ? " + speak: " : "", spoken ? spoken : "");
     }
     if (spoken) speak_now(spoken, false);
+    return true;
 }
 
 void note_action(int action) {
@@ -150,14 +164,33 @@ void note_action(int action) {
 void note_game_text() {
     if (!g_expect_open) return;
     g_expect_open = false;
-    play_cue(Cue::InteractOk, nullptr);
+    // The cue may be refused by the global gap because something else sounded
+    // this instant; cues_frame retries it for one gap window instead of losing
+    // it. Returning the result here is not enough: no caller acts on it.
+    if (!play_cue(Cue::InteractOk, nullptr)) {
+        g_ok_pending = true;
+        g_ok_frame = g_frame;
+    }
 }
 
 void cues_frame() {
     ++g_frame;
     if (g_expect_open && g_frame > g_expect_deadline) {
         g_expect_open = false;
-        play_cue(Cue::InteractFail, nullptr);
+        if (!play_cue(Cue::InteractFail, nullptr)) {
+            g_fail_pending = true;
+            g_fail_frame = g_frame;
+        }
+    }
+    if (g_ok_pending) {
+        if (play_cue(Cue::InteractOk, nullptr) ||
+            g_frame - g_ok_frame >= kResultCueRetryFrames)
+            g_ok_pending = false;
+    }
+    if (g_fail_pending) {
+        if (play_cue(Cue::InteractFail, nullptr) ||
+            g_frame - g_fail_frame >= kResultCueRetryFrames)
+            g_fail_pending = false;
     }
 }
 
@@ -168,6 +201,10 @@ void cues_reset() {
     for (int i = 0; i < static_cast<int>(Cue::Count); ++i) g_last_frame_of[i] = -100000;
     g_expect_open = false;
     g_expect_deadline = 0;
+    g_ok_pending = false;
+    g_ok_frame = 0;
+    g_fail_pending = false;
+    g_fail_frame = 0;
     g_frame = 0;
 }
 

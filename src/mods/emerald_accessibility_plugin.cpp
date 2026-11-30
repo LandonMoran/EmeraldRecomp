@@ -8,7 +8,12 @@
 //   game-text  on/off     speak the game's printed dialogue and battle text
 //   verbosity  everything/menus   everything = all printed text, menus = only
 //                         screens, menus, lists and battles
-//   rate       slow/normal/fast   TextToSpeech rate multiplier
+//   rate       slow/medium/fast   TextToSpeech rate multiplier
+//   read-key   L/R/select/start/a/b/none   the pad button that reads the screen
+//   repeat-key L/R/select/start/a/b/none   the pad button that repeats
+//   stop-key   L/R/select/start/a/b/none   held with read to silence at once
+//   save-key / load-key / next-slot-key / state-menu-key   same values, off by
+//                         default: save states from the pad if you want them
 //
 // The C++ spoken-UI core and its Android text-to-speech bridge ship in every
 // Emerald build; this file only arms them when the feature is active.
@@ -35,7 +40,20 @@ void activate_from_options() {
     register_text_probe();
     // The Mods menu's persisted values, adopted into the live settings the pad
     // edits too, so the menu and the pad are one setting rather than two.
-    adopt_options(option(kGameTextOption), option(kDetailOption), option(kRateOption));
+    // Every option in one struct: speech, the pad button per command, and the
+    // host key per command. Any of the bindings may be "none" (off).
+    SpokenOptionValues values;
+    values.game_text = option(kGameTextOption);
+    values.detail = option(kDetailOption);
+    values.rate = option(kRateOption);
+    values.read_key = option(kReadKeyOption);
+    values.repeat_key = option(kRepeatKeyOption);
+    values.stop_key = option(kStopKeyOption);
+    values.save_key = option(kSaveKeyOption);
+    values.load_key = option(kLoadKeyOption);
+    values.next_slot_key = option(kNextSlotKeyOption);
+    values.state_menu_key = option(kStateMenuKeyOption);
+    adopt_options(values);
     // The player is holding a pad, not a TalkBack phone: say how to reach the
     // read/repeat/stop and settings commands before the first menu appears.
     std::string greeting = "Spoken interface on. ";

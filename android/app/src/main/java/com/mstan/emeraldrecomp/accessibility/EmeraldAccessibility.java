@@ -127,6 +127,9 @@ public final class EmeraldAccessibility {
                     tts = null;
                 }
                 ttsReady = false;
+                // A fresh attach (a new activity) is a new chance to start the
+                // engine, so the one-retry budget is reset with it.
+                ttsAttempts = 0;
                 pendingSpeech.clear();
             }
         });
@@ -153,7 +156,10 @@ public final class EmeraldAccessibility {
         }
         target.setImportantForAccessibility(
             View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        target.setFocusable(false);
+        // Deliberately not setFocusable(false): focusability has nothing to do
+        // with the accessibility tree, and taking focus off the game view made
+        // pad and key events route inconsistently through the activity, which
+        // showed up as menus that skipped or repeated entries.
         Log.i(TAG, "game screen hidden from accessibility services");
     }
 
@@ -177,65 +183,125 @@ public final class EmeraldAccessibility {
 
     // ── Text to speech ─────────────────────────────────────────────────
 
-    // One Android TextToSpeech engine for the whole run. Created as soon as an
-    // activity exists, independent of the view tree, and retried once if the
-    // platform reports the engine as unavailable, so the game cannot end up
-    // with no voice at all.
+    // One Android TextToSpeech engine for the whole run, created with the
+    // engine the player chose on the launcher (VoiceSettings) or the system
+    // default when they have not chosen one. Created as soon as an activity
+    // exists, independent of the view tree, and retried once if the platform
+    // reports the engine as unavailable, so the game cannot end up with no
+    // voice at all. A chosen engine that has since been uninstalled falls back
+    // to the system default instead of leaving the run silent.
     private static void ensureTts() {
+        ensureTts(false);
+    }
+
+    private static void ensureTts(final boolean systemDefault) {
         final Activity a = activity;
         if (a == null || tts != null || ttsReady) return;
+        final String engine = systemDefault ? "" : VoiceSettings.engine(a);
         try {
-            tts = new TextToSpeech(a.getApplicationContext(),
-                new TextToSpeech.OnInitListener() {
-                    public void onInit(int status) {
-                        if (status != TextToSpeech.SUCCESS) {
-                            Log.w(TAG, "TextToSpeech is unavailable");
-                            final TextToSpeech failed = tts;
-                            tts = null;
-                            ttsReady = false;
-                            try {
-                                if (failed != null) failed.shutdown();
-                            } catch (RuntimeException ignored) {
-                            }
-                            if (ttsAttempts < 1) {
-                                ttsAttempts++;
-                                try {
-                                    a.getWindow().getDecorView().postDelayed(new Runnable() {
-                                        public void run() {
-                                            ensureTts();
-                                        }
-                                    }, 1000);
-                                } catch (RuntimeException ignored) {
-                                }
-                            }
-                            return;
-                        }
-                        ttsReady = true;
-                        selectLanguage();
+            TextToSpeech.OnInitListener listener = new TextToSpeech.OnInitListener() {
+                public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS) {
+                        Log.w(TAG, engine.isEmpty()
+                            ? "TextToSpeech is unavailable"
+                            : "the chosen voice engine is unavailable: " + engine);
+                        final TextToSpeech failed = tts;
+                        tts = null;
+                        ttsReady = false;
                         try {
-                            tts.setSpeechRate(rate);
-                        } catch (RuntimeException e) {
-                            Log.w(TAG, "TextToSpeech rate failed", e);
+                            if (failed != null) failed.shutdown();
+                        } catch (RuntimeException ignored) {
                         }
-                        flushPending();
+                        if (!engine.isEmpty()) {
+                            retryAfter(a, 500, new Runnable() {
+                                public void run() {
+                                    ensureTts(true);
+                                }
+                            });
+                        } else if (ttsAttempts < 1) {
+                            ttsAttempts++;
+                            retryAfter(a, 1000, new Runnable() {
+                                public void run() {
+                                    ensureTts();
+                                }
+                            });
+                        }
+                        return;
                     }
-                });
+                    ttsReady = true;
+                    selectLanguage();
+                    // The voice, after the language: setLanguage() installs the
+                    // engine's default voice for that locale, so a stored voice
+                    // has to be applied after it, not before. Without this the
+                    // launcher could name any voice and the game still spoke
+                    // with stock Google TTS.
+                    applyStoredVoice();
+                    try {
+                        tts.setSpeechRate(rate);
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "TextToSpeech rate failed", e);
+                    }
+                    flushPending();
+                }
+            };
+            if (engine.isEmpty()) {
+                tts = new TextToSpeech(a.getApplicationContext(), listener);
+            } else {
+                tts = new TextToSpeech(a.getApplicationContext(), listener, engine);
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "TextToSpeech could not start", e);
             tts = null;
+            if (!engine.isEmpty()) {
+                retryAfter(a, 500, new Runnable() {
+                    public void run() {
+                        ensureTts(true);
+                    }
+                });
+            }
         }
     }
 
-    // US English is what the game's text is; if the device has no such voice,
-    // fall back to its default language so speech is not lost.
+    private static void applyStoredVoice() {
+        final Activity a = activity;
+        if (a == null || tts == null) return;
+        if (!VoiceSettings.applyVoice(a, tts))
+            Log.i(TAG, "speaking with the engine's default voice");
+    }
+
+    private static void retryAfter(Activity a, long delayMs, final Runnable task) {
+        if (a == null) return;
+        try {
+            a.getWindow().getDecorView().postDelayed(task, delayMs);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    // US English is what the game's text is, but the *voice* is the player's:
+    // forcing en-US here replaced whichever voice they chose for that engine in
+    // Android's text-to-speech settings with the engine's default one, which is
+    // why choosing another voice had no effect. An English device keeps its own
+    // locale (and so its chosen voice); a device that cannot speak it falls back
+    // to US English, then to its own language, so speech is never lost.
     private static void selectLanguage() {
         if (tts == null) return;
+        final Locale device = Locale.getDefault();
+        final Locale wanted = "en".equals(device.getLanguage()) ? device : Locale.US;
         try {
-            int result = tts.setLanguage(Locale.US);
+            int result = tts.setLanguage(wanted);
             if (result == TextToSpeech.LANG_MISSING_DATA ||
                 result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale.getDefault());
+                result = tts.setLanguage(Locale.US);
+                Log.w(TAG, "no voice for the device language; speaking US English");
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA ||
+                result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = tts.setLanguage(device);
                 Log.w(TAG, "no US English voice; speaking the device language");
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA ||
+                result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                Log.w(TAG, "no usable text-to-speech voice is installed");
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "TextToSpeech language failed", e);

@@ -1,0 +1,420 @@
+# /workspace/chats/9b49acab2e2770c2c211f4e5/artifacts/playtest/reports/mossdeep-door-route.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [14, 0] at (13,42)
+[walk1 f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[walk1 f229231] DAD: TM42 contains FACADE. It doubles the power of moves if the POKéMON is poisoned, paralyzed, or burned. It might be able to turn a bad situation into an advantage.
+[walk1 f229255] Overworld.
+[walk1 f229340] A warp arrow. Step on it.
+[walk1 f229340] Stairs here. Walk onto them.
+[walk] (13,41) facing 2
+[walk1 f229877] Person west. Press A to talk.
+[walk] (13,40) facing 2
+[walk] (13,39) facing 2
+[walk] (13,38) facing 2
+[read4 f230139] Overworld. Puzzle. Plate four steps north-west. Open east, south and west. Blocked north. DAD: TM42 contains FACADE. It doubles the power of moves if the POKéMON is poisoned, paralyzed, or burned. It might be able to turn a bad situation into an advantage.
+[walk] (12,38) facing 3
+[walk1 f230251] Person north. Press A to talk.
+[walk1 f230271] Step plate two steps north-west.
+[walk] (11,38) facing 3
+[walk] (10,38) facing 3
+[walk] (9,38) facing 3
+[read8 f230513] Overworld. Puzzle. Plate two steps north-east. Open east and west. Blocked south. Statue north. DAD: TM42 contains FACADE. It doubles the power of moves if the POKéMON is poisoned, paralyzed, or burned. It might be able to turn a bad situation into an advantage.
+[walk1 f230537] Trainer north. Press A to talk.
+[walk] (8,38) facing 3
+[b9-0 f230622] Battles hinge on the strength of your spirit! The weak-spirited will never win!
+[b9-4 f233533] Battle.
+[b9-8 f233711] PSYCHIC PRESTON would like to battle!
+[b9-12 f233866] PSYCHIC PRESTON sent out KIRLIA!
+[b9-17 f234092] Go! TORCHIC!
+[b9-22 f234290] Fight, top left.
+[b9-23 f234328] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b9-24 f234376] TORCHIC won’t obey!
+[b9-27 f234518] It hurt itself in its confusion!
+[b9-33 f234779] Foe KIRLIA used PSYCHIC!
+[b9-40 f235088] Fight, top left.
+[b9-41 f235114] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b9-42 f235162] TORCHIC ignored orders!
+[b9-45 f235316] TORCHIC used PECK!
+[b9-52 f235630] Foe KIRLIA fainted!
+[b9-54 f235730] TORCHIC gained a boosted 1620 EXP. Points!
+[b9-59 f235932] TORCHIC grew to LV. 71!
+[b9-65 f236190] Player defeated PSYCHIC PRESTON!
+[b9-70 f236401] I lost! I must temper my spirit again!
+[b9-74 f236562] A got 864 for winning!
+[b9-80 f236825] Overworld.
+[walk1 f236939] A warp panel. Step on it.
+[walk] (8,39) facing 1
+[walk1 f237068] A warp panel. Step on it.
+[walk] (27,31) facing 1
+[walk1 f237185] Person north. Press A to talk.
+[walk1 f237205] Step plate two steps east.
+[walk] (28,31) facing 4
+[walk1 f237265] Trainer south. Press A to talk.
+[walk] (29,31) facing 4
+[read13 f237350] I may be past my prime, but I suggest you not patronize me.
+[read13 f237351] Overworld. Puzzle. Plate one step east. Open east and west. Person north and south. I may be past my prime, but I suggest you not patronize me.
+[b13-6 f237649] Trainer here. Press A to talk.
+[b13-6 f237653] Let me show you a perfectly awful, horrifying time!
+[b13-12 f238042] Battle.
+[b13-15 f238242] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN want to battle!
+[b13-0 f240994] GENTLEMAN CLIFFORD sent out GIRAFARIG! HEX MANIAC KATHLEEN sent out KADABRA!
+[b13-8 f241454] Go! TORCHIC and
+[b13-15 f241721] Fight, top left.
+[b13-16 f241756] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-17 f241794] GIRAFARIG, foe. 2 of 4.
+[b13-18 f241841] Fight, top left.
+[b13-19 f241882] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-20 f241920] GIRAFARIG, foe. 2 of 4.
+[b13-21 f241974] turned away!
+[b13-24 f242121] Foe KADABRA used FUTURE SIGHT!
+[b13-30 f242355] Foe KADABRA foresaw an attack!
+[b13-34 f242545] TORCHIC is paralyzed! It can’t move!
+[b13-40 f242798] Foe GIRAFARIG used STOMP!
+[b13-46 f243047] A critical hit!
+[b13-50 f243190] Fight, top left.
+[b13-51 f243226] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-52 f243264] GIRAFARIG, foe. 2 of 4.
+[b13-53 f243311] Fight, top left.
+[b13-54 f243352] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-55 f243390] GIRAFARIG, foe. 2 of 4.
+[b13-56 f243443] ignored orders!
+[b13-59 f243596] used PECK!
+[b13-66 f243904] Foe KADABRA fainted!
+[b13-68 f244010] TORCHIC gained a boosted 837 EXP. Points!
+[b13-72 f244173] gained a boosted 837 EXP. Points!
+[b13-76 f244364] grew to LV. 71!
+[b13-82 f244586] TORCHIC won’t obey!
+[b13-85 f244728] It hurt itself in its confusion!
+[b13-92 f245021] Foe GIRAFARIG used STOMP!
+[b13-97 f245273] Fight, top left.
+[b13-98 f245290] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-99 f245328] GIRAFARIG, foe. 2 of 4.
+[b13-100 f245375] Fight, top left.
+[b13-101 f245416] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-102 f245454] GIRAFARIG, foe. 2 of 4.
+[b13-103 f245509] TORCHIC turned away!
+[b13-106 f245658] is paralyzed! It can’t move!
+[b13-112 f245901] Foe GIRAFARIG used AGILITY!
+[b13-119 f246190] Foe GIRAFARIG’s SPEED sharply rose!
+[b13-123 f246392] TORCHIC took the FUTURE SIGHT attack!
+[b13-130 f246899] TORCHIC fainted!
+[b13-131 f247004] Fight, top left.
+[b13-132 f247018] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-133 f247069] Foe GIRAFARIG used AGILITY!
+[b13-140 f247358] Foe GIRAFARIG’s SPEED sharply rose!
+[b13-144 f247563] is paralyzed! It can’t move!
+[b13-150 f247815] Fight, top left.
+[b13-151 f247846] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-152 f247900] Foe GIRAFARIG used STOMP!
+[b13-158 f248145] pretended not to notice!
+[b13-162 f248339] Fight, top left.
+[b13-163 f248350] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-164 f248404] Foe GIRAFARIG used STOMP!
+[b13-170 f248655] A critical hit!
+[b13-173 f248796] flinched!
+[b13-177 f248933] Fight, top left.
+[b13-177 f248938] SCRATCH, NORMAL, PP 35 of 35. 1 of 4
+[b13-178 f248991] Foe GIRAFARIG used CONFUSION!
+[b13-185 f249318] used SCRATCH!
+[b13-191 f249657] Foe GIRAFARIG fainted!
+[b13-193 f249774] gained a boosted 1723 EXP. Points!
+[b13-197 f249951] GENTLEMAN CLIFFORD and HEX MANIAC KATHLEEN were defeated!
+[b13-1 f252753] Ah, you overflow with the power of youth!
+[b13-7 f253002] N-nooooo!
+[b13-9 f253082] A got 3744 for winning!
+[b13-15 f253346] Overworld.
+[walk1 f253460] Person south. Press A to talk.
+[walk1 f253480] Plate underfoot.
+[walk1 f253488] Statues moved.
+[walk] (30,31) facing 4
+[walk1 f253560] Step plate one step west.
+[walk] (31,31) facing 4
+[walk] (31,32) facing 1
+[b16-0 f253717] Trainer here. Press A to talk.
+[b16-0 f253721] You’re not getting through to the end! Not if I can help it!
+[b16-7 f254143] Battle.
+[b16-10 f254321] PSYCHIC MACEY would like to battle!
+[b16-14 f254458] PSYCHIC MACEY sent out NATU!
+[b16-19 f254694] Go! !
+[b16-24 f254883] Fight, top left.
+[b16-25 f254920] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-26 f254969] is loafing around!
+[b16-30 f255131] Foe NATU used FUTURE SIGHT!
+[b16-35 f255357] Foe NATU foresaw an attack!
+[b16-39 f255538] Fight, top left.
+[b16-40 f255550] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-41 f255598] is paralyzed! It can’t move!
+[b16-46 f255837] Foe NATU used WISH!
+[b16-53 f256202] Fight, top left.
+[b16-53 f256216] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-54 f256265] pretended not to notice!
+[b16-58 f256456] Foe NATU used WISH!
+[b16-61 f256561] But it failed!
+[b16-64 f256692] Foe NATU’s WISH came true!
+[b16-69 f256886] Foe NATU’s HP is full!
+[b16-72 f257038] took the FUTURE SIGHT attack!
+[b16-79 f257471] Fight, top left.
+[b16-80 f257500] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-81 f257549] won’t obey!
+[b16-84 f257691] Foe NATU used FUTURE SIGHT!
+[b16-90 f257917] Foe NATU foresaw an attack!
+[b16-94 f258097] Fight, top left.
+[b16-95 f258130] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-96 f258179] won’t obey!
+[b16-99 f258321] Foe NATU used WISH!
+[b16-106 f258688] Fight, top left.
+[b16-106 f258712] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-107 f258760] is paralyzed! It can’t move!
+[b16-112 f258999] Foe NATU used WISH!
+[b16-115 f259110] But it failed!
+[b16-118 f259242] Foe NATU’s WISH came true!
+[b16-123 f259432] Foe NATU’s HP is full!
+[b16-126 f259581] took the FUTURE SIGHT attack!
+[b16-132 f259806] But it failed!
+[b16-135 f259933] Fight, top left.
+[b16-136 f259972] SCRATCH, NORMAL, PP 34 of 35. 1 of 4
+[b16-137 f260021] used SCRATCH!
+[b16-144 f260341] Foe NATU fainted!
+[b16-146 f260464] gained a boosted 843 EXP. Points!
+[b16-151 f260664] Player defeated PSYCHIC MACEY!
+[b16-155 f260839] How could you be so ludicrously strong?
+[b16-159 f261000] A got 864 for winning!
+[b16-165 f261262] Overworld.
+[walk] (31,33) facing 1
+[walk] (31,34) facing 1
+[walk] (31,35) facing 1
+[walk] (31,36) facing 1
+[read20 f261719] Overworld. Puzzle. Plate six steps north-west. Open north and south. Blocked east and west. A got 864 for winning!
+[walk] (31,37) facing 1
+[walk] (31,38) facing 1
+[walk] (30,38) facing 3
+[walk] (30,39) facing 1
+[read24 f262093] Overworld. Puzzle. Plate eight steps north. Open north and west. Blocked east and south. A got 864 for winning!
+[walk] (29,39) facing 3
+[walk] (29,40) facing 1
+[walk] (28,40) facing 3
+[walk] (28,41) facing 1
+[read28 f262467] Overworld. Puzzle. Plate six steps west. Open north and west. Blocked east and south. A got 864 for winning!
+[walk] (27,41) facing 3
+[walk] (26,41) facing 3
+[walk] (25,41) facing 3
+[walk1 f262775] Step plate two steps west.
+[walk] (24,41) facing 3
+[read32 f262841] Overworld. Puzzle. Plate two steps west. Open east and west. Blocked north and south. A got 864 for winning!
+[walk] (23,41) facing 3
+[walk1 f262973] Plate underfoot.
+[walk1 f262981] Statues moved.
+[walk] (22,41) facing 3
+[walk1 f263069] Step plate one step west.
+[walk] (23,41) facing 4
+[walk1 f263165] Statues moved.
+[walk] (22,41) facing 3
+[read36 f263215] Overworld. Puzzle. Plate underfoot. Open east. A got 864 for winning!
+[walk1 f263267] Step plate one step west.
+[walk] (23,41) facing 4
+[walk] (24,41) facing 4
+[walk] (25,41) facing 4
+[walk] (26,41) facing 4
+[read40 f263589] Overworld. Puzzle. Plate four steps west. Open east and west. Blocked north and south. A got 864 for winning!
+[walk] (27,41) facing 4
+[walk] (28,41) facing 4
+[walk] (28,40) facing 2
+[walk] (29,40) facing 4
+[read44 f263963] Overworld. Puzzle. Plate eight steps south-west. Open north and west. Blocked east and south. A got 864 for winning!
+[walk] (29,39) facing 2
+[walk] (30,39) facing 4
+[walk] (30,38) facing 2
+[walk] (31,38) facing 4
+[read48 f264337] Overworld. Puzzle. Plate eight steps north-west. Open north and west. Blocked east and south. A got 864 for winning!
+[walk] (31,37) facing 2
+[walk] (31,36) facing 2
+[walk] (31,35) facing 2
+[walk] (31,34) facing 2
+[read52 f264711] Overworld. Puzzle. Plate four steps north-west. Open north, south and west. Blocked east. A got 864 for winning!
+[walk] (31,33) facing 2
+[walk1 f264843] Step plate two steps north-west.
+[walk] (31,32) facing 2
+[walk1 f264911] Person north. Press A to talk.
+[walk] (31,31) facing 2
+[walk1 f265027] Plate underfoot.
+[walk1 f265035] Statues moved.
+[walk] (30,31) facing 3
+[read56 f265085] Overworld. Puzzle. Plate underfoot. A got 864 for winning!
+[walk1 f265137] Step plate one step south.
+[walk] (30,30) facing 2
+[walk1 f265197] Door two steps north. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f265217] Step plate one step north.
+[walk] (30,29) facing 2
+[walk1 f265285] A warp panel. Step on it.
+[walk1 f265305] Plate underfoot.
+[walk1 f265313] Statues moved.
+[walk] (30,28) facing 2
+[walk1 f265373] A warp panel. Step on it.
+[walk1 f265393] Step plate one step south.
+[walk1 f265422] A warp panel. Step on it.
+[walk1 f265422] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk] (16,25) facing 1
+[walk1 f265539] A warp panel. Step on it.
+[walk] (15,25) facing 3
+[walk1 f265619] Door here. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f265668] A warp panel. Step on it.
+[walk1 f265668] Step plate two steps north.
+[walk] (15,19) facing 1
+[walk] (15,18) facing 2
+[walk1 f265885] Plate underfoot.
+[walk1 f265893] Statues moved.
+[walk] (15,17) facing 2
+[read64 f265951] Overworld. Puzzle. Plate underfoot. Open north and south. Blocked east and west. A got 864 for winning!
+[walk1 f265975] Trainer west. Press A to talk.
+[walk1 f265995] Step plate one step south.
+[walk] (15,16) facing 2
+[b65-0 f266060] Let me see your talent!
+[b65-6 f266364] Battle.
+[b65-10 f266543] PSYCHIC VIRGIL would like to battle!
+[b65-14 f266715] PSYCHIC VIRGIL sent out RALTS!
+[b65-20 f266972] Go! !
+[b65-24 f267161] Fight, top left.
+[b65-25 f267177] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[b65-26 f267225] won’t obey!
+[b65-29 f267359] It hurt itself in its confusion!
+[b65-36 f267646] Foe RALTS used FUTURE SIGHT!
+[b65-41 f267882] Foe RALTS foresaw an attack!
+[b65-46 f268061] Fight, top left.
+[b65-47 f268101] SCRATCH, NORMAL, PP 33 of 35. 1 of 4
+[b65-48 f268150] used SCRATCH!
+[b65-55 f268468] Foe RALTS fainted!
+[b65-57 f268593] gained a boosted 810 EXP. Points!
+[b65-62 f268791] Player defeated PSYCHIC VIRGIL!
+[b65-66 f268968] You possess spectacular talent!
+[b65-70 f269129] A got 864 for winning!
+[b65-76 f269391] Overworld.
+[b65-77 f269458] Trainer here. Press A to talk.
+[b65-77 f269462] Hohoho. You need me to show you how tenacious the PSYCHIC type can be.
+[b65-4 f272385] Battle.
+[b65-8 f272564] GENTLEMAN NATE would like to battle!
+[b65-12 f272718] GENTLEMAN NATE sent out SPOINK!
+[b65-19 f273039] Go! !
+[b65-24 f273229] Fight, top left.
+[b65-25 f273264] SCRATCH, NORMAL, PP 32 of 35. 1 of 4
+[b65-26 f273313] used SCRATCH!
+[b65-33 f273654] Foe SPOINK fainted!
+[b65-35 f273756] gained a boosted 1027 EXP. Points!
+[b65-40 f273956] Player defeated GENTLEMAN NATE!
+[b65-44 f274131] Oh! My, my! Your battle style is fantastic!
+[b65-49 f274334] A got 2880 for winning!
+[b65-55 f274596] Overworld.
+[walk1 f274711] Door two steps south. Leads to Mossdeep City Gym. Press A to exit.
+[walk1 f274739] Statues moved.
+[walk] (15,17) facing 1
+[walk1 f274799] Person east. Press A to talk.
+[walk1 f274819] Step plate one step south.
+[walk] (15,16) facing 2
+[walk1 f274915] Statues moved.
+[walk] (15,17) facing 1
+[walk1 f274995] Step plate one step south.
+[walk] (15,16) facing 2
+[read69 f275053] Overworld. Puzzle. Plate one step south. Open east, south and west. Blocked north. A got 2880 for winning!
+[walk1 f275085] Person west. Press A to talk.
+[walk] (14,16) facing 3
+[walk1 f275173] Trainer west. Press A to talk.
+[walk1 f275193] Step plate two steps north-west.
+[walk] (14,15) facing 2
+[walk] (14,14) facing 2
+[walk1 f275361] Step plate one step east.
+[walk] (14,13) facing 2
+[read73 f275427] Overworld. Puzzle. Plate one step east. Open east and south. Statue west. Person north. A got 2880 for winning!
+[walk1 f275479] Plate underfoot.
+[walk1 f275487] Statues moved.
+[walk1 f275488] Person west. Press A to talk.
+[walk] (15,13) facing 4
+[walk1 f275567] Step plate one step south.
+[walk] (15,12) facing 2
+[walk1 f275663] Statues moved.
+[walk] (15,13) facing 1
+[walk1 f275743] Step plate one step south.
+[walk] (15,12) facing 2
+[read77 f275801] Overworld. Puzzle. Plate one step south. Open north and south. Blocked east. Statue west. A got 2880 for winning!
+[walk1 f275861] Statues moved.
+[walk1 f275862] Trainer west. Press A to talk.
+[walk] (15,13) facing 1
+[walk] blocked at (15,13) facing 3
+[blocked79 f276051] Overworld. Puzzle. Plate underfoot. Open north. Person west. A got 2880 for winning!
+[walk1 f276164] Person west. Press A to talk.
+[walk1 f276184] Step plate one step south.
+[walk] (15,12) facing 2
+[walk] (15,11) facing 2
+[walk] (14,11) facing 3
+[walk1 f276420] Trainer north. Press A to talk.
+[walk] (13,11) facing 3
+[read83 f276505] When you lose to me, don’t be too hard on yourself. It’s not that you’re weak--I’m just too strong!
+[read83 f276506] Overworld. Puzzle. Plate three steps south. Open east and west. Statue south. Person north. When you lose to me, don’t be too hard on yourself. It’s not that you’re weak--I’m just too strong!
+[b83-4 f279438] Battle.
+[b83-8 f279617] PSYCHIC HANNAH would like to battle!
+[b83-12 f279771] PSYCHIC HANNAH sent out KIRLIA!
+[b83-17 f279994] Go! !
+[b83-21 f280184] Fight, top left.
+[b83-22 f280191] SCRATCH, NORMAL, PP 31 of 35. 1 of 4
+[b83-23 f280240] used SCRATCH!
+[b83-30 f280567] Foe KIRLIA fainted!
+[b83-32 f280683] gained a boosted 1620 EXP. Points!
+[b83-37 f280886] Player defeated PSYCHIC HANNAH!
+[b83-41 f281058] You’re just too strong!
+[b83-44 f281177] A got 864 for winning!
+[b83-50 f281439] Overworld.
+[walk] (12,11) facing 3
+[walk1 f281642] Person east. Press A to talk.
+[walk] (12,12) facing 1
+[walk1 f281742] Step plate two steps south-east.
+[walk] (12,13) facing 1
+[walk] (11,13) facing 3
+[read87 f281896] Overworld. Puzzle. Plate three steps south-east. Open north, east and south. Blocked west. A got 864 for winning!
+[walk] (11,14) facing 1
+[walk] (11,15) facing 1
+[walk1 f282104] Trainer here. Press A to talk.
+[walk] (12,15) facing 4
+[walk] blocked at (12,15) facing 4
+[blocked91 f282322] Overworld. Puzzle. Plate two steps north-east. Open west. Person east. A got 864 for winning!
+[walk] (11,15) facing 3
+[walk] (11,14) facing 2
+[walk] (11,13) facing 2
+[walk] (12,13) facing 4
+[read95 f282777] Overworld. Puzzle. Plate two steps south-east. Open north, east and west. Blocked south. A got 864 for winning!
+[walk1 f282801] Trainer here. Press A to talk.
+[walk] (13,13) facing 4
+[walk1 f282917] Plate underfoot.
+[walk1 f282925] Statues moved.
+[walk] (13,14) facing 1
+[walk1 f283005] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f283101] Statues moved.
+[walk] (13,14) facing 1
+[read99 f283151] Overworld. Puzzle. Plate underfoot. Open north, east and south. Blocked west. A got 864 for winning!
+[walk1 f283203] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f283299] Statues moved.
+[walk1 f283300] Person south. Press A to talk.
+[walk] (13,14) facing 1
+[walk1 f283359] Trainer east. Press A to talk.
+[walk1 f283379] Step plate one step south.
+[walk] (13,13) facing 2
+[walk1 f283475] Statues moved.
+[walk] (13,14) facing 1
+[read103 f283525] Overworld. Puzzle. Plate underfoot. Open north and east. Blocked west. Person south. A got 864 for winning!
+[walk1 f283577] Step plate one step west.
+[walk] (14,14) facing 4
+[b104-0 f283638] Trainer here. Press A to talk.
+[b104-0 f283642] Even at the risk of life, I will win this battle!
+[b104-7 f284022] Battle.
+[b104-10 f284201] HEX MANIAC SYLVIA would like to battle!
+[b104-14 f284349] HEX MANIAC SYLVIA sent out MEDITITE!
+[b104-20 f284611] Go! !
+[b104-24 f284799] Fight, top left.
+[b104-25 f284811] SCRATCH, NORMAL, PP 30 of 35. 1 of 4
+[b104-26 f284859] is paralyzed! It can’t move!
+[b104-32 f285100] Foe MEDITITE used HI JUMP KICK!
+[b104-38 f285392] It’s super effective!
+[b104-44 f285627] fainted!
+[b104-46 f285717] A is out of usable POKéMON!
+[b104-51 f285925] A whited out!
+[b104 f286216] New area. Littleroot Town Brendans House.
+[b104 f286240] Overworld.

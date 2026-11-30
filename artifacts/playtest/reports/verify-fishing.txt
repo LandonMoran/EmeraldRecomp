@@ -1,0 +1,26 @@
+# artifacts/playtest/reports/verify-fishing.txt - appended by each pad session
+# --- new pad session ---
+[scaffold] force_map -> [0, 32] at (37,15)
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+# --- new pad session ---
+# --- new pad session ---
+[scaffold] force_map -> [0, 19] at (41,15)
+# --- new pad session ---
+# --- new pad session ---

@@ -40,15 +40,31 @@ by itself;
 * lines produced while the engine is still starting are queued (newest kept,
 bounded by count and length) and spoken as soon as it is ready;
 * if the platform reports the engine unavailable the layer retries once and
-logs, and if the device has no US-English voice it uses the device language;
+logs, and a device with no voice for the chosen language falls back to US
+English and then to its own language, so speech is never lost;
 * a failed native bridge attach is retried from the frame loop (up to eight
 times, two seconds apart), so an attach that raced the view cannot leave the
 whole run silent.
 
-Speech rate is the **Speech rate** setting (slow / normal / fast), changed on
+Speech rate is the **Speech rate** setting (slow / medium / fast), changed on
 the launcher screen (Android) or in the Mods menu — see
 [Options](#options) below; nothing on the pad changes it, and TalkBack's own
 rate does not apply because the game never speaks through TalkBack.
+
+The **engine** and the **voice** inside it are the player's. The game starts
+`TextToSpeech` with the engine named on the launcher and, after `setLanguage()`,
+applies the stored voice by name with `setVoice()`. Naming only the engine was
+not enough: `setLanguage()` installs that engine's default voice for the
+locale, so an engine choice alone still sounded like stock Google TTS, and a
+voice chosen in Android's own settings was never named. An English device keeps
+its own locale (US English is the fallback) instead of forcing US English, which
+used to replace the chosen voice with the engine default.
+
+A line that describes a **cursor move supersedes the one before it**: menu,
+list, bag and battle announcements interrupt, so what is heard is the row under
+the cursor rather than a queue of every row passed on the way. Dialogue and
+battle text still queue, because a turn's messages belong together and are read
+in order.
 
 ## Setup screen (ROM and BIOS import)
 
@@ -63,9 +79,13 @@ subclass only adds speech.
 What it does:
 
 * **Reads the screen on arrival** — the game title, each asset's state
-  ("ROM required", "BIOS: verified and ready"), whether Play is available, and
-  the buttons. TalkBack off: through its own `TextToSpeech`. TalkBack on: silence
-  from the game, because TalkBack already reads the views.
+  ("ROM required", "BIOS: verified and ready"), **every other line of text on
+  the page** (the card descriptions and the notes under them, including the
+  Spoken interface card's own explanation), whether Play is available, and the
+  buttons. Skipping the prose left a player who cannot see the card without the
+  text that says the spoken settings are there. TalkBack off: through its own
+  `TextToSpeech`. TalkBack on: silence from the game, because TalkBack already
+  reads the views.
 * **Reads every change** — the status lines and button labels are diffed on each
   layout pass, so "Checking ROM…", "Verified and ready", "REPLACE ROM" and
   "Saved game available" are spoken as they appear. A rejected file opens the
@@ -79,9 +99,12 @@ What it does:
   focus, so setup can be completed without sight and without TalkBack.
 * **Is fully TalkBack-navigable** — every control on the screen is a stock
   Android widget, so touch exploration reaches the ROM card, the BIOS card, the
-  saved-game card, each CHOOSE/REPLACE button, the skip-on-launch checkbox and
+  saved-game card, each CHOOSE/REPLACE button, the **Spoken interface** rows and
   PLAY; each is activated with a double-tap. Status lines carry an asset-qualified
   description ("ROM status: verified and ready") so they are not read bare.
+  The engine's "skip this screen on launch" checkbox is hidden: the spoken
+  settings live only on this screen, so an option that would skip past them is
+  not offered.
 
 Import is still chosen through Android's Storage Access Framework picker. That
 picker is a separate system app: game speech cannot reach it. With TalkBack on
@@ -89,7 +112,9 @@ it is fully spoken and operable; with TalkBack off the game announces
 "File received. Checking it now." when the picker returns. If setup must be
 completed with no sight at all and no TalkBack, the supported route remains a
 private build that bundles the files (`-PprivateRom=<path>` /
-`-PprivateBios=<path>`), which skips this screen entirely.
+`-PprivateBios=<path>`), which skips this screen entirely. A build that bundles
+ROM + BIOS also bypasses the launcher on every start, so its spoken settings and
+voice choice cannot be reached there; bundle only for a fixed deployment.
 
 ## Playing with a controller
 
@@ -97,18 +122,35 @@ The game is a pad game, so the spoken interface must be reachable from the pad.
 Moving the d-pad, stick or touch controls moves the game's own cursor, and every
 cursor change, menu, list, battle choice and printed line is spoken as it
 happens — no extra navigation layer to learn. Three pad commands cover the rest,
-and nothing else is bound:
+and nothing else is bound by default:
 
 | Input | Spoken command |
 | --- | --- |
-| **L** | Read the current screen: scene, the highlighted choice with its position ("Potion, 2 of 5"), and the text the game last printed when there is no menu. |
+| **L** | Read the current screen. On a menu, a list or the bag that means **every entry**, not only the highlighted one: "Menu, 6 options: POKéMON, BAG, … Selected: POKéMON, 1 of 6" and the same whole-screen form for lists and bag contents. Battle screens read the field's HP, and with no menu up the text the game last printed is repeated. |
 | **Select** | Repeat the last utterance. |
 | **Select, then L** | Stop speech immediately. The two presses need not be simultaneous: see below. |
 | **Name entry: R instead of Select** | The naming screen reads Select itself (it swaps the keyboard page), so there the modifier moves to R, which that screen ignores: R repeats, R then L stops, L still reads. |
 
-Every command the spoken interface has is one of these pad commands (or the
-save sheet's touch gestures): nothing needs a keyboard, the visual Mods menu or
-TalkBack. A second
+**All seven buttons are options, and each can be mapped to nothing.**
+`read-key`, `repeat-key`, `stop-key`, `save-key`, `load-key`, `next-slot-key` and
+`state-menu-key` take `L`, `R`, `select`, `start`, `a`, `b` or `none`, edited beside the spoken settings on the launcher or in the Mods
+menu and persisted in `mods/state.toml`. They default to the chord above, so a
+player who never opens the settings sees exactly the shipped mapping. `none` on
+`read-key` switches reading and the stop chord off (stop needs a read press to
+complete); `none` on `repeat-key` or `stop-key` switches just that command off.
+A Select binding still moves to R on the naming screen, and a custom binding is
+left where it was put. An unknown value keeps the default, so a typo cannot
+leave a player with no read command. [docs/CONTROLS.md](CONTROLS.md) has the
+full table.
+
+Seven commands exist, and all of them are pad buttons: read, repeat and stop
+(the shipped chords above), plus save state, load state, next state slot and the
+save-state sheet, which are unbound until a player binds them with `save-key`,
+`load-key`, `next-slot-key` and `state-menu-key`. Each is one button (`L`, `R`,
+Select, Start, A or B, or nothing), so the spoken layer is entirely controller
+play - nothing needs a keyboard, the visual Mods menu or TalkBack. Which buttons
+to choose, and what a button costs the game, is in
+[CONTROLS.md](CONTROLS.md#what-a-button-costs-and-which-ones-to-use). A second
 thumb never reaches L on the same frame as Select, so the chords are told apart
 by **order** and by a **hold**, never by simultaneity:
 
@@ -137,33 +179,73 @@ the pad down on the controller and the game walks continuously as usual.
 Select and L are the two buttons Emerald itself never reads, and a hotkey fires
 once per press (holding it does not repeat). One caveat is inherent to the
 runtime: the composed `KEYINPUT` is the host's keys AND the synthesized keys, so
-a hotkey cannot be masked out of the game. That is why the mapping binds only
-Select and L — no direction, A, B, Start or R — since those would also perform a
-game action.
+a hotkey cannot be masked out of the game. That is why the shipped mapping binds
+only Select and L — no direction, A, B, Start or R — since those would also
+perform a game action. A player who remaps a command onto a gameplay button
+takes that trade deliberately, and can map it back or to `none`.
 
-The spoken interface announces the mapping briefly when it starts: "Press L to
-read the screen, Select to repeat, and Select then L to stop speech." It then
-says where the settings are — on Android, quit to the launcher screen; on the
-desktop build, the Mods menu.
+The spoken interface announces the live mapping briefly when it starts — with
+the shipped buttons, "Press L to read the screen, Select to repeat, and Select
+then L to stop speech.", or, after a remap, the buttons actually bound, or "The
+read command is off." It then says where the settings are — on Android, quit to
+the launcher screen; on the desktop build, the Mods menu.
 
 ### Settings on the Android launcher
 
 The launcher (the screen that asks for your ROM and BIOS) carries a **Spoken
-interface** card with the same three options: read game text on/off, detail
-everything or menus-and-battles, and speech rate slow/normal/fast. Tap a row to
-cycle it; the value is spoken and saved as you tap, before the game starts.
+interface** card with the same options plus the Android voice: read game text
+on/off, detail everything or menus-and-battles, speech rate
+slow/medium/fast, **Voice engine** and **Voice**.
 
-The values are written to the mod state the game reads at start-up
+**Speech rate** changes the launcher's own voice as you tap, so the confirmation
+is heard at the new speed — the previous row only rewrote the file, which is
+indistinguishable from a setting that does nothing. The game reads the same
+value at start-up (0.7 / 1.0 / 1.5; the old 0.8 / 1.3 were too close to normal
+to hear the difference on a phone). An older state file that still says
+"normal" is read as medium.
+
+**Voice engine** opens the list of installed engines (with "System default"
+first and the current choice marked) instead of cycling: a cycle showed one
+engine at a time, which reads as "there is only one option". **Voice** opens
+the voices that engine reports, each labelled with its locale, quality and
+whether it needs a network, with "Engine default" first; choosing one applies
+it to the launcher's voice immediately and stores its name for the game. With
+TalkBack on, TalkBack reads these lists; with it off, the launcher's own voice
+reads the options as a list opens, and the pad's A activates the focused row.
+
+The voice row exists because the system default engine is not necessarily the
+one a player chose for their screen reader: TalkBack keeps its own voice
+settings, while an app that starts a `TextToSpeech` gets the system default. The
+chosen engine is stored in the app's own preferences (an Android package name is
+not a game option) and is used by both the launcher's narration and the game's
+voice. If the chosen engine has since been uninstalled, speech falls back to the
+system default rather than going silent.
+
+The other values are written to the mod state the game reads at start-up
 (`mods/state.toml`), so the launcher and the Mods menu edit one setting, and
 nothing has to be set twice. **Nothing on the pad changes a setting**: the
 chords are read, repeat and stop only, so a combination pressed mid-game cannot
-alter how the game talks. To change a setting, quit the game: the launcher is
-behind it, and quitting returns you there. The Android back gesture and the
-runtime menu's **System → Quit game** both do this; the engine already supported
-it, so nothing was added for it.
+alter how the game talks. To change a setting, quit the game and open the app:
+the launcher is shown on every start, so the way back to the settings is always
+there. (The engine's own "skip this screen on launch" box is hidden here; an
+option that hides the only way back to the spoken settings is worse than no
+option.)
 
 The card also refuses to write while the game is running (say, in split screen)
 and says to quit first, so a running session cannot overwrite what you just set.
+
+> **Verification status (2026-11-30):** the rate, engine and voice wiring is
+> proved on the JVM by `tests/jvm/run.sh` (33/33), which compiles these classes
+> against recording `TextToSpeech`/`Voice` stubs and asserts that slow, medium
+> and fast reach `setSpeechRate(0.7/1.0/1.5)`, a chosen voice reaches
+> `setVoice` by identity, and a chosen engine's `getVoices()` is the list the
+> launcher offers; the same test fails 22 of 30 against the previous commit.
+> What still needs a device is the sound itself. The voice-engine row, the always-shown
+> launcher, whole-screen reading and gamepad confirm on the launcher are
+> implemented and **compile-checked** (`javac 17` against the Robolectric
+> `android-all` jar, together with the real engine launcher); they have **not**
+> been run on a device. The device checklist is in
+> [HANDOFF.md](HANDOFF.md#device-checklist-for-the-next-agent-unverified-changes).
 
 ### Save states without sight
 
@@ -327,11 +409,38 @@ silent — the game stays playable by ear without a running commentary. The spok
 line and the sound are separate switches — see [a11y-sfx.md](a11y-sfx.md) for the asset
 provenance, the CC0 license and how to add a cue.
 
+## Puzzles, gyms and maze rooms
+
+The read command (L) adds a puzzle line only in a room that has a puzzle, from
+the game's own data and read-only: the metatile behaviour underfoot and in front
+(ice, cracked floors, rails, ledges, warp panels, pits, deep water), the map
+header's coord events (gym plates, Trick House tiles), the live map grid diffed
+when a script rewrites the room with `setmetatile` (a switch, a turnstile, a
+door opening), and the Trick House's own gate and arrow tables.
+
+A **coord-event tile is a plate only indoors** (`MAP_TYPE_INDOOR`). Outdoors a
+coord event is the script that plays a scene when you walk over it, so an
+ordinary route, town or cutscene tile says nothing about it. Before this pass the
+read key trusted the count alone, so every route trigger was read out as
+"Puzzle. Plate five steps north." — the puzzle announcing itself where there was
+no puzzle.
+
+In a gym the line is the room's facts: "Puzzle. Plate two steps north. Open north
+and east. Blocked west." A plate underfoot answers "Plate underfoot."; a press
+that swaps the room answers "Paths swapped north-east." Special ground without a
+switchboard names the ground instead — "Ice. 5 steps, next staircase at 8.",
+"Floor. On foot." — and a warp, a fall or an ice slide that moves you without
+input says "You were moved three tiles west."
+
+Nothing repeats on a timer: a line is spoken when the fact changes, and ordinary
+floor, ordinary objects and ordinary walking stay silent.
+
 ## Options
 
 The options are set **before you play**, not from the pad. On Android the setup
-screen carries them in a **Spoken interface** card: each row cycles its value
-when you tap it and saves as it does. On desktop they are in the Mods menu
+screen carries them in a **Spoken interface** card (including the voice-engine
+row, which opens a list of engines rather than cycling): each option cycles its
+value when you tap it and saves as it does. On desktop they are in the Mods menu
 (Mods → Accessibility → Spoken Interface). No button combination changes a
 setting while the game is running, so a fumbled press mid-battle cannot alter
 how the game talks, and nothing has to be remembered as a chord.
@@ -341,12 +450,29 @@ how the game talks, and nothing has to be remembered as a chord.
 | Read game text | on / off | Speak printed dialogue and battle text as it appears. Off keeps screens, menus, lists and battle choices. |
 | Detail | Everything / Menus and battles only | "Everything" reads all printed text, including banners and summaries. |
 | Speech rate | Slow / Normal / Fast | Android TTS rate of the game's own voice. |
+| Voice engine (Android) | System default / any installed engine | Which text-to-speech engine speaks. The system default is not necessarily the engine a screen reader uses. The voice *within* that engine is the one chosen in Android's text-to-speech settings. |
+| Read screen button | L / R / Select / Start / A / B / None | The button that reads the current screen. |
+| Repeat button | same list | Repeats the last thing said. On the naming screen a Select binding moves to R, because that screen uses Select. |
+| Stop button | same list | Pressed with the read button, silences speech immediately. |
+| Save state button | same list | Saves a spoken save state. Off by default. |
+| Load state button | same list | Loads the current save state. Off by default. |
+| Next slot button | same list | Steps to the next save-state slot. Off by default. |
+| State menu button | same list | Opens the spoken save-state sheet. Off by default. |
+
+The card lists **every** option the manifest declares, including turning a pad
+command off. That is a rule, not a courtesy: an installed APK's files are not
+something a player can open, so an option that exists only in the manifest or
+only in documentation does not exist at all. Each of these rows opens a list of
+buttons (a cycle shows one value at a time and reads as "there is only one
+option"), and with TalkBack off the launcher's voice reads the choices.
 
 These are the **same stored options** the Mods menu (Mods → Accessibility →
 Spoken Interface) shows, kept in the mod's own state file
 (`mods/state.toml`). The launcher writes that file directly and the game reads
 it at start-up, so the launcher and the menu are one setting: change it in
-either place and both agree, and it survives a restart.
+either place and both agree, and it survives a restart. The **Voice engine** row
+is the exception: it is an Android fact, stored in the app's preferences rather
+than the mod state, and only the launcher offers it.
 
 The feature ships **enabled** for fresh profiles so a player who cannot see the
 Mods menu still gets speech. Turning it off stops all speech until it is turned
@@ -386,8 +512,10 @@ back on.
 | `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/A11yCues.java` | `SoundPool` playback and synthesized fallbacks |
 | `src/mods/emerald_accessibility_plugin.cpp` | Mod activation and options |
 | `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldAccessibility.java` | The game's own TTS, and hiding the game screen from accessibility services |
-| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldSetupActivity.java` | Spoken launcher: setup screen narration, live regions, focus speech |
-| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SetupVoice.java` | TTS/announcement helper for the setup screen |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldSetupActivity.java` | Spoken launcher: setup screen narration, live regions, focus speech, gamepad confirm, Spoken interface card |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SetupVoice.java` | TTS/announcement helper for the setup screen (chosen engine, restart on change) |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/VoiceSettings.java` | Which installed TTS engine speaks: stored choice and the list the launcher cycles |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SpokenUiSettings.java` | The \"Spoken interface\" card's editor for the mod's `state.toml` options |
 | `android/app/build.gradle` | Derives the app manifest from the engine's, rewriting only the launcher activity |
 | `mods/preloaded/packages/pokemon-emerald.accessibility.spoken-ui/` | The catalog entry |
 
