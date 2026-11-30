@@ -349,6 +349,28 @@ int main() {
         check(p.triggerDist == -1, "an out-of-ROM trigger table yields no phantom plate");
     }
 
+    // ── 2c. Out-of-ROM warp and connection tables must not invent exits ──
+    // Both tables were accepted on "above 0x08000000" alone. A table outside
+    // the loaded ROM therefore decoded as zeros: a door and a road at (0,0),
+    // with the door chosen as the nearest exit when the player stood there.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, false);
+        set_player(7, 7, 2);   // map tile (0,0)
+        const std::uint32_t events = r32(kMapHeader + 0x04);
+        w8(events + 1, 4);                  // warpCount
+        w32(events + 0x08, 0x09000000u);    // warps: outside the test ROM
+        const std::uint32_t table = rom_alloc(8);
+        w32(table, 1);                      // one connection
+        w32(table + 4, 0x09000000u);        // entries: outside the test ROM
+        w32(kMapHeader + 0x0C, table);
+        a11y::NavState n;
+        check(a11y::read_nav(Mem::current(), &n), "malformed exit-table map reads");
+        check(n.warpCount == 0 && n.connCount == 0 && n.nearestWarp < 0,
+              "out-of-ROM warp/connection tables yield no exits");
+    }
+
     // ── 3. A ledge outdoors does not turn a route into a puzzle room ─────
     // Route 104 shape: outdoor map, a north-facing ledge one step north of the
     // player, and a story trigger two steps north. The ledge line is expected

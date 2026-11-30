@@ -329,12 +329,17 @@ bool read_nav(const Mem& m, NavState* out) {
     // Routes have no warp entries at all, so a missing table must not skip the
     // facing probe below: what you are looking at matters on every map.
     const std::uint32_t events = m.u32(addr::gMapHeader + kMapEventsPtr);
-    const bool have_events = events >= 0x08000000u;
+    // A valid-looking ROM address can still point outside the loaded ROM (a
+    // corrupt header, or a map from another build). Reading it used to decode
+    // zeros as a real warp/connection table and invent a door at (0,0).
+    const bool have_events = events >= 0x08000000u && m.ptr(events, 0x14);
     const int warp_count = have_events ? m.u8(events + kMapEventsWarpCount) : 0;
     const std::uint32_t warps = have_events ? m.u32(events + kMapEventsWarps) : 0;
+    const bool have_warps = warps >= 0x08000000u &&
+        m.ptr(warps, static_cast<std::size_t>(warp_count) * kWarpEventSize);
 
     n.warpCount = 0;
-    for (int i = 0; warps >= 0x08000000u && i < warp_count && n.warpCount < 8; ++i) {
+    for (int i = 0; have_warps && i < warp_count && n.warpCount < 8; ++i) {
         const std::uint32_t w = warps + static_cast<std::uint32_t>(i) * kWarpEventSize;
         WarpInfo info;
         info.x = m.s16(w + 0);
@@ -360,10 +365,12 @@ bool read_nav(const Mem& m, NavState* out) {
         const std::uint32_t table = m.u32(addr::gMapHeader + kMapConnectionsPtr);
         int count = 0;
         std::uint32_t entries = 0;
-        if (table >= 0x08000000u) {
+        if (table >= 0x08000000u && m.ptr(table, 8)) {
             count = static_cast<int>(m.u32(table));
             entries = m.u32(table + 4);
-            if (count < 0 || count > 8 || entries < 0x08000000u) count = 0;
+            if (count < 0 || count > 8 || entries < 0x08000000u ||
+                !m.ptr(entries, static_cast<std::size_t>(count) * kMapConnectionSize))
+                count = 0;
         }
         for (int i = 0; i < count; ++i) {
             const std::uint32_t c = entries + static_cast<std::uint32_t>(i) * kMapConnectionSize;
