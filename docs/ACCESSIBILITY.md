@@ -234,7 +234,13 @@ option.)
 The card also refuses to write while the game is running (say, in split screen)
 and says to quit first, so a running session cannot overwrite what you just set.
 
-> **Verification status (2026-11-30):** the voice-engine row, the always-shown
+> **Verification status (2026-11-30):** the rate, engine and voice wiring is
+> proved on the JVM by `tests/jvm/run.sh` (33/33), which compiles these classes
+> against recording `TextToSpeech`/`Voice` stubs and asserts that slow, medium
+> and fast reach `setSpeechRate(0.7/1.0/1.5)`, a chosen voice reaches
+> `setVoice` by identity, and a chosen engine's `getVoices()` is the list the
+> launcher offers; the same test fails 22 of 30 against the previous commit.
+> What still needs a device is the sound itself. The voice-engine row, the always-shown
 > launcher, whole-screen reading and gamepad confirm on the launcher are
 > implemented and **compile-checked** (`javac 17` against the Robolectric
 > `android-all` jar, together with the real engine launcher); they have **not**

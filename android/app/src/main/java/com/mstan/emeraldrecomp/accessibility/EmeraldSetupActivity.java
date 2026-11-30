@@ -633,6 +633,17 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
                 "on the launcher, before the game starts.");
             return;
         }
+        if (voice != null && !voice.ready()) {
+            // The engine reports no voices before onInit. Open the list when it
+            // is ready instead of telling the player there are none.
+            speakSettings("Starting the voice engine.");
+            voice.whenReady(new Runnable() {
+                public void run() {
+                    changeVoiceChoice();
+                }
+            });
+            return;
+        }
         final java.util.List<VoiceSettings.VoiceChoice> choices = voice != null
             ? voice.voices()
             : java.util.Collections.<VoiceSettings.VoiceChoice>emptyList();

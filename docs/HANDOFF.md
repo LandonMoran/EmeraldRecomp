@@ -131,6 +131,14 @@ Compile checks performed in this workspace (not device tests):
 * `RateCheck` (plain JVM, same package as the launcher classes) runs the
   speech-rate table and the state-file round trip: 19/19 pass, including an old
   `normal` file reading as medium and a new file never writing `normal`.
+* `tests/jvm/run.sh` compiles the real accessibility classes against recording
+  Android stubs and asserts what the engine was asked to do: 33/33 pass
+  (slow/medium/fast -> `setSpeechRate` 0.7/1.0/1.5 before speech, a chosen voice
+  -> `setVoice` with that `Voice`, an engine -> that engine's `getVoices()` as
+  the list, legacy `normal` -> medium, the game's attach applying engine+voice+
+  rate). `tests/jvm/run.sh --old e2acc16^` fails 22 of 30, which is the proof
+  the assertions cover the change. No device or SDK needed; the script finds
+  `javac` from `JAVA_HOME`, PATH, or `~/.toolchain`.
 * The five addresses the spoken layer reads directly (`gPokemonStoragePtr`,
   `sCursorArea`, `sCursorPosition`, `gMapHeader`, `gBackupMapLayout`) match the
   imported decomp data symbols in `variants/emerald/symbols/` (address, region

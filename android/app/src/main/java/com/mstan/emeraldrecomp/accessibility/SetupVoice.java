@@ -37,6 +37,11 @@ final class SetupVoice {
 
     private final Activity activity;
     private final ArrayDeque<String> pending = new ArrayDeque<String>();
+    // Work that needs a started engine (the voice list, above all). Android
+    // reports no voices until onInit(SUCCESS), and a player who taps the Voice
+    // row during start-up used to hear "this engine lists no voices" and be left
+    // believing the setting did nothing.
+    private final ArrayDeque<Runnable> whenReady = new ArrayDeque<Runnable>();
     private TextToSpeech tts;
     private boolean ready;
     private String engine;
@@ -101,6 +106,12 @@ final class SetupVoice {
                     applyVoice();
                     applyRate();
                     flushPending();
+                    while (!whenReady.isEmpty()) {
+                        try {
+                            whenReady.removeFirst().run();
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
                 }
             };
             if (engine.isEmpty()) {
@@ -146,6 +157,21 @@ final class SetupVoice {
     /** The engines the launcher can offer, listed through this live engine. */
     java.util.List<VoiceSettings.Choice> choices() {
         return VoiceSettings.choices(activity, tts);
+    }
+
+    /** Whether onInit has succeeded and there is a live engine to ask. */
+    boolean ready() {
+        return ready && tts != null;
+    }
+
+    /** Runs now if the engine is ready, otherwise as soon as onInit succeeds. */
+    void whenReady(Runnable task) {
+        if (task == null) return;
+        if (ready()) {
+            task.run();
+            return;
+        }
+        whenReady.add(task);
     }
 
     /** The voices the current engine offers ("Engine default" first). */
