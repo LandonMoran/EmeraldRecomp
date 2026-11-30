@@ -131,6 +131,10 @@ Compile checks performed in this workspace (not device tests):
 * `RateCheck` (plain JVM, same package as the launcher classes) runs the
   speech-rate table and the state-file round trip: 19/19 pass, including an old
   `normal` file reading as medium and a new file never writing `normal`.
+* `tests/run-extended-view.sh` builds and runs `extended_view_test` against the
+  real engine headers, from the external `gbarecomp` checkout (`GBARECOMP_ROOT`,
+  default `./gbarecomp`; the script prints the clone command when it is absent).
+  Passes; no engine sources are copied into this repository.
 * `tests/jvm/run.sh` compiles the real accessibility classes against recording
   Android stubs and asserts what the engine was asked to do: 33/33 pass
   (slow/medium/fast -> `setSpeechRate` 0.7/1.0/1.5 before speech, a chosen voice
