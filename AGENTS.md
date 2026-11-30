@@ -39,9 +39,13 @@ interface for blind players**. Before working, read, in order:
 
 ```sh
 export PATH="$PWD/.toolvenv/bin:$PATH"
+ls -d build           # a new chat starts without build products
 ninja -C build CMakeFiles/EmeraldRecomp.dir/src/accessibility/emerald_a11y.cpp.o
-ctest --test-dir build -R emerald
+ctest --test-dir build -R emerald   # expected: 7/7
 ```
+
+If `build/` is missing, that is an environment gap (no ROM/BIOS corpus), not a
+failing test; say so instead of reporting a regression.
 
 Java compile-check and the APK CI procedure are in
 [`docs/HANDOFF.md`](docs/HANDOFF.md#build-and-verify).

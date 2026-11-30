@@ -10,6 +10,39 @@ Last updated: **2026-11-30**. Everything here describes branch
 `feature/puzzle-playtest`; run `git log --oneline -5` for the documentation
 commits that follow the Android build commit named above.
 
+Cold-start tested on 2026-11-30: the smoke test, native tests, the Java compile
+block and the APK verification commands below were executed as written from a
+fresh shell. This pass caught and fixed three things a newcomer would have hit:
+the BIOS filename, an undefined `$WORKSPACE` in the Java block (the `cd` came
+before it), and instructions that assumed `gh`/`adb` exist here.
+
+## Getting the checkout ready
+
+Every command below assumes the repo root. Start here:
+
+```sh
+cd "$(git rev-parse --show-toplevel)"
+git branch --show-current          # expect feature/puzzle-playtest
+git log --oneline -3
+```
+
+A new chat may start on its own branch at `main`. If so, branch **from the shared
+work**, never force a branch another chat has checked out:
+
+```sh
+git fetch origin feature/puzzle-playtest
+git checkout -b work origin/feature/puzzle-playtest
+```
+
+When pushing, send the current HEAD to the shared branch (`cloud_git` with
+`branch: feature/puzzle-playtest`), not to `main`.
+
+Tooling in this VM: **no `gh`, no `adb`, no JDK and no Android SDK**;
+`cmake`, `ninja` and `ctest` are in `./.toolvenv/bin`. `git submodule status` can
+show `-` for `gbarecomp` and `recomp-ui` while their files are present (the
+worktree was materialised without submodule metadata). Do **not** re-init or
+force-update them unless the directories are actually empty.
+
 ## At a glance
 
 | Item | Value |
@@ -22,7 +55,7 @@ commits that follow the Android build commit named above.
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **7/7 `emerald_*` tests pass** on this commit (`ctest --test-dir build -R '^emerald_'`) |
+| Unit tests | **7/7 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
 | Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
@@ -125,7 +158,20 @@ That file is a chronological log: **later sections supersede earlier attempts**
 
 ## Build and verify
 
-### Native (this VM has a configured `build/`)
+### Native (needs a configured build, a ROM and a BIOS)
+
+A fresh chat may not have `build/` or the gitignored dumps. Check before
+running anything:
+
+```sh
+ls -d build variants/emerald/roms/emerald_usa.gba gbarecomp/bios/gba_bios.bin
+```
+
+If any is missing: the ROM and BIOS are the player's own dumps and cannot be
+downloaded here, and the native build needs the recompiled corpus produced from
+the ROM. In that case the CI path below is the only one that works; do not
+configure CMake expecting it to find a ROM. In this worktree all three exist
+and `build/` is already configured.
 
 ```sh
 # from the repo root; cmake/ninja live in the tool venv
@@ -142,11 +188,13 @@ ninja -C build EmeraldRecomp
 ctest --test-dir build -R emerald
 ```
 
-Running the game headless (needs a locally supplied ROM/BIOS; both are
-gitignored and present in this worktree, not in a fresh clone):
+Running the game headless. In this worktree the ROM is at
+`variants/emerald/roms/emerald_usa.gba` and the BIOS at
+`gbarecomp/bios/gba_bios.bin`; both are gitignored and absent from a fresh
+clone (the path in older notes, `gbarecomp/bios/bios.bin`, is wrong):
 
 ```sh
-./build/EmeraldRecomp --bios gbarecomp/bios/bios.bin \
+./build/EmeraldRecomp --bios gbarecomp/bios/gba_bios.bin \
   --rom variants/emerald/roms/emerald_usa.gba --tcp 19892 \
   --frames 400000000 --save artifacts/playtest/emerald.sav \
   variants/emerald/game.toml
@@ -159,10 +207,14 @@ out unless the build enables them (`EMERALD_DEVTOOLS=ON`).
 ### Java compile check (no Android SDK/Gradle needed)
 
 This VM has **no JDK or Android SDK** by default. The check used here downloads
-a JDK and the Robolectric platform jar into `/tmp` (ephemeral; re-download after
-a restore):
+a JDK (~190 MB) and the Robolectric platform jar (~180 MB) into `/tmp`
+(ephemeral; re-download after a restore). The `cd /tmp/a11ycheck` is deliberate:
+the stub and `out/` are relative to it, the sources are absolute via
+`$WORKSPACE`.
 
 ```sh
+# run from the repo root: this is the only absolute path javac needs below
+WORKSPACE=$(git rev-parse --show-toplevel)
 mkdir -p /tmp/a11ycheck && cd /tmp/a11ycheck
 
 curl -fsSL -o jdk.tar.gz \
@@ -192,7 +244,6 @@ public class SDLActivity extends Activity {
 }
 EOF
 
-# $WORKSPACE is this chat's worktree root
 ./jdk-17.0.12+7/bin/javac -nowarn -cp android-all.jar -d out \
   "$WORKSPACE"/android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/*.java \
   "$WORKSPACE"/gbarecomp/platform/android/java/org/gbarecomp/*.java \
@@ -211,31 +262,76 @@ print that value), recompiles the corpus, builds `:app:assembleDebug`, refuses t
 upload an APK containing `*.gba`/`*.sav`/`*.gbs`, and uploads
 `emeraldrecomp-debug-apk` + `gradle-log`.
 
-Dispatch it **on `feature/puzzle-playtest`**, not `main`:
-
-```sh
-gh workflow run android-apk.yml --ref feature/puzzle-playtest
-# or Actions -> Android APK -> Run workflow -> branch feature/puzzle-playtest
-```
+Dispatch it **on `feature/puzzle-playtest`**, not `main`. `gh` is **not
+installed** in this VM: use the GitHub integration tool
+`GITHUB_CREATE_A_WORKFLOW_DISPATCH_EVENT` (owner `LandonMoran`, repo
+`EmeraldRecomp`, workflow id `android-apk.yml`, ref
+`refs/heads/feature/puzzle-playtest`), or Actions → Android APK → Run workflow
+in a signed-in browser.
 
 CI runs are serialised (a second dispatch waits for the first), and a run takes
 roughly **17–25 minutes**. Run #10's artifact zip is 143.3 MB; the debug APK
 inside is roughly 148 MB (debug builds keep full symbols).
 
-Download/verify in this environment:
+Download and verify (run #10 facts checked 2026-11-30):
 
-* `GITHUB_DOWNLOAD_AN_ARTIFACT` (GitHub integration, owner `LandonMoran`,
-  repo `EmeraldRecomp`, artifact id above) — the artifact API needs a signed-in
-  session, so a phone's browser can only use the web UI when signed in as the
-  owner.
-* Unzip, confirm `app-debug.apk`, package `com.mstan.emeraldrecomp`, launcher
-  `com.mstan.emeraldrecomp.accessibility.EmeraldSetupActivity`, v2/v3 signing,
-  and no `.gba`/`.sav` inside. Debug builds are large and debug-signed.
-* The old gofile link from run #8 is stale; do not distribute it.
+1. Fetch the artifact with the GitHub integration tool
+   `GITHUB_DOWNLOAD_AN_ARTIFACT` (`owner: LandonMoran`, `repo: EmeraldRecomp`,
+   `artifact_id: 15338317760`). It returns a short-lived pre-signed `s3url`. The
+   zip is 143,335,014 bytes, SHA-256
+   `15587f4aa7815ed4571fc67bcefbd2fa4ad3cf4f9908c740f3556b5c981412bd` — equal to
+   GitHub's own artifact digest.
+2. Download and unpack (the pre-signed URL expires in about an hour; ask the
+   tool again for a fresh one):
+
+   ```sh
+   curl -fsSL -o /tmp/run10.zip "<the s3url from the tool>"
+   sha256sum /tmp/run10.zip        # must match the digest above
+   unzip -q /tmp/run10.zip -d /tmp/run10
+   APK=/tmp/run10/app-debug.apk
+   ```
+
+3. Verify the APK itself — cheap, and needs no Android SDK:
+
+   ```sh
+   sha256sum "$APK"   # 6ffa614cf799c74825c81220d641cea99d5bd4cd359cc446bcf376eed36154e1
+   md5sum "$APK"      # 7702ba082961945213a7ffa1934e1fa3
+   stat -c '%s bytes' "$APK"   # 147768394
+
+   # no ROM/save data may be packaged
+   unzip -Z1 "$APK" | grep -Ei '\.(gba|sav|gbs)$' || echo "clean: no ROM/save entries"
+
+   # package + launcher (binary AndroidManifest.xml, UTF-16 strings)
+   unzip -p "$APK" AndroidManifest.xml | strings -el \
+     | grep -E 'com\.mstan\.emeraldrecomp|EmeraldSetupActivity'
+
+   # the 2026-11-30 Java class is really in the build
+   for f in $(unzip -Z1 "$APK" | grep -E '^classes.*\.dex$'); do
+     unzip -p "$APK" "$f" | strings \
+       | grep -q 'Lcom/mstan/emeraldrecomp/accessibility/VoiceSettings;' \
+       && echo "VoiceSettings in $f"
+   done
+
+   # v2+ signing block
+   python3 -c "import sys; d=open(sys.argv[1],'rb').read(); print('APK Sig Block 42:', b'APK Sig Block 42' in d[-2*1024*1024:])" "$APK"
+   ```
+
+   Run #10 passes all of them: package `com.mstan.emeraldrecomp`, launcher
+   `com.mstan.emeraldrecomp.accessibility.EmeraldSetupActivity`, `libmain.so`
+   for `arm64-v8a` and `x86_64`, `VoiceSettings` in `classes2.dex`, signing
+   block present, no ROM/save entries. Debug builds are large and debug-signed
+   (never publish to Play); `adb` is not installed here, so installing needs a
+   machine with platform-tools (`adb install -r app-debug.apk`).
+
+GitHub artifacts expire (90 days by default). If the id is gone, dispatch the
+workflow again and use the new id. Do not reuse a gofile/pixeldrain link from an
+earlier session — those were old builds.
 
 ## Device checklist for the next agent (unverified changes)
 
-Run these on a real Android device with a controller and, separately, TalkBack:
+Run these on a real Android device with a controller and, separately, TalkBack.
+This VM has **no `adb` and no device**; do this on the player's phone or a
+machine with platform-tools connected to it.
 
 1. Open the app with the ROM already imported → the **launcher appears every
    time**, narrates its whole page, and **Play** starts the game.
@@ -264,7 +360,9 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
   is done; `main` has none of the accessibility work.
 * **ROM/BIOS are never committed.** `variants/emerald/roms/` and the BIOS are
   local; a fresh clone has neither, and the native link fails without the
-  recompiled corpus.
+  recompiled corpus. A fresh chat also has **no `build/`**: `ninja`/`ctest`
+  errors there are an environment gap, not a regression — say so instead of
+  reporting a failed test.
 * `artifacts/apk/` (built APK + upload scripts) and `artifacts/playtest/p6_*.py`
   (abandoned room-6 solvers) are **untracked**; `artifacts/playtest/trick_house.py`
   has an uncommitted `to_overworld()` helper. They are not part of the build and
@@ -274,12 +372,29 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
 * The spoken layer must never write guest memory. If a fix seems to need a
   memory write, the design is wrong — read the state and press keys instead.
 
+## Fresh-agent smoke test
+
+Five minutes, no rebuild needed. Expected: the docs commit on top of
+`0ddf4d3`, all three paths present, 7/7 tests passing.
+
+```sh
+cd "$(git rev-parse --show-toplevel)"
+git log --oneline -3
+ls -d build variants/emerald/roms/emerald_usa.gba gbarecomp/bios/gba_bios.bin
+export PATH="$PWD/.toolvenv/bin:$PATH"
+ctest --test-dir build -R '^emerald_' --output-on-failure
+```
+
+If `build/` is absent, skip the `ctest` line and say so: that is an environment
+gap (a new chat has no build products), not a failing test.
+
 ## Suggested first actions
 
 1. Read `CLAUDE.md`, this file, `docs/ACCESSIBILITY.md`, then the audit's
    *Release readiness* section.
 2. Device-test the run #10 APK against the checklist above; fix what fails and
-   rebuild via CI.
+   rebuild via CI. With no device available, hand the APK and checklist to the
+   player and record their answers instead of claiming it works.
 3. If the user asks for room 6/7: the cue module and arm/rotation tables are in
    `src/accessibility/emerald_trick_house.cpp` and the abandoned solver notes in
    `artifacts/playtest/p6_model.py`; the unresolved blockers are recorded in the
