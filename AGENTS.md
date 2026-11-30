@@ -30,6 +30,11 @@ interface for blind players**. Before working, read, in order:
 * **Do not blame the engine/ROM without proof.** mGBA is the oracle.
 * **The spoken layer is read-only.** It never writes guest memory or calls guest
   code; it steers the game only with synthesized key presses.
+* **Every setting is reachable from the Android launcher.** An installed APK's
+  files and its `mods/state.toml` are not things a blind player can open, so a
+  value that exists only in the manifest or only in a document does not exist.
+  A new option gets a row on the launcher's Spoken interface card (and in the
+  game's own Mods menu); never tell a player to edit a file.
 * **Puzzles are solved pad-only.** Dev hooks are for setup only (map warp,
   puzzle variables, flags, party repair); no HP/SaveBlock writes.
 * Generated C in `variants/emerald/generated/` is rebuilt, never edited.

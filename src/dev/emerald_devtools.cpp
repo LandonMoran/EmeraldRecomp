@@ -79,8 +79,11 @@ struct Location {
 
 Location read_location(const Mem& m, std::uint32_t sb1, std::uint32_t offset) {
     Location l;
-    l.mapGroup = m.s8(sb1 + offset + 0);
-    l.mapNum = m.s8(sb1 + offset + 1);
+    // SaveBlock1 stores these as u8; reading them signed turned map numbers
+    // above 127 into negatives, and the warp's arrived check compares them with
+    // the 0..255 value the command was given.
+    l.mapGroup = m.u8(sb1 + offset + 0);
+    l.mapNum = m.u8(sb1 + offset + 1);
     l.warpId = m.u8(sb1 + offset + 2);
     l.x = m.s16(sb1 + offset + 4);
     l.y = m.s16(sb1 + offset + 6);

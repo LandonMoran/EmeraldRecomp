@@ -127,6 +127,7 @@ std::vector<PrintEvent> g_prints;
 // Diagnostics: proves whether the printer hook is being entered at all, which
 // is the difference between "the game is silent" and "the hook is dead".
 std::uint64_t g_prints_seen = 0;
+std::uint64_t g_last_print_frame = 0;   // when the printer hook last saw a print
 std::string g_last_print;
 // Every key bit the mod handed the game since the last status read. The pad
 // needs this to tell "the game ignored me" from "the tap never arrived", which
@@ -570,11 +571,24 @@ bool window_is_battle_labels(const SceneState& s, std::uint32_t window) {
 std::uint32_t g_menu_windows = 0;
 
 bool window_holds_labels(const SceneState& s, std::uint32_t window) {
+    // A label window is only a label window while the menu that drew it is up.
+    // This set used to survive the whole session, so once any script Yes/No
+    // prompt had printed into the message window, every battle sentence
+    // printed into that same window afterwards was filed as a menu label - and
+    // labels are never spoken as dialogue. That is the "printer misses text"
+    // report: the text was captured, then silently dropped here.
+    const bool surface = s.menu.live || s.start_menu ||
+                         (s.battle.active && s.battle.control != BattleControl::None);
+    if (!surface) {
+        g_menu_windows = 0;
+        return false;
+    }
     if (window_is_menu(s, window) || window_is_battle_labels(s, window)) {
         if (window < 32) g_menu_windows |= 1u << window;
         return true;
     }
-    if (!(s.menu.live || s.start_menu || s.battle.active)) return false;
+    // The battle message window (B_WIN_MSG = 0) is text whatever else is up.
+    if (s.battle.active && window == 0) return false;
     return window < 32 && (g_menu_windows & (1u << window)) != 0;
 }
 
@@ -935,11 +949,19 @@ int list_index(const ListState& l) { return l.scroll + l.selected; }
 
 // Fill `out` with what the current selection is. Returns false when the label
 // could not be resolved (so the caller can wait a frame for captured labels).
-bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
+bool item_speech(const SceneState& s, const Mem& m, std::string* out,
+                 bool navigating = false) {
     // While a message box is up the cursor is not what the player is looking at,
     // and reading it out answers the question that was asked two presses ago.
     // Saying nothing leaves the caller free to speak the message instead.
-    const bool text_up = !s.battle.active && m.u8(addr::sFieldMessageBoxMode) != 0;
+    //
+    // That reasoning does not hold while the player is moving the cursor: a
+    // Yes/No prompt draws its question in the message window and then the player
+    // moves between YES and NO, and the guard made every one of those moves
+    // silent. A navigation caller passes navigating=true and always hears the
+    // row it landed on.
+    const bool text_up = !navigating && !s.battle.active &&
+                         m.u8(addr::sFieldMessageBoxMode) != 0;
     if (s.menu.live && !text_up) {
         const MenuState& menu = s.menu;
         const int count = menu.max - menu.min + 1;
@@ -1288,6 +1310,22 @@ void consume_prints(const SceneState& s, const Mem& m) {
         if (g_frame < p.frame + 2) { later.push_back(p); continue; }
         if (window_is_list(s, p.window)) continue;   // names come from ListMenu
         if (window_holds_labels(s, p.window)) {
+            // A menu redraws every entry whenever the cursor moves, so the same
+            // block is printed again and again. Appending each copy left the
+            // list holding one copy per redraw; once it passed kMaxItems the
+            // front was trimmed away and every slot pointed at an older copy, or
+            // past the end ("Option 5 of 8" where a name belongs). A block whose
+            // first entry is already the first label IS that redraw: restart the
+            // window's list instead of growing it.
+            const std::string* first = nullptr;
+            for (const std::string& line : p.lines) {
+                if (line.empty() || emerald::accessibility::is_hp_readout(line)) continue;
+                first = &line;
+                break;
+            }
+            if (first && g_labels.window == static_cast<std::uint8_t>(p.window) &&
+                g_labels.labels.size() > 1 && *first == g_labels.labels.front())
+                g_labels.labels.clear();
             for (const std::string& line : p.lines) {
                 // A health box repaints its numbers through the same printer while
                 // the bar animates, so a single potion prints "23/", "/24", ...
@@ -1367,13 +1405,21 @@ void consume_prints(const SceneState& s, const Mem& m) {
 // it. Read-only, and it speaks each distinct string once.
 void poll_message_text(const SceneState& s, const Mem& m) {
     if (!g_speak_text || g_verbosity < 1) return;
-    // Once the printer entry hook has fired, it is the authority: it sees the
-    // exact string the game is printing, on the frame it prints it. Polling
-    // gStringVar4 as well would repeat the last box's text after every battle
-    // message, because the buffer still holds it while another printer draws.
-    if (g_prints_seen > 0) return;
+    // The printer entry hook is one call site with a code-generation entry
+    // guard: when that guard is not taken, or when a message is printed through
+    // another printer, no event is queued at all. Switching this poll off for
+    // the rest of the session the first time the hook ever fired (which is what
+    // `g_prints_seen > 0` used to do) lost every such message - the reported
+    // "the printer doesn't catch everything". Poll instead as a backstop,
+    // but only once the hook has been quiet long enough that it cannot already
+    // have spoken this text (gStringVar4 still holds the last box's string, so
+    // an early poll would repeat it after every battle message).
+    if (g_prints_seen > 0 && g_frame - g_last_print_frame < 60) return;
     if (s.kind == SceneKind::Unknown || s.kind == SceneKind::Naming) return;
 
+    // A menu's rows are labels, not prose: the label path reads them, and
+    // polling them here would say each row twice.
+    if (s.menu.live || s.list.live) return;
     bool visible = false;
     if (!s.battle.active && m.u8(addr::sFieldMessageBoxMode) != 0) visible = true;
     if (!visible) {
@@ -1381,7 +1427,13 @@ void poll_message_text(const SceneState& s, const Mem& m) {
             const std::uint32_t p = addr::sTextPrinters +
                 i * emerald::guest::off::kTextPrinterSize;
             if (m.u8(p + emerald::guest::off::kTextPrinterActive) == 0) continue;
-            if (m.u8(p + emerald::guest::off::kTextPrinterWindow) != 0) continue;  // message window
+            // In a battle every window except the message window is a health
+            // box; outside one, any active printer is text someone is reading.
+            // Restricting the fallback to window 0 left the intro's pages to
+            // the printer hook alone, which is how part of the professor's
+            // speech went unspoken.
+            if (s.battle.active && m.u8(p + emerald::guest::off::kTextPrinterWindow) != 0)
+                continue;
             visible = true;
             break;
         }
@@ -1676,6 +1728,11 @@ void watch(const SceneState& s, const Mem& m) {
     // it adds nothing when Emerald plays its own menu and cursor sounds.
 
     // Menus (Start menu, script multichoice, Yes/No, context menus).
+    //
+    // Every navigation line interrupts. A cursor move makes the previous row
+    // stale, so queueing it behind the row still being spoken is what left the
+    // menus a second behind the pad and made a fast scroll sound like a
+    // backlog: the answer is only useful while the row is under the cursor.
     if (s.menu.live) {
         const bool opened = !g_menu_live || s.menu.window != g_menu_window || g_surface_changed;
         if (opened) {
@@ -1686,12 +1743,17 @@ void watch(const SceneState& s, const Mem& m) {
                 g_pending_item = true;
                 g_pending_deadline = static_cast<int>(g_frame) + 8;
             } else {
-                say(text, false);
+                say(text, true);
             }
         } else if (s.menu.cursor != g_menu_cursor) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (text.empty()) {
+                g_pending_item = true;
+                g_pending_deadline = static_cast<int>(g_frame) + 8;
+            } else {
+                say(text, true);
+            }
         }
         g_menu_cursor = s.menu.cursor;
     } else {
@@ -1708,12 +1770,12 @@ void watch(const SceneState& s, const Mem& m) {
             g_list_live = true;
             g_list_task = s.list.task;
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         } else if (index != g_list_index) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         }
         g_list_index = index;
     } else {
@@ -1729,12 +1791,12 @@ void watch(const SceneState& s, const Mem& m) {
         if (opened) {
             g_control = s.battle.control;
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         } else if (cursor != g_battle_cursor) {
             std::string text;
-            item_speech(s, m, &text);
-            say(text, false);
+            item_speech(s, m, &text, true);
+            if (!text.empty()) say(text, true);
         }
         g_battle_cursor = cursor;
     } else {
@@ -1755,12 +1817,12 @@ void watch(const SceneState& s, const Mem& m) {
                 // deletes, Start finishes. They are still the game's keys; the
                 // reader only names them.
                 say(naming_page_name(key.page) + ". " + naming_speech(key, typed) +
-                        " Select changes the page, B deletes, Start finishes.", false);
+                        " Select changes the page, B deletes, Start finishes.", true);
             } else if (key.page != g_naming_page) {
-                say(naming_page_name(key.page) + ". " + naming_speech(key, typed), false);
+                say(naming_page_name(key.page) + ". " + naming_speech(key, typed), true);
             } else if (key.row != g_naming_row || key.column != g_naming_column ||
                        key.button != g_naming_button) {
-                say(naming_char_speech(key.key), false);
+                say(naming_char_speech(key.key), true);
             } else if (typed != g_naming_typed) {
                 say(typed.empty() ? "Name cleared." : "Name: " + typed, false);
             }
@@ -1793,7 +1855,7 @@ void watch(const SceneState& s, const Mem& m) {
             const bool pocket_changed = g_bag_row < 0 || (g_bag_row >> 16) != pocket;
             g_bag_row = row;
             const std::string text = bag_cursor_speech(m, pocket_changed);
-            if (!text.empty()) say(text, false);
+            if (!text.empty()) say(text, true);
         }
     } else {
         g_bag_row = -1;
@@ -1809,7 +1871,7 @@ void watch(const SceneState& s, const Mem& m) {
         if (row != g_storage_row) {
             g_storage_row = row;
             const std::string text = storage_speech(m);
-            if (!text.empty()) say(text, false);
+            if (!text.empty()) say(text, true);
         }
     } else {
         g_storage_row = -1;
@@ -1818,12 +1880,13 @@ void watch(const SceneState& s, const Mem& m) {
     // A menu opened before its labels were captured: retry briefly.
     if (g_pending_item) {
         std::string text;
-        if (item_speech(s, m, &text)) {
+        const bool named = item_speech(s, m, &text, true);
+        const bool due = static_cast<int>(g_frame) >= g_pending_deadline;
+        if (!text.empty() && (named || due)) {
             g_pending_item = false;
-            say(text, false);
-        } else if (static_cast<int>(g_frame) >= g_pending_deadline) {
+            say(text, true);
+        } else if (due) {
             g_pending_item = false;
-            say(text, false);
         }
     }
 
@@ -2157,6 +2220,7 @@ int text_printer_probe(std::uint32_t address, int thumb, ArmCpuState* cpu) {
     }
     if (event.lines.empty()) return 0;
     ++g_prints_seen;
+    g_last_print_frame = g_frame;
     g_last_print = event.text;
     if (g_prints.size() >= 48) g_prints.erase(g_prints.begin());
     g_prints.push_back(std::move(event));

@@ -74,12 +74,12 @@ int main() {
         const SpokenSettings s;
         require(s.read_game_text, "default reads game text");
         require(s.detail_everything, "default detail is everything");
-        require(s.rate == 1, "default rate is normal");
-        require(same(rate_value(0), "slow") && same(rate_value(1), "normal") &&
+        require(s.rate == 1, "default rate is medium");
+        require(same(rate_value(0), "slow") && same(rate_value(1), "medium") &&
                     same(rate_value(2), "fast"),
                 "rate values are the manifest's");
-        require(rate_multiplier(0) == 0.8f && rate_multiplier(1) == 1.0f &&
-                    rate_multiplier(2) == 1.3f,
+        require(rate_multiplier(0) == 0.7f && rate_multiplier(1) == 1.0f &&
+                    rate_multiplier(2) == 1.5f,
                 "rate multipliers");
     }
     {   // Values the menu wrote parse back into live settings.
@@ -89,9 +89,12 @@ int main() {
         require(!detail_everything("menus"), "parses menus");
         require(detail_everything("everything"), "parses everything");
         require(detail_everything(""), "empty detail is the default");
-        require(rate_index("slow") == 0 && rate_index("normal") == 1 &&
+        require(rate_index("slow") == 0 && rate_index("medium") == 1 &&
                     rate_index("fast") == 2 && rate_index("") == 1,
                 "parses rate");
+        // An older build wrote "normal"; it must keep its speed, not reset.
+        require(rate_index("normal") == 1, "an old 'normal' value is medium");
+        require(rate_index("nonsense") == 1, "an unknown rate is medium, not silence");
     }
         {   // Button names round-trip, and an unknown name keeps the default so a
         // typo cannot leave a player with no read command.
@@ -124,7 +127,7 @@ int main() {
             require(manifest_has(manifest, "value", value), "game-text choice");
         for (const char* value : {"everything", "menus"})
             require(manifest_has(manifest, "value", value), "detail choice");
-        for (const char* value : {"slow", "normal", "fast"})
+        for (const char* value : {"slow", "medium", "fast"})
             require(manifest_has(manifest, "value", value), "rate choice");
         require(manifest.find("id = \"spoken-ui\"") != std::string::npos,
                 "manifest feature id matches the persisted identity");

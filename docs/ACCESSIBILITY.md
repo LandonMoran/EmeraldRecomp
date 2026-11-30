@@ -40,15 +40,31 @@ by itself;
 * lines produced while the engine is still starting are queued (newest kept,
 bounded by count and length) and spoken as soon as it is ready;
 * if the platform reports the engine unavailable the layer retries once and
-logs, and if the device has no US-English voice it uses the device language;
+logs, and a device with no voice for the chosen language falls back to US
+English and then to its own language, so speech is never lost;
 * a failed native bridge attach is retried from the frame loop (up to eight
 times, two seconds apart), so an attach that raced the view cannot leave the
 whole run silent.
 
-Speech rate is the **Speech rate** setting (slow / normal / fast), changed on
+Speech rate is the **Speech rate** setting (slow / medium / fast), changed on
 the launcher screen (Android) or in the Mods menu — see
 [Options](#options) below; nothing on the pad changes it, and TalkBack's own
 rate does not apply because the game never speaks through TalkBack.
+
+The **engine** and the **voice** inside it are the player's. The game starts
+`TextToSpeech` with the engine named on the launcher and, after `setLanguage()`,
+applies the stored voice by name with `setVoice()`. Naming only the engine was
+not enough: `setLanguage()` installs that engine's default voice for the
+locale, so an engine choice alone still sounded like stock Google TTS, and a
+voice chosen in Android's own settings was never named. An English device keeps
+its own locale (US English is the fallback) instead of forcing US English, which
+used to replace the chosen voice with the engine default.
+
+A line that describes a **cursor move supersedes the one before it**: menu,
+list, bag and battle announcements interrupt, so what is heard is the row under
+the cursor rather than a queue of every row passed on the way. Dialogue and
+battle text still queue, because a turn's messages belong together and are read
+in order.
 
 ## Setup screen (ROM and BIOS import)
 
@@ -179,9 +195,23 @@ the launcher screen; on the desktop build, the Mods menu.
 The launcher (the screen that asks for your ROM and BIOS) carries a **Spoken
 interface** card with the same options plus the Android voice: read game text
 on/off, detail everything or menus-and-battles, speech rate
-slow/normal/fast, and **Voice engine** (the installed text-to-speech engines, plus
-"System default"). Tap a row to cycle it; the value is spoken and saved as you
-tap, before the game starts.
+slow/medium/fast, **Voice engine** and **Voice**.
+
+**Speech rate** changes the launcher's own voice as you tap, so the confirmation
+is heard at the new speed — the previous row only rewrote the file, which is
+indistinguishable from a setting that does nothing. The game reads the same
+value at start-up (0.7 / 1.0 / 1.5; the old 0.8 / 1.3 were too close to normal
+to hear the difference on a phone). An older state file that still says
+"normal" is read as medium.
+
+**Voice engine** opens the list of installed engines (with "System default"
+first and the current choice marked) instead of cycling: a cycle showed one
+engine at a time, which reads as "there is only one option". **Voice** opens
+the voices that engine reports, each labelled with its locale, quality and
+whether it needs a network, with "Engine default" first; choosing one applies
+it to the launcher's voice immediately and stores its name for the game. With
+TalkBack on, TalkBack reads these lists; with it off, the launcher's own voice
+reads the options as a list opens, and the pad's A activates the focused row.
 
 The voice row exists because the system default engine is not necessarily the
 one a player chose for their screen reader: TalkBack keeps its own voice
@@ -373,11 +403,38 @@ silent — the game stays playable by ear without a running commentary. The spok
 line and the sound are separate switches — see [a11y-sfx.md](a11y-sfx.md) for the asset
 provenance, the CC0 license and how to add a cue.
 
+## Puzzles, gyms and maze rooms
+
+The read command (L) adds a puzzle line only in a room that has a puzzle, from
+the game's own data and read-only: the metatile behaviour underfoot and in front
+(ice, cracked floors, rails, ledges, warp panels, pits, deep water), the map
+header's coord events (gym plates, Trick House tiles), the live map grid diffed
+when a script rewrites the room with `setmetatile` (a switch, a turnstile, a
+door opening), and the Trick House's own gate and arrow tables.
+
+A **coord-event tile is a plate only indoors** (`MAP_TYPE_INDOOR`). Outdoors a
+coord event is the script that plays a scene when you walk over it, so an
+ordinary route, town or cutscene tile says nothing about it. Before this pass the
+read key trusted the count alone, so every route trigger was read out as
+"Puzzle. Plate five steps north." — the puzzle announcing itself where there was
+no puzzle.
+
+In a gym the line is the room's facts: "Puzzle. Plate two steps north. Open north
+and east. Blocked west." A plate underfoot answers "Plate underfoot."; a press
+that swaps the room answers "Paths swapped north-east." Special ground without a
+switchboard names the ground instead — "Ice. 5 steps, next staircase at 8.",
+"Floor. On foot." — and a warp, a fall or an ice slide that moves you without
+input says "You were moved three tiles west."
+
+Nothing repeats on a timer: a line is spoken when the fact changes, and ordinary
+floor, ordinary objects and ordinary walking stay silent.
+
 ## Options
 
 The options are set **before you play**, not from the pad. On Android the setup
 screen carries them in a **Spoken interface** card (including the voice-engine
-row): each row cycles its value when you tap it and saves as it does. On desktop they are in the Mods menu
+row, which opens a list of engines rather than cycling): each option cycles its
+value when you tap it and saves as it does. On desktop they are in the Mods menu
 (Mods → Accessibility → Spoken Interface). No button combination changes a
 setting while the game is running, so a fumbled press mid-battle cannot alter
 how the game talks, and nothing has to be remembered as a chord.
@@ -387,7 +444,21 @@ how the game talks, and nothing has to be remembered as a chord.
 | Read game text | on / off | Speak printed dialogue and battle text as it appears. Off keeps screens, menus, lists and battle choices. |
 | Detail | Everything / Menus and battles only | "Everything" reads all printed text, including banners and summaries. |
 | Speech rate | Slow / Normal / Fast | Android TTS rate of the game's own voice. |
-| Voice engine (Android) | System default / any installed engine | Which text-to-speech engine speaks. The system default is not necessarily the engine a screen reader uses. |
+| Voice engine (Android) | System default / any installed engine | Which text-to-speech engine speaks. The system default is not necessarily the engine a screen reader uses. The voice *within* that engine is the one chosen in Android's text-to-speech settings. |
+| Read screen button | L / R / Select / Start / A / B / None | The button that reads the current screen. |
+| Repeat button | same list | Repeats the last thing said. On the naming screen a Select binding moves to R, because that screen uses Select. |
+| Stop button | same list | Pressed with the read button, silences speech immediately. |
+| Save state button | same list | Saves a spoken save state. Off by default. |
+| Load state button | same list | Loads the current save state. Off by default. |
+| Next slot button | same list | Steps to the next save-state slot. Off by default. |
+| State menu button | same list | Opens the spoken save-state sheet. Off by default. |
+
+The card lists **every** option the manifest declares, including turning a pad
+command off. That is a rule, not a courtesy: an installed APK's files are not
+something a player can open, so an option that exists only in the manifest or
+only in documentation does not exist at all. Each of these rows opens a list of
+buttons (a cycle shows one value at a time and reads as "there is only one
+option"), and with TalkBack off the launcher's voice reads the choices.
 
 These are the **same stored options** the Mods menu (Mods → Accessibility →
 Spoken Interface) shows, kept in the mod's own state file

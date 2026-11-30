@@ -58,6 +58,15 @@ struct RemoteDrag {
 RemoteDrag g_remote_drag;
 constexpr float kRemoteStep = 24.0f;
 
+// A drag step is a menu press like any other, so it is held for the same four
+// frames step_navigate uses. It used to be a one-frame tap - the press this
+// file's own menuing loop documents as dropped by the pad sampler - so a swipe
+// step often moved nothing, and a move that never happened is a move that can
+// never be announced.
+void tap_scroll(Core& core, bool down) {
+    core.synth.tap(down ? k::kGbaKeyDown : k::kGbaKeyUp, kNavPressFrames, kNavReleaseFrames);
+}
+
 int menu_item_at(const MenuState& m, float nx, float ny) {
     for (int i = m.min; i <= m.max; ++i)
         if (m.item(i).contains(nx, ny, 1.0f)) return i;
@@ -219,10 +228,15 @@ bool menus_drag(Core& core, const SceneState& s, const k::Gesture& g) {
         }
         g_remote_drag.accum += g.view_y - g_remote_drag.last_vy;
         g_remote_drag.last_vy = g.view_y;
-        while (std::fabs(g_remote_drag.accum) >= kRemoteStep) {
+        // One cursor move at a time, and not until the previous press has been
+        // released: a step is four frames plus two, so a drag waits a tick
+        // between rows instead of stacking presses the game would merge into
+        // one held direction (which walks the cursor past the row your thumb is
+        // on).
+        if (std::fabs(g_remote_drag.accum) >= kRemoteStep && core.synth.idle()) {
             const bool down = g_remote_drag.accum > 0;
-            core.synth.tap(down ? k::kGbaKeyDown : k::kGbaKeyUp, 1, 1);
             g_remote_drag.accum += down ? -kRemoteStep : kRemoteStep;
+            tap_scroll(core, down);
             record_action(core.frame, "drag", scene_name(s.kind),
                           down ? "remote-down" : "remote-up", nx, ny, 0);
         }
@@ -268,10 +282,14 @@ bool menus_drag(Core& core, const SceneState& s, const k::Gesture& g) {
     g_list_drag.accum += g_list_drag.last_ny - ny;
     g_list_drag.last_ny = ny;
     const float step = static_cast<float>(std::max(8, s.list.row_height));
-    while (std::fabs(g_list_drag.accum) >= step) {
+    // One row per press, and only when the previous press is finished. "One row
+    // per frame" queued faster than the game samples the pad, and the queued
+    // directions merged into a held one, so a short swipe could run several
+    // rows past where the finger stopped.
+    if (std::fabs(g_list_drag.accum) >= step && core.synth.idle()) {
         const bool down = g_list_drag.accum > 0;
-        core.synth.tap(down ? k::kGbaKeyDown : k::kGbaKeyUp, 1, 1);
         g_list_drag.accum += down ? -step : step;
+        tap_scroll(core, down);
         record_action(core.frame, "drag", scene_name(s.kind),
                       down ? "list-scroll-down" : "list-scroll-up", nx, ny, 0);
     }

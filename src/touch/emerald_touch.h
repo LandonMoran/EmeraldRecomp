@@ -73,8 +73,18 @@ private:
     int frames_ = 0;
 };
 
+// One menu/list press is four frames. Emerald samples the pad once per frame
+// and drops a press that lands between two samples of the same key, so a
+// one-frame navigation tap moved nothing at all and the cursor never changed -
+// which the spoken layer can only report as silence. Four frames are one poll
+// plus margin and still far short of a menu's own auto-repeat, so one tap is
+// one row.
+constexpr int kNavPressFrames = 4;
+constexpr int kNavReleaseFrames = 2;
+
 // Step builders.
-Step step_press(std::uint16_t keys, int press_frames = 2, int release_frames = 2);
+Step step_press(std::uint16_t keys, int press_frames = kNavPressFrames,
+                int release_frames = kNavReleaseFrames);
 Step step_wait(int frames);
 // Drive a cursor to `target` with directional taps, verifying the cursor the
 // game reports after every press. `choose` returns the key moving `current`

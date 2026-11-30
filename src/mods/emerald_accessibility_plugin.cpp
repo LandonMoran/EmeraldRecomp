@@ -8,7 +8,7 @@
 //   game-text  on/off     speak the game's printed dialogue and battle text
 //   verbosity  everything/menus   everything = all printed text, menus = only
 //                         screens, menus, lists and battles
-//   rate       slow/normal/fast   TextToSpeech rate multiplier
+//   rate       slow/medium/fast   TextToSpeech rate multiplier
 //   read-key   L/R/select/start/a/b/none   the pad button that reads the screen
 //   repeat-key L/R/select/start/a/b/none   the pad button that repeats
 //   stop-key   L/R/select/start/a/b/none   held with read to silence at once

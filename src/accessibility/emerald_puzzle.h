@@ -51,6 +51,13 @@ struct PuzzleState {
     int totalChanges = 0;           // how many times this map's room has changed
     int lastMoveTiles = 0;          // last forced (input-free) move
     bool puzzleMap = false;         // this map's geometry has changed once
+    // MAP_TYPE_INDOOR, from the map header. A coord-event tile is a floor
+    // mechanism indoors (a gym plate, a Trick House tile, a pit) and a story
+    // trigger outdoors (a cutscene, a push-back gate), so the map type is what
+    // separates "Puzzle. Plate seven steps north." from a route that merely has
+    // a script on it. puzzle_frame has always used this rule; the read key did
+    // not, which is why ordinary routes and towns read as puzzle rooms.
+    bool indoor = false;
 
     // Passability of the four neighbouring tiles. This is the same fact the
     // layer speaks as "Blocked east." when a step is refused, so a harness can

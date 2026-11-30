@@ -6,7 +6,7 @@
 //   game-text  on/off              speak the text the game prints
 //   verbosity  everything/menus    everything = all printed text, menus = only
 //                                  screens, menus, lists and battles
-//   rate       slow/normal/fast    TextToSpeech rate multiplier
+//   rate       slow/medium/fast    TextToSpeech rate multiplier
 //
 // On Android they are set on the launcher screen before play; the game's Mods
 // menu edits the same values. There is no pad path: a button combination can
@@ -64,7 +64,7 @@ enum PadKey : std::uint16_t {
 };
 
 // Live values: what the layer does right now. `rate` indexes the manifest's
-// slow / normal / fast choices.
+// slow / medium / fast choices.
 struct SpokenSettings {
     bool read_game_text = true;
     bool detail_everything = true;
@@ -80,18 +80,25 @@ struct SpokenSettings {
     std::uint16_t state_menu_key = kPadNone;
 };
 
+// The three speeds are slow / medium / fast. "medium" replaced the old
+// "normal" so the stored value and the launcher's label are the same word; an
+// existing state file that still says "normal" is read as medium below.
 inline const char* rate_value(int index) {
     switch (index) {
         case 0: return "slow";
         case 2: return "fast";
-        default: return "normal";
+        default: return "medium";
     }
 }
 
+// Android setSpeechRate multipliers. These were 0.8 / 1.0 / 1.3: on a phone
+// speaker the slow and fast settings differed from normal by so little that a
+// player changing the row could hear no change at all. 0.7 / 1.0 / 1.5 are the
+// same three choices, audibly apart.
 inline float rate_multiplier(int index) {
     switch (index) {
-        case 0: return 0.8f;
-        case 2: return 1.3f;
+        case 0: return 0.7f;
+        case 2: return 1.5f;
         default: return 1.0f;
     }
 }
@@ -174,6 +181,9 @@ inline int rate_index(const char* value) {
     const std::string v(value);
     if (v == "slow") return 0;
     if (v == "fast") return 2;
+    // "medium" and the pre-2026-11-30 "normal" both mean the middle speed;
+    // an unrecognised value also keeps the middle speed rather than silencing
+    // the game.
     return 1;
 }
 

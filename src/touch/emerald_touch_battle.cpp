@@ -222,10 +222,15 @@ std::vector<PanelButton> panel_buttons(const Mem& m, const SceneState& s,
         columns = 1;
         if (std::min(left, right) >= kMinBarMm * g.mm) {
             // Use both bars: items alternate left/right like the 2x2 menu.
+            // Same size guard the portrait path applies below: without it a
+            // short bar divides to a negative height and the panel draws (and
+            // hit-tests) backwards instead of being left to the image taps.
+            if (rh < 14.0f * g.mm || bar - 2 * margin < 9.0f * g.mm) return out;
             const float lx = static_cast<float>(g.inset_l) + margin;
             const float rxx = static_cast<float>(g.game.x + g.game.width) + margin;
             const int per_side = static_cast<int>((items.size() + 1) / 2);
             const float h = std::min(rh / std::max(1, per_side) - margin, 18.0f * g.mm);
+            if (h <= 0.0f) return out;
             for (std::size_t i = 0; i < items.size(); ++i) {
                 PanelButton b = items[i];
                 const bool on_right = (i % 2) == 1;

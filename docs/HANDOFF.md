@@ -102,6 +102,22 @@ Four player-reported Android problems were addressed on
 | `0fdfbff` | **Launcher reachability.** `EmeraldSetupActivity` clears the engine's `skip_launcher_on_boot` preference before the engine reads it, so opening the app lands on the setup/settings screen; the engine's skip checkbox is hidden because the spoken settings only exist there. |
 | `0fdfbff` | **Controller on the launcher.** `dispatchKeyEvent` maps a gamepad's `KEYCODE_BUTTON_A`/`BUTTON_1` to `performClick()` on the focused control (Android does not do this itself); the game view is no longer made non-focusable (`setFocusable(false)` removed) because that routed pad input inconsistently. |
 | `0ddf4d3` | **Engine-restart race.** `SetupVoice` uses a generation counter so a previous engine finishing `onInit` after the player picks another engine cannot mark the new one ready. |
+| this pass | **Puzzle line gated to real puzzle rooms.** The read key treated *any* map with a coord event as a puzzle, so routes, towns and cutscene triggers read as "Puzzle. Plate five steps north." — the puzzle system announcing itself where there is no puzzle. A coord event is a plate only indoors (`MAP_TYPE_INDOOR`), the rule `puzzle_frame` already used; `PuzzleState.indoor` now carries it. See [AUDIT-2026-11-30.md](AUDIT-2026-11-30.md). |
+| this pass | **Navigation speech interrupts.** Menu, list, bag, battle, naming and PC cursor moves flush the previous line instead of queueing behind it; a fast scroll used to leave the voice a second or more behind the pad, which is what made the menus feel sluggish. |
+| this pass | **The voice is the player's.** `EmeraldAccessibility` and `SetupVoice` no longer force `Locale.US`, which replaced the voice chosen inside the chosen engine with that engine's default; an English device keeps its locale, with US English as the fallback. |
+| this pass | **Voice engine is a list, not a cycle.** The launcher row opens the installed engines with the current one marked (TalkBack reads it; with TalkBack off the launcher's own voice reads the options), instead of showing one engine per tap. |
+| this pass | **Cues no longer duck the game's audio.** `A11yCues` used `USAGE_ASSISTANCE_ACCESSIBILITY`, which Android treats as speech for ducking, so every cue lowered the game's music and sound effects for its duration. Earcons now use `USAGE_ASSISTANCE_SONIFICATION`. Text-to-speech ducking is Android's own behaviour and is unchanged; the engine's audio path is not in this worktree. |
+| this pass | **Signs and the other look cues actually sound.** Two bugs: the nav layer marked a look announced before checking `play_cue`'s return, so a cue dropped by the cooldown or the global gap was never retried (a sign after a door was silent for good); and `A11yCues` played `SoundPool` ids before they had decoded, so each cue was silent the first time it was needed — and a sign is usually approached once. |
+| this pass | **Drag scrolling paces its presses.** A step waits for the previous press to be released instead of one per frame, so a swipe no longer merges into a held direction that runs past the row under the thumb. |
+| this pass | **Every spoken setting is on the launcher.** The launcher wrote only `Read game text`, `Detail`, `Speech rate` and the voice engine; the seven pad-command options (`read-key`, `repeat-key`, `stop-key`, `save-key`, `load-key`, `next-slot-key`, `state-menu-key`) existed only in the manifest, where a blind player could never change them. Each is now a row on the Spoken interface card that opens a list of buttons (L, R, Select, Start, A, B, None) and is spoken with TalkBack off. This is a standing rule in `AGENTS.md`: a setting with no launcher row does not exist. |
+| this pass | **Menu/list navigation presses survive the pad sampler.** Touch macros and drag scrolling tapped a direction for one frame, which Emerald's once-per-frame pad sample drops — a tap sometimes selected nothing, a swipe step moved no cursor, and a cursor that never moved was never announced. Navigation now holds four frames (`kNavPressFrames`) and a drag emits one move per frame. |
+| this pass | **Menu labels no longer poison dialogue.** The "this window holds labels" set was never cleared, so after one Yes/No prompt every battle sentence printed into the message window was filed as a menu label and never spoken; it now resets whenever no menu or battle choice is up. |
+| this pass | **A cursor moved to while a message box is up is spoken.** `item_speech` treated any visible message box as "the cursor is not what the player is looking at", which made every YES/NO move silent; navigation callers now bypass that guard. |
+| this pass | **The print-poll fallback stays on.** It used to switch off for the rest of the session the first time the hooked printer fired, so text printed through any other path was captured by neither — it now polls whenever the hook has been quiet for a second. |
+| this pass | **Speech rate is slow / medium / fast, and it is heard.** The three values were slow/normal/fast with multipliers 0.8/1.3, close enough to 1.0 that a player changing the row heard nothing — and the launcher row only rewrote the file, so the launcher itself never changed speed. The row now applies the new rate to the launcher's own voice before it speaks the confirmation, the game reads 0.7/1.0/1.5, and the stored value is `medium` (an older `normal` file is read as medium, not reset). `SpeechRate.java` is the one table shared by the row, the state file and Android. |
+| this pass | **The voice inside the engine is chosen, not assumed.** The launcher had a **Voice engine** row but nothing that named a voice: `setLanguage()` installs that engine's default voice for the locale, so any engine choice still sounded like stock Google TTS. New **Voice** row lists `TextToSpeech.getVoices()` for the chosen engine (locale, quality, network need, with "Engine default" first), stores the voice name in app preferences, and applies it with `setVoice()` after `setLanguage()` in both the launcher (`SetupVoice`) and the game (`EmeraldAccessibility`). Changing the engine clears the stored voice, because voice names are engine-specific. |
+| this pass | **A recreated activity no longer keeps cue ids from a dead pool.** `A11yCues.attach()` built a new `SoundPool` but kept the id/loaded/waiting tables from the previous one, so every cue looked "already loaded" against ids the new pool had never seen. `attach()` now empties the tables and releases the old pool first. |
+| this pass | **Pad A is a real confirm.** `dispatchKeyEvent` translates the pad's `BUTTON_A`/`BUTTON_1` into `DPAD_CENTER` and lets the platform activate whatever has focus, so list rows and dialogs — not just buttons — are reachable from a controller on the launcher. |
 
 Compile checks performed in this workspace (not device tests):
 
@@ -112,6 +128,15 @@ Compile checks performed in this workspace (not device tests):
   `android-all` jar, together with the engine's `GbaSetupActivity`,
   `GbaGameActivity`, `GbaGameConfig`, `GbaNative`, `NativeSaveStore` and a
   one-class `org.libsdl.app.SDLActivity` stub (see commands below).
+* `RateCheck` (plain JVM, same package as the launcher classes) runs the
+  speech-rate table and the state-file round trip: 19/19 pass, including an old
+  `normal` file reading as medium and a new file never writing `normal`.
+* The five addresses the spoken layer reads directly (`gPokemonStoragePtr`,
+  `sCursorArea`, `sCursorPosition`, `gMapHeader`, `gBackupMapLayout`) match the
+  imported decomp data symbols in `variants/emerald/symbols/` (address, region
+  and size). The decompiled game *source* is not in this repository
+  (`third_party/pokeemerald` is empty), so no source-level comparison was
+  possible.
 
 ## Current playability state
 
@@ -335,11 +360,13 @@ machine with platform-tools connected to it.
 
 1. Open the app with the ROM already imported → the **launcher appears every
    time**, narrates its whole page, and **Play** starts the game.
-2. **Voice engine** row: cycles "System default" and every installed engine with
-   an audible name ("Voice engine: <name>, N of M."). Pick the engine the player
+2. **Voice engine** row: opens the list of engines ("System default" first, the
+   current one marked) and the chosen one is spoken. Pick the engine the player
    actually uses (the one configured for their screen reader is often *not* the
-   system default). Confirm the launcher's own voice changes immediately and the
-   game speaks with it after Play.
+   system default), then confirm the launcher's own voice changes immediately and
+   the game speaks with it after Play. Also confirm a voice selected for that
+   engine in Android's text-to-speech settings is the one heard — the game used
+   to force US English over it.
 3. Uninstall/disable a chosen engine, reopen the app → speech falls back to the
    system default instead of going silent.
 4. **L on a menu / list / bag** reads *all* entries plus "Selected: …"; moving

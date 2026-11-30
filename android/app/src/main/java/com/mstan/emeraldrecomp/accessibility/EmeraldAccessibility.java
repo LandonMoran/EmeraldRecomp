@@ -127,6 +127,9 @@ public final class EmeraldAccessibility {
                     tts = null;
                 }
                 ttsReady = false;
+                // A fresh attach (a new activity) is a new chance to start the
+                // engine, so the one-retry budget is reset with it.
+                ttsAttempts = 0;
                 pendingSpeech.clear();
             }
         });
@@ -227,6 +230,12 @@ public final class EmeraldAccessibility {
                     }
                     ttsReady = true;
                     selectLanguage();
+                    // The voice, after the language: setLanguage() installs the
+                    // engine's default voice for that locale, so a stored voice
+                    // has to be applied after it, not before. Without this the
+                    // launcher could name any voice and the game still spoke
+                    // with stock Google TTS.
+                    applyStoredVoice();
                     try {
                         tts.setSpeechRate(rate);
                     } catch (RuntimeException e) {
@@ -253,6 +262,13 @@ public final class EmeraldAccessibility {
         }
     }
 
+    private static void applyStoredVoice() {
+        final Activity a = activity;
+        if (a == null || tts == null) return;
+        if (!VoiceSettings.applyVoice(a, tts))
+            Log.i(TAG, "speaking with the engine's default voice");
+    }
+
     private static void retryAfter(Activity a, long delayMs, final Runnable task) {
         if (a == null) return;
         try {
@@ -261,16 +277,31 @@ public final class EmeraldAccessibility {
         }
     }
 
-    // US English is what the game's text is; if the device has no such voice,
-    // fall back to its default language so speech is not lost.
+    // US English is what the game's text is, but the *voice* is the player's:
+    // forcing en-US here replaced whichever voice they chose for that engine in
+    // Android's text-to-speech settings with the engine's default one, which is
+    // why choosing another voice had no effect. An English device keeps its own
+    // locale (and so its chosen voice); a device that cannot speak it falls back
+    // to US English, then to its own language, so speech is never lost.
     private static void selectLanguage() {
         if (tts == null) return;
+        final Locale device = Locale.getDefault();
+        final Locale wanted = "en".equals(device.getLanguage()) ? device : Locale.US;
         try {
-            int result = tts.setLanguage(Locale.US);
+            int result = tts.setLanguage(wanted);
             if (result == TextToSpeech.LANG_MISSING_DATA ||
                 result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale.getDefault());
+                result = tts.setLanguage(Locale.US);
+                Log.w(TAG, "no voice for the device language; speaking US English");
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA ||
+                result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = tts.setLanguage(device);
                 Log.w(TAG, "no US English voice; speaking the device language");
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA ||
+                result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                Log.w(TAG, "no usable text-to-speech voice is installed");
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "TextToSpeech language failed", e);

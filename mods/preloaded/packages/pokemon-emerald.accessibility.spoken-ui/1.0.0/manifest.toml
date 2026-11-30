@@ -55,14 +55,14 @@ id = "rate"
 label = "Speech rate"
 description = "Android text-to-speech speed. Applies when TalkBack is off; TalkBack uses its own settings when it is on."
 type = "choice"
-default = "normal"
+default = "medium"
 
 [[option.choice]]
 value = "slow"
 label = "Slow"
 [[option.choice]]
-value = "normal"
-label = "Normal"
+value = "medium"
+label = "Medium"
 [[option.choice]]
 value = "fast"
 label = "Fast"

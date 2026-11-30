@@ -572,6 +572,9 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     int fx = 0, fy = 0;
     facing_step(pl.facing, &fx, &fy);
     p.facing = terrain_of_behavior(behavior_at(m, pl.x + fx, pl.y + fy));
+    // The game's own view of the map: MAP_TYPE_INDOOR. Anything that has to
+    // tell a floor mechanism from a story trigger asks this, never a map id.
+    p.indoor = m.u8(addr::gMapHeader + 0x17) == 8;
 
     // Trick House 6 (gates) and 7 (arrows, colour buttons). Neither is visible
     // to the reading above: a gate is a sprite the grid never mentions, and an
@@ -1427,6 +1430,12 @@ std::string puzzle_context_speech(const PuzzleState& p) {
     // own state variable; the corridor and the door speak for themselves, but
     // inside a puzzle the only fact worth having is which one you are in and
     // whether it has been touched.
+    // A coord-event tile is a floor mechanism only indoors; outdoors it is the
+    // script that plays a scene when you walk over it. `puzzle_frame` already
+    // asks MAP_TYPE_INDOOR for exactly this reason, so the read key uses the
+    // same fact instead of calling every route trigger a plate: before this,
+    // every route, town and cutscene tile read "Puzzle. Plate five steps north."
+    const bool plates = p.indoor && p.coordEventCount > 0;
     const bool trick_house = p.mapGroup == 29 && p.mapNum >= 3 && p.mapNum <= 10;
     const bool speed_matters =
         p.underfoot == Terrain::CrackedFloor || p.facing == Terrain::CrackedFloor ||
@@ -1439,7 +1448,7 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         p.underfoot == Terrain::DeepWater || p.facing == Terrain::DeepWater ||
         p.underfoot == Terrain::Waterfall || p.facing == Terrain::Waterfall;
     const bool puzzle_here = p.puzzleMap || p.iceSteps > 0 ||
-                             p.coordEventCount > 0 || speed_matters ||
+                             plates || speed_matters ||
                              trick_house || hm_route;
     if (!puzzle_here) return std::string();
     std::string out;
@@ -1460,15 +1469,15 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         out = (p.underfoot == Terrain::Waterfall || p.facing == Terrain::Waterfall)
                   ? "Waterfall."
                   : "Deep water.";
-    } else if (!p.puzzleMap && p.coordEventCount == 0) {
+    } else if (!p.puzzleMap && !plates) {
         // Terrain-only: a cracked floor or a rail, with no switchboard under it.
         out = "Floor.";
     } else {
         out = "Puzzle.";
     }
-    if (p.onTrigger) {
+    if (plates && p.onTrigger) {
         out += " Plate underfoot.";
-    } else if (p.triggerDist > 0 && p.triggerDist <= 9) {
+    } else if (plates && p.triggerDist > 0 && p.triggerDist <= 9) {
         const char* words = count_word(p.triggerDist);
         if (words) {
             out += " Plate ";

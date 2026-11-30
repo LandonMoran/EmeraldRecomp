@@ -7,7 +7,7 @@
 //
 //   game-text  on / off              speak the text the game prints
 //   verbosity  everything / menus    everything = all printed text
-//   rate       slow / normal / fast  Android text-to-speech speed
+//   rate       slow / medium / fast  Android text-to-speech speed
 //
 // Nothing here touches Android: the text in, text out shape keeps the TOML edit
 // reviewable and testable on a plain JVM, and the edit is conservative — only
@@ -26,11 +26,29 @@ public final class SpokenUiSettings {
     public static final String GAME_TEXT = "game-text";
     public static final String VERBOSITY = "verbosity";
     public static final String RATE = "rate";
+    // The pad commands. They are options like the three above, and the rule is
+    // that every option is reachable from this launcher: a blind player has no
+    // way to open a text file inside an installed APK and no way to edit a value
+    // the launcher does not show.
+    public static final String READ_KEY = "read-key";
+    public static final String REPEAT_KEY = "repeat-key";
+    public static final String STOP_KEY = "stop-key";
+    public static final String SAVE_KEY = "save-key";
+    public static final String LOAD_KEY = "load-key";
+    public static final String NEXT_SLOT_KEY = "next-slot-key";
+    public static final String STATE_MENU_KEY = "state-menu-key";
 
     /** The manifest's defaults, used when the state file says nothing. */
     public static final String DEFAULT_GAME_TEXT = "on";
     public static final String DEFAULT_VERBOSITY = "everything";
-    public static final String DEFAULT_RATE = "normal";
+    public static final String DEFAULT_RATE = SpeechRate.MEDIUM;
+    public static final String DEFAULT_READ_KEY = "L";
+    public static final String DEFAULT_REPEAT_KEY = "select";
+    public static final String DEFAULT_STOP_KEY = "select";
+    public static final String DEFAULT_SAVE_KEY = "none";
+    public static final String DEFAULT_LOAD_KEY = "none";
+    public static final String DEFAULT_NEXT_SLOT_KEY = "none";
+    public static final String DEFAULT_STATE_MENU_KEY = "none";
 
     private static final String VALUES_HEADER = "[feature.values]";
     private static final String FEATURE_HEADER = "[[feature]]";
@@ -42,6 +60,58 @@ public final class SpokenUiSettings {
         public String gameText = DEFAULT_GAME_TEXT;
         public String verbosity = DEFAULT_VERBOSITY;
         public String rate = DEFAULT_RATE;
+        public String readKey = DEFAULT_READ_KEY;
+        public String repeatKey = DEFAULT_REPEAT_KEY;
+        public String stopKey = DEFAULT_STOP_KEY;
+        public String saveKey = DEFAULT_SAVE_KEY;
+        public String loadKey = DEFAULT_LOAD_KEY;
+        public String nextSlotKey = DEFAULT_NEXT_SLOT_KEY;
+        public String stateMenuKey = DEFAULT_STATE_MENU_KEY;
+    }
+
+    /** One option's current value, by the key the file uses. */
+    public static String value(Values values, String key) {
+        if (GAME_TEXT.equals(key)) return values.gameText;
+        if (VERBOSITY.equals(key)) return values.verbosity;
+        if (RATE.equals(key)) return values.rate;
+        if (READ_KEY.equals(key)) return values.readKey;
+        if (REPEAT_KEY.equals(key)) return values.repeatKey;
+        if (STOP_KEY.equals(key)) return values.stopKey;
+        if (SAVE_KEY.equals(key)) return values.saveKey;
+        if (LOAD_KEY.equals(key)) return values.loadKey;
+        if (NEXT_SLOT_KEY.equals(key)) return values.nextSlotKey;
+        if (STATE_MENU_KEY.equals(key)) return values.stateMenuKey;
+        return "";
+    }
+
+    /** Sets one option's value, by the key the file uses. */
+    public static void setValue(Values values, String key, String value) {
+        if (GAME_TEXT.equals(key)) values.gameText = value;
+        else if (VERBOSITY.equals(key)) values.verbosity = value;
+        else if (RATE.equals(key)) values.rate = SpeechRate.normalize(value);
+        else if (READ_KEY.equals(key)) values.readKey = value;
+        else if (REPEAT_KEY.equals(key)) values.repeatKey = value;
+        else if (STOP_KEY.equals(key)) values.stopKey = value;
+        else if (SAVE_KEY.equals(key)) values.saveKey = value;
+        else if (LOAD_KEY.equals(key)) values.loadKey = value;
+        else if (NEXT_SLOT_KEY.equals(key)) values.nextSlotKey = value;
+        else if (STATE_MENU_KEY.equals(key)) values.stateMenuKey = value;
+    }
+
+    /** Every option this launcher writes, in the order it writes them. */
+    public static String[][] entries(Values values) {
+        return new String[][] {
+            { GAME_TEXT, values.gameText },
+            { VERBOSITY, values.verbosity },
+            { RATE, SpeechRate.normalize(values.rate) },
+            { READ_KEY, values.readKey },
+            { REPEAT_KEY, values.repeatKey },
+            { STOP_KEY, values.stopKey },
+            { SAVE_KEY, values.saveKey },
+            { LOAD_KEY, values.loadKey },
+            { NEXT_SLOT_KEY, values.nextSlotKey },
+            { STATE_MENU_KEY, values.stateMenuKey },
+        };
     }
 
     public static Values read(String stateText) {
@@ -61,7 +131,14 @@ public final class SpokenUiSettings {
             final String value = unquote(line.substring(equals + 1).trim());
             if (key.equals(GAME_TEXT)) values.gameText = value;
             else if (key.equals(VERBOSITY)) values.verbosity = value;
-            else if (key.equals(RATE)) values.rate = value;
+            else if (key.equals(RATE)) values.rate = SpeechRate.normalize(value);
+            else if (key.equals(READ_KEY)) values.readKey = value;
+            else if (key.equals(REPEAT_KEY)) values.repeatKey = value;
+            else if (key.equals(STOP_KEY)) values.stopKey = value;
+            else if (key.equals(SAVE_KEY)) values.saveKey = value;
+            else if (key.equals(LOAD_KEY)) values.loadKey = value;
+            else if (key.equals(NEXT_SLOT_KEY)) values.nextSlotKey = value;
+            else if (key.equals(STATE_MENU_KEY)) values.stateMenuKey = value;
         }
         return values;
     }
@@ -108,9 +185,7 @@ public final class SpokenUiSettings {
         lines.add("id = \"" + FEATURE_ID + "\"");
         lines.add("");
         lines.add(VALUES_HEADER);
-        lines.add(entry(GAME_TEXT, wanted.gameText));
-        lines.add(entry(VERBOSITY, wanted.verbosity));
-        lines.add(entry(RATE, wanted.rate));
+        for (String[] value : entries(wanted)) lines.add(entry(value[0], value[1]));
     }
 
     /** Adds the values section at the end of the feature's own lines. */
@@ -119,9 +194,8 @@ public final class SpokenUiSettings {
         while (at > feature + 1 && lines.get(at - 1).trim().isEmpty()) --at;
         lines.add(at, "");
         lines.add(at + 1, VALUES_HEADER);
-        lines.add(at + 2, entry(GAME_TEXT, wanted.gameText));
-        lines.add(at + 3, entry(VERBOSITY, wanted.verbosity));
-        lines.add(at + 4, entry(RATE, wanted.rate));
+        int next = at + 2;
+        for (String[] value : entries(wanted)) lines.add(next++, entry(value[0], value[1]));
     }
 
     /** Replaces the values the section already has, adding any it lacks. */
@@ -131,20 +205,20 @@ public final class SpokenUiSettings {
             if (assignment(lines.get(i)) >= 0) insertAt = i + 1;
         }
         final List<String> missing = new ArrayList<String>();
-        final String[] keys = { GAME_TEXT, VERBOSITY, RATE };
-        final String[] values = { wanted.gameText, wanted.verbosity, wanted.rate };
-        for (int k = 0; k < keys.length; ++k) {
+        for (String[] value : entries(wanted)) {
+            final String key = value[0];
+            final String text = value[1];
             int found = -1;
             for (int i = valuesHeader + 1; i < end; ++i) {
                 final int equals = assignment(lines.get(i));
                 if (equals < 0) continue;
-                if (unquote(lines.get(i).substring(0, equals).trim()).equals(keys[k])) {
+                if (unquote(lines.get(i).substring(0, equals).trim()).equals(key)) {
                     found = i;
                     break;
                 }
             }
-            if (found >= 0) lines.set(found, entry(keys[k], values[k]));
-            else missing.add(entry(keys[k], values[k]));
+            if (found >= 0) lines.set(found, entry(key, text));
+            else missing.add(entry(key, text));
         }
         if (!missing.isEmpty()) lines.addAll(insertAt, missing);
     }

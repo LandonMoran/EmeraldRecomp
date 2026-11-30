@@ -136,6 +136,11 @@ struct Announcer {
     int tide_num = -1;          // Shoal Cave room whose tide was spoken
     int tide_high = -1;         // -1 unknown, 0 low, 1 high
     int frame = 0;
+    // A map/tide line the cue layer dropped (cooldown or the global gap) is
+    // retried for half a second. A map change happens once, so without this a
+    // dropped cue was the only news of the new room and it never came again.
+    char map_line[160] = {};
+    int map_retry = 0;
 };
 Announcer g_ann;
 Target g_target;
@@ -584,6 +589,21 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     NavState n;
     if (!read_nav(m, &n) || !n.ok) return;
 
+    // Retry a room announcement the cue layer refused a moment ago. Safe to
+    // repeat: the text is fixed and it only runs until the cue sounds.
+    if (g_ann.map_retry > 0) {
+        if (play_cue(Cue::MapTransition, g_ann.map_line))
+            g_ann.map_retry = 0;
+        else if (--g_ann.map_retry == 0)
+            g_ann.map_line[0] = '\0';
+    }
+    const auto map_cue = [](const char* text) {
+        if (!play_cue(Cue::MapTransition, text)) {
+            std::snprintf(g_ann.map_line, sizeof(g_ann.map_line), "%s", text);
+            g_ann.map_retry = 30;
+        }
+    };
+
     // ── New area ─────────────────────────────────────────────────────────
     if (!g_ann.have_map || n.mapGroup != g_ann.mapGroup || n.mapNum != g_ann.mapNum) {
         const bool first = !g_ann.have_map;
@@ -615,11 +635,10 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                                  : " Low tide. The lower cave is open.",
                             sizeof(line) - std::strlen(line) - 1);
             }
-            play_cue(Cue::MapTransition, line);
+            map_cue(line);
         } else if (shoal) {
-            play_cue(Cue::MapTransition,
-                     high ? "High tide. The lower cave is flooded."
-                          : "Low tide. The lower cave is open.");
+            map_cue(high ? "High tide. The lower cave is flooded."
+                         : "Low tide. The lower cave is open.");
         }
         g_ann.tide_num = shoal ? n.mapNum : -1;
         g_ann.tide_high = shoal ? (high ? 1 : 0) : -1;
@@ -646,9 +665,8 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         const bool high = flag_set(m, kFlagShoalTide);
         if (g_ann.tide_num == n.mapNum && g_ann.tide_high != (high ? 1 : 0)) {
             g_ann.tide_high = high ? 1 : 0;
-            play_cue(Cue::MapTransition,
-                     high ? "The tide has come in. The lower cave is flooded."
-                          : "The tide has gone out. The lower cave is open.");
+            map_cue(high ? "The tide has come in. The lower cave is flooded."
+                         : "The tide has gone out. The lower cave is open.");
         }
     }
 
@@ -703,9 +721,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     const bool look_changed = n.lookKind != g_ann.look_kind ||
                               n.lookX != g_ann.look_x || n.lookY != g_ann.look_y;
     if (look_changed) {
-        g_ann.look_kind = n.lookKind;
-        g_ann.look_x = n.lookX;
-        g_ann.look_y = n.lookY;
+        bool announced = false;
         switch (n.lookKind) {
             case LookDoor: {
                 // Name the destination, so a door is a decision and not a
@@ -722,26 +738,26 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 std::string say = "Door here.";
                 if (dest) say += std::string(" Leads to ") + dest + ".";
                 say += " Press A to exit.";
-                play_cue(Cue::Door, say.c_str());
+                announced = play_cue(Cue::Door, say.c_str());
                 break;
             }
             case LookStairsUp:
-                play_cue(Cue::StairsUp, "Stairs up here. Walk onto them.");
+                announced = play_cue(Cue::StairsUp, "Stairs up here. Walk onto them.");
                 break;
             case LookStairsDown:
-                play_cue(Cue::StairsDown, "Stairs down here. Walk onto them.");
+                announced = play_cue(Cue::StairsDown, "Stairs down here. Walk onto them.");
                 break;
             case LookPerson:
                 // A trainer gets its own sound: "someone here" and "someone
                 // who will challenge you" are different news.
                 if (n.lookIsTrainer) {
-                    play_cue(Cue::Trainer, "Trainer here. Press A to talk.");
+                    announced = play_cue(Cue::Trainer, "Trainer here. Press A to talk.");
                 } else {
-                    play_cue(Cue::Npc, "Person here. Press A to talk.");
+                    announced = play_cue(Cue::Npc, "Person here. Press A to talk.");
                 }
                 break;
             case LookItem:
-                play_cue(Cue::Item, "Item here. Press A to pick it up.");
+                announced = play_cue(Cue::Item, "Item here. Press A to pick it up.");
                 break;
             case LookObject:
                 if (n.lookGraphics == kPushableBoulderGraphics) {
@@ -749,19 +765,19 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                     facing_step(n.facing, &fx, &fy);
                     const std::string say =
                         boulder_line(m, n, n.lookX, n.lookY, fx, fy);
-                    play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str());
                 } else if (n.lookGraphics == kBreakableRockGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
                     const std::string say = rock_line(m, fx, fy);
-                    play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str());
                 } else if (n.lookGraphics == kCutTreeGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
                     const std::string say = cut_line(m, fx, fy);
-                    play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str());
                 } else {
-                    play_cue(Cue::Object, "Object here. Press A.");
+                    announced = play_cue(Cue::Object, "Object here. Press A.");
                 }
                 break;
             case LookReadable:
@@ -769,10 +785,22 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 // no sprite, so naming the kind would be a guess. What matters
                 // is that there is something to read on this tile. Its own
                 // sound keeps it apart from the things you interact with.
-                play_cue(Cue::Sign, "Something to read here. Press A.");
+                announced = play_cue(Cue::Sign, "Something to read here. Press A.");
                 break;
             default:
-                break;   // nothing in front: silence
+                announced = true;   // nothing in front: nothing to wait for
+                break;
+        }
+        // The look is remembered only once its cue actually sounded. A cue
+        // dropped by its cooldown or by the global gap (walking out of a door
+        // and straight up to a sign puts both in the same fraction of a second)
+        // used to be recorded as announced anyway and was then never retried:
+        // the sign stood there in silence for as long as the player stayed.
+        // The Target cue below already worked this way.
+        if (announced) {
+            g_ann.look_kind = n.lookKind;
+            g_ann.look_x = n.lookX;
+            g_ann.look_y = n.lookY;
         }
     }
 
@@ -791,21 +819,27 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         // is not news and the player asked not to be nagged.
         const bool again = n.nearestWarp != g_ann.warp_index;
         if (again) {
-            g_ann.warp_index = n.nearestWarp;
-            g_ann.warp_frame = g_ann.frame;
+            // Recorded only when the cue sounded, for the same reason as the
+            // facing line: a door announced on the frame a map cue was still
+            // inside the global gap used to be marked "known" and then never
+            // tried again until the player walked away and came back.
+            auto remember = [&]() {
+                g_ann.warp_index = n.nearestWarp;
+                g_ann.warp_frame = g_ann.frame;
+            };
             const std::string where = compass(n.warpDx, n.warpDy);
             const std::string steps = n.warpDist == 1
                 ? std::string("one step ")
                 : (n.warpDist == 2 ? std::string("two steps ") : std::string());
             if (w.stair) {
                 const std::string say = join("Stairs ", steps + where + ". Walk onto them.", "");
-                play_cue(w.goesUp ? Cue::StairsUp : Cue::StairsDown, say.c_str());
+                if (play_cue(w.goesUp ? Cue::StairsUp : Cue::StairsDown, say.c_str())) remember();
             } else {
                 std::string say = join("Door ", steps + where + ".", "");
                 const char* dest = map_name_spoken(w.mapGroup, w.mapNum);
                 if (dest) say += std::string(" Leads to ") + dest + ".";
                 say += " Press A to exit.";
-                play_cue(Cue::Door, say.c_str());
+                if (play_cue(Cue::Door, say.c_str())) remember();
             }
         }
     } else if (n.nearestWarp >= 0 && n.warpDist > kWarpNoticeTiles + 1) {
@@ -822,34 +856,38 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         g_ann.npc_kind = npc_kind;
     }
     if (n.npcDist > 0 && !look_is_npc && npc_changed) {
-        g_ann.npc_frame = g_ann.frame;
-        g_ann.npc_dx = n.npcDx;
-        g_ann.npc_dy = n.npcDy;
-        g_ann.npc_kind = npc_kind;
+        // Same rule again: a person or object is remembered only once its cue
+        // sounded, or a cue dropped by the gap is lost until the player moves.
+        auto remember = [&]() {
+            g_ann.npc_frame = g_ann.frame;
+            g_ann.npc_dx = n.npcDx;
+            g_ann.npc_dy = n.npcDy;
+            g_ann.npc_kind = npc_kind;
+        };
         const std::string where = compass(n.npcDx, n.npcDy);
         if (n.npcIsItem) {
             const std::string say =
                 join("Item ", where + ". Press A to pick it up.", "");
-            play_cue(Cue::Item, say.c_str());
+            if (play_cue(Cue::Item, say.c_str())) remember();
         } else if (n.npcIsTrainer) {
             const std::string say = join("Trainer ", where + ". Press A to talk.", "");
-            play_cue(Cue::Trainer, say.c_str());
+            if (play_cue(Cue::Trainer, say.c_str())) remember();
         } else if (n.npcGraphics == kMovingBoxGraphics) {
             const std::string say = join("Box ", where + ". Press A.", "");
-            play_cue(Cue::Object, say.c_str());
+            if (play_cue(Cue::Object, say.c_str())) remember();
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
             const std::string say =
                 boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
-            play_cue(Cue::Object, say.c_str());
+            if (play_cue(Cue::Object, say.c_str())) remember();
         } else if (n.npcGraphics == kCutTreeGraphics) {
             const std::string say = cut_line(m, n.npcDx, n.npcDy);
-            play_cue(Cue::Object, say.c_str());
+            if (play_cue(Cue::Object, say.c_str())) remember();
         } else if (n.npcGraphics == kBreakableRockGraphics) {
             const std::string say = rock_line(m, n.npcDx, n.npcDy);
-            play_cue(Cue::Object, say.c_str());
+            if (play_cue(Cue::Object, say.c_str())) remember();
         } else {
             const std::string say = join("Person ", where + ". Press A to talk.", "");
-            play_cue(Cue::Npc, say.c_str());
+            if (play_cue(Cue::Npc, say.c_str())) remember();
         }
     }
 }

@@ -15,6 +15,8 @@
 
 package com.mstan.emeraldrecomp.accessibility;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -62,6 +64,34 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     private Button detailButton;
     private Button rateButton;
     private Button voiceButton;
+    private Button voiceChoiceButton;
+
+    // The pad commands: read, repeat, stop, and the four save-state commands.
+    // They are options in the manifest like the three above, and they are set
+    // here for the same reason - a player cannot open a file inside the APK to
+    // change one.
+    private final List<Command> commands = new ArrayList<Command>();
+
+    private static final class Command {
+        final String key;
+        final String name;
+        final String help;
+        Button button;
+
+        Command(String key, String name, String help) {
+            this.key = key;
+            this.name = name;
+            this.help = help;
+        }
+    }
+
+    // The values every command row offers, exactly as the manifest spells them.
+    private static final String[] KEY_VALUES = {
+        "L", "R", "select", "start", "a", "b", "none"
+    };
+    private static final String[] KEY_LABELS = {
+        "L", "R", "Select", "Start", "A", "B", "None (off)"
+    };
 
     // The engine's launcher skips itself on every start once the ROM is
     // imported (its "Skip this screen on launch" preference defaults to on).
@@ -97,6 +127,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         if (((ViewGroup) root).getChildCount() == 0) return;
         voice = new SetupVoice(this);
         installSettingsCard();
+        applyStoredRate();
         hideSkipLauncherOption(root);
         installLiveRegions(root);
         hookControls(root);
@@ -113,15 +144,20 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     // which is exactly what the platform does for its own.
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event != null && event.getAction() == KeyEvent.ACTION_DOWN &&
-            event.getRepeatCount() == 0 && isPadConfirm(event.getKeyCode())) {
-            View focused = getCurrentFocus();
-            if (!(focused instanceof Button) && !(focused instanceof CheckBox) && root != null) {
-                focused = root.findFocus();
+        if (event != null && isPadConfirm(event.getKeyCode())) {
+            // Translate the pad's A into DPAD_CENTER and let the platform
+            // activate whatever has focus, exactly as it does for a keyboard.
+            // Clicking the focused view directly only worked for buttons and
+            // checkboxes, so a controller could not choose from a list — the
+            // voice-engine list among them — and a dialog was unreachable.
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                super.dispatchKeyEvent(
+                    new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+                return true;
             }
-            if (focused instanceof Button || focused instanceof CheckBox) {
-                focused.playSoundEffect(SoundEffectConstants.CLICK);
-                focused.performClick();
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                super.dispatchKeyEvent(
+                    new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
                 return true;
             }
         }
@@ -170,6 +206,8 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         detailButton = null;
         rateButton = null;
         voiceButton = null;
+        voiceChoiceButton = null;
+        commands.clear();
         installSettingsCard();
         hideSkipLauncherOption(root);
         hookControls(root);
@@ -470,6 +508,54 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         voiceButton = settingsButton();
         voiceButton.setOnClickListener(view -> changeVoice());
         card.addView(voiceButton, params(0, dip(6), 0, 0));
+
+        // Which voice inside that engine. An engine usually ships many (a
+        // locale and a quality each), and the one Android uses by default is
+        // not the one the player may have chosen for their screen reader; the
+        // game cannot inherit it without being told its name.
+        voiceChoiceButton = settingsButton();
+        voiceChoiceButton.setOnClickListener(view -> changeVoiceChoice());
+        card.addView(voiceChoiceButton, params(0, dip(6), 0, 0));
+
+        // Pad commands. Everything the spoken interface can do with a button is
+        // listed here, including turning a command off, because a value only
+        // found in the manifest is a value a blind player cannot change.
+        TextView commandsTitle = new TextView(this);
+        commandsTitle.setText("Pad commands");
+        commandsTitle.setTextSize(15);
+        commandsTitle.setTextColor(Color.WHITE);
+        commandsTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(commandsTitle, params(0, dip(12), 0, 0));
+
+        TextView commandsDescription = new TextView(this);
+        commandsDescription.setText("The buttons that run the spoken interface. " +
+            "Each opens a list; choose None to turn that command off.");
+        commandsDescription.setTextSize(13);
+        commandsDescription.setTextColor(Color.rgb(164, 175, 207));
+        commandsDescription.setLineSpacing(0, 1.12f);
+        card.addView(commandsDescription, params(0, dip(4), 0, 0));
+
+        if (commands.isEmpty()) {
+            commands.add(new Command(SpokenUiSettings.READ_KEY,
+                "Read screen button", "reads the current screen aloud"));
+            commands.add(new Command(SpokenUiSettings.REPEAT_KEY,
+                "Repeat button", "repeats the last thing said"));
+            commands.add(new Command(SpokenUiSettings.STOP_KEY,
+                "Stop button", "stops speech when pressed with the read button"));
+            commands.add(new Command(SpokenUiSettings.SAVE_KEY,
+                "Save state button", "saves a spoken save state"));
+            commands.add(new Command(SpokenUiSettings.LOAD_KEY,
+                "Load state button", "loads the current save state"));
+            commands.add(new Command(SpokenUiSettings.NEXT_SLOT_KEY,
+                "Next slot button", "steps to the next save-state slot"));
+            commands.add(new Command(SpokenUiSettings.STATE_MENU_KEY,
+                "State menu button", "opens the spoken save-state sheet"));
+        }
+        for (final Command command : commands) {
+            command.button = settingsButton();
+            command.button.setOnClickListener(view -> changeCommand(command));
+            card.addView(command.button, params(0, dip(6), 0, 0));
+        }
         return card;
     }
 
@@ -497,6 +583,12 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         detailButton.setText(detailLabel(values.verbosity));
         rateButton.setText(rateLabel(values.rate));
         if (voiceButton != null) voiceButton.setText(VoiceSettings.label(this));
+        if (voiceChoiceButton != null) voiceChoiceButton.setText(VoiceSettings.voiceLabel(this));
+        for (Command command : commands) {
+            if (command.button == null) continue;
+            command.button.setText(command.name + ": " +
+                keyLabel(SpokenUiSettings.value(values, command.key)));
+        }
     }
 
     private void changeGameText() {
@@ -513,39 +605,182 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
 
     private void changeRate() {
         SpokenUiSettings.Values values = SpokenUiSettings.read(stateText());
-        if ("slow".equals(values.rate)) values.rate = "normal";
-        else if ("fast".equals(values.rate)) values.rate = "slow";
-        else values.rate = "fast";
-        commitSettings(values, rateLabel(values.rate));
+        values.rate = SpeechRate.next(values.rate);
+        // Change the launcher's own voice first: the confirmation is then heard
+        // at the new speed, which is the only proof a player gets that the
+        // setting took. Before this the row only rewrote the file, so tapping
+        // it did nothing audible until a later game start.
+        if (voice != null) voice.setRate(SpeechRate.multiplier(values.rate));
+        commitSettings(values, rateLabel(values.rate) + ". The game speaks at this rate " +
+            "from the next start.");
     }
 
+    /** Applies the stored rate to the launcher's preview voice at start-up. */
+    private void applyStoredRate() {
+        if (voice == null) return;
+        SpokenUiSettings.Values values = SpokenUiSettings.read(stateText());
+        voice.setRate(SpeechRate.multiplier(values.rate));
+    }
+
+    // Which voice inside the chosen engine. Android reports voices only
+    // through a live engine, so this reads the launcher's (which is already on
+    // the chosen engine) and lists what it has. The stored voice is applied to
+    // the running engine at once, so the confirmation is heard in the voice
+    // that was just picked.
+    private void changeVoiceChoice() {
+        if (NativeSaveStore.gameRunning()) {
+            speakSettings("Quit the game first. The voice is chosen here, " +
+                "on the launcher, before the game starts.");
+            return;
+        }
+        final java.util.List<VoiceSettings.VoiceChoice> choices = voice != null
+            ? voice.voices()
+            : java.util.Collections.<VoiceSettings.VoiceChoice>emptyList();
+        if (choices.size() <= 1) {
+            speakSettings("This voice engine does not list any voices. It uses its " +
+                "own default voice.");
+            return;
+        }
+        final String current = VoiceSettings.voice(this);
+        int at = 0;
+        String[] labels = new String[choices.size()];
+        for (int i = 0; i < choices.size(); ++i) {
+            VoiceSettings.VoiceChoice choice = choices.get(i);
+            boolean chosen = choice.name.equals(current);
+            labels[i] = (chosen ? "\u2713 " : "") + choice.label;
+            if (chosen) at = i;
+        }
+        if (voice != null && !voice.talkbackActive()) {
+            StringBuilder spoken = new StringBuilder("Voice. ");
+            for (int i = 0; i < choices.size(); ++i) {
+                if (i > 0) spoken.append(' ');
+                spoken.append(i + 1).append(", ").append(choices.get(i).label).append('.');
+            }
+            voice.speak(spoken.toString(), true);
+        }
+        try {
+            new AlertDialog.Builder(this)
+                .setTitle("Voice")
+                .setSingleChoiceItems(labels, at, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        VoiceSettings.VoiceChoice choice = choices.get(which);
+                        VoiceSettings.setVoice(EmeraldSetupActivity.this,
+                            choice.name, choice.label);
+                        if (voice != null) voice.refreshVoice();
+                        refreshSettingsLabels();
+                        speakSettings("Voice: " + choice.label + ".");
+                        dialog.dismiss();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        } catch (RuntimeException unavailable) {
+            speakSettings("This device cannot show the list of voices.");
+        }
+    }
+
+    // The voice row opens the list of installed engines and lets the player
+    // choose one. It used to cycle through them one tap at a time, which reads
+    // as "there is only one option": nothing ever showed that the others
+    // existed. With TalkBack on, TalkBack reads the list; with it off, the
+    // launcher's own voice reads the options out as the list opens.
     private void changeVoice() {
         if (NativeSaveStore.gameRunning()) {
             speakSettings("Quit the game first. The voice engine is chosen here, " +
                 "on the launcher, before the game starts.");
             return;
         }
-        java.util.List<VoiceSettings.Choice> choices =
+        final java.util.List<VoiceSettings.Choice> choices =
             voice != null ? voice.choices() : VoiceSettings.choices(this, null);
         if (choices.isEmpty()) return;
-        String current = VoiceSettings.engine(this);
+        final String current = VoiceSettings.engine(this);
         int at = 0;
+        String[] labels = new String[choices.size()];
         for (int i = 0; i < choices.size(); ++i) {
-            if (choices.get(i).packageName.equals(current)) {
-                at = i;
-                break;
-            }
+            VoiceSettings.Choice choice = choices.get(i);
+            boolean chosen = choice.packageName.equals(current);
+            labels[i] = (chosen ? "\u2713 " : "") + choice.label;
+            if (chosen) at = i;
         }
-        int next = (at + 1) % choices.size();
-        VoiceSettings.Choice choice = choices.get(next);
-        VoiceSettings.setEngine(this, choice.packageName, choice.label);
-        if (voice != null) voice.restart();
-        refreshSettingsLabels();
-        String spoken = "Voice engine: " + choice.label + ", " + (next + 1) +
-            " of " + choices.size() + ".";
-        if (voice != null && !voice.talkbackActive() && choices.size() > 1)
-            spoken += " Tap again to try the next engine.";
-        speakSettings(spoken);
+        if (voice != null && !voice.talkbackActive()) {
+            StringBuilder spoken = new StringBuilder("Voice engine. ");
+            for (int i = 0; i < choices.size(); ++i) {
+                if (i > 0) spoken.append(' ');
+                spoken.append(i + 1).append(", ").append(choices.get(i).label).append('.');
+            }
+            voice.speak(spoken.toString(), true);
+        }
+        try {
+            new AlertDialog.Builder(this)
+                .setTitle("Voice engine")
+                .setSingleChoiceItems(labels, at, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        VoiceSettings.Choice choice = choices.get(which);
+                        VoiceSettings.setEngine(EmeraldSetupActivity.this,
+                            choice.packageName, choice.label);
+                        if (voice != null) voice.restart();
+                        refreshSettingsLabels();
+                        speakSettings("Voice engine: " + choice.label + ".");
+                        dialog.dismiss();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        } catch (RuntimeException unavailable) {
+            speakSettings("This device cannot show the list of voice engines.");
+        }
+    }
+
+    // A pad command opens the list of buttons it can be. Every value is shown at
+    // once - a row that cycles hides the fact that there is more than one - and
+    // the list is read out with TalkBack off, because a dialog cannot be
+    // navigated by ear otherwise.
+    private void changeCommand(final Command command) {
+        if (NativeSaveStore.gameRunning()) {
+            speakSettings("Quit the game first. The pad commands are set here, " +
+                "on the launcher, before the game starts.");
+            return;
+        }
+        SpokenUiSettings.Values values = SpokenUiSettings.read(stateText());
+        final String current = SpokenUiSettings.value(values, command.key);
+        int at = 0;
+        for (int i = 0; i < KEY_VALUES.length; ++i) {
+            if (KEY_VALUES[i].equals(current)) at = i;
+        }
+        if (voice != null && !voice.talkbackActive()) {
+            StringBuilder spoken = new StringBuilder(command.name + ". " + command.help + ". ");
+            for (int i = 0; i < KEY_LABELS.length; ++i) {
+                if (i > 0) spoken.append(' ');
+                spoken.append(i + 1).append(", ").append(KEY_LABELS[i]).append('.');
+            }
+            voice.speak(spoken.toString(), true);
+        }
+        try {
+            new AlertDialog.Builder(this)
+                .setTitle(command.name)
+                .setSingleChoiceItems(KEY_LABELS, at, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        SpokenUiSettings.Values wanted = SpokenUiSettings.read(stateText());
+                        SpokenUiSettings.setValue(wanted, command.key, KEY_VALUES[which]);
+                        commitSettings(wanted, command.name + ": " + KEY_LABELS[which] + ".");
+                        dialog.dismiss();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        } catch (RuntimeException unavailable) {
+            speakSettings("This device cannot show the list of buttons.");
+        }
+    }
+
+    private static String keyLabel(String value) {
+        for (int i = 0; i < KEY_VALUES.length; ++i) {
+            if (KEY_VALUES[i].equals(value)) return KEY_LABELS[i];
+        }
+        return value == null || value.isEmpty() ? "none (off)" : value;
     }
 
     private void commitSettings(SpokenUiSettings.Values values, String spoken) {
@@ -573,7 +808,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     }
 
     private static String rateLabel(String value) {
-        return "Speech rate: " + (value == null || value.isEmpty() ? "normal" : value);
+        return SpeechRate.label(value);
     }
 
     /** The engine's scrolling content column, which our card joins. */

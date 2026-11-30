@@ -109,14 +109,21 @@ const char* battle_control_name(BattleControl c) {
     return "none";
 }
 
+// sMenu keeps left, top and the option size in *tiles*: menu.c prints each entry
+// at (sMenu.left + column * optionWidth, sMenu.top + row * optionHeight) * 8.
+// window_rect is in screen pixels, so the tile fields are converted once, here.
+// Mixing them (a tile offset added to a pixel width, a 2-tile row height used as
+// 2 pixels) put every tap rectangle in the wrong place.
 Rect MenuState::item(int index) const {
+    const int ox = left * 8, oy = top * 8;
+    const int ow = option_w > 0 ? option_w * 8 : window_rect.w - ox;
+    const int oh = option_h > 0 ? option_h * 8 : 16;
     if (grid && columns > 0) {
-        return {window_rect.x + left + (index % columns) * option_w,
-                window_rect.y + top + (index / columns) * option_h,
-                option_w, option_h};
+        return {window_rect.x + ox + (index % columns) * ow,
+                window_rect.y + oy + (index / columns) * oh, ow, oh};
     }
-    return {window_rect.x + left, window_rect.y + top + index * option_h,
-            window_rect.w - left, option_h};
+    return {window_rect.x + ox, window_rect.y + oy + index * oh,
+            window_rect.w - ox, oh};
 }
 
 Rect ListState::row(int visible_row) const {
@@ -271,10 +278,15 @@ bool dialogue_window_visible(const Mem& m, int exclude) {
         if (bg > 3 || !width || !height || !m.u32(w + 8) || left < 2 ||
             left + width > 32 || top + height > 32)
             continue;
-        const std::uint32_t screen =
-            0x06000000u + ((m.io16(0x08 + 2 * bg) >> 8) & 31) * 0x800u;
+        const std::uint16_t bgcnt = m.io16(0x08 + 2 * bg);
+        const std::uint32_t screen = 0x06000000u + ((bgcnt >> 8) & 31) * 0x800u;
+        // A 512-pixel-wide BG lays out 64 tiles per row, not 32; using a fixed
+        // 32-tile stride read the wrong entries on those backgrounds and the
+        // dialogue box was reported missing.
+        const int stride = (bgcnt & 0x4000) ? 64 : 32;
         auto entry = [&](int tx, int ty) {
-            return m.u16(screen + static_cast<std::uint32_t>((ty * 32 + tx) * 2));
+            return m.u16(screen +
+                         static_cast<std::uint32_t>((ty * stride + tx) * 2));
         };
         bool visible = false;
         for (int ty = 0; ty < height && !visible; ++ty)
@@ -358,7 +370,8 @@ SceneState classify(const Mem& m, std::uint64_t frame) {
         menu.option_h = m.u8(addr::sMenu + 8);
         menu.columns = menu.grid ? std::max<int>(1, m.u8(addr::sMenu + 9)) : 1;
         menu.rows = menu.grid ? std::max<int>(1, m.u8(addr::sMenu + 10)) : 1;
-        if (menu.option_h <= 0) menu.option_h = 16;
+        // Left as read (tiles, may be 0): MenuState::item applies the pixel
+        // conversion and the 16-pixel default itself.
         menu.window_rect = window_rect(m, menu.window);
         if (menu.window_rect.empty() || menu.max < menu.min) menu.live = false;
     }

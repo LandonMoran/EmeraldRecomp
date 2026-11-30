@@ -121,7 +121,7 @@ Step step_navigate(std::function<int(const FrameCtx&)> read, int target,
         if (st->stuck > 6 || st->presses >= max_presses) return StepResult::Fail;
         const std::uint16_t key = choose(cur, target);
         if (!key) return StepResult::Fail;
-        ctx.synth.tap(key, 1, 2);
+        ctx.synth.tap(key, kNavPressFrames, kNavReleaseFrames);
         ++st->presses;
         return StepResult::Continue;
     };
