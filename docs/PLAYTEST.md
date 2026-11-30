@@ -159,6 +159,12 @@ ball pocket. None of this touches the accessibility translation units.
   adopts those values. What is untested is the launcher screen itself: this
   machine has no Android SDK, Gradle or emulator, so the card was compiled but
   never rendered or tapped.
+* The voice-engine row (`VoiceSettings.java`). The stored package/label and the
+  engine list are plain Java, and the whole Android layer type-checks against
+  the engine's real launcher (see the Java bridge section), but the picker has
+  not been run on a device: whether a chosen engine starts, whether the game
+  picks it up after Play, and the fallback when an engine is uninstalled are all
+  unverified. `docs/HANDOFF.md` carries the device checklist.
 * Writing a setting from inside the game (the Mods menu writing the mod state
   through the engine) is untested in this VM: it needs the engine's menu driven
   by a real player. The value names, the parsers and the launcher's own writer
@@ -276,7 +282,9 @@ The stub replaces only the SDL view's Java class so `EmeraldSetupActivity` is
 type-checked against the real launcher rather than a hand-written stand-in. It
 is packaging, not accessibility code; the Gradle build compiles the SDL
 subproject for real. Compilation does not exercise the launcher's layout or the
-voice engine picker - that needs a device.
+voice engine picker - that needs a device. The complete copy-pasteable setup
+(JDK download, jar download, stub source) is in
+[HANDOFF.md](HANDOFF.md#build-and-verify).
 
 ## Verified spoken session (headless, this VM)
 

@@ -722,25 +722,34 @@ Doors use `MB_TRICK_HOUSE_PUZZLE_DOOR` (0x8C), puzzle 8's floor is
 Progress lives in `VAR_TRICK_HOUSE_PUZZLE_N_STATE` (e.g. puzzle 1 = 0x40AB) with
 the level in `VAR_TRICK_HOUSE_LEVEL` (0x4044).
 
+> **Current status (2026-11-30):** rooms **1, 2, 3, 4, 5 and 8 are solved on the
+> pad** — the scroll was read and `VAR_TRICK_HOUSE_PUZZLE_N_STATE` went 0 → 1 for
+> each (`0x40AB`–`0x40B2`). Rooms **6 and 7 are open**: they now have full cues
+> (rotating-gate turns and arms; arrow tiles and colour buttons) but no solver has
+> finished them. This file is a **chronological log**; later sections supersede
+> earlier ones, including the long room-2 search narrative below, which predates
+> the final solve. The audit's Trick House row is authoritative.
+
 ## What each of the eight rooms actually asks for
 
 Read from the maps themselves, because a plain walk stops in most of them:
 
-| room | mechanic | grid route |
+| room | mechanic | status |
 |---|---|---|
 | 1 | eleven cuttable trees (HM01) | **solved**: 46 steps, ends on the locked door |
-| 2, 3, 7 | warp chain the collision grid cannot see | none |
+| 2 | four colour buttons that shutter doors, then the scroll | **solved**: `0x40AC` 0 → 1; route in `reports/trick-house-puzzle2-route.txt` |
+| 3 | plates toggle all five door sets at once; breakable rock at (1,20) | **solved**: 32-step plate route reaches (1,14); `0x40AD` 0 → 1 |
 | 4 | ten Strength boulders (HM04) | **solved**: pushed the corridor boulder open, 44 steps to the locked door, scroll read |
-| 5 | MechaDoll quiz - five dolls, secret code | 33 steps to the first gate |
-| 6 | trainers ("Everything's spinning around and…") | 35 steps to the first trainer |
-| 8 | MechaDoll quiz at the door | 47 steps to the first gate |
+| 5 | MechaDoll quiz - five dolls, secret code | **solved**: quiz chain answered, `0x40AF` 0 → 1 |
+| 6 | rotating gates: they turn on contact and stay passable | **not solved**: gate turns, arms and directions are spoken (`src/accessibility/emerald_trick_house.*`) |
+| 7 | arrow tiles, four colour buttons, ten one-way warp links | **not solved**: arrow colour/direction and button colour are spoken; the warp links are still not modelled |
+| 8 | MechaDoll quiz at the door, warp panels | **solved**: `0x40B2` 0 → 1 |
 
-Walking 5, 6 and 8 showed this honestly: the plan is right, the room stops the
-player at the first doll or trainer, and the guide's own words say why - puzzle
-8 opens with "CLICKETY-CLACK… MECHADOLL 1 AM I! IF YOU ANSWER QUIZZES CORRECTLY,
-THEN YOU WILL GO TO MECHADOLL 5. THEN YOU CAN OBTAIN THE SECRET CODE." Every one
-of those gates is spoken conversation, so a room is only solvable once the
-harness can press A on a person and answer.
+Earlier walks of 5, 6 and 8 showed why the plain grid plan stops: the guide's
+own words are spoken conversation ("CLICKETY-CLACK… MECHADOLL 1 AM I! …"), so a
+room is only solvable once the pad can press A on a person and answer. Rooms 5
+and 8 were finished that way in the later sessions; rooms 6 and 7 remain, and
+their cues exist so a solver can hear every gate/arrow state change it makes.
 
 Puzzle 1 is built out of **cuttable trees** - eleven object events with
 `OBJ_EVENT_GFX_CUTTABLE_TREE`, and the room's own guide says "I'll hack and

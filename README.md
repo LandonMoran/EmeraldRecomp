@@ -91,9 +91,10 @@ The runtime **refuses to launch on an unrecognized ROM** — the SHA-1 must matc
 ## Android saved games
 
 Use **Saved game** on the launch screen to import or export a raw `.sav` file
-with Android's file picker. Quit the game to return to that screen. If setup
-is normally skipped, press and hold the app icon and choose **Saved game**
-on launchers that support app shortcuts.
+with Android's file picker. Quit the game to return to that screen; opening the
+app always lands on it (the spoken settings, including the voice engine, only
+exist there). On launchers that support app shortcuts, press and hold the app
+icon and choose **Saved game**.
 
 Import accepts a 128 KiB Emerald native save and keeps the previous save as
 an exportable backup. Execution save states are separate. Save transfers stay
@@ -158,8 +159,9 @@ the corner tap, so snapshots are for TalkBack-off play).
 ## Accessibility: spoken interface
 
 EmeraldRecomp can be played by ear. **Mods → Accessibility → Spoken
-Interface** (enabled on fresh profiles; on Android its three options are on the
-launcher screen, before play) reads screens, menus and their items,
+Interface** (enabled on fresh profiles; on Android its options - including the
+text-to-speech engine - are on the launcher screen, before play) reads screens,
+menus and every item on them,
 bag and shop lists, dialogue, battle messages, battle choices and the name-entry
 keyboard aloud. On Android the game speaks through its own **text to speech**,
 with or without TalkBack running.
@@ -294,6 +296,8 @@ components retain their own licenses.
 | [docs/PLAYABILITY_AUDIT.md](docs/PLAYABILITY_AUDIT.md) | What has actually been proven playable by ear, row by row, with the spoken lines quoted and the transcripts named - and what is still missing before release |
 | [docs/PUZZLE_PLAYTEST.md](docs/PUZZLE_PLAYTEST.md) | The gym and environment puzzle test log behind the audit: each room, what the mod said, what it turned on |
 | [docs/PLAYTEST.md](docs/PLAYTEST.md) | The test harness: how runs are driven over TCP, what is automated, what still needs a device |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | **Start here when taking over:** current branch/build, what is proven, what is open, exact build and device-test commands |
+| [AGENTS.md](AGENTS.md) | The short entry point for a new agent: read order and the non-negotiable rules |
 | [docs/a11y-sfx.md](docs/a11y-sfx.md) | The audio cue design alongside the speech |
 | [docs/NETPLAY.md](docs/NETPLAY.md) | Wireless/netplay validation and its limits |
 | [docs/ANDROID_APK_CI.md](docs/ANDROID_APK_CI.md) | The Android build and its CI |

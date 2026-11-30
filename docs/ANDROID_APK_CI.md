@@ -1,10 +1,12 @@
 # Building the Android APK on GitHub Actions
 
-> **Current state:** this repository builds the APK from the owner's own dump,
+> **Current state (2026-11-30):** the workflow builds from the owner's own dump,
 > fetched from a link-shared Google Drive file whose location lives in the
 > `EMERALD_ROM_SOURCE` secret (no token, no variable). The link is shareable by
-> anyone who obtains it — it is hidden, not protected. Runs 6 and 7 both produced
-> `emeraldrecomp-debug-apk` (~137 MiB). The sections below document every
+> anyone who obtains it — it is hidden, not protected. **Run #10
+> (`46329627854`) succeeded on `feature/puzzle-playtest` at `0ddf4d3`**, and its
+> `emeraldrecomp-debug-apk` artifact is id `15338317760` (143,335,014 bytes).
+> Dispatch runs on that branch, not `main`. The sections below document every
 > supported source, including the token path if that trade-off ever changes.
 
 The APK can be built on a runner, but not from the repository alone: EmeraldRecomp
@@ -151,6 +153,11 @@ builds are large (~150 MB) because they keep full symbols.
    log as error annotations (CI logs otherwise need a sign-in to read).
 8. Fails if the APK contains anything matching `*.gba`, `*.sav` or `*.gbs`, then
    uploads the APK and (optionally) the Gradle log.
+
+Runs are serialised per repository (a second dispatch waits for the running
+one), and a cached run takes roughly 17–25 minutes. The artifact API needs a
+signed-in GitHub session: in this workspace use the GitHub integration
+(`GITHUB_DOWNLOAD_AN_ARTIFACT`), not a bare URL.
 
 ## Testing the fetch script without any secret
 

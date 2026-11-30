@@ -21,6 +21,11 @@ to reach a gym (the story was never walked in order).
 
 ## Status
 
+> Status as of **2026-11-30**. The narrative sections below are a chronological
+> log: later passes add rows and supersede earlier prose. The Trick House's
+> current state is summarised in [PUZZLE_PLAYTEST.md](PUZZLE_PLAYTEST.md#trick-house-optional)
+> and in [HANDOFF.md](HANDOFF.md#current-playability-state).
+
 | Capability | Status | Evidence |
 | --- | --- | --- |
 | Dialogue, signs, NPCs | PASS | every string the game prints is spoken from the text-printer hook, before the typewriter runs |
@@ -90,7 +95,7 @@ save has not played the story in order - every gym so far was reached by a dev
 warp. State 6 is exactly what the game puts there for a four-badge player, so the
 doors behaved as they do for a real arrival, but it was not earned by walking.
 
-## The blocker, in order
+## The blocker, in order (historical: early in the audit)
 
 1. **Bag item names.** The bag opens and announces its pocket (`ITEMS`, `CLOSE
    BAG, 1 of 1`), but this save carries no items, so no item name has been heard
@@ -843,7 +848,8 @@ time.
 ## Release readiness
 
 Checked at the end of the gym pass (`cmake --build build --target EmeraldRecomp`
-and `ctest -R "^emerald_"`, 6/6 passing). What is ready and what is not:
+and `ctest -R "^emerald_"`, 6/6 passing then; **7/7 as of 2026-11-30**, after the
+Trick House table test landed). What is ready and what is not:
 
 **Ready.** Dialogue, signs, NPCs, doors and map names; the whole battle loop on
 the pad, including HP on both sides, move lists, items in battle and EXP; the bag
@@ -1122,22 +1128,28 @@ use.
 The items below are **not verified**. They are listed so nobody has to guess which
 parts of a real playthrough are unproven, not because they are known to be broken:
 
-* Trick House rooms 1-8 - every room's FoundScroll script was driven and each state
-  variable set to 1, but the player was **placed** next to each scroll with the
-  developer map warp (`artifacts/playtest/reports/trick-house-rooms.txt`, frames
-  46072-50624). The completion hooks work; no maze route has been walked. Room 1 needs
-  Cut and room 4 needs Strength, neither available on this party's field moves; room 7
-  is the rotating-gate room with ten self-warps; rooms 2, 3, 5 and 6 use shutter, door
-  and doll plates. Room 2 remains the most driven: 940 observed transitions and shutter
-  `(1,13)` seen opening, but the route to the scroll at `(14,14)` is unsolved.
-* Victory Road, Sky Pillar, and a from-scratch story run to the Elite Four - never
-  driven end to end.
-* The Trick House rooms were entered with the developer map warp, with
-  `VAR_TRICK_HOUSE_LEVEL` set through the dev hook, and all eight scrolls were read from
-  a placed position; a completion banked that way is disclosed as such and is not a
-  solved-puzzle claim. Those readings were in RAM only: the save block is written when
-  the player saves, which did not happen, so after the next cold start all eight scroll
-  variables read 0 again.
+* **Trick House rooms 6 and 7.** Rooms 1, 2, 3, 4, 5 and 8 were solved **on the
+  pad**: the scroll spoke its text and that room's
+  `VAR_TRICK_HOUSE_PUZZLE_N_STATE` went 0 → 1 (`reports/trick-house-rooms-3-8.txt`,
+  `reports/trick-house-rooms-5-8.txt`, `reports/trick-house-puzzle2-route.txt`).
+  Rooms 6 (rotating gates) and 7 (arrow tiles/colour buttons plus ten one-way
+  warps) are open; both now speak their mechanism (gate turns and arms, arrow
+  colour and direction, button colour) but no solver has finished either. The
+  user deprioritised the solver; see [HANDOFF.md](HANDOFF.md).
+* **Victory Road, Sky Pillar, and a from-scratch story run to the Elite Four** -
+  never driven end to end. Victory Road B1F's breakable rock is also the one
+  Rock Smash map not walked.
+* **Route knowledge between towns** - nothing names which exit leads to the next
+  town, so travel is still exploration rather than navigation.
+* **Completions banked by developer placement.** A room finished by warping next
+  to its scroll, or a party written into the save with real species data, is
+  disclosed where it appears and is **not** a solved-puzzle or earned-party
+  claim. Trick House scroll variables read under a dev warp were also RAM-only:
+  without an in-game save they read 0 after a cold start.
+* **The 2026-11-30 Android changes** (voice-engine picker, whole-screen read,
+  launcher shown on every start, gamepad A on the launcher) are compile-checked
+  but **not device-tested**. The device checklist is in
+  [HANDOFF.md](HANDOFF.md#device-checklist-for-the-next-agent-unverified-changes).
 
 If any of these works cleanly for you, the run that proves it is what closes the row -
 paste the text and the frame number and it can be marked PASS on evidence.

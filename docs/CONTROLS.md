@@ -42,7 +42,7 @@ Seven commands exist, and every one is a pad button you choose:
 
 | Command | Option | Default |
 | --- | --- | --- |
-| read the current screen: area, tile, objects, corridor lengths, puzzle, clock | `read-key` | **L** |
+| read the current screen: area, tile, objects, corridor lengths, puzzle, clock - and on a menu, list or bag, **every entry** plus the highlighted one | `read-key` | **L** |
 | repeat the last utterance | `repeat-key` | **Select** (**R** on the naming screen, which uses Select to swap keyboard pages) |
 | stop speech immediately | `stop-key` (held with the read button) | **Select** |
 | save into the current state slot | `save-key` | none |
@@ -55,8 +55,8 @@ Each option is a single pad button - `L`, `R`, `select`, `start`, `a`, `b` - or
 `none` to switch that command off. They are declared in the spoken-interface
 manifest next to the speech settings, editable in the game's Mods menu, and
 persisted in `mods/state.toml`. (The Android launcher's spoken-interface card
-still shows only the three speech options - read game text, detail, rate - so on
-Android the button binds are changed in the Mods menu.)
+shows only the speech options - read game text, detail, rate, and the Android
+voice engine - so the button binds are changed in the Mods menu.)
 
 ```toml
 [[feature]]

@@ -96,7 +96,9 @@ it is fully spoken and operable; with TalkBack off the game announces
 "File received. Checking it now." when the picker returns. If setup must be
 completed with no sight at all and no TalkBack, the supported route remains a
 private build that bundles the files (`-PprivateRom=<path>` /
-`-PprivateBios=<path>`), which skips this screen entirely.
+`-PprivateBios=<path>`), which skips this screen entirely. A build that bundles
+ROM + BIOS also bypasses the launcher on every start, so its spoken settings and
+voice choice cannot be reached there; bundle only for a fixed deployment.
 
 ## Playing with a controller
 
@@ -201,6 +203,13 @@ option.)
 
 The card also refuses to write while the game is running (say, in split screen)
 and says to quit first, so a running session cannot overwrite what you just set.
+
+> **Verification status (2026-11-30):** the voice-engine row, the always-shown
+> launcher, whole-screen reading and gamepad confirm on the launcher are
+> implemented and **compile-checked** (`javac 17` against the Robolectric
+> `android-all` jar, together with the real engine launcher); they have **not**
+> been run on a device. The device checklist is in
+> [HANDOFF.md](HANDOFF.md#device-checklist-for-the-next-agent-unverified-changes).
 
 ### Save states without sight
 
@@ -426,8 +435,10 @@ back on.
 | `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/A11yCues.java` | `SoundPool` playback and synthesized fallbacks |
 | `src/mods/emerald_accessibility_plugin.cpp` | Mod activation and options |
 | `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldAccessibility.java` | The game's own TTS, and hiding the game screen from accessibility services |
-| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldSetupActivity.java` | Spoken launcher: setup screen narration, live regions, focus speech |
-| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SetupVoice.java` | TTS/announcement helper for the setup screen |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldSetupActivity.java` | Spoken launcher: setup screen narration, live regions, focus speech, gamepad confirm, Spoken interface card |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SetupVoice.java` | TTS/announcement helper for the setup screen (chosen engine, restart on change) |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/VoiceSettings.java` | Which installed TTS engine speaks: stored choice and the list the launcher cycles |
+| `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/SpokenUiSettings.java` | The \"Spoken interface\" card's editor for the mod's `state.toml` options |
 | `android/app/build.gradle` | Derives the app manifest from the engine's, rewriting only the launcher activity |
 | `mods/preloaded/packages/pokemon-emerald.accessibility.spoken-ui/` | The catalog entry |
 
