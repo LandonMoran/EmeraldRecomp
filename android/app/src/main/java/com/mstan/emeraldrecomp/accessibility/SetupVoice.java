@@ -40,6 +40,9 @@ final class SetupVoice {
     private TextToSpeech tts;
     private boolean ready;
     private String engine;
+    // Bumped on every restart. Changing the engine while the old one is still
+    // starting must not let the old engine's callback mark the new one ready.
+    private int generation;
     private boolean fallbackTried;
     private String lastSpoken = "";
     private long lastSpokenAt;
@@ -52,9 +55,20 @@ final class SetupVoice {
 
     private void start() {
         stopEngine();
+        final int mine = ++generation;
+        final TextToSpeech[] holder = new TextToSpeech[1];
         try {
             TextToSpeech.OnInitListener listener = new TextToSpeech.OnInitListener() {
                 public void onInit(int status) {
+                    if (mine != generation) {
+                        // A previous engine finished starting after the player
+                        // chose another one: shut it down and ignore it.
+                        try {
+                            if (holder[0] != null) holder[0].shutdown();
+                        } catch (RuntimeException ignored) {
+                        }
+                        return;
+                    }
                     if (status != TextToSpeech.SUCCESS) {
                         Log.w(TAG, "TextToSpeech is unavailable");
                         final boolean retryDefault = !engine.isEmpty() && !fallbackTried;
@@ -89,10 +103,11 @@ final class SetupVoice {
                 }
             };
             if (engine.isEmpty()) {
-                tts = new TextToSpeech(activity.getApplicationContext(), listener);
+                holder[0] = new TextToSpeech(activity.getApplicationContext(), listener);
             } else {
-                tts = new TextToSpeech(activity.getApplicationContext(), listener, engine);
+                holder[0] = new TextToSpeech(activity.getApplicationContext(), listener, engine);
             }
+            tts = holder[0];
         } catch (RuntimeException error) {
             Log.w(TAG, "TextToSpeech could not start", error);
         }
@@ -194,6 +209,7 @@ final class SetupVoice {
     }
 
     private void stopEngine() {
+        ++generation;
         if (tts != null) {
             try {
                 tts.stop();
