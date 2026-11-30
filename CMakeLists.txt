@@ -72,6 +72,29 @@ add_executable(emerald_cue_retry_test
     tests/cue_retry_test.cpp src/accessibility/emerald_cues.cpp)
 target_include_directories(emerald_cue_retry_test PRIVATE src)
 add_test(NAME emerald_cue_retry_test COMMAND emerald_cue_retry_test)
+# The PC box grid's spoken line, driven through the real emerald_a11y.cpp and a
+# synthetic guest image. Two CTest entries, one per regression, so each fails
+# independently against the pre-fix source: the read key's box/slot/nickname
+# wording, and the currentBox bound against the decomp's 14 boxes.
+add_executable(emerald_pc_box_speech_test
+    tests/pc_box_speech_test.cpp
+    src/accessibility/emerald_a11y.cpp
+    src/accessibility/emerald_text_filter.cpp
+    src/accessibility/emerald_cues.cpp
+    src/accessibility/emerald_nav.cpp
+    src/accessibility/emerald_puzzle.cpp
+    src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_terrain.cpp
+    src/accessibility/emerald_trick_house.cpp)
+target_include_directories(emerald_pc_box_speech_test PRIVATE
+    src
+    "${GBARECOMP_ROOT}/src/armv4t"
+    "${GBARECOMP_ROOT}/src/gba"
+    "${GBARECOMP_ROOT}/src/runtime"
+    "${GBARECOMP_ROOT}/src/debug"
+    $<TARGET_PROPERTY:gbarecomp_runtime,INTERFACE_INCLUDE_DIRECTORIES>)
+add_test(NAME emerald_pc_box_read_test COMMAND emerald_pc_box_speech_test read)
+add_test(NAME emerald_pc_box_bounds_test COMMAND emerald_pc_box_speech_test bounds)
 add_executable(emerald_terrain_test
     tests/emerald_terrain_test.cpp src/accessibility/emerald_terrain.cpp)
 target_include_directories(emerald_terrain_test PRIVATE src)

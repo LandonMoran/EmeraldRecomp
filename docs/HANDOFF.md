@@ -55,7 +55,7 @@ force-update them unless the directories are actually empty.
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **10/10 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
+| Unit tests | **12/12 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
 | Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
@@ -123,9 +123,11 @@ Four player-reported Android problems were addressed on
 Compile checks performed in this workspace (not device tests):
 
 * `emerald_a11y.cpp` builds with the project's configured Ninja target.
-* All eight `emerald_*` unit tests pass: extended view, hotkeys, settings, HP
-  readout, terrain, Trick House tables, state slots, and the charmap decoder
-  (`tests/text_decode_test.cpp`, 29 checks).
+* All twelve `emerald_*` tests pass: extended view, hotkeys, settings, HP
+  readout, terrain, Trick House tables, state slots, the charmap decoder
+  (`tests/text_decode_test.cpp`, 29 checks), cue retry
+  (`tests/cue_retry_test.cpp`, 21 checks), and the two PC-box entries of
+  `tests/pc_box_speech_test.cpp` (`read` 6 checks, `bounds` 3 checks).
 * All spoken-Android Java files compile with `javac 17` against the Robolectric
   `android-all` jar, together with the engine's `GbaSetupActivity`,
   `GbaGameActivity`, `GbaGameConfig`, `GbaNative`, `NativeSaveStore` and a
@@ -416,7 +418,7 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
 ## Fresh-agent smoke test
 
 Five minutes, no rebuild needed. Expected: the docs commit on top of
-`0ddf4d3`, all three paths present, 8/8 tests passing.
+`0ddf4d3`, all three paths present, 12/12 tests passing.
 
 ```sh
 cd "$(git rev-parse --show-toplevel)"
