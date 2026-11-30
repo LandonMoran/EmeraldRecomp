@@ -66,10 +66,13 @@ constexpr std::uint32_t gTrainerApproachedPlayer = 0x030060AC;
 // the engine's own clock (imported data symbol 0x03005CF8, iwram 0x8).
 constexpr std::uint32_t gLocalTime = 0x03005CF8;
 // Live text printers (32 x 0x24). A printer with windowId 0 while active means
-// the message window is typing; gStringVar4 holds the full string being shown
-// (scripts and battle narration both expand into it).
+// the message window is typing. Scripts expand into gStringVar4; battle
+// narration expands into gDisplayedStringBattle (battle_message.c,
+// BattleStringExpandPlaceholdersToDisplayedString), so the fallback must read
+// the buffer for the scene it is in.
 constexpr std::uint32_t kPrinterCount = 32;
-constexpr std::uint32_t gStringVar4 = 0x02021FC4;   // 1000 bytes
+constexpr std::uint32_t gStringVar4 = 0x02021FC4;          // 1000 bytes
+constexpr std::uint32_t gDisplayedStringBattle = 0x02022E2C; // 300 bytes
 // Battle
 constexpr std::uint32_t gBattleTypeFlags = 0x02022FEC;
 constexpr std::uint32_t gBattlerControllerFuncs = 0x03005D60; // 4 x ptr
@@ -109,6 +112,19 @@ constexpr std::uint32_t kBagBerries = 0x790;    // 46 slots
 // The bag screen's own cursor, since its item rows are not a ListMenu.
 constexpr std::uint32_t kBagPocket = 5;
 constexpr std::uint32_t kBagCursor = 8;
+// Pokemon summary screen: sMonSummaryScreen is a pointer here, and the data it
+// points at uses the decomp's PokemonSummaryScreenData layout (currPageIndex
+// +0x40C0, PokeSummary +0x70). gLastViewedMonIndex is the party fallback.
+constexpr std::uint32_t SummaryScreenData = 0x0203CF1C;
+constexpr std::uint32_t SummaryLastViewedMon = 0x0203CF20;
+constexpr std::uint32_t gSpeciesNames = 0x083185C8;   // 11 bytes/species
+// Contest data used by the summary's fourth page. ContestMove is 8 bytes:
+// u8 effect, u8 (contestCategory:3 + unused bits), u8 comboStarterId, 4 combo
+// bytes. ContestEffect is 3 bytes: u8 effectType, u8 appeal, u8 jam. The five
+// category labels are the game's own ROM pointers, in COOL..TOUGH order.
+constexpr std::uint32_t gContestMoves = 0x0858C2B4;          // 8 bytes/move
+constexpr std::uint32_t gContestEffects = 0x0858CDCC;        // 3 bytes/effect
+constexpr std::uint32_t gContestMoveTypeTextPointers = 0x08587D48;  // 5 x ptr
 }  // namespace addr
 
 namespace fn {
@@ -148,6 +164,7 @@ constexpr std::uint32_t Task_HandleMainMenuInput = 0x0803024C;
 constexpr std::uint32_t CB2_InitTitleScreen = 0x080AA7A4;
 constexpr std::uint32_t TitleScreenMainCB2 = 0x080AAB2C;   // title_screen.o MainCB2
 constexpr std::uint32_t OptionMenuMainCB2 = 0x080BA4B0;    // option_menu.o MainCB2
+constexpr std::uint32_t Task_OptionMenuProcessInput = 0x080BA86C;  // holds live option values
 constexpr std::uint32_t SummaryMainCB2 = 0x081BFAB4;       // pokemon_summary_screen.o
 constexpr std::uint32_t CB2_PokeStorage = 0x080C7D54;
 constexpr std::uint32_t CB2_Pokedex = 0x080BB774;

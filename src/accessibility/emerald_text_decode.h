@@ -96,11 +96,24 @@ std::string decode_charmap(Read read, std::size_t max_len, bool keep_line_breaks
             continue;
         }
         if (c == 0xFB) {   // CHAR_PROMPT_CLEAR: a new box
-            const char last = out.empty() ? ' ' : out.back();
-            if (last == '.' || last == '!' || last == '?' || last == '"')
-                out += ' ';
-            else
-                out += ". ";
+            // A page break is also a sentence break, but only when the page did
+            // not already end one. Checking `out.back()` alone is wrong for the
+            // UTF-8 punctuation this decoder emits itself: a closing quote is
+            // 0x9D, a right single quote 0x99 and an ellipsis 0xA6, so the
+            // intro's “POKéMON.” gained a second full stop and was spoken as
+            // `“POKéMON.”.` Check the whole tail.
+            bool ends_sentence = false;
+            if (!out.empty()) {
+                const char last = out.back();
+                ends_sentence = last == '.' || last == '!' || last == '?' || last == '"';
+                if (!ends_sentence && out.size() >= 3) {
+                    const std::string tail = out.substr(out.size() - 3);
+                    ends_sentence = tail == "\xE2\x80\x9D" ||   // ”
+                                    tail == "\xE2\x80\x99" ||   // ’
+                                    tail == "\xE2\x80\xA6";     // …
+                }
+            }
+            out += ends_sentence ? " " : ". ";
             continue;
         }
         if (c == 0x00) {

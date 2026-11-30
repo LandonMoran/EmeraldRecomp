@@ -44,7 +44,7 @@ public final class A11yCues {
     private static final HashMap<Integer, String> sAssetById = new HashMap<>();
     private static AssetManager sAssets;
     private static android.content.Context sContext;
-    private static SoundPool sPool;
+    private static volatile SoundPool sPool;
     private static ToneGenerator sTones;
     private static boolean sEnabled = true;
 
@@ -60,18 +60,22 @@ public final class A11yCues {
         // in sWaiting would wait for a load-complete that never arrives, so
         // the tables are emptied and the old pool released before the new one
         // is built.
+        final SoundPool old = sPool;
+        // Detach before clearing and releasing: a load-complete delivered while
+        // the tables are emptied, or during release, sees pool != sPool and
+        // returns instead of repopulating them.
+        sPool = null;
         synchronized (A11yCues.class) {
             sIds.clear();
             sLoaded.clear();
             sWaiting.clear();
             sAssetById.clear();
         }
-        if (sPool != null) {
+        if (old != null) {
             try {
-                sPool.release();
+                old.release();
             } catch (Throwable ignored) {
             }
-            sPool = null;
         }
         sAssets = activity.getAssets();
         sContext = activity.getApplicationContext();
@@ -94,6 +98,16 @@ public final class A11yCues {
             sPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
                 @Override
                 public void onLoadComplete(SoundPool pool, int sampleId, int status) {
+                    // A recreated activity releases the old pool, but a decode
+                    // that was already in flight can still deliver its result.
+                    // The listener closes over the static tables, not the pool,
+                    // so an old id would otherwise be marked loaded in the new
+                    // pool's tables. SoundPool ids restart per pool, so that id
+                    // can be the one the new pool is still decoding: the next
+                    // request sees "loaded", plays it early, and the platform
+                    // drops a play on a sample that is not ready - the cue is
+                    // silent, with no error. Ignore anything from a dead pool.
+                    if (pool != sPool) return;
                     if (status != 0) {
                         // A decoder that refuses this file will refuse it every
                         // time, so the id is retired instead of left pending:

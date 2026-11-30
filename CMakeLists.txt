@@ -72,10 +72,12 @@ add_executable(emerald_cue_retry_test
     tests/cue_retry_test.cpp src/accessibility/emerald_cues.cpp)
 target_include_directories(emerald_cue_retry_test PRIVATE src)
 add_test(NAME emerald_cue_retry_test COMMAND emerald_cue_retry_test)
-# The PC box grid's spoken line, driven through the real emerald_a11y.cpp and a
-# synthetic guest image. Two CTest entries, one per regression, so each fails
-# independently against the pre-fix source: the read key's box/slot/nickname
-# wording, and the currentBox bound against the decomp's 14 boxes.
+# The spoken layer driven through the real emerald_a11y.cpp and a synthetic
+# guest image. One entry per regression, so each fails independently against
+# the pre-fix source: PC box read/bounds, the null frame, the save-state sheet,
+# the restore cache reset, the battle move-reorder screen, options, trainer
+# card, party egg, Pokédex, summary (including held item/contest), and battle
+# text fallback.
 add_executable(emerald_pc_box_speech_test
     tests/pc_box_speech_test.cpp
     src/accessibility/emerald_a11y.cpp
@@ -95,6 +97,20 @@ target_include_directories(emerald_pc_box_speech_test PRIVATE
     $<TARGET_PROPERTY:gbarecomp_runtime,INTERFACE_INCLUDE_DIRECTORIES>)
 add_test(NAME emerald_pc_box_read_test COMMAND emerald_pc_box_speech_test read)
 add_test(NAME emerald_pc_box_bounds_test COMMAND emerald_pc_box_speech_test bounds)
+add_test(NAME emerald_a11y_null_frame_test COMMAND emerald_pc_box_speech_test null)
+# The save-state sheet is the only surface opened by a gesture; these pin its
+# ordering, its availability check and its dialogue gate, plus the cache reset
+# a state restore needs.
+add_test(NAME emerald_save_sheet_input_test COMMAND emerald_pc_box_speech_test sheet)
+add_test(NAME emerald_state_restore_reset_test COMMAND emerald_pc_box_speech_test restore)
+add_test(NAME emerald_battle_move_switch_test COMMAND emerald_pc_box_speech_test move_switch)
+add_test(NAME emerald_options_readout_test COMMAND emerald_pc_box_speech_test options)
+add_test(NAME emerald_trainer_card_readout_test COMMAND emerald_pc_box_speech_test trainer_card)
+add_test(NAME emerald_party_egg_readout_test COMMAND emerald_pc_box_speech_test party_egg)
+add_test(NAME emerald_pokedex_readout_test COMMAND emerald_pc_box_speech_test pokedex)
+add_test(NAME emerald_summary_readout_test COMMAND emerald_pc_box_speech_test summary)
+add_test(NAME emerald_summary_item_contest_test COMMAND emerald_pc_box_speech_test summary_extra)
+add_test(NAME emerald_battle_text_fallback_test COMMAND emerald_pc_box_speech_test battle_fallback)
 add_executable(emerald_terrain_test
     tests/emerald_terrain_test.cpp src/accessibility/emerald_terrain.cpp)
 target_include_directories(emerald_terrain_test PRIVATE src)

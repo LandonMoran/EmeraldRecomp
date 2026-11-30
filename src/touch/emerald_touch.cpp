@@ -14,6 +14,7 @@
 #include "host_window.h"
 #include "mini_json.h"
 #include "mod_runtime.h"
+#include "runtime_arm.h"   // g_runtime_state_epoch: save-state loads and rebinds
 
 namespace emerald::touch {
 
@@ -298,11 +299,16 @@ bool dpad_drag(Core& c, const SceneState& s, const Gesture& g) {
     while (std::fabs(g_dpad.ax) >= kStep || std::fabs(g_dpad.ay) >= kStep) {
         if (std::fabs(g_dpad.ax) >= std::fabs(g_dpad.ay)) {
             const bool right = g_dpad.ax > 0;
-            c.synth.tap(right ? k::kGbaKeyRight : k::kGbaKeyLeft, 1, 1);
+            // Four frames, not one: kNavPressFrames is one input poll plus
+            // margin, and a one-frame tap is the press the sampler can miss
+            // (see emerald_touch.h), so the fallback drag did nothing at all.
+            c.synth.tap(right ? k::kGbaKeyRight : k::kGbaKeyLeft, kNavPressFrames,
+                        kNavReleaseFrames);
             g_dpad.ax += right ? -kStep : kStep;
         } else {
             const bool down = g_dpad.ay > 0;
-            c.synth.tap(down ? k::kGbaKeyDown : k::kGbaKeyUp, 1, 1);
+            c.synth.tap(down ? k::kGbaKeyDown : k::kGbaKeyUp, kNavPressFrames,
+                        kNavReleaseFrames);
             g_dpad.ay += down ? -kStep : kStep;
         }
         record_action(c.frame, "drag", scene_name(s.kind), "fallback:dpad", nx, ny, 0);
@@ -447,7 +453,30 @@ void route(Core& c, const Gesture& g) {
 }  // namespace
 
 std::uint16_t input_frame(const k::TouchFrameInfo* f) {
+    if (!f) return 0;   // no frame, no keys: every field below is read from it
     Core& c = core();
+    // A load, hard reset or instance rebind bumps the runtime's state epoch.
+    // Everything in flight here — a planned walk, a menu macro, a drag, a held
+    // key — was built against the machine that no longer exists. Left alone, a
+    // route resumes by translating itself onto the restored map and walks the
+    // player to a pre-load destination. The first frame only records the epoch:
+    // there is nothing in flight yet.
+    if (c.state_epoch != g_runtime_state_epoch) {
+        const bool restored = c.state_epoch != ~0ull;
+        c.state_epoch = g_runtime_state_epoch;
+        if (restored) {
+            c.macro.cancel("state-restored");
+            c.pending_taps.clear();
+            c.pending_menu_tap.active = false;
+            if (c.holding_text) {
+                c.synth.release(k::kGbaKeyA);
+                c.holding_text = false;
+            }
+            g_dpad = {};
+            field_restore_reset(c);
+            menus_restore_reset();
+        }
+    }
     c.info = f;
     c.frame = f->frame_count;
     c.extra_left = f->extra_left;

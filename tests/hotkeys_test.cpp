@@ -149,6 +149,24 @@ int main() {
         require(frame(t, 0) == Hotkey::Repeat, "the new repeat key repeats");
         require(frame(t, kSelect) == Hotkey::None, "the old repeat key is free");
     }
+    {   // A launcher lets read and stop share a button. One button cannot be
+        // both halves of a chord, and the spoken help already omits the stop
+        // chord in that case, so the press must read — not stop. Before this
+        // guard the read key was dead: every press became Stop.
+        HotkeyTracker t;
+        emerald::accessibility::HotkeyBinds b;
+        b.read = kSelect;
+        b.repeat = kR;
+        b.stop = kSelect;   // same button as read
+        t.set_binds(b);
+        require(frame(t, kSelect) == Hotkey::Read,
+                "read wins when stop shares its button");
+        require(frame(t, 0) == Hotkey::None, "releasing the shared button is silent");
+        t.set_binds({kSelect, kR, kR});
+        require(frame(t, kR) == Hotkey::None, "a distinct stop button held waits");
+        require(frame(t, kR | kSelect) == Hotkey::Stop,
+                "a stop button of its own still completes the chord");
+    }
     {   // Mapping a command to nothing switches it off, leaving the others alone.
         HotkeyTracker t;
         t.set_binds({emerald::accessibility::kPadNone, emerald::accessibility::kPadSelect,

@@ -163,9 +163,15 @@ bool screens_tap(Core& core, const SceneState& s, float nx, float ny) {
         auto read = [](const FrameCtx& ctx) {
             if (ctx.scene.kind != SceneKind::Party) return -9999;
             const int action = ctx.mem.u8(gPartyMenu + 11);
-            // While choosing a switch partner the second cursor moves.
-            const std::uint32_t slot = (action == 8 || action == 9) ? gPartyMenu + 10
-                                                                    : gPartyMenu + 9;
+            // While choosing a switch partner (PARTY_ACTION_SWITCH, 8) or the
+            // recipient of Softboiled/Milk Drink (PARTY_ACTION_SOFTBOILED, 10)
+            // the second cursor moves; GetCurrentPartySlotPtr uses slotId2 for
+            // exactly those two. This read slotId2 for SWITCHING (9, an
+            // animation state with no cursor) and slotId for SOFTBOILED, so
+            // navigating to a Softboiled recipient never converged.
+            const std::uint32_t slot = (action == 8 || action == 10)
+                                           ? gPartyMenu + 10
+                                           : gPartyMenu + 9;
             return static_cast<int>(ctx.mem.s8(slot));
         };
         // Down steps through every slot (…, last mon, Confirm?, Cancel, 0).
@@ -294,6 +300,15 @@ bool menus_drag(Core& core, const SceneState& s, const k::Gesture& g) {
                       down ? "list-scroll-down" : "list-scroll-up", nx, ny, 0);
     }
     return true;
+}
+
+// A state restore replaces the menu the drag was steering. Clearing the
+// gesture state here means a finger that was down across the load cannot finish
+// its stroke against the restored screen and confirm whatever now sits under it.
+void menus_restore_reset() {
+    g_list_drag = {};
+    g_menu_drag = {};
+    g_remote_drag = {};
 }
 
 }  // namespace emerald::touch

@@ -735,6 +735,19 @@ void field_walk_cancel() {
     g_pending_walk.cancel = true;
 }
 
+// A save-state load (or a hard reset/rebind) replaces the entire machine. The
+// route, the drawn stroke and the expected tile all describe the old state: if
+// they survive, the next frame translates the plan by the difference between
+// the old and new positions and walks the player to a target that only made
+// sense before the load. Release the held direction too, or the synthesized key
+// stays down across the restore.
+void field_restore_reset(Core& c) {
+    if (g_exec.held) c.synth.release(g_exec.held);
+    g_exec = Exec{};
+    g_stroke = {};
+    g_pending_walk = {};
+}
+
 void field_frame(Core& c, FrameCtx& ctx) {
     if (g_pending_walk.cancel) {
         g_pending_walk.cancel = false;

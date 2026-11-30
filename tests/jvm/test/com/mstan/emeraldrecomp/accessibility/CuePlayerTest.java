@@ -88,6 +88,27 @@ public final class CuePlayerTest {
         check("a missing asset sounds the tone again", ToneGenerator.started == 2);
     }
 
+    /**
+     * A decode from a released pool must not poison the new pool's table.
+     * SoundPool ids restart per pool, so a late old-pool result for id 101
+     * would mark the new pool's still-decoding 101 as ready; the request would
+     * play too early and the platform would drop it silently.
+     */
+    private static void stalePoolCallbackIgnored() {
+        freshActivity();
+        SoundPool old = SoundPool.last;
+        A11yCues.play("door");          // old pool load id 101
+        freshActivity();                // attach a replacement pool
+        SoundPool current = SoundPool.last;
+        A11yCues.play("door");          // new pool load id 101, still decoding
+        check("the new pool has not decoded its sample yet", SoundPool.plays == 0);
+        old.complete(101, 0);           // in-flight result from the dead pool
+        check("a dead pool's callback does not release the new sample",
+              SoundPool.plays == 0);
+        current.complete(101, 0);
+        check("the new pool's own decode plays the cue", SoundPool.plays == 1);
+    }
+
     /** The asset descriptor is closed on the success path (no fd leak). */
     private static void descriptorIsClosed() {
         freshActivity();
@@ -99,6 +120,7 @@ public final class CuePlayerTest {
         decodeFailureStillSounds();
         decodedSamplePlays();
         missingAssetSoundsTone();
+        stalePoolCallbackIgnored();
         descriptorIsClosed();
         A11yCues.shutdown();
         if (fails == 0) {

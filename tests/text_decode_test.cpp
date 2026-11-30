@@ -152,6 +152,15 @@ int main() {
 
     // ── Layout: newline, scroll and page break ───────────────────────────
     {
+        // The intro's page ends with a closing quote: “POKéMON.” then CLEAR.
+        // The quote's last UTF-8 byte is 0x9D, so a byte-only check added a
+        // second full stop after the one inside the quotes.
+        Bytes b;
+        b.v = {0xBB, 0xAD, 0xB2, 0xFB, 0xBC};   // "A.”" CLEAR "B"
+        expect("page break after a closing quote does not add a full stop", decode(b),
+               "A.\xE2\x80\x9D B");
+    }
+    {
         Bytes b;
         b.v = {0xBB, 0xFE, 0xBC};   // "A\nB"
         expect("newline is a space when lines are joined", decode(b), "A B");

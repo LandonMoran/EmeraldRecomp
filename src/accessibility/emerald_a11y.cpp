@@ -70,6 +70,7 @@ using emerald::touch::SceneState;
 using emerald::touch::scene_name;
 namespace addr = emerald::guest::addr;
 namespace off = emerald::guest::off;
+namespace fn = emerald::guest::fn;
 
 constexpr int kMaxItems = 32;
 // One printed page of Emerald text is up to ~600 characters (Birch's world
@@ -340,9 +341,18 @@ void close_state_menu(const char* speech) {
     if (speech && *speech) say(speech, true);
 }
 
-void open_state_menu() {
+bool open_state_menu() {
+    // The sheet can only do anything through the host event sink. Offering its
+    // five gestures first and answering "save states need the game window"
+    // after the player taps Save is a promise the session cannot keep (desktop
+    // touch, or Android before the bridge attaches). Say so up front instead.
+    if (!g_slot_hotkey) {
+        say(slot_unavailable_speech(), true);
+        return false;
+    }
     g_state_menu = true;
     say(slot_sheet_speech(g_state_slot), true);
+    return true;
 }
 
 void begin_state_op(bool save, int slot) {
@@ -403,8 +413,15 @@ void poll_state_op() {
 // Save states are a field action: offering them mid-menu or mid-battle would
 // put a state in the middle of a screen the player is reading.
 bool state_menu_allowed(const SceneState& s) {
+    // A tap in the top-left fifth is inside the corner zone, but while text is
+    // up that tap means "advance the message". Stealing it opened the save
+    // sheet on the first tap of every dialogue box — and the sheet's own tap
+    // would then save instead of advancing. It is a field action, so it waits
+    // until no printer or script wait owns the input.
     return s.kind == SceneKind::Overworld && !s.menu.live && !s.list.live &&
-           !s.battle.active;
+           !s.battle.active && !s.text.waiting && !s.text.printing &&
+           !s.text.script_wait_button && !s.field.controls_locked &&
+           !s.field.fading;
 }
 
 bool corner_tap(const gbarecomp::TouchFrameInfo* frame) {
@@ -619,8 +636,19 @@ std::string party_field_speech(const Mem& m) {
         const int level = m.u8(mon + 0x54);
         const int hp = m.u16(mon + 0x56);
         const int max_hp = m.u16(mon + 0x58);
-        if (max_hp <= 0) continue;
         std::string name = decode(m, mon + 0x08, 10);
+        if (max_hp <= 0) {
+            // An egg has no level or HP, and the old readout skipped every
+            // zero-max-HP slot. A party carrying one therefore read as if the
+            // egg were not there at all. Eggs display under the game's own
+            // "EGG" name; fainted Pokémon have hp 0 but a non-zero max, so
+            // they still take the ordinary path.
+            if (name == "EGG") {
+                if (!out.empty()) out += ' ';
+                out += "EGG.";
+            }
+            continue;
+        }
         if (name.empty()) name = "Pok\xC3\xA9mon";
         char part[128];
         std::snprintf(part, sizeof(part), "%s%s level %d, %d out of %d HP%s.",
@@ -961,9 +989,21 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out,
             case BattleControl::YesNo:
                 *out = b.target_cursor == 0 ? "Yes." : "No.";
                 return true;
-            case BattleControl::MoveSwitch:
-                *out = "Choose a move to forget.";
+            case BattleControl::MoveSwitch: {
+                // SELECT on the move list is not "forget a move": it swaps the
+                // highlighted move with the slot the second cursor is on
+                // (battle_controller_player.c HandleMoveSwitching: both moves
+                // and their PP are exchanged). The old line said "forget", so a
+                // player who only wanted to reorder their moves heard that they
+                // were about to delete one, and the destination slot was never
+                // named at all.
+                const int slots = std::max(1, static_cast<int>(b.moves));
+                *out = "Moving " + move_speech(m, b, b.move_cursor) +
+                       " Swap with slot " + std::to_string(b.target_cursor + 1) +
+                       " of " + std::to_string(slots) + ": " +
+                       move_speech(m, b, b.target_cursor);
                 return true;
+            }
             case BattleControl::Other:
             case BattleControl::None:
                 break;
@@ -1049,6 +1089,281 @@ std::string bag_all_speech(const Mem& m) {
     return out;
 }
 
+// Options is not an sMenu: its six rows live in the option_menu task while the
+// screen is open, and SaveBlock2 is written only when the screen is left. The
+// read key used to answer just "Options." at any point. Reading SaveBlock2
+// alone would also answer the values from before the player's edits, so the
+// live task data[1..6] is preferred and SaveBlock2 is the fallback while the
+// screen is still fading in or has already saved.
+std::string options_speech(const Mem& m) {
+    static const char* const kTextSpeed[] = {"SLOW", "MID", "FAST"};
+    static const char* const kOnOff[] = {"ON", "OFF"};
+    static const char* const kBattleStyle[] = {"SHIFT", "SET"};
+    static const char* const kSound[] = {"MONO", "STEREO"};
+    static const char* const kButton[] = {"NORMAL", "LR", "L equals A"};
+    static const char* const kRow[] = {"TEXT SPEED", "BATTLE SCENE", "BATTLE STYLE",
+                                       "SOUND", "BUTTON MODE", "FRAME", "CANCEL"};
+    int cursor = -1, text = -1, scene = -1, style = -1, sound = -1, button = -1,
+        frame = -1;
+    bool live = false;
+    for (int i = 0; i < 16 && !live; ++i) {
+        const std::uint32_t task =
+            addr::gTasks + static_cast<std::uint32_t>(i) * off::kTaskSize;
+        if (!m.u8(task + off::kTaskActive)) continue;
+        if ((m.u32(task + off::kTaskFunc) & ~1u) != fn::Task_OptionMenuProcessInput)
+            continue;
+        auto d = [&](int n) {
+            return static_cast<int>(m.s16(task + off::kTaskData + n * 2));
+        };
+        cursor = d(0);
+        text = d(1);
+        scene = d(2);
+        style = d(3);
+        sound = d(4);
+        button = d(5);
+        frame = d(6);
+        live = true;
+    }
+    if (!live) {
+        const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+        if (sb2 >= 0x02000000u && sb2 <= 0x02040000u) {
+            const std::uint16_t bits = m.u16(sb2 + 0x14);
+            button = m.u8(sb2 + 0x13);
+            text = bits & 7;
+            frame = (bits >> 3) & 0x1F;
+            sound = (bits >> 8) & 1;
+            style = (bits >> 9) & 1;
+            scene = (bits >> 10) & 1;
+        }
+    }
+    if (text < 0) return "Options.";
+    std::string out = "Options.";
+    if (text >= 0 && text < 3) out += " Text speed " + std::string(kTextSpeed[text]) + ".";
+    if (scene == 0 || scene == 1)
+        out += " Battle scene " + std::string(kOnOff[scene]) + ".";
+    if (style == 0 || style == 1)
+        out += " Battle style " + std::string(kBattleStyle[style]) + ".";
+    if (sound == 0 || sound == 1)
+        out += " Sound " + std::string(kSound[sound]) + ".";
+    if (button >= 0 && button < 3)
+        out += " Button mode " + std::string(kButton[button]) + ".";
+    if (frame >= 0 && frame < 20)
+        out += " Frame type " + std::to_string(frame + 1) + ".";
+    if (cursor >= 0 && cursor < 7)
+        out += " Selected: " + std::string(kRow[cursor]) + ".";
+    return out;
+}
+
+// The Pokédex's counters are sprite digits, not strings. The Hoenn view counts
+// in Hoenn order and the National view in national order, so a raw popcount of
+// the national bitset is only right in National mode. The table below is the
+// first 202 entries of sHoennToNationalOrder (src/pokemon.c), i.e. the Hoenn
+// Dex's own order; the rest of that table is the old-Unown order and is not
+// part of the 202-entry Hoenn Dex.
+static const std::uint16_t kHoennToNational[202] = {
+    252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263,
+    264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275,
+    276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287,
+    288, 289, 63, 64, 65, 290, 291, 292, 293, 294, 295, 296,
+    297, 118, 119, 129, 130, 298, 183, 184, 74, 75, 76, 299,
+    300, 301, 41, 42, 169, 72, 73, 302, 303, 304, 305, 306,
+    66, 67, 68, 307, 308, 309, 310, 311, 312, 81, 82, 100,
+    101, 313, 314, 43, 44, 45, 182, 84, 85, 315, 316, 317,
+    318, 319, 320, 321, 322, 323, 218, 219, 324, 88, 89, 109,
+    110, 325, 326, 27, 28, 327, 227, 328, 329, 330, 331, 332,
+    333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344,
+    345, 346, 347, 348, 174, 39, 40, 349, 350, 351, 120, 121,
+    352, 353, 354, 355, 356, 357, 358, 359, 37, 38, 172, 25,
+    26, 54, 55, 360, 202, 177, 178, 203, 231, 232, 127, 214,
+    111, 112, 361, 362, 363, 364, 365, 366, 367, 368, 369, 222,
+    170, 171, 370, 116, 117, 230, 371, 372, 373, 374, 375, 376,
+    377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+};
+
+std::string pokedex_speech(const Mem& m) {
+    const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+    if (sb2 < 0x02000000u || sb2 > 0x02040000u) return "Pok\xC3\xA9" "dex.";
+    const std::uint32_t dex = sb2 + 0x18;   // struct Pokedex
+    auto owned = [&](int national) {
+        const int n = national - 1;
+        return (m.u8(dex + 0x10 + n / 8) >> (n & 7)) & 1;
+    };
+    auto seen = [&](int national) {
+        const int n = national - 1;
+        return (m.u8(dex + 0x44 + n / 8) >> (n & 7)) & 1;
+    };
+    const bool national = m.u8(dex + 1) == 1 && m.u8(dex + 2) == 0xDA;
+    int owned_count = 0, seen_count = 0;
+    if (national) {
+        for (int n = 1; n <= 386; ++n) {
+            owned_count += owned(n);
+            seen_count += seen(n);
+        }
+    } else {
+        for (int i = 0; i < 202; ++i) {
+            owned_count += owned(kHoennToNational[i]);
+            seen_count += seen(kHoennToNational[i]);
+        }
+    }
+    char out[160];
+    std::snprintf(out, sizeof(out), "Pok\xC3\xA9" "dex. %s mode. %d seen, %d caught.",
+                  national ? "National" : "Hoenn", seen_count, owned_count);
+    return out;
+}
+
+// The trainer card is drawn with its own text but the card's values are what a
+// player asks the read key for after the screen has settled. Name, ID, money,
+// play time and badge count come straight from decomp offsets; a missing or
+// half-loaded save block falls back to the screen name rather than inventing
+// zeros.
+std::string trainer_card_speech(const Mem& m) {
+    const std::uint32_t sb2 = m.u32(addr::gSaveBlock2Ptr);
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb2 < 0x02000000u || sb2 > 0x02040000u) return "Trainer card.";
+    if (sb1 < 0x02000000u || sb1 > 0x02040000u) return "Trainer card.";
+    std::string name = decode(m, sb2, 8);
+    if (name.empty()) name = "Player";
+    const int id = m.u16(sb2 + 0x0A);
+    const std::uint32_t money = m.u32(sb1 + 0x490);
+    const int hours = m.u16(sb2 + 0x0E);
+    const int minutes = m.u8(sb2 + 0x10);
+    int badges = 0;
+    for (int i = 0; i < 8; ++i) {
+        const int flag = 0x867 + i;   // FLAG_BADGE01_GET .. FLAG_BADGE08_GET
+        if (m.u8(sb1 + 0x1270 + flag / 8) & (1u << (flag & 7))) ++badges;
+    }
+    char out[220];
+    std::snprintf(out, sizeof(out),
+                  "Trainer card. %s, ID %05d. %lu yen. Play time %d hour%s %d minute%s. "
+                  "%d badge%s.",
+                  name.c_str(), id, static_cast<unsigned long>(money), hours,
+                  hours == 1 ? "" : "s", minutes, minutes == 1 ? "" : "s", badges,
+                  badges == 1 ? "" : "s");
+    return out;
+}
+
+// The summary screen keeps its live data in a heap struct, not in SaveBlock2:
+// sMonSummaryScreen is a pointer in EWRAM (0x0203CF1C in BPEE) and its
+// PokemonSummaryScreenData fields are the same names the decomp uses. The
+// screen's own page cursor is at +0x40C0; the copied PokeSummary is at +0x70.
+// Reading the pointer is what makes page changes work before the screen is
+// closed; when there is no live screen, the last viewed party index and the
+// party are the save-backed fallback.
+std::string summary_speech(const Mem& m) {
+    static const char* const kPage[] = {"Info", "Skills", "Battle Moves", "Contest Moves"};
+    const std::uint32_t ptr = m.u32(addr::SummaryScreenData);
+    const bool live = ptr >= 0x02000000u && ptr < 0x02040000u;
+    const std::uint32_t sum = live ? ptr + 0x70 : 0;
+    int page = 0;
+    bool egg = false;
+    int level = 0, hp = 0, max_hp = 0, atk = 0, def = 0, spatk = 0, spdef = 0, speed = 0;
+    int held_item = 0;
+    std::string name;
+    std::uint16_t moves[4] = {};
+    std::uint8_t pp[4] = {};
+    if (live) {
+        page = m.u8(ptr + 0x40C0);   // currPageIndex
+        if (page < 0 || page > 3) page = 0;
+        egg = m.u8(sum + 0x04) != 0;  // summary.isEgg
+        if (egg) page = 0;
+        level = m.u8(sum + 0x05);
+        hp = m.u16(sum + 0x20);
+        max_hp = m.u16(sum + 0x22);
+        atk = m.u16(sum + 0x24);
+        def = m.u16(sum + 0x26);
+        spatk = m.u16(sum + 0x28);
+        spdef = m.u16(sum + 0x2A);
+        speed = m.u16(sum + 0x2C);
+        held_item = m.u16(sum + 0x2E);  // summary.item
+        for (int i = 0; i < 4; ++i) {
+            moves[i] = m.u16(sum + 0x14 + i * 2);
+            pp[i] = m.u8(sum + 0x1C + i);
+        }
+        name = decode(m, ptr + 0x0C + 0x08, 10);  // currentMon.box.nickname
+        if (name.empty() && m.u16(sum) != 0)
+            name = decode(m, addr::gSpeciesNames + m.u16(sum) * 11, 11);
+    } else {
+        const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
+        if (count <= 0) return "Summary. No Pok\xC3\xA9mon data.";
+        const int index = std::min(count - 1, static_cast<int>(m.u8(addr::SummaryLastViewedMon)));
+        const std::uint32_t mon = addr::gPlayerParty + static_cast<std::uint32_t>(index) * 0x64;
+        egg = (m.u8(mon + 0x13) & 0x04) != 0;  // BoxPokemon.isEgg
+        level = m.u8(mon + 0x54);
+        hp = m.u16(mon + 0x56);
+        max_hp = m.u16(mon + 0x58);
+        atk = m.u16(mon + 0x5A);
+        def = m.u16(mon + 0x5C);
+        speed = m.u16(mon + 0x5E);
+        spatk = m.u16(mon + 0x60);
+        spdef = m.u16(mon + 0x62);
+        name = decode(m, mon + 0x08, 10);
+    }
+    if (name.empty()) name = "Pok\xC3\xA9mon";
+    std::string out = "Summary. " + std::string(kPage[page]) + " page. " + name;
+    if (egg) {
+        out += ". This egg has not hatched.";
+        return out;
+    }
+    out += ", level " + std::to_string(level) + ". HP " + std::to_string(hp) + " out of " +
+           std::to_string(max_hp) + ".";
+    if (page == 0 && held_item > 0) {
+        std::string item = item_name(m, held_item);
+        if (item.empty()) item = "item " + std::to_string(held_item);
+        out += " Holding " + item + ".";
+    }
+    if (page == 1) {
+        out += " Attack " + std::to_string(atk) + ", defense " + std::to_string(def) +
+               ", special attack " + std::to_string(spatk) + ", special defense " +
+               std::to_string(spdef) + ", speed " + std::to_string(speed) + ".";
+    } else if (page == 2) {
+        std::string list;
+        for (int i = 0; i < 4; ++i) {
+            if (moves[i] == 0) continue;
+            if (!list.empty()) list += " ";
+            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            if (move.empty()) move = "Move " + std::to_string(moves[i]);
+            list += "Move " + std::to_string(i + 1) + ": " + move + ", " +
+                    std::to_string(pp[i]) + " PP.";
+        }
+        out += list.empty() ? " No moves." : " " + list;
+    } else if (page == 3) {
+        // The contest page draws its own category icon and appeal/jam hearts;
+        // none of those are text, so reusing the battle-move line left a blind
+        // player with no idea which contest a move belongs to or how it scores.
+        std::string list;
+        for (int i = 0; i < 4; ++i) {
+            if (moves[i] == 0) continue;
+            if (!list.empty()) list += " ";
+            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            if (move.empty()) move = "Move " + std::to_string(moves[i]);
+            if (moves[i] >= 355) {  // gContestMoves has MOVES_COUNT (355) entries
+                list += "Move " + std::to_string(i + 1) + ": " + move + ".";
+                continue;
+            }
+            const std::uint32_t contest = addr::gContestMoves + static_cast<std::uint32_t>(moves[i]) * 8;
+            const int effect = m.u8(contest);
+            const int category = m.u8(contest + 1) & 7;
+            const auto category_name = [&](int c) {
+                if (c < 0 || c > 4) return std::string();
+                const std::uint32_t ptr = m.u32(addr::gContestMoveTypeTextPointers + static_cast<std::uint32_t>(c) * 4);
+                if (ptr < 0x08000000u || ptr >= 0x0A000000u) return std::string();
+                return decode(m, ptr, 12);
+            };
+            std::string contest_name = category_name(category);
+            if (contest_name.empty()) contest_name = "contest category " + std::to_string(category);
+            list += "Move " + std::to_string(i + 1) + ": " + move + ", " + contest_name;
+            if (effect >= 0 && effect < 64) {
+                const std::uint32_t fx = addr::gContestEffects + static_cast<std::uint32_t>(effect) * 3;
+                list += ", appeal " + std::to_string(m.u8(fx + 1)) +
+                        ", jam " + std::to_string(m.u8(fx + 2));
+            }
+            list += ".";
+        }
+        out += list.empty() ? " No moves." : " " + list;
+    }
+    return out;
+}
+
 std::string status_text(const SceneState& s, const Mem& m) {
     if (s.kind == SceneKind::Naming) {
         NamingKey key;
@@ -1100,6 +1415,14 @@ std::string status_text(const SceneState& s, const Mem& m) {
             if (here.empty()) return "PC storage.";
             return "PC storage. " + here;
         }
+        case SceneKind::Options:
+            return options_speech(m);
+        case SceneKind::TrainerCard:
+            return trainer_card_speech(m);
+        case SceneKind::Pokedex:
+            return pokedex_speech(m);
+        case SceneKind::Summary:
+            return summary_speech(m);
         case SceneKind::TitleMenus:
             return what.empty() ? "Title and main menu." : "Main menu. " + what;
         case SceneKind::Boot:
@@ -1381,12 +1704,18 @@ void poll_message_text(const SceneState& s, const Mem& m) {
     }
     if (!visible) return;
 
-    // gStringVar4 is 1000 bytes (string_util.h: `extern u8 gStringVar4[0x3E8]`),
-    // and max_len counts bytes, not characters. This read used to stop at 500 -
-    // half the buffer - so the intro's long page was still spoken cut off
-    // mid-sentence on the fallback path even after the printer probe was widened
-    // to the whole 1000. The printer probe reads 1000 for the same buffer.
-    std::string text = decode(m, addr::gStringVar4, 1000);
+    // Scripts expand into gStringVar4 (1000 bytes, string_util.h), but battle
+    // narration goes through BattleStringExpandPlaceholdersToDisplayedString
+    // into gDisplayedStringBattle (300 bytes, battle.h) and from there into
+    // BattlePutTextOnWindow. Reading gStringVar4 in a battle therefore spoke the
+    // last field sentence, or nothing, whenever the entry hook had not fired.
+    // max_len counts bytes, not characters: the old 500-byte read cut the
+    // intro's long page in half even after the printer probe was widened, so
+    // the whole script buffer is read on the field path.
+    const bool battle = s.battle.active;
+    std::string text = battle
+        ? decode(m, addr::gDisplayedStringBattle, 300)
+        : decode(m, addr::gStringVar4, 1000);
     while (!text.empty() && text.back() == ' ') text.pop_back();
     if (text.size() < 2) return;
     if (text == g_message) return;
@@ -1403,7 +1732,8 @@ int battle_cursor(const emerald::touch::BattleState& b) {
         case BattleControl::SafariAction: return b.action_cursor;
         case BattleControl::Move: return b.move_cursor;
         case BattleControl::Target:
-        case BattleControl::YesNo: return b.target_cursor;
+        case BattleControl::YesNo:
+        case BattleControl::MoveSwitch: return b.target_cursor;
         default: return -9999;
     }
 }
@@ -1422,6 +1752,8 @@ int surface_count(const SceneState& s, const Mem& m) {
         if (s.battle.control == BattleControl::Move)
             return std::max(1, static_cast<int>(s.battle.moves));
         if (s.battle.control == BattleControl::YesNo) return 2;
+        if (s.battle.control == BattleControl::MoveSwitch)
+            return std::max(1, static_cast<int>(s.battle.moves));
         if (s.battle.control == BattleControl::Target)
             return std::min<int>(4, m.u8(addr::gBattlersCount));
     }
@@ -1443,7 +1775,8 @@ std::uint16_t step_key(const SceneState& s, int current, int target) {
     if (s.battle.active) {
         if (s.battle.control == BattleControl::Action ||
             s.battle.control == BattleControl::SafariAction ||
-            s.battle.control == BattleControl::Move) {
+            s.battle.control == BattleControl::Move ||
+            s.battle.control == BattleControl::MoveSwitch) {
             if ((current & 1) != (target & 1)) return (target & 1) ? kGbaKeyRight : kGbaKeyLeft;
             if ((current & 2) != (target & 2)) return (target & 2) ? kGbaKeyDown : kGbaKeyUp;
             return 0;
@@ -1916,6 +2249,58 @@ void poll_hotkeys(std::uint16_t host, bool naming) {
 
 std::string storage_box_speech() { return storage_speech(Mem::current()); }
 
+// g_runtime_state_epoch when this layer last looked. The engine bumps it on a
+// save-state load, a hard reset and an instance rebind; all three replace the
+// machine these caches describe.
+std::uint64_t g_seen_state_epoch = ~0ull;
+
+// A restore is a discontinuity: the message on screen, the menu the cursor was
+// on, the list task, the scene announcement and every cue cooldown belong to
+// the state that was replaced. Without this, loading a slot while the same
+// dialogue page is up kept `g_message` equal to it and the page was silently
+// not spoken again, a restored menu that reused the old window id was treated
+// as still open, and a cue that had just played suppressed the same cue in the
+// newly loaded map. The text is re-read from the restored printers next frame;
+// the scene is announced again once it has held.
+void reset_after_restore() {
+    g_prints.clear();
+    g_last_print_frame = 0;
+    g_message.clear();
+    g_last_spoken.clear();
+    g_party_pending.clear();
+    g_labels = LabelSet{};
+    g_labels_prev = LabelSet{};
+    g_menu_windows = 0;
+    g_menu_live = false;
+    g_menu_window = 0xFF;
+    g_menu_cursor = -9999;
+    g_list_live = false;
+    g_list_task = 0xFF;
+    g_list_index = -9999;
+    g_control = BattleControl::None;
+    g_battle_cursor = -9999;
+    g_naming_live = false;
+    g_naming_page = -1;
+    g_naming_row = -9999;
+    g_naming_column = -9999;
+    g_naming_button = false;
+    g_naming_typed.clear();
+    g_pending_item = false;
+    g_pending_deadline = 0;
+    g_bag_row = -1;
+    g_storage_row = -1;
+    g_nav.active = false;
+    g_surface = 0xFFFFFFFFu;
+    g_surface_changed = true;
+    g_had_scene = false;
+    g_kind = SceneKind::Unknown;
+    g_kind_since = g_frame;
+    g_kind_announced = false;
+    g_announced_kind = SceneKind::Unknown;
+    g_announced_valid = false;
+    cues_reset();
+}
+
 const char* action_name(Action action) {
     switch (action) {
         case Action::Up: return "up";
@@ -1941,28 +2326,47 @@ const char* action_name(Action action) {
 }
 
 std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
-    if (!frame) return emerald::touch::input_frame(frame);
-    const std::uint16_t keys = emerald::touch::input_frame(frame);
+    // The touch policy dereferences this pointer on its first line, so a null
+    // frame must stop here. Passing it on was the opposite of a guard: it
+    // turned a missing frame into a crash inside the touch layer.
+    if (!frame) return 0;
     g_frame = frame->frame_count;
+    // A load/reset/rebind replaces the machine these caches describe. The
+    // touch layer resets its own plans on the same epoch change; this layer has
+    // to drop what it remembered about the old screen (see reset_after_restore).
+    if (g_seen_state_epoch != g_runtime_state_epoch) {
+        const bool restored = g_seen_state_epoch != ~0ull;
+        g_seen_state_epoch = g_runtime_state_epoch;
+        if (restored) reset_after_restore();
+    }
     if (!g_enabled) {
         g_hotkeys.reset(frame->host_keyinput);
         g_prints.clear();
-        return keys;
+        return emerald::touch::input_frame(frame);
     }
     Core& c = emerald::touch::core();
     const SceneState& s = c.scene;
-    const Mem m = Mem::current();
     // The spoken save-state sheet is opened by a tap in the top-left corner and
-    // owns the gestures while it is up. Its frame produces no synthesized keys:
-    // opening, saving and closing must never also play the game.
-    bool swallow_keys = false;
+    // owns the gestures while it is up. It is handled *before* the touch policy:
+    // the opening tap used to be routed into the game first, so opening the
+    // sheet walked the player a tile or pressed A on the text it was covering,
+    // and every tap while the sheet was up reached the game as well. While the
+    // sheet owns input no synthesized key may be produced, and no gesture may
+    // be consumed by a scene the player cannot see.
+    const Mem m = Mem::current();
     if (g_state_menu) {
         state_menu_gestures(frame);
-        swallow_keys = true;
-    } else if (state_menu_allowed(s) && corner_tap(frame)) {
-        open_state_menu();
-        swallow_keys = true;
+        // The sheet still needs the pad: on a keyboard-only host it is opened
+        // with the State Menu hotkey, so that same hotkey has to close it. Only
+        // gestures are withheld from the game; pad commands are deliberate.
+        retry_speech_sink_if_needed();
+        poll_hotkeys(frame->host_keyinput, s.kind == SceneKind::Naming);
+        consume_actions(c, s, m);
+        poll_state_op();
+        return 0;
     }
+    if (state_menu_allowed(s) && corner_tap(frame) && open_state_menu()) return 0;
+    const std::uint16_t keys = emerald::touch::input_frame(frame);
     // Pad commands, serviced this frame. The naming screen is the one scene
     // that reads Select, so its repeat modifier is R.
     retry_speech_sink_if_needed();
@@ -1976,7 +2380,7 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
     emerald::dev::frame();
-    return swallow_keys ? 0 : keys;
+    return keys;
 }
 
 void install_sink(SpeakFn speak, void (*stop)(), void (*rate)(float)) {
