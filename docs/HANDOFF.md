@@ -57,8 +57,8 @@ force-update them unless the directories are actually empty.
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **24/24 `emerald_*` test entries pass** (11 programs) in this worktree's configured `build/cmake-check/` (`ctest --test-dir build/cmake-check -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
-| Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
+| Unit tests | **26/26 `emerald_*` test entries pass** (13 programs) in this worktree's configured `build/cmake-check/` (`ctest --test-dir build/cmake-check -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
+| Engine dependency | `gbarecomp` submodule pinned at `62b6a94`; the host-audio bridge fix is carried in `patches/gbarecomp-audio-bridge.patch` (see the APK section) until it lands upstream |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
 The Android APK has **not been run on a device** in this workspace. Everything
@@ -125,14 +125,17 @@ Four player-reported Android problems were addressed on
 Compile checks performed in this workspace (not device tests):
 
 * `emerald_a11y.cpp` builds with the project's configured Ninja target.
-* All twenty-four `emerald_*` test entries pass (11 programs): extended view,
+* All twenty-six `emerald_*` test entries pass (13 programs): extended view,
   hotkeys, settings, HP readout, terrain, Trick House tables, state slots, the
   charmap decoder (`tests/text_decode_test.cpp`, 29 checks), cue retry
-  (`tests/cue_retry_test.cpp`, 21 checks), and the fourteen entries of
+  (`tests/cue_retry_test.cpp`, 21 checks), the cue layer under sustained load
+  (`tests/cue_stress_test.cpp`, 3,264 checks over 12,000 frames), the device cue
+  player against recording Android stubs (`tests/jvm/run.sh`, 48 cue checks, run
+  as a CTest entry; skipped when no JDK is present), and the fourteen entries of
   `tests/pc_box_speech_test.cpp` (`read` 6 checks, `bounds` 3, `null` 2,
   `sheet` 15, `restore` 2, `move_switch` 3, `options` 9, `trainer_card` 4,
   `party_egg` 2, `pokedex` 4, `summary` 10, `summary_extra` 7,
-  `battle_fallback` 2, `long_text` 4), for 24 CTest entries total.
+  `battle_fallback` 2, `long_text` 4), for 26 CTest entries total.
 * All spoken-Android Java files compile with `javac 17` against the Robolectric
   `android-all` jar, together with the engine's `GbaSetupActivity`,
   `GbaGameActivity`, `GbaGameConfig`, `GbaNative`, `NativeSaveStore` and a
@@ -372,6 +375,23 @@ Download and verify (run #10 facts checked 2026-11-30):
 GitHub artifacts expire (90 days by default). If the id is gone, dispatch the
 workflow again and use the new id. Do not reuse a gofile/pixeldrain link from an
 earlier session — those were old builds.
+
+### The carried engine patch
+
+The pinned `gbarecomp` (`62b6a94`) predates the host-audio bridge changes: its
+`recomp_audio_drc.h` still parks the servo on the pre-pull fill, keeps a 0.5%
+correction clamp and a 12 ms fixed control interval, and `runtime.cpp` drains
+only one 2048-frame block per video frame (which strands 2341 frames per frame
+at 262144 Hz and crackles continuously). `patches/gbarecomp-audio-bridge.patch`
+carries the fix for that revision — eight files, including the two new headers
+`host_audio_config.h` and `host_audio_pump.h` — and the APK workflow applies it
+immediately after checkout, failing the build if it no longer applies. It was
+checked against a pristine `62b6a94` worktree with `git apply --check`.
+
+To apply it to a local checkout: `git -C gbarecomp apply
+../patches/gbarecomp-audio-bridge.patch`. Remove the patch and the workflow step
+when the engine carries the fix and this repo's submodule pointer moves to it;
+the pin bump is the only change needed at that point.
 
 ## Device checklist for the next agent (unverified changes)
 

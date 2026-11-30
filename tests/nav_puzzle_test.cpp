@@ -170,7 +170,11 @@ void build_room(int group, int num, int mapType, int width, int height,
         w16(coord + 0, 5);   // x
         w16(coord + 2, 3);   // y: two tiles north of (5,5)
         w8(coord + 4, 3);    // ELEVATION_TRANSITION
-        w16(coord + 6, 2);   // trigger (VAR-based, as the game stores it)
+        // A puzzle mechanism, not a story var: the layer only treats a
+        // coord event as a floor plate when its var is in the mechanism range
+        // (0x4000-0x400F). Var 2 is a cutscene trigger, so the old fixture
+        // described a room the layer is right to ignore.
+        w16(coord + 6, 0x4000);
         w8(events + 2, 1);   // coordEventCount
         w32(events + 0x0C, coord);
     }
@@ -329,6 +333,45 @@ int main() {
         }
         check_said(true, "New area. Mauville City",
                    "map line retried past the 90-frame cooldown");
+    }
+
+    // ── 2a. A trainer's sight cue survives the global gap ────────────────
+    // play_cue() refuses a cue inside the 12-frame global gap, and this layer
+    // used to record the sighting as announced before checking that return: a
+    // trainer who saw the player a fraction of a second after a door or a map
+    // line was silent for the whole approach, which is the one warning before
+    // the battle. The engine keeps gTrainerApproachedPlayer latched while the
+    // approach script runs, so the retry is frame-by-frame.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        const auto s = field_scene();
+        build_room(0, 0, 1, 5, 5, false);
+        set_player(2, 2, 2);
+        const auto trainer_cues = [] {
+            int n = 0;
+            for (const std::string& a : g_assets)
+                if (a == "trainer") ++n;
+            return n;
+        };
+        check(a11y::play_cue(a11y::Cue::MapTransition, nullptr),
+              "the map cue that fills the gap sounds");
+        a11y::cues_frame();
+        w8(emerald::guest::addr::gTrainerApproachedPlayer, 1);
+        a11y::nav_frame(s, Mem::current());
+        check(trainer_cues() == 0,
+              "a sight cue the rate limiter refused is not recorded as heard");
+        for (int f = 0; f < 40 && trainer_cues() == 0; ++f) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(trainer_cues() == 1, "the sight cue is retried and sounds once");
+        for (int f = 0; f < 200; ++f) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(trainer_cues() == 1, "the sight cue does not repeat afterwards");
     }
 
     // ── 2b. A malformed coord-event table must not invent a trigger ──────

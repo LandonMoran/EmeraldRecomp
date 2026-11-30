@@ -119,6 +119,11 @@ constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
 // maps twice inside one cooldown, and a 30-frame retry gave up while the cue
 // was still blocked, so the second room was never named.
 constexpr int kMapRetryFrames = 120;
+// A trainer's sight is one moment, but the cue can land inside the cue layer's
+// 12-frame global gap (a door or a map line a fraction of a second earlier).
+// One gap window of retries is enough: anything still refused after it is held
+// by the same cue's own cooldown, which means it just sounded.
+constexpr int kTrainerRetryFrames = 15;
 // Nothing here repeats on a timer: a thing is described when it becomes what
 // the player is next to or looking at, and silence means nothing changed.
 
@@ -138,7 +143,8 @@ struct Announcer {
     int look_x = -999, look_y = -999, look_kind = -1;  // what was looked at
     int conn_dir = -1;                                 // road edge already named
     int conn_frame = -100000;
-    bool approached = false;    // gTrainerApproachedPlayer last frame
+    bool approached = false;    // gTrainerApproachedPlayer last frame, cue heard
+    int trainer_retry = 0;      // frames left to retry a refused sight cue
     int tide_num = -1;          // Shoal Cave room whose tide was spoken
     int tide_high = -1;         // -1 unknown, 0 low, 1 high
     int frame = 0;
@@ -667,9 +673,25 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     // the field a sighted player reacts to before anything is said.
     {
         const bool approached = m.u8(addr::gTrainerApproachedPlayer) != 0;
-        if (approached && !g_ann.approached)
-            play_cue(Cue::Trainer, "A trainer has seen you.");
-        g_ann.approached = approached;
+        if (!approached) {
+            g_ann.approached = false;
+            g_ann.trainer_retry = 0;
+        } else if (!g_ann.approached) {
+            // Remembered only once the cue sounded. A sighting that coincided
+            // with a door or map cue used to be marked "announced" by the
+            // refused call, so the one warning before the battle was lost.
+            if (play_cue(Cue::Trainer, "A trainer has seen you.")) {
+                g_ann.approached = true;
+                g_ann.trainer_retry = 0;
+            } else if (g_ann.trainer_retry == 0) {
+                g_ann.trainer_retry = kTrainerRetryFrames;
+            } else if (--g_ann.trainer_retry == 0) {
+                // Still refused after a full gap window: the Trainer cooldown
+                // is what holds it, and that means this cue sounded moments
+                // ago. Treat it as heard instead of repeating it.
+                g_ann.approached = true;
+            }
+        }
     }
 
     // ── Shoal Cave's tide, if it turns while the player is inside ────────

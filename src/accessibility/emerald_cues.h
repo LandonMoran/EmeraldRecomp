@@ -78,6 +78,11 @@ bool play_cue(Cue cue, const char* say = nullptr);
 // deadline expiring means nothing happened (InteractFail).
 void note_action(int action);   // emerald::accessibility::Action as int
 void note_game_text();
+// Tell the cue layer whether the field is occupied (a message box is up, a
+// script has the player locked, or a battle is running). An A press while it is
+// busy is paging or advancing that scene, not an interaction that produced
+// nothing, so it must not arm - or expire - the "nothing happened" deadline.
+void note_field_busy(bool busy);
 void cues_frame();              // ages the pending expectation; call once per frame
 void cues_reset();
 

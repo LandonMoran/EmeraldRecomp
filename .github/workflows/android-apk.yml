@@ -52,6 +52,20 @@ jobs:
         with:
           submodules: recursive
 
+      # The pinned engine (`62b6a94`) predates the host-audio bridge fix and no
+      # commit carrying it exists on mstan/gbarecomp yet, so it travels as a
+      # patch instead of a submodule bump. Applying it here means the APK under
+      # test runs the same audio path the local suite measures, rather than the
+      # starved/silenced one. Delete this step and the patch once the engine
+      # carries the fix and the submodule pointer has moved.
+      - name: Apply the carried engine audio-bridge patch
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/patches/gbarecomp-audio-bridge.patch"
+          git -C gbarecomp apply --check "$patch"
+          git -C gbarecomp apply "$patch"
+          git -C gbarecomp status --short
+
       - name: Java 17
         uses: actions/setup-java@v4
         with:

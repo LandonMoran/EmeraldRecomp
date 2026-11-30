@@ -3,6 +3,7 @@ package android.media;
 public class AudioAttributes {
     public static final int USAGE_ASSISTANCE_ACCESSIBILITY = 11;
     public static final int USAGE_ASSISTANCE_SONIFICATION = 13;
+    public static final int USAGE_GAME = 14;
     public static final int CONTENT_TYPE_SONIFICATION = 4;
 
     public int usage;

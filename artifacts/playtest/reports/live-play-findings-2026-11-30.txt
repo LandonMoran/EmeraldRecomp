@@ -1,0 +1,206 @@
+# live native playtest 2026-11-30 (headless, no SDL video/audio device)
+# ROM f3ae0881..., BIOS 300c20df..., build/play EmeraldRecomp --tcp 19892
+[state] field LittlerootTown 17 17 frame 6623
+[menu-first] items ['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5'] selected 0
+[game f6631] BAG, AAAAAAA
+[game f6632] SAVE, OPTION
+[game f6633] EXIT
+[game f6642] Option 1 of 5.
+[menu-second] items ['BAG', 'AAAAAAA', 'SAVE', 'OPTION', 'EXIT'] selected 0
+[game f6691] BAG, 1 of 5.
+[game f6722] AAAAAAA, 2 of 5.
+[card] scene trainer_card
+[game f6784] NAME: AAAAAAA
+[game f6785] IDNo.22574
+[game f6786] MONEY 3000
+[game f6788] TIME 0 00
+[game f6805] Trainer card.
+[card-read] Trainer card. AAAAAAA, ID 22574. 991985007 yen. Play time 0 hours 0 minutes. 0 badges.
+[state] LittlerootTown 17 17
+[menu] items [] sel -9999
+[game f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[game f24] Starting Pokémon Emerald.
+[game f542] Title and main menu.
+[game f680] NEW GAME, OPTION
+[game f1244] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[game f1667] This is what we call a “POKéMON.”
+[game f1891] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[game f3263] And you are?
+[game f3469] Are you a boy? Or are you a girl?
+[game f3581] BOY.
+[game f3600] All right. What’s your name?
+[game f3741] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[game f3765] Name entry.
+[game f3800] Name: A
+[game f3830] Name: AA
+[game f3860] Name: AAA
+[game f3890] Name: AAAA
+[game f3920] Name: AAAAA
+[game f3950] Name: AAAAAA
+[game f3980] Name: AAAAAAA
+[game f3997] OK
+[game f4046] So it’s AAAAAAA?
+[game f4092] YES.
+[game f4163] Ah, okay! You’re AAAAAAA who’s moving to my hometown of LITTLEROOT. I get it now!
+[game f4611] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[game f5444] Inside of Truck.
+[game f5456] Something to read here. Press A.
+[game f5463] Step plate one step east.
+[game f5468] Overworld.
+[game f6309] The room changed east.
+[game f6332] New area. Littleroot Town.
+[game f6344] Person east. Press A to talk.
+[game f6365] LITTLEROOT TOWN
+[game f6631] BAG, AAAAAAA
+[game f6632] SAVE, OPTION
+[game f6633] EXIT
+[game f6642] Option 1 of 5.
+[game f6691] BAG, 1 of 5.
+[game f6722] AAAAAAA, 2 of 5.
+[game f6784] NAME: AAAAAAA
+[game f6785] IDNo.22574
+[game f6786] MONEY 3000
+[game f6788] TIME 0 00
+[game f6805] Trainer card.
+[game f6853] BAG, AAAAAAA
+[game f6854] SAVE, OPTION
+[game f6855] EXIT
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+IndexError: list index out of range
+[menu-open] False [] -9999
+[game f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[game f24] Starting Pokémon Emerald.
+[game f542] Title and main menu.
+[game f680] NEW GAME, OPTION
+[game f1244] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[game f1667] This is what we call a “POKéMON.”
+[game f1891] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[game f3263] And you are?
+[game f3469] Are you a boy? Or are you a girl?
+[game f3581] BOY.
+[game f3600] All right. What’s your name?
+[game f3741] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[game f3765] Name entry.
+[game f3800] Name: A
+[game f3830] Name: AA
+[game f3860] Name: AAA
+[game f3890] Name: AAAA
+[game f3920] Name: AAAAA
+[game f3950] Name: AAAAAA
+[game f3980] Name: AAAAAAA
+[game f3997] OK
+[game f4046] So it’s AAAAAAA?
+[game f4092] YES.
+[game f4163] Ah, okay! You’re AAAAAAA who’s moving to my hometown of LITTLEROOT. I get it now!
+[game f4611] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[game f5444] Inside of Truck.
+[game f5456] Something to read here. Press A.
+[game f5463] Step plate one step east.
+[game f5468] Overworld.
+[game f6309] The room changed east.
+[game f6332] New area. Littleroot Town.
+[game f6344] Person east. Press A to talk.
+[game f6365] LITTLEROOT TOWN
+[game f6631] BAG, AAAAAAA
+[game f6632] SAVE, OPTION
+[game f6633] EXIT
+[game f6642] Option 1 of 5.
+[game f6691] BAG, 1 of 5.
+[game f6722] AAAAAAA, 2 of 5.
+[game f6784] NAME: AAAAAAA
+[game f6785] IDNo.22574
+[game f6786] MONEY 3000
+[game f6788] TIME 0 00
+[game f6805] Trainer card.
+[game f6853] BAG, AAAAAAA
+[game f6854] SAVE, OPTION
+[game f6855] EXIT
+[game f6880] Overworld.
+[cursor] -9999 []
+[dialog] scene overworld | status Overworld. | items []
+[after] status Overworld. scene overworld
+[start] menu? False [] -9999
+[menu] True ['BAG', 'AAAAAAA', 'SAVE', 'OPTION', 'EXIT'] 1
+[at SAVE?] 2 ['BAG', 'AAAAAAA', 'SAVE', 'OPTION', 'EXIT']
+[game f7602] SAVE, 3 of 5.
+[game f7622] LITTLEROOT TOWN
+[game f7623] PLAYER, AAAAAAA, BADGES 0 TIME
+[game f7624] 0:00 Would you like to save the game?
+[game f7682] Would you like to save the game?
+[prompt] scene overworld | Overworld.
+[game f7753] YES.
+[after] Overworld. YES. overworld
+[start] menu? False [] -9999
+[menu] True ['BAG', 'AAAAAAA', 'SAVE', 'OPTION', 'EXIT'] 1
+[at SAVE?] 2 ['BAG', 'AAAAAAA', 'SAVE', 'OPTION', 'EXIT']
+[game f7602] SAVE, 3 of 5.
+[game f7622] LITTLEROOT TOWN
+[game f7623] PLAYER, AAAAAAA, BADGES 0 TIME
+[game f7624] 0:00 Would you like to save the game?
+[game f7682] Would you like to save the game?
+[prompt] scene overworld | Overworld.
+[game f7753] YES.
+[after] Overworld. YES. overworld
+[game f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
+[game f24] Starting Pokémon Emerald.
+[game f542] Title and main menu.
+[game f680] NEW GAME, OPTION
+[game f1244] Hi! Sorry to keep you waiting! Welcome to the world of POKéMON! My name is BIRCH. But everyone calls me the POKéMON PROFESSOR.
+[game f1667] This is what we call a “POKéMON.”
+[game f1891] This world is widely inhabited by creatures known as POKéMON. We humans live alongside POKéMON, at times as friendly playmates, and at times as cooperative workmates. And sometimes, we band together and battle others like us. But despite our closeness, we don’t know everything about POKéMON. In fact, there are many, many secrets surrounding POKéMON. To unravel POKéMON mysteries, I’ve been undertaking research. That’s what I do.
+[game f3263] And you are?
+[game f3469] Are you a boy? Or are you a girl?
+[game f3581] BOY.
+[game f3600] All right. What’s your name?
+[game f3741] Upper case letters. A, row 1 of 4, column 1 of 8. Select changes the page, B deletes, Start finishes.
+[game f3765] Name entry.
+[game f3800] Name: A
+[game f3830] Name: AA
+[game f3860] Name: AAA
+[game f3890] Name: AAAA
+[game f3920] Name: AAAAA
+[game f3950] Name: AAAAAA
+[game f3980] Name: AAAAAAA
+[game f3997] OK
+[game f4046] So it’s AAAAAAA?
+[game f4092] YES.
+[game f4163] Ah, okay! You’re AAAAAAA who’s moving to my hometown of LITTLEROOT. I get it now!
+[game f4611] All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be expecting you later. Come see me in my POKéMON LAB.
+[game f5444] Inside of Truck.
+[game f5456] Something to read here. Press A.
+[game f5463] Step plate one step east.
+[game f5468] Overworld.
+[game f6309] The room changed east.
+[game f6332] New area. Littleroot Town.
+[game f6344] Person east. Press A to talk.
+[game f6365] LITTLEROOT TOWN
+[game f6631] BAG, AAAAAAA
+[game f6632] SAVE, OPTION
+[game f6633] EXIT
+[game f6642] Option 1 of 5.
+[game f6691] BAG, 1 of 5.
+[game f6722] AAAAAAA, 2 of 5.
+[game f6784] NAME: AAAAAAA
+[game f6785] IDNo.22574
+[game f6786] MONEY 3000
+[game f6788] TIME 0 00
+[game f6805] Trainer card.
+[game f6853] BAG, AAAAAAA
+[game f6854] SAVE, OPTION
+[game f6855] EXIT
+[game f6880] Overworld.
+[game f7561] AAAAAAA, 2 of 5.
+[game f7602] SAVE, 3 of 5.
+[game f7622] LITTLEROOT TOWN
+[game f7623] PLAYER, AAAAAAA, BADGES 0 TIME
+[game f7624] 0:00 Would you like to save the game?
+[game f7682] Would you like to save the game?
+[game f7753] YES.
+[state] Overworld. YES.
+[state] Overworld. YES.
+[state] Overworld. YES.
+[state] Overworld. YES.
+[state] Overworld. YES.
+[state] Overworld. YES.
+[game f9312] SAVING… DON’T TURN OFF THE POWER.

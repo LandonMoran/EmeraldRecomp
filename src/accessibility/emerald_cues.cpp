@@ -50,7 +50,12 @@ static_assert(static_cast<int>(Cue::Count) ==
               "kCueTable must have one row per Cue enumerator");
 
 constexpr int kGlobalGapFrames = 12;      // no two cues closer than this
-constexpr int kInteractDeadline = 45;     // frames to wait for text after A
+// 45 frames was shorter than a script takes to print: a trainer's "I saw you!"
+// scene arms on the press, the script runs, and the first line lands later, so
+// the press was reported as an interaction that produced nothing and the fail
+// cue sounded over a conversation that had just started. 90 frames still gives
+// an empty press its answer about a second and a half later.
+constexpr int kInteractDeadline = 90;     // frames to wait for text after A
 constexpr int kMaxSaid = 160;
 
 CueFn g_sink = nullptr;
@@ -73,6 +78,7 @@ LastFrameOf g_last_frame_of;
 int g_priority_of_last = -1;
 
 bool g_expect_open = false;
+bool g_field_busy = false;
 int g_expect_deadline = 0;
 // A result cue the rate limiter refused is not news that never happened. The
 // interaction succeeded (or failed); only its earcon lost the slot to a cue that
@@ -152,11 +158,18 @@ bool play_cue(Cue cue, const char* say) {
     return true;
 }
 
+void note_field_busy(bool busy) {
+    g_field_busy = busy;
+}
+
 void note_action(int action) {
     // Only A is an interaction. B (cancel) frequently does nothing on purpose,
     // and reporting that as a failed interaction would just add noise.
     const Action a = static_cast<Action>(action);
     if (a != Action::Confirm) return;
+    // While a box, script or battle owns the field, A advances it: the press is
+    // a page turn, not an interaction waiting on something to happen.
+    if (g_field_busy) return;
     g_expect_open = true;
     g_expect_deadline = g_frame + kInteractDeadline;
 }
@@ -175,6 +188,9 @@ void note_game_text() {
 
 void cues_frame() {
     ++g_frame;
+    // A script that has started but not yet printed keeps the expectation alive:
+    // the field being locked is the game working on the press.
+    if (g_expect_open && g_field_busy) g_expect_deadline = g_frame + kInteractDeadline;
     if (g_expect_open && g_frame > g_expect_deadline) {
         g_expect_open = false;
         if (!play_cue(Cue::InteractFail, nullptr)) {

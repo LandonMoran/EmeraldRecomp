@@ -1,128 +1,209 @@
-"""Session helpers on top of live.Link: mashing, walking, transcript capture.
+"""One continuous session: cold boot -> truck -> Littleroot -> house -> clock
+-> Route 101 -> Birch -> first battle. No dev warps, no memory pokes.
 
-Everything the transcript records is the mod's own utterance log
-(``Link.words`` -> the strings handed to the speech sink), never a harness
-paraphrase. Map coordinates in this file are *map* coordinates (engine object
-coords minus MAP_OFFSET) so they match the decomp's map.json.
+Movement uses emerald_touch_walk, the layer's own tap-to-walk planner (the
+same path a sighted player draws with a finger); interactions are single
+emerald_a11y_action presses. Usage: python3 artifacts/playtest/session.py <phase>
 """
 
-import struct
 import sys
 import time
 
 sys.path.insert(0, "artifacts/playtest")
-from live import Link, GOBJ, GAVATAR, GSB1PTR, GMAIN  # noqa: E402
-
-MAP_OFFSET = 7
-VAR_INTRO = 0x4092
-VAR_HOUSES_BRENDAN = 0x408C
-VAR_ROUTE101 = 0x4060
+from play import Game  # noqa: E402
 
 
-class Session(Link):
-    def __init__(self, transcript=None, **kw):
-        super().__init__(**kw)
-        self.transcript = transcript
-        if transcript:
-            open(transcript, "w").close()
-        self.sb1 = None
-        self.all_lines = []
+def log(*a):
+    print(*a, flush=True)
 
-    # ── state ────────────────────────────────────────────────────────────
-    def save_block(self):
-        if self.sb1 is None:
-            self.sb1 = struct.unpack("<I", self.iwram(GSB1PTR, 4))[0]
-        return self.sb1
 
-    def var(self, v):
-        return struct.unpack("<h", self.ewram(self.save_block() + 0x139C + 2 * (v - 0x4000), 2))[0]
+def state(g):
+    try:
+        st = g.status()
+    except Exception as e:  # noqa: BLE001
+        return {"err": str(e)}
+    return {
+        "frame": st.get("frame"),
+        "scene": st.get("scene"),
+        "menu": st.get("menu"),
+        "message": (st.get("message") or "")[:60],
+        "loc": g.loc(),
+        "pos": g.pos(),
+        "lock": g.lock(),
+        "box": g.msgbox(),
+    }
 
-    def pos(self):
-        o = self.obj()
-        return (o["x"] - MAP_OFFSET, o["y"] - MAP_OFFSET)
 
-    def lock(self):
-        return self.iwram(0x03000F2C, 1)[0]
-
-    def box(self):
-        return self.ewram(0x020375BC, 1)[0] != 0
-
-    # ── transcript ───────────────────────────────────────────────────────
-    def beat(self, tag, scene=None):
-        """Flush the mod's newest utterances to the transcript under a tag.
-
-        The scene the mod believes it is in is stored alongside each line so a
-        repeat can be judged: the same line twice in one scene is a narration
-        bug, the same line after a scene change is the game going back.
-        """
-        out = []
-        fresh = self.words()
-        if not fresh:
-            return out
-        scene = scene if scene is not None else self.status().get("scene", "")
-        for frame, text in fresh:
-            self.all_lines.append((tag, frame, text, scene))
-            out.append(text)
-            if self.transcript:
-                with open(self.transcript, "a") as fh:
-                    fh.write(f"[{tag}] {text}\n")
-        return out
-
-    def mark(self, text):
-        if self.transcript:
-            with open(self.transcript, "a") as fh:
-                fh.write(f"# {text}\n")
-
-    # ── input ────────────────────────────────────────────────────────────
-    def mash(self, tag, until=None, max_presses=400, gap=4, on_press=None):
-        """Press A repeatedly (the way a blind player would) until `until`."""
-        for i in range(max_presses):
-            self.ask(cmd="emerald_a11y_action", action="confirm")
-            self.frames(gap)
-            self.beat(tag)
-            if until is not None and until():
+def free(g, need=3, frames=900):
+    """Wait until the field is playable for `need` consecutive samples."""
+    for _ in range(frames):
+        g.frames(1)
+        if g.lock() == 0 and g.msgbox() == 0 and g.status().get("scene") == "overworld":
+            need -= 1
+            if need <= 0:
                 return True
-            if on_press:
-                on_press(i)
-        return until is None
+        else:
+            need = 3
+    return False
 
-    def mash_until_map(self, tag, maps, max_presses=400, gap=4):
-        return self.mash(tag, lambda: self.map() in maps, max_presses, gap)
 
-    def face(self, direction):
-        self.ask(cmd="emerald_a11y_action", action=direction)
-        self.frames(10)
+def press(g, action="confirm", settle=70):
+    g.act(action, settle)
 
-    def step(self, direction, settle=70):
-        return super().step(direction, settle)
 
-    def walk_to(self, x, y, tag="walk", tries=3, max_steps=60, settle=70):
-        """Axis-aligned walk with one retry per blocked step."""
-        self.mark(f"walk to ({x},{y})")
-        for _ in range(max_steps):
-            cx, cy = self.pos()
-            if (cx, cy) == (x, y):
-                self.beat(tag)
+def through_dialogue(g, limit=40, idle=6):
+    """Press A through a cutscene: one press per stage, stop when the field
+    stays free for `idle` samples."""
+    quiet = 0
+    for i in range(limit):
+        if g.lock() == 0 and g.msgbox() == 0:
+            quiet += 1
+            if quiet >= idle:
+                log("  dialogue done after", i, "presses")
                 return True
-            d = None
-            if cx != x:
-                d = "right" if x > cx else "left"
-            elif cy != y:
-                d = "down" if y > cy else "up"
-            moved = False
-            for _try in range(tries):
-                moved, _o = self.step(d, settle)
-                if moved:
-                    break
-            self.beat(tag)
-            if not moved:
-                self.mark(f"blocked going {d} at ({cx},{cy})")
+        else:
+            quiet = 0
+        press(g)
+    return g.lock() == 0 and g.msgbox() == 0
+
+
+def walk(g, x, y, tries=3):
+    for t in range(tries):
+        g.c.cmd("emerald_touch_walk", x=x, y=y)
+        for _ in range(600):
+            g.frames(6)
+            if g.msgbox() or g.status().get("menu"):
+                log("  walk interrupted by a box/menu at", g.pos())
                 return False
-        return self.pos() == (x, y)
+            if tuple(g.pos()) == (x, y):
+                log("  walked to", (x, y))
+                return True
+        log("  walk to", (x, y), "did not arrive, at", g.pos(), "try", t + 1)
+    return False
 
-    def interact(self, direction="up"):
-        self.face(direction)
-        self.beat("look")
-        self.ask(cmd="emerald_a11y_action", action="confirm")
-        self.frames(24)
-        self.beat("use")
+
+def phase_truck(g):
+    log("phase truck: state", state(g))
+    if not free(g, need=5, frames=20000):
+        log("  field never freed in the truck")
+        return False
+    log("  field free at", g.pos(), "loc", g.loc())
+    if tuple(g.pos()) != (2, 2):
+        log("  NOTE: spawn is not (2,2):", g.pos())
+    for i in range(2):
+        press(g, "right", settle=60)
+        log("  after right", i + 1, "pos", g.pos(), "loc", g.loc())
+    for _ in range(2000):
+        g.frames(4)
+        if g.loc() != (9, 0):
+            break
+    log("  now", state(g))
+    return g.loc() == (9, 0)
+
+
+def phase_mom(g):
+    log("phase mom: state", state(g))
+    ok = through_dialogue(g, limit=40)
+    log("  after mom", state(g))
+    return ok
+
+
+def phase_house(g):
+    log("phase house: state", state(g))
+    through_dialogue(g, limit=10, idle=4)
+    log("  free?", state(g))
+    if not walk(g, 8, 2):
+        return False
+    for _ in range(2000):
+        g.frames(2)
+        if g.loc() == (1, 1):
+            break
+    log("  upstairs:", state(g))
+    return g.loc() == (1, 1)
+
+
+def phase_clock(g):
+    log("phase clock: state", state(g))
+    through_dialogue(g, limit=10, idle=4)
+    if not walk(g, 5, 2):
+        return False
+    press(g, "up", settle=40)   # face the clock on the wall
+    press(g, "confirm")
+    log("  clock interaction:", state(g))
+    for i in range(12):
+        st = state(g)
+        log("   ", i, st)
+        if st.get("box") == 0 and st.get("lock") == 0 and \
+                st.get("menu") in (None, False, "None"):
+            if i >= 2:
+                break
+        press(g)
+    log("  after clock", state(g))
+    return True
+
+
+def phase_exit(g):
+    log("phase exit: state", state(g))
+    through_dialogue(g, limit=10, idle=4)
+    walk(g, 7, 1)     # 2F down-warp
+    for _ in range(1500):
+        g.frames(2)
+        if g.loc() == (1, 0):
+            break
+    log("  1F:", state(g))
+    through_dialogue(g, limit=8, idle=3)
+    walk(g, 8, 8)     # door
+    for _ in range(1500):
+        g.frames(2)
+        if g.loc() == (9, 0):
+            break
+    log("  outside:", state(g))
+    return g.loc() == (9, 0)
+
+
+def phase_route101(g):
+    log("phase route101: state", state(g))
+    through_dialogue(g, limit=8, idle=3)
+    # North edge of Littleroot connects to Route 101 (no warp).
+    for step in range(60):
+        press(g, "up", settle=40)
+        if g.loc() != (9, 0):
+            break
+    log("  crossed to", state(g))
+    for _ in range(40):
+        if g.loc() != (9, 0):
+            break
+        press(g, "up", settle=40)
+    log("  route101?", state(g))
+    return g.loc() != (9, 0)
+
+
+def phase_birch(g):
+    log("phase birch: state", state(g))
+    for _ in range(400):
+        g.frames(8)
+        if g.lock() or g.msgbox() or g.status().get("menu"):
+            break
+    log("  scene:", state(g))
+    return True
+
+
+PHASES = {
+    "truck": phase_truck,
+    "mom": phase_mom,
+    "house": phase_house,
+    "clock": phase_clock,
+    "exit": phase_exit,
+    "route101": phase_route101,
+    "birch": phase_birch,
+}
+
+if __name__ == "__main__":
+    g = Game(timeout=600.0)
+    log("boot state", state(g))
+    name = sys.argv[1] if len(sys.argv) > 1 else "truck"
+    t0 = time.time()
+    ok = PHASES[name](g)
+    log("phase", name, "->", ok, "in", round(time.time() - t0, 1), "s")
+    g.c.cmd("savestate_save")
+    log("saved state at", state(g))

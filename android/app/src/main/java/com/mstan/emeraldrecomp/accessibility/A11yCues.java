@@ -93,19 +93,26 @@ public final class A11yCues {
             }
         }
         try {
-            // Sonification, not USAGE_ASSISTANCE_ACCESSIBILITY. Android treats
-            // the accessibility usage as *speech* for volume and ducking, so
-            // every short cue lowered the game's own audio for its duration -
-            // music and footsteps pumping a few times a second reads as "the
-            // audio is laggy", and a footstep under a ducked stream is a
-            // footstep you cannot hear. Sonification is the usage intended for
-            // earcons and does not duck media.
+            // The cues ride the same stream as the game's own audio. Android's
+            // usage->stream mapping (AudioAttributes.usageToStreamType in AOSP)
+            // puts USAGE_GAME on STREAM_MUSIC - the stream SDL plays Emerald on
+            // - while USAGE_ASSISTANCE_SONIFICATION maps to STREAM_SYSTEM. A
+            // phone in silent mode (or with the system slider down and media
+            // up) then plays the game but not a single cue: the reported "the
+            // audio is there and the cues never play". USAGE_GAME does not
+            // request audio focus, so cues still cannot duck the music; the
+            // earlier accessibility usage, which did duck it, stays gone.
             final AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
+            // Six, not two. The cue layer keeps a 12-frame (200 ms) global gap
+            // and the longest asset is 0.5 s (map.ogg), so up to four cues can
+            // legitimately be sounding together. With two streams SoundPool
+            // stopped the oldest stream to make room, which cuts a cue off in
+            // the middle - heard as choppy, half-length cues.
             sPool = new SoundPool.Builder()
-                    .setMaxStreams(2)
+                    .setMaxStreams(6)
                     .setAudioAttributes(attrs)
                     .build();
             sPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
@@ -152,7 +159,10 @@ public final class A11yCues {
             sPool = null;
         }
         try {
-            sTones = new ToneGenerator(AudioManager.STREAM_ACCESSIBILITY, 60);
+            // The same stream as the samples and the game. The accessibility
+            // stream can sit at zero on a phone whose media volume is up, so a
+            // fallback on it replaced one silence with another.
+            sTones = new ToneGenerator(AudioManager.STREAM_MUSIC, 60);
         } catch (Throwable t) {
             Log.w(TAG, "cue tone fallback unavailable", t);
             sTones = null;
@@ -187,10 +197,19 @@ public final class A11yCues {
 
     private static void playLoaded(int id) {
         if (sPool == null) return;
+        int stream = 0;
         try {
-            sPool.play(id, 1.0f, 1.0f, 1, 0, 1.0f);
+            stream = sPool.play(id, 1.0f, 1.0f, 1, 0, 1.0f);
         } catch (Throwable t) {
             Log.w(TAG, "cue playback failed", t);
+        }
+        if (stream == 0) {
+            // The platform refused the stream (an exhausted pool, or an id it
+            // no longer accepts). This is the case the tone exists for: the
+            // class contract is to degrade to a sound, never to silence, and a
+            // refused play used to be swallowed with only a log line.
+            final String asset = sAssetById.get(id);
+            if (asset != null) fallback(asset);
         }
     }
 

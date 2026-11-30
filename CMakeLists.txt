@@ -72,6 +72,21 @@ add_executable(emerald_cue_retry_test
     tests/cue_retry_test.cpp src/accessibility/emerald_cues.cpp)
 target_include_directories(emerald_cue_retry_test PRIVATE src)
 add_test(NAME emerald_cue_retry_test COMMAND emerald_cue_retry_test)
+# The cue layer under sustained load: 12,000 frames of requests, asserting that
+# every accepted cue reaches the sink exactly once with its own asset, that the
+# cooldowns and the global gap still hold, that a caller-side retry lands inside
+# one gap window, and that every cue class is emittable.
+add_executable(emerald_cue_stress_test
+    tests/cue_stress_test.cpp src/accessibility/emerald_cues.cpp)
+target_include_directories(emerald_cue_stress_test PRIVATE src)
+add_test(NAME emerald_cue_stress_test COMMAND emerald_cue_stress_test)
+# The device-side player (A11yCues) compiled unchanged against recording Android
+# stubs: decode ordering, fallback tones, the stream class and budget, and
+# sustained requests. Needs only a JDK; the script exits 2 when none is found,
+# which CTest reports as skipped rather than failed.
+add_test(NAME emerald_cue_player_test
+         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/jvm/run.sh)
+set_tests_properties(emerald_cue_player_test PROPERTIES SKIP_RETURN_CODE 2)
 # The spoken layer driven through the real emerald_a11y.cpp and a synthetic
 # guest image. One entry per regression, so each fails independently against
 # the pre-fix source: PC box read/bounds, the null frame, the save-state sheet,

@@ -207,33 +207,40 @@ bool attach_cues(JNIEnv* e, jobject activity) {
 }  // namespace
 
 bool install_platform_bridge() {
-    if (g_ready) {
-        // Speech attached on an earlier attempt; the cue player did not. Try
-        // only that half, so a missing cue class at startup does not silence
-        // cues for the rest of the session.
-        if (g_cues_ready) return true;
-        JNIEnv* e = env();
-        if (!e || !g_activity) return false;
-        if (attach_cues(e, g_activity))
-            __android_log_print(ANDROID_LOG_INFO, kTag, "cue player attached on retry");
-        return g_cues_ready;
+    JNIEnv* e = env();
+    if (!e) {
+        e = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+        if (!e || e->GetJavaVM(&g_vm) != JNI_OK) {
+            __android_log_print(ANDROID_LOG_WARN, kTag, "no JNI environment");
+            return g_cues_ready;
+        }
     }
-    JNIEnv* e = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
-    if (!e || e->GetJavaVM(&g_vm) != JNI_OK) {
-        __android_log_print(ANDROID_LOG_WARN, kTag, "no JNI environment");
-        return false;
-    }
-    jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
-    if (!activity) {
-        __android_log_print(ANDROID_LOG_WARN, kTag, "no activity");
-        return false;
+    if (!g_activity) {
+        jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
+        if (!activity) {
+            __android_log_print(ANDROID_LOG_WARN, kTag, "no activity");
+            return g_cues_ready;
+        }
+        g_activity = e->NewGlobalRef(activity);
+        if (!g_activity) return false;
     }
 
-    jclass cls = load_app_class(e, activity, kClass);
+    // The cue player is attached here, before and independently of speech. It
+    // needs the activity and its own class and nothing from the TextToSpeech
+    // bridge, but it used to be attempted only after speech had attached: a
+    // device with no usable TTS engine (or one still initialising) heard no cue
+    // at all even though SoundPool worked - "the audio plays and the cues never
+    // do". This call is also the retry for that half.
+    if (!g_cues_ready && attach_cues(e, g_activity))
+        __android_log_print(ANDROID_LOG_INFO, kTag, "cue player attached");
+
+    if (g_ready) return g_cues_ready;
+
+    jclass cls = load_app_class(e, g_activity, kClass);
     if (!cls) {
         clear(e);
         __android_log_print(ANDROID_LOG_WARN, kTag, "accessibility class not found");
-        return false;
+        return g_cues_ready;
     }
 
     g_speak = e->GetStaticMethodID(cls, "speak", "(Ljava/lang/String;I)V");
@@ -244,33 +251,26 @@ bool install_platform_bridge() {
     if (clear(e) || !g_speak || !g_stop || !g_rate || !g_attach) {
         e->DeleteLocalRef(cls);
         __android_log_print(ANDROID_LOG_WARN, kTag, "accessibility methods missing");
-        return false;
+        return g_cues_ready;
     }
 
     g_class = static_cast<jclass>(e->NewGlobalRef(cls));
-    g_activity = e->NewGlobalRef(activity);
     e->DeleteLocalRef(cls);
+    if (!g_class) return g_cues_ready;
     const jboolean attached = e->CallStaticBooleanMethod(g_class, g_attach, g_activity);
     if (clear(e) || !attached) {
         // attach() can fail and be retried (the speech bridge retries a few
-        // times). Leaving the global refs behind made every retry overwrite the
-        // previous pair without deleting it, leaking the activity and its class
-        // until the process died.
+        // times). Release the class ref but keep the activity: the cue player
+        // may already be using it, and the retry needs it too.
         if (g_class) e->DeleteGlobalRef(g_class);
-        if (g_activity) e->DeleteGlobalRef(g_activity);
         g_class = nullptr;
-        g_activity = nullptr;
         g_speak = g_stop = g_rate = g_attach = g_shutdown = nullptr;
         __android_log_print(ANDROID_LOG_WARN, kTag, "attach failed");
-        return false;
+        return g_cues_ready;
     }
 
     install_sink(&android_speak, &android_stop, &android_rate);
     install_slot_hotkey(&android_slot_hotkey);
-
-    // Audio cues: same attachment point, separate class, never fatal, and
-    // retried by the layer if this first attempt does not produce a player.
-    attach_cues(e, activity);
 
     g_ready = true;
     __android_log_print(ANDROID_LOG_INFO, kTag, "spoken UI bridge attached");
