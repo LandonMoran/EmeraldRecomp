@@ -145,7 +145,7 @@ Compile checks performed in this workspace (not device tests):
   default `./gbarecomp`; the script prints the clone command when it is absent).
   Passes; no engine sources are copied into this repository.
 * `tests/jvm/run.sh` compiles the real accessibility classes against recording
-  Android stubs and asserts what the engine was asked to do: 33/33 pass
+  Android stubs and asserts what the engine was asked to do: 35/35 pass
   (slow/medium/fast -> `setSpeechRate` 0.7/1.0/1.5 before speech, a chosen voice
   -> `setVoice` with that `Voice`, an engine -> that engine's `getVoices()` as
   the list, legacy `normal` -> medium, the game's attach applying engine+voice+
