@@ -27,6 +27,7 @@
 
 #include "emerald_puzzle.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -332,21 +333,40 @@ Objects neighbour_objects(const Mem& m, const Player& p) {
 
 struct Trigger {
     int x = 0, y = 0, elevation = 0;
+    std::uint16_t var = 0;   // the variable the trigger compares
 };
+
+// A coord event is a floor mechanism only when it fires off one of the game's
+// TEMP vars (VAR_TEMP_0..15, 0x4000..0x400F): gym plates, Trick House tiles and
+// pits all use one, because the value is scratch state that the map owns. Story
+// triggers use save vars (the truck uses VAR_LITTLEROOT_INTRO_STATE 0x4092), and
+// naming those as plates made an ordinary room announce a puzzle.
+bool trigger_is_mechanism(const Trigger& t) {
+    return t.var >= 0x4000 && t.var <= 0x400F;
+}
 
 int read_triggers(const Mem& m, Trigger* out, int max) {
     const std::uint32_t events = m.u32(addr::gMapHeader + kMapEventsPtr);
-    if (events < 0x08000000u) return 0;
-    const int count = m.u8(events + kMapEventsCoordCount);
+    if (events < 0x08000000u || !m.ptr(events, 0x14)) return 0;
+    const int count = std::min<int>(m.u8(events + kMapEventsCoordCount), kCoordEventMax);
     const std::uint32_t table = m.u32(events + kMapEventsCoordEvents);
-    if (table < 0x08000000u) return 0;
+    if (count <= 0 || table < 0x08000000u) return 0;
+    // A pointer above 0x08000000 is not necessarily inside the ROM image. A
+    // corrupt header used to read zero bytes from unmapped space and invent a
+    // trigger at (0,0), which turned ordinary rooms into puzzles. Validate the
+    // whole bounded table before trusting any entry.
+    if (!m.ptr(table, static_cast<std::size_t>(count) * kCoordEventSize)) return 0;
     int n = 0;
-    for (int i = 0; i < count && i < kCoordEventMax && n < max; ++i) {
+    for (int i = 0; i < count && n < max; ++i) {
         const std::uint32_t c = table + static_cast<std::uint32_t>(i) * kCoordEventSize;
         Trigger t;
         t.x = m.s16(c);
         t.y = m.s16(c + 2);
         t.elevation = m.u8(c + 4);
+        // struct CoordEvent: x(0) y(2) elevation(4) pad(5) trigger(6) index(8)
+        // script(0x0C), 16 bytes in ROM.
+        t.var = m.u16(c + 6);
+        if (!trigger_is_mechanism(t)) continue;
         out[n++] = t;
     }
     return n;
@@ -1153,6 +1173,11 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         g_t.last_opened = opened;
         g_t.last_closed = closed;
         if (changed == 0) return;
+        // Narration is for a room whose floor IS a mechanism. A metatile change
+        // alone is not proof of one: the truck's door closes itself the moment
+        // the ride ends, and that rewrite was spoken as "The room changed
+        // east." on a map with no puzzle anywhere in it.
+        if (!g_t.puzzle_map) return;
         const std::string where = compass(
             std::abs(sum_dx) < 2 ? 0 : (sum_dx > 0 ? 1 : -1),
             std::abs(sum_dy) < 2 ? 0 : (sum_dy > 0 ? 1 : -1));
@@ -1188,11 +1213,6 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             }
             if (!way) speak_now("You are walled in.", false);
         }
-        // From now on this map has proven to have switchable geometry, so
-        // naming the trigger tiles you can step on is guidance the player
-        // asked for by being here — not chatter. Indoors only: a route can
-        // rewrite its own blocks for a cutscene, and that is not a puzzle.
-        if (g_t.indoor) g_t.puzzle_map = true;
     };
 
     const bool tile_changed =

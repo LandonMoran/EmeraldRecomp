@@ -223,6 +223,20 @@ public final class TtsWiringTest {
         check("a new state file stores medium", fresh.contains("rate = \"medium\""));
         check("a new state file never stores normal", !fresh.contains("rate = \"normal\""));
 
+        // A package block can exist before the feature block (an older state or
+        // a partially edited file). Adding the feature must not duplicate the
+        // package: two [[package]] entries with one id make ownership ambiguous.
+        final String packageOnly = "[[package]]\nid = \"" + SpokenUiSettings.PACKAGE_ID
+            + "\"\nversion = \"1.0.0\"\n";
+        final String expanded = SpokenUiSettings.apply(packageOnly, new SpokenUiSettings.Values());
+        int packageCount = 0;
+        for (int at = expanded.indexOf("[[package]]"); at >= 0;
+             at = expanded.indexOf("[[package]]", at + 1)) ++packageCount;
+        check("adding the feature to an existing package does not duplicate it",
+              packageCount == 1);
+        check("the added feature still carries the settings",
+              expanded.contains("[[feature]]") && expanded.contains("rate = \"medium\""));
+
         // 5. The in-game voice: stored engine + voice + rate at attach.
         TextToSpeech.reset();
         VoiceSettings.setEngine(activity, "engine.b", "Engine B");

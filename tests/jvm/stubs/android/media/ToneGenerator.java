@@ -12,13 +12,17 @@ public class ToneGenerator {
 
     public static int started;
     public static int releases;
+    public static int lastStream;
 
     public static void reset() {
         started = 0;
         releases = 0;
+        lastStream = 0;
     }
 
-    public ToneGenerator(int streamType, int volume) {}
+    public ToneGenerator(int streamType, int volume) {
+        lastStream = streamType;
+    }
 
     public boolean startTone(int toneType, int durationMs) {
         ++started;

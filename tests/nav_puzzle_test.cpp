@@ -109,6 +109,11 @@ void w32(std::uint32_t a, std::uint32_t v) {
     w16(a, v & 0xFFFF);
     w16(a + 2, v >> 16);
 }
+std::uint32_t r32(std::uint32_t a) {
+    return *at(a) | (static_cast<std::uint32_t>(*at(a + 1)) << 8) |
+           (static_cast<std::uint32_t>(*at(a + 2)) << 16) |
+           (static_cast<std::uint32_t>(*at(a + 3)) << 24);
+}
 
 std::uint32_t g_rom_top = 0x08001000;
 std::uint32_t rom_alloc(std::size_t n) {
@@ -165,7 +170,11 @@ void build_room(int group, int num, int mapType, int width, int height,
         w16(coord + 0, 5);   // x
         w16(coord + 2, 3);   // y: two tiles north of (5,5)
         w8(coord + 4, 3);    // ELEVATION_TRANSITION
-        w16(coord + 6, 2);   // trigger (VAR-based, as the game stores it)
+        // A puzzle mechanism, not a story var: the layer only treats a
+        // coord event as a floor plate when its var is in the mechanism range
+        // (0x4000-0x400F). Var 2 is a cutscene trigger, so the old fixture
+        // described a room the layer is right to ignore.
+        w16(coord + 6, 0x4000);
         w8(events + 2, 1);   // coordEventCount
         w32(events + 0x0C, coord);
     }
@@ -324,6 +333,85 @@ int main() {
         }
         check_said(true, "New area. Mauville City",
                    "map line retried past the 90-frame cooldown");
+    }
+
+    // ── 2a. A trainer's sight cue survives the global gap ────────────────
+    // play_cue() refuses a cue inside the 12-frame global gap, and this layer
+    // used to record the sighting as announced before checking that return: a
+    // trainer who saw the player a fraction of a second after a door or a map
+    // line was silent for the whole approach, which is the one warning before
+    // the battle. The engine keeps gTrainerApproachedPlayer latched while the
+    // approach script runs, so the retry is frame-by-frame.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        const auto s = field_scene();
+        build_room(0, 0, 1, 5, 5, false);
+        set_player(2, 2, 2);
+        const auto trainer_cues = [] {
+            int n = 0;
+            for (const std::string& a : g_assets)
+                if (a == "trainer") ++n;
+            return n;
+        };
+        check(a11y::play_cue(a11y::Cue::MapTransition, nullptr),
+              "the map cue that fills the gap sounds");
+        a11y::cues_frame();
+        w8(emerald::guest::addr::gTrainerApproachedPlayer, 1);
+        a11y::nav_frame(s, Mem::current());
+        check(trainer_cues() == 0,
+              "a sight cue the rate limiter refused is not recorded as heard");
+        for (int f = 0; f < 40 && trainer_cues() == 0; ++f) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(trainer_cues() == 1, "the sight cue is retried and sounds once");
+        for (int f = 0; f < 200; ++f) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(trainer_cues() == 1, "the sight cue does not repeat afterwards");
+    }
+
+    // ── 2b. A malformed coord-event table must not invent a trigger ──────
+    // A pointer above 0x08000000 can still be outside the loaded ROM. The old
+    // read accepted it and decoded zeroed memory as an event at (0,0), which
+    // marked the room as a puzzle and pointed the plate line at nothing.
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, true);
+        set_player(5, 5, 2);
+        const std::uint32_t events = r32(kMapHeader + 0x04);
+        w8(events + 2, 8);                 // coordEventCount
+        w32(events + 0x0C, 0x09000000u);   // outside the test ROM
+        a11y::PuzzleState p;
+        check(a11y::read_puzzle(Mem::current(), &p), "malformed trigger room reads");
+        check(p.coordEventCount == 0, "an out-of-ROM trigger table yields no triggers");
+        check(p.triggerDist == -1, "an out-of-ROM trigger table yields no phantom plate");
+    }
+
+    // ── 2c. Out-of-ROM warp and connection tables must not invent exits ──
+    // Both tables were accepted on "above 0x08000000" alone. A table outside
+    // the loaded ROM therefore decoded as zeros: a door and a road at (0,0),
+    // with the door chosen as the nearest exit when the player stood there.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, false);
+        set_player(7, 7, 2);   // map tile (0,0)
+        const std::uint32_t events = r32(kMapHeader + 0x04);
+        w8(events + 1, 4);                  // warpCount
+        w32(events + 0x08, 0x09000000u);    // warps: outside the test ROM
+        const std::uint32_t table = rom_alloc(8);
+        w32(table, 1);                      // one connection
+        w32(table + 4, 0x09000000u);        // entries: outside the test ROM
+        w32(kMapHeader + 0x0C, table);
+        a11y::NavState n;
+        check(a11y::read_nav(Mem::current(), &n), "malformed exit-table map reads");
+        check(n.warpCount == 0 && n.connCount == 0 && n.nearestWarp < 0,
+              "out-of-ROM warp/connection tables yield no exits");
     }
 
     // ── 3. A ledge outdoors does not turn a route into a puzzle room ─────

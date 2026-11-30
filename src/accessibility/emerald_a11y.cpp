@@ -161,6 +161,45 @@ bool g_surface_changed = false;
 std::uint32_t g_surface = 0;
 
 bool g_menu_live = false;
+// The row a menu last announced. A prompt that redraws itself (a YES/NO box
+// keeps its frame after every press) re-ran the open branch and repeated the
+// same row: "YES." five times while the player pressed A on one question. The
+// question is spoken once; after that only a real change speaks.
+std::string g_menu_said;
+std::uint64_t g_menu_said_frame = 0;
+// A prompt redrawn by the game closes and reopens its menu around every press,
+// so the row was re-announced each time ("YES." six times on one question).
+// The same text is repeated only after this long, and a scene change forgets it.
+constexpr std::uint64_t kMenuRepeatFrames = 400;
+// The question the row answers. A prompt redrawn around every press keeps both
+// the same, and that pair is what says "nothing new to say".
+std::string g_menu_question;
+bool g_battle_seen = false;   // a battle is running (for the trainer cue)
+int g_battle_retry = 0;       // frames left to retry a refused trainer cue
+// A list that re-reports its open row a frame or two later (the row, then its
+// description, then the row again) said the same row twice. Opening is one
+// event; a second "open" inside kListQuietFrames is the same one.
+std::uint64_t g_list_opened_frame = 0;
+constexpr std::uint64_t kListQuietFrames = 20;
+// The row just announced. A row the layer says twice inside kRowQuietFrames is
+// one announcement that took two routes (the open branch and the deferred
+// retry, or the open and a one-frame surface change), not two moves: the cursor
+// cannot land on the same row twice that fast.
+std::string g_row_text;
+std::uint64_t g_row_frame = 0;
+constexpr std::uint64_t kRowQuietFrames = 20;
+
+bool row_already_said(const std::string& text) {
+    return text == g_row_text && g_frame - g_row_frame < kRowQuietFrames;
+}
+
+void note_row_said(const std::string& text) {
+    g_row_text = text;
+    g_row_frame = g_frame;
+}
+// The Mart's last question ("POTION? Certainly. How many would you like?"), for
+// the read key while its count box is up: the count itself is not the question.
+std::string g_shop_question;
 std::uint8_t g_menu_window = 0xFF;
 int g_menu_cursor = -9999;
 
@@ -208,7 +247,18 @@ struct Nav {
 // ── Action queue (UI thread / TCP → emulation thread) ────────────────────
 
 std::mutex g_action_m;
-std::deque<std::pair<int, int>> g_actions;
+struct QueuedAction {
+    int action = 0;
+    int arg = 0;
+    std::uint64_t frame = 0;   // guest frame when the press was queued
+    std::uint64_t tick = 0;    // frames the layer has *processed* at that point
+};
+// Frames processed since the layer started. The guest frame counter is not a
+// clock: it jumps when a state is loaded and in the test fixtures, and an action
+// queued at frame 0 then looked 500 frames old to the staleness rule below and
+// was thrown away - which is why the first read after a jump was silent.
+std::uint64_t g_tick = 0;
+std::deque<QueuedAction> g_actions;
 
 // ── Text decoding ────────────────────────────────────────────────────────
 
@@ -263,15 +313,28 @@ void say(std::string text, bool interrupt, bool allow_repeat = false) {
     trim(&out);
     if (out.empty()) return;
     if (out.size() > kMaxText) {
-        out.resize(kMaxText);
+        // Cut at a UTF-8 character boundary. Byte-count truncation can land in
+        // the middle of a multibyte character ("é" is two bytes, the emoji
+        // block four); handing the dangling lead byte to Android TTS produces
+        // a replacement character or a dropped word. Move back over the
+        // continuation bytes to the start of the character at the cut, then
+        // exclude it as a whole.
+        std::size_t cut = kMaxText;
+        while (cut > 0 &&
+               (static_cast<unsigned char>(out[cut]) & 0xC0) == 0x80)
+            --cut;
+        out.resize(cut);
         const std::size_t stop = out.find_last_of(".!?");
         if (stop != std::string::npos && stop > out.size() / 2)
             out.resize(stop + 1);      // end on a sentence, not inside a word
-        else
-            while (!out.empty() &&
-                   (static_cast<unsigned char>(out.back()) & 0xC0) == 0x80)
-                out.pop_back();
     }
+    // An identical line inside a dozen frames is the same fact twice, and the
+    // interrupt flag does not make it a new fact. It used to: navigation always
+    // interrupts, so a list that re-reported its open row two frames later spoke
+    // the row a second time over itself. Interrupting still cuts off a different
+    // sentence; only an exact repeat inside the window is dropped here.
+    if (!allow_repeat && out == g_last_spoken && g_frame - g_last_said_frame < 12)
+        return;
     if (!interrupt && !allow_repeat && out == g_last_spoken &&
         g_frame - g_last_said_frame < 90)
         return;
@@ -446,13 +509,17 @@ bool corner_tap(const gbarecomp::TouchFrameInfo* frame) {
 // walk the player or confirm a game prompt.
 void state_menu_gestures(const gbarecomp::TouchFrameInfo* frame) {
     if (!frame || !frame->gestures) return;
+    // One gesture per frame. A multitouch frame can carry a tap and a swipe
+    // together; processing both made a single touch save and then load the same
+    // slot (the tap closes the sheet and starts a save, the swipe then starts a
+    // load). The sheet's first recognised action is the player's action.
     for (std::size_t i = 0; i < frame->gesture_count; ++i) {
         const gbarecomp::Gesture& g = frame->gestures[i];
         switch (g.kind) {
             case gbarecomp::GestureKind::Tap:
                 close_state_menu(nullptr);
                 begin_state_op(true, g_state_slot);
-                break;
+                return;
             case gbarecomp::GestureKind::Swipe:
                 if (g.swipe == gbarecomp::SwipeDirection::Up) {
                     close_state_menu(nullptr);
@@ -466,12 +533,12 @@ void state_menu_gestures(const gbarecomp::TouchFrameInfo* frame) {
                 } else {
                     close_state_menu("Closed.");
                 }
-                break;
+                return;
             case gbarecomp::GestureKind::TwoFingerTap:
             case gbarecomp::GestureKind::Back:
             case gbarecomp::GestureKind::LongPress:
                 close_state_menu("Closed.");
-                break;
+                return;
             default: break;
         }
     }
@@ -545,6 +612,14 @@ const char* const kSafariLabels[4] = {"Ball", "Pok\xC3\xA9" " Block", "Go near",
 std::string move_name(const Mem& m, int move) {
     if (move <= 0 || move > 354) return {};
     return decode(m, addr::gMoveNames + static_cast<std::uint32_t>(move) * 13, 13);
+}
+
+std::string species_name(const Mem& m, int species) {
+    // gSpeciesNames is 0x11B4 bytes in BPEE and one name is 11 bytes: 412
+    // entries. A corrupt summary species must not decode the table after it.
+    constexpr int kSpeciesCount = 412;
+    if (species <= 0 || species >= kSpeciesCount) return {};
+    return decode(m, addr::gSpeciesNames + static_cast<std::uint32_t>(species) * 11, 11);
 }
 
 std::string type_name(const Mem& m, int type) {
@@ -666,7 +741,12 @@ std::string party_field_speech(const Mem& m) {
 // contents are read from the save block instead, and named from the game's own
 // item table.
 std::string item_name(const Mem& m, int id) {
-    if (id <= 0) return {};
+    // gItems is 0x40CC bytes in BPEE (symbols/imported_data_symbols.tsv), and
+    // one entry is kItemSize (0x2C): 377 entries. A corrupted save or a glitch
+    // can put a larger id in a bag/summary slot; decoding it read past the item
+    // table into whatever ROM data followed. Callers fall back to "item N".
+    constexpr int kItemCount = 377;
+    if (id <= 0 || id >= kItemCount) return {};
     std::string name = decode(m, addr::gItems + static_cast<std::uint32_t>(id) * addr::kItemSize, 14);
     return name;
 }
@@ -907,6 +987,11 @@ std::string naming_speech(const NamingKey& key, const std::string& typed) {
 
 int list_index(const ListState& l) { return l.scroll + l.selected; }
 
+// The Mart's window shapes (prices, the count box, the wallet) are rebuilt from
+// the printed pieces; defined beside the print path below, declared here because
+// the menu path needs the same rewriting for the count box.
+std::string shop_message(const std::string& text);
+
 // Fill `out` with what the current selection is. Returns false when the label
 // could not be resolved (so the caller can wait a frame for captured labels).
 bool item_speech(const SceneState& s, const Mem& m, std::string* out,
@@ -927,8 +1012,22 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out,
         const int count = menu.max - menu.min + 1;
         const int pos = menu.cursor - menu.min + 1;
         std::string label = menu_label(menu, menu.cursor);
+        // The quantity box arrives as a menu row whose label is the printed
+        // "×01" (decoded as "times01"), so the shape fix has to reach this path
+        // too, not only the two text paths.
+        if (s.kind == SceneKind::Shop && !label.empty()) {
+            std::string fixed = shop_message(label);
+            if (!fixed.empty() && fixed.back() == '.') fixed.pop_back();
+            if (!fixed.empty()) label = fixed;
+        }
         if (label.empty()) {
-            *out = "Option " + std::to_string(pos) + " of " + std::to_string(count) + ".";
+            // No name captured yet. Nothing is better than a number: the caller
+            // defers for 20 frames, and a menu whose rows never arrive (the
+            // Start menu reopened without reprinting its rows, an area banner
+            // filed as a row) used to announce "Option 3 of 6." in the middle
+            // of the overworld. The five-fix rule this layer follows is that a
+            // menu row is named or not spoken at all.
+            out->clear();
             return false;
         }
         *out = label;
@@ -1224,7 +1323,11 @@ std::string trainer_card_speech(const Mem& m) {
     std::string name = decode(m, sb2, 8);
     if (name.empty()) name = "Player";
     const int id = m.u16(sb2 + 0x0A);
-    const std::uint32_t money = m.u32(sb1 + 0x490);
+    // money.c: GetMoney() returns *moneyPtr ^ gSaveBlock2Ptr->encryptionKey,
+    // and that key is a u32 at SaveBlock2 + 0xAC (not a u16). Reading the word
+    // raw reported 939,612,744 against the card's MONEY 3000, and XORing only
+    // the low half still left the key's high half in the number.
+    const std::uint32_t money = m.u32(sb1 + 0x490) ^ m.u32(sb2 + 0xAC);
     const int hours = m.u16(sb2 + 0x0E);
     const int minutes = m.u8(sb2 + 0x10);
     int badges = 0;
@@ -1280,8 +1383,7 @@ std::string summary_speech(const Mem& m) {
             pp[i] = m.u8(sum + 0x1C + i);
         }
         name = decode(m, ptr + 0x0C + 0x08, 10);  // currentMon.box.nickname
-        if (name.empty() && m.u16(sum) != 0)
-            name = decode(m, addr::gSpeciesNames + m.u16(sum) * 11, 11);
+        if (name.empty()) name = species_name(m, m.u16(sum));
     } else {
         const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
         if (count <= 0) return "Summary. No Pok\xC3\xA9mon data.";
@@ -1320,7 +1422,7 @@ std::string summary_speech(const Mem& m) {
         for (int i = 0; i < 4; ++i) {
             if (moves[i] == 0) continue;
             if (!list.empty()) list += " ";
-            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            std::string move = move_name(m, moves[i]);
             if (move.empty()) move = "Move " + std::to_string(moves[i]);
             list += "Move " + std::to_string(i + 1) + ": " + move + ", " +
                     std::to_string(pp[i]) + " PP.";
@@ -1334,7 +1436,7 @@ std::string summary_speech(const Mem& m) {
         for (int i = 0; i < 4; ++i) {
             if (moves[i] == 0) continue;
             if (!list.empty()) list += " ";
-            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            std::string move = move_name(m, moves[i]);
             if (move.empty()) move = "Move " + std::to_string(moves[i]);
             if (moves[i] >= 355) {  // gContestMoves has MOVES_COUNT (355) entries
                 list += "Move " + std::to_string(i + 1) + ": " + move + ".";
@@ -1364,6 +1466,13 @@ std::string summary_speech(const Mem& m) {
     return out;
 }
 
+// A message box (or a dialogue-framed prompt) is on screen. sFieldMessageBoxMode
+// stays set while the box waits for input; dialogue_box covers the frames where
+// the classifier has the frame but the mode has not been written yet.
+bool message_box_up(const SceneState& s, const Mem& m) {
+    return s.text.dialogue_box || m.u8(addr::sFieldMessageBoxMode) != 0;
+}
+
 std::string status_text(const SceneState& s, const Mem& m) {
     if (s.kind == SceneKind::Naming) {
         NamingKey key;
@@ -1378,6 +1487,15 @@ std::string status_text(const SceneState& s, const Mem& m) {
 
     switch (s.kind) {
         case SceneKind::Overworld: {
+            // The message box is the question, not the field. Reading the save
+            // prompt said "Overworld. YES." - the cursor answered, and the
+            // question it was answering was thrown away. While a box is up the
+            // printed line leads, and a prompt's cursor follows it.
+            if (message_box_up(s, m) && !g_message.empty()) {
+                std::string answer;
+                if (s.menu.live || s.list.live) item_speech(s, m, &answer, true);
+                return answer.empty() ? g_message : g_message + " " + answer;
+            }
             // On a puzzle map, plain "Overworld." leaves out the only thing
             // that matters: where the switch is, whether it is down, and which
             // way out of this tile. Saying it here costs nothing on ordinary
@@ -1440,12 +1558,27 @@ std::string status_text(const SceneState& s, const Mem& m) {
 // and every other surface keeps the status wording (scene, position, battle HP,
 // the selected move).
 std::string screen_speech(const SceneState& s, const Mem& m) {
-    if (s.menu.live) return menu_all_speech(s.menu);
+    // A prompt drawn over a message box is that box's answer, not the screen:
+    // status_text leads with the printed question there.
+    if (s.menu.live && !message_box_up(s, m)) return menu_all_speech(s.menu);
     if (s.kind == SceneKind::Bag) {
         const std::string bag = bag_all_speech(m);
         if (!bag.empty()) return "Bag. " + bag;
     }
     if (s.list.live) return list_all_speech(m, s.list);
+    // The Mart asks its questions in the message window ("POTION? Certainly.
+    // How many would you like?"), and the window it draws while it asks is not
+    // a menu or a list, so the read key fell through to the bare scene name:
+    // a player who asked what is on screen heard "Shop." instead of the
+    // question the box is holding. The game's own last line is that question.
+    if (s.kind == SceneKind::Shop && !s.list.live) {
+        std::string what;
+        item_speech(s, m, &what, true);
+        // The question the box is holding, not the count it just drew.
+        const std::string& lead = g_shop_question.empty() ? g_message : g_shop_question;
+        if (!lead.empty()) return what.empty() ? lead : lead + " " + what;
+        if (!what.empty()) return what;
+    }
     return status_text(s, m);
 }
 
@@ -1553,8 +1686,305 @@ std::string party_box_line(const Mem& m, const std::string& text) {
     return {};
 }
 
+// A block of short lines is how the game prints a menu's rows (the Start menu,
+// the title menu, a Yes/No prompt). Prose keeps its own line lengths.
+bool looks_like_menu_block(const PrintEvent& p) {
+    if (p.lines.empty() || p.lines.size() > 16) return false;
+    for (const std::string& line : p.lines) {
+        if (line.size() > 24) return false;
+        for (char c : line)
+            if (c >= 'a' && c <= 'z') return false;
+    }
+    return true;
+}
+
+// ── Mart windows ─────────────────────────────────────────────────────────
+//
+// A shop's price column, its count box and its wallet are drawn as separate
+// pieces and printed one piece per call, so the printer hands the layer a token
+// stream rather than a sentence: "300 POTION 100 ANTIDOTE 200" for the price
+// list, "times01" for the count (the charmap decoder spells the multiplication
+// sign), "IN BAG: 0 300" for the bag/price box, "2700" for the wallet after a
+// purchase. That is what a player heard in a Mart. Each piece is put back into
+// the shape the game means: a row is "POTION, 300 yen", a count is "times 1",
+// the bag box keeps its own label and names the second number, and a bare total
+// is "2700 yen".
+
+bool shop_number(const std::string& t) {
+    if (t.empty()) return false;
+    for (char c : t)
+        if (c < '0' || c > '9') return false;
+    return true;
+}
+
+// Strip the zero padding the count box prints ("times 01" -> "times 1").
+std::string shop_count(std::string digits) {
+    const std::size_t nz = digits.find_first_not_of('0');
+    if (nz == std::string::npos) return "0";
+    return digits.substr(nz);
+}
+
+std::vector<std::string> shop_words(const std::string& text) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : text) {
+        if (c == ' ') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(c);
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
+// The block is a Mart window only if it holds no lower-case letters: the shop's
+// dialogue ("Welcome! How may I serve you?") is prose and is left alone, and a
+// sentence with a number in it must never be turned into a price row.
+bool shop_block(const std::string& text) {
+    for (unsigned char c : text)
+        if (c >= 'a' && c <= 'z') return false;
+    return true;
+}
+
+// A price printed without the name it belongs to. The Mart prints its columns
+// in separate windows and the price column runs one row ahead of the name
+// column, so the first block ends with the price of the row whose name comes in
+// the next block: "POTION 300 ANTIDOTE 100 200" is two rows plus the third
+// row's price (PARLYZ HEAL costs 200). Carrying that number into the next block
+// is what turns the two prints into the list the game shows, with no invented
+// prices and no orphan row.
+std::string g_shop_carry_price;
+
+std::string shop_message(const std::string& text) {
+    if (text.empty()) return text;
+    std::vector<std::string> w = shop_words(text);
+    if (w.empty()) return text;
+    // The count box prints a lower-case token ("times01": the charmap spells
+    // the multiplication sign), so it can never pass the all-capitals gate that
+    // guards the prose below. It is recognised first, and only when it really is
+    // a count - the digits are required, not just the word.
+    if ((w.size() == 1 || w.size() == 2) && w[0].compare(0, 5, "times") == 0) {
+        std::string digits = w[0].size() > 5 ? w[0].substr(5) : std::string();
+        if (digits.empty() && w.size() == 2 && shop_number(w[1])) digits = w[1];
+        if (!digits.empty() && shop_number(digits))
+            return "times " + shop_count(digits) + ".";
+    }
+    // Below here the shapes are the shop's own upper-case column layout; its
+    // prose dialogue is left exactly as the game printed it.
+    if (!shop_block(text)) return text;
+    // The bag/price box prints its label and then the two numbers.
+    if (w[0] == "IN" && w.size() >= 2 && w[1].compare(0, 3, "BAG") == 0) {
+        std::vector<std::string> nums;
+        for (const std::string& t : w)
+            if (shop_number(t)) nums.push_back(t);
+        std::string out = "In bag";
+        if (!nums.empty()) out += " " + shop_count(nums[0]);
+        if (nums.size() > 1) out += ", price " + shop_count(nums[1]);
+        return out + ".";
+    }
+    // Split the block into name runs and numbers, then pair them by index. A
+    // block with one number more than names gives that number to the next block
+    // (the price column leads); a block with one name more than numbers takes
+    // the carried number first.
+    std::vector<std::string> names, prices;
+    for (std::size_t i = 0; i < w.size();) {
+        if (shop_number(w[i])) {
+            prices.push_back(w[i]);
+            ++i;
+            continue;
+        }
+        std::string name = w[i];
+        std::size_t j = i + 1;
+        while (j < w.size() && !shop_number(w[j])) {
+            name += " " + w[j];
+            ++j;
+        }
+        names.push_back(name);
+        i = j;
+    }
+    if (!g_shop_carry_price.empty()) {
+        prices.insert(prices.begin(), g_shop_carry_price);
+        g_shop_carry_price.clear();
+    }
+    std::string out;
+    auto add = [&out](const std::string& phrase) {
+        if (!out.empty()) out += ", ";
+        out += phrase;
+    };
+    // A block that is only numbers is the wallet after a purchase ("2700"):
+    // the game's own unit makes it a sentence.
+    if (names.empty()) {
+        if (prices.size() == 1) return shop_count(prices[0]) + " yen.";
+        std::string bare;
+        for (const std::string& n : prices) {
+            if (!bare.empty()) bare += ", ";
+            bare += shop_count(n) + " yen";
+        }
+        return bare + ".";
+    }
+    std::size_t paired = 0;
+    for (; paired < names.size() && paired < prices.size(); ++paired)
+        add(names[paired] + ", " + shop_count(prices[paired]) + " yen");
+    if (paired < prices.size()) g_shop_carry_price = prices.back();
+    for (; paired < names.size(); ++paired) add(names[paired]);
+    if (!out.empty()) out += ".";
+    return out.empty() ? text : out;
+}
+
+// A block that is only a count: "times1", "times 01".
+bool is_count_token(const std::string& text) {
+    const std::vector<std::string> w = shop_words(text);
+    if (w.empty() || w.size() > 2) return false;
+    if (w[0].compare(0, 5, "times") != 0) return false;
+    std::string digits = w[0].size() > 5 ? w[0].substr(5) : std::string();
+    if (digits.empty() && w.size() == 2) digits = w[1];
+    return !digits.empty() && shop_number(digits);
+}
+
+// The BUY list is a ListMenu (third_party: src/shop.c builds it with
+// sListMenuItems, totalItems = itemCount + 1 so the last row is CANCEL's name).
+// For every row the game prints TWO pieces: the price, from
+// BuyMenuPrintPriceInList (shop.c, the template's itemPrintFunc) and the name,
+// from the list menu itself - and both go into the SAME window at the SAME y.
+// That shared (window, y) is the row. Pairing on it is the game's own structure,
+// not a guess at the token order: a number is only ever given to the name it was
+// printed beside, and a number with no name beside it is spoken on its own
+// rather than attached to a neighbour.
+// A row's name line: letters, no lower case (item names print in capitals) and
+// not the count box's "times01", which is lower case and sits beside a number.
+bool shop_row_name(const std::string& text) {
+    if (text.empty() || is_count_token(text)) return false;
+    bool letter = false;
+    for (unsigned char c : text) {
+        if (c >= 'a' && c <= 'z') return false;
+        if (c >= 'A' && c <= 'Z') letter = true;
+    }
+    return letter;
+}
+
+// Which window is the price list, decided from the block itself. A window is the
+// list when at least two of its rows print a name and a number at the same y -
+// the shape shop.c gives a list row. The money window prints one bare number and
+// the count box prints a number beside "times01"; neither has that shape, so
+// neither can be mistaken for a row.
+std::uint32_t shop_price_window(const std::vector<PrintEvent>& events) {
+    struct Row {
+        std::uint32_t window;
+        std::uint32_t y;
+        bool name;
+        bool price;
+    };
+    std::vector<Row> rows;
+    for (const PrintEvent& p : events) {
+        for (const std::string& line : p.lines) {
+            if (line.empty()) continue;
+            Row* row = nullptr;
+            for (Row& r : rows)
+                if (r.window == p.window && r.y == p.y) { row = &r; break; }
+            if (!row) {
+                rows.push_back({p.window, p.y, false, false});
+                row = &rows.back();
+            }
+            if (shop_number(line)) row->price = true;
+            else if (shop_row_name(line)) row->name = true;
+        }
+    }
+    for (const Row& r : rows) {
+        if (!r.name || !r.price) continue;
+        int paired = 0;
+        for (const Row& o : rows)
+            if (o.window == r.window && o.name && o.price) ++paired;
+        if (paired >= 2) return r.window;
+    }
+    return 0xFF;
+}
+
+// A row of the price list, kept across the frames its two halves arrive in.
+// shop.c prints a row's price (BuyMenuPrintPriceInList) and its name (the list
+// menu itself) into one window at one y, but the price column runs one row ahead
+// of the name column, so the halves of a row can land in different frames. The
+// (window, y) key is the game's own row; the halves are joined on it and on
+// nothing else, so a number is never given to a name it was not printed beside.
+struct ShopRowState {
+    std::uint32_t window = 0xFF;
+    std::uint32_t y = 0;
+    std::string name;
+    std::string price;
+    std::uint64_t seen = 0;   // when the row first appeared
+    bool said = false;
+};
+std::vector<ShopRowState> g_shop_rows;
+
+// Rows that became whole since the last frame, in list order (the list prints
+// top to bottom, so y is the row order). A row with a name and no number yet is
+// held for a few frames - that is the price column trailing - and a number that
+// never gets a name is spoken on its own rather than attached to a neighbour.
+std::string shop_rows_merge(const std::vector<PrintEvent>& events, std::uint32_t window) {
+    for (const PrintEvent& p : events) {
+        if (p.window != window) continue;
+        for (const std::string& line : p.lines) {
+            if (line.empty() || is_count_token(line)) continue;
+            auto it = g_shop_rows.begin();
+            while (it != g_shop_rows.end() && !(it->window == window && it->y == p.y)) ++it;
+            if (it == g_shop_rows.end()) {
+                g_shop_rows.push_back(ShopRowState{window, p.y, {}, {}, g_frame, false});
+                it = g_shop_rows.end() - 1;
+            }
+            if (shop_number(line)) {
+                if (it->price.empty()) it->price = line;
+            } else if (shop_row_name(line)) {
+                if (it->name.empty()) it->name = line;
+            }
+        }
+    }
+    std::stable_sort(g_shop_rows.begin(), g_shop_rows.end(),
+                     [](const ShopRowState& a, const ShopRowState& b) { return a.y < b.y; });
+    std::string out;
+    for (ShopRowState& r : g_shop_rows) {
+        if (r.said || r.name.empty()) continue;
+        if (r.price.empty() && g_frame < r.seen + 30) continue;   // name before its number
+        if (!out.empty()) out += ", ";
+        out += r.name;
+        if (!r.price.empty()) out += ", " + shop_count(r.price) + " yen";
+        r.said = true;
+    }
+    return out.empty() ? std::string() : out + ".";
+}
+
+// An unseen Pokédex entry: a three-digit number and a row of dashes.
+bool is_dex_placeholder(const std::string& line) {
+    bool dash = false;
+    for (char c : line) {
+        if (c == '-') { dash = true; continue; }
+        if (c == ' ' || (c >= '0' && c <= '9')) continue;
+        return false;
+    }
+    return dash;
+}
+
+// The window the shop's price list prints into. The list is created and drawn on
+// one frame and the classifier calls it a list a frame or two later, so the id is
+// kept once seen; it is a window number, not the row names, so a stale value can
+// only mis-file a print, never invent a row.
+std::uint32_t g_shop_list_window = 0xFF;
+
 void consume_prints(const SceneState& s, const Mem& m) {
     if (g_prints.empty()) return;
+    if (s.kind != SceneKind::Shop) {
+        if (g_shop_list_window != 0xFF) g_shop_rows.clear();
+        g_shop_list_window = 0xFF;
+    } else {
+        // The shape decides first: a window whose rows print a name and a number
+        // at one y IS the price list, whether or not the classifier has called
+        // the list live yet (it needs a frame or two, and the rows print on the
+        // frame the list is built).
+        const std::uint32_t detected = shop_price_window(g_prints);
+        if (detected != 0xFF) g_shop_list_window = detected;
+        else if (s.list.live && g_shop_list_window == 0xFF) g_shop_list_window = s.list.window;
+    }
+    std::vector<PrintEvent> shop_rows;
     // The naming screen draws its keyboard through the same printer. Those rows
     // are letters, not sentences, and the naming reader already says the key
     // under the cursor, so nothing printed while it is up is spoken as dialogue.
@@ -1562,6 +1992,23 @@ void consume_prints(const SceneState& s, const Mem& m) {
     {
         NamingKey keyboard;
         if (naming_state(m, &keyboard)) { g_prints.clear(); return; }
+    }
+    // A count token is only a word when it stands alone. The bag prints the
+    // "×1" glyph beside the item's description and the two arrive in one block
+    // ("times1 Restores the HP of a POKéMON by 20 points."), so a block that also
+    // carries prose drops the count line: the bag reader says the quantity in
+    // words. A block that is only the count keeps it, which is the Mart's box.
+    // The bag draws the count in the item window and the description in its own
+    // box (windows 0 and 1), and this layer joins the block across windows, so
+    // the count is dropped when the block also carries a sentence - the Mart's
+    // box has no sentence in its block ("01", "300", "IN BAG 0 300"), so its
+    // count keeps its own utterance.
+    // The description arrives wrapped ("Restores the HP of\na POKéMON by\n20
+    // points."), so the whole printed string is measured, not one line of it.
+    bool block_has_sentence = false;
+    for (const PrintEvent& p : g_prints) {
+        if (p.text.size() > 24) block_has_sentence = true;
+        if (block_has_sentence) break;
     }
     std::string message;
     bool menu_run = false;   // the previous print was a short all-caps block
@@ -1571,8 +2018,32 @@ void consume_prints(const SceneState& s, const Mem& m) {
         // A menu prints its labels on the frame it is built; the classifier sees
         // the live menu on the next frame. One frame of patience is what turns a
         // printed "YES\nNO" from dialogue into that menu's two labels.
-        if (g_frame < p.frame + 2) { later.push_back(p); continue; }
+        // A menu prints its rows on the frame it is built, and the classifier
+        // needs several frames before it calls that window a menu. Two frames
+        // was not enough on the Start menu's first open: the rows had already
+        // been filed as dialogue, so the menu said "Option 1 of 5". A block of
+        // short all-capital lines waits longer for the verdict; prose does not.
+        const std::uint64_t patience = looks_like_menu_block(p) ? 12 : 2;
+        if (g_frame < p.frame + patience) { later.push_back(p); continue; }
+        if (s.kind == SceneKind::Shop && g_shop_list_window != 0xFF &&
+            p.window == g_shop_list_window) {
+            shop_rows.push_back(p);   // the price list's own rows, paired below
+            continue;
+        }
         if (window_is_list(s, p.window)) continue;   // names come from ListMenu
+        if (s.menu.live && s.menu.window != p.window && p.lines.size() >= 2 &&
+            looks_like_menu_block(p) && menu_label(s.menu, s.menu.min).empty()) {
+            // The rows of the live menu arrived in another window (a reopen that
+            // allocated a new one, or a prompt drawn into the message window).
+            // A short all-caps block while the menu still has no rows of its own
+            // is that menu's rows; file them under the menu's window so the
+            // cursor can name them instead of counting "Option N of M".
+            for (const std::string& line : p.lines) {
+                if (!line.empty() && !emerald::accessibility::is_hp_readout(line))
+                    add_label(s.menu.window, line);
+            }
+            continue;
+        }
         if (window_holds_labels(s, p.window)) {
             // A menu redraws every entry whenever the cursor moves, so the same
             // block is printed again and again. Appending each copy left the
@@ -1625,6 +2096,19 @@ void consume_prints(const SceneState& s, const Mem& m) {
         bool first_line = true;
         for (const std::string& line : p.lines) {
             if (line.empty()) continue;
+            // A Pokédex entry nobody has seen is drawn as a number and a row of
+            // dashes. Spoken, that is a token stream that pushes the entry the
+            // player is actually on out of the way ("002 ---------- 003"), and
+            // the dex reader names the entry under the cursor from the list
+            // itself. A placeholder row says nothing a player can use, so it is
+            // not spoken - without inventing a replacement phrase for it.
+            if (s.kind == SceneKind::Pokedex && is_dex_placeholder(line)) continue;
+            // The bag prints the "×1" glyph and the item description into one
+            // window, so the join below fused them into "times1 Restores the HP
+            // of a POKéMON by 20 points." The bag reader already says the count
+            // in words ("POTION, 1 of 1, 1 in the bag"), so this fragment is
+            // dropped rather than spoken twice.
+            if (is_count_token(line) && block_has_sentence) continue;
             if (line.size() == 1 && !std::isalnum(static_cast<unsigned char>(line[0])))
                 continue;   // stray cursor glyphs
             if (!message.empty())
@@ -1635,6 +2119,10 @@ void consume_prints(const SceneState& s, const Mem& m) {
         menu_run = menu_block;
     }
     g_prints.swap(later);
+    if (s.kind == SceneKind::Shop && !shop_rows.empty() && g_shop_list_window != 0xFF) {
+        const std::string rows = shop_rows_merge(shop_rows, g_shop_list_window);
+        if (!rows.empty()) message = message.empty() ? rows : message + " " + rows;
+    }
     if (message.empty()) return;
     // A party row is spoken as one sentence once its HP stops moving (see
     // party_box_line and the settle check in watch()). This is matched on the row
@@ -1654,6 +2142,16 @@ void consume_prints(const SceneState& s, const Mem& m) {
     // says "HP was restored by N points" itself and the party line gives the
     // total. Money is digits with no slash and is left alone.
     if (emerald::accessibility::is_hp_readout(message)) return;
+    // The charmap spells the multiplication sign, so every window that prints a
+    // count (the Mart's box, the bag's item row) hands the layer "times1". A
+    // block that is *only* that token is a count wherever it appears, and it is
+    // rewritten here before the shop's own gate - the same bug was fixed in the
+    // Mart and then heard again in the Bag, which is how it got here.
+    if (is_count_token(message)) message = shop_message(message);
+    if (s.kind == SceneKind::Shop) {
+        message = shop_message(message);
+        if (message.find('?') != std::string::npos) g_shop_question = message;
+    }
     if (message == g_message) return;
     g_message = message;
     say(message, false);
@@ -1717,6 +2215,10 @@ void poll_message_text(const SceneState& s, const Mem& m) {
         ? decode(m, addr::gDisplayedStringBattle, 300)
         : decode(m, addr::gStringVar4, 1000);
     while (!text.empty() && text.back() == ' ') text.pop_back();
+    // The count box is caught by this poll, not by the printer hook (it is a
+    // window of its own), so the Mart's shape fix has to run here too: without
+    // it the box still said "times01" after the price and bag lines were fixed.
+    if (s.kind == SceneKind::Shop) text = shop_message(text);
     if (text.size() < 2) return;
     if (text == g_message) return;
     g_message = text;
@@ -1863,7 +2365,7 @@ int step_press_for(const Mem& m, bool step, int base, int want_facing) {
 }
 
 void consume_actions(Core& c, const SceneState& s, const Mem& m) {
-    std::deque<std::pair<int, int>> queued;
+    std::deque<QueuedAction> queued;
     {
         std::lock_guard<std::mutex> lk(g_action_m);
         queued.swap(g_actions);
@@ -1871,8 +2373,21 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
     const bool step = field_step_scene(s);
     const int dir_press = step ? kStepPressFrames : kMenuPressFrames;
     const int dir_release = step ? kStepReleaseFrames : 2;
-    for (const auto& [raw, arg] : queued) {
-        note_action(raw);   // A/B start an interaction; text (or silence) resolves it
+    for (const QueuedAction& q : queued) {
+        const int raw = q.action;
+        const int arg = q.arg;
+        // A press queued during a cutscene used to be replayed seconds later:
+        // the keyboard felt laggy and a queued A could walk or talk long after
+        // the key was released. An action older than half a second is dropped.
+        if (g_tick > q.tick + 30) continue;
+        // Only a press that can start an interaction is an interaction. A/B
+        // pushed to advance a line or close a menu printed nothing, and each
+        // one fired an "interaction failed" cue: 75 of them in one short
+        // session. Expecting text only where text can start keeps the cues
+        // meaningful.
+        if (field_step_scene(s) && !s.text.dialogue_box &&
+            m.u8(addr::sFieldMessageBoxMode) == 0)
+            note_action(raw);   // A/B start an interaction; text resolves it
         const Action action = static_cast<Action>(raw);
         switch (action) {
             case Action::Up:
@@ -1915,7 +2430,8 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
                 // (dialogue, cutscene lines): the message is the useful thing
                 // to hear again at a prompt.
                 std::string text = screen_speech(s, m);
-                if (surface_count(s, m) <= 0 && !g_message.empty()) {
+                if (surface_count(s, m) <= 0 && message_box_up(s, m) &&
+                    !g_message.empty()) {
                     if (!text.empty()) text += ' ';
                     text += g_message;
                 }
@@ -2017,18 +2533,29 @@ void watch(const SceneState& s, const Mem& m) {
             std::string text;
             if (!item_speech(s, m, &text)) {
                 g_pending_item = true;
-                g_pending_deadline = static_cast<int>(g_frame) + 8;
-            } else {
+                g_pending_deadline = static_cast<int>(g_frame) + 20;
+            } else if (text != g_menu_said || g_message != g_menu_question) {
                 say(text, true);
+                g_menu_said = text;
+                g_menu_question = g_message;
+                g_menu_said_frame = g_frame;
             }
+            g_menu_cursor = s.menu.cursor;
         } else if (s.menu.cursor != g_menu_cursor) {
             std::string text;
-            item_speech(s, m, &text, true);
-            if (text.empty()) {
+            // Navigating over an unlabelled row used to speak the "Option N of M"
+            // placeholder straight away, so every cursor move on a menu whose
+            // rows had not been captured yet said "Option 2 of 2" instead of the
+            // row. Defer like the open path: the rows are printed on the frame
+            // the menu is built and captured a few frames later.
+            if (!item_speech(s, m, &text, true)) {
                 g_pending_item = true;
-                g_pending_deadline = static_cast<int>(g_frame) + 8;
-            } else {
+                g_pending_deadline = static_cast<int>(g_frame) + 20;
+            } else if (text != g_menu_said || g_message != g_menu_question) {
                 say(text, true);
+                g_menu_said = text;
+                g_menu_question = g_message;
+                g_menu_said_frame = g_frame;
             }
         }
         g_menu_cursor = s.menu.cursor;
@@ -2047,17 +2574,55 @@ void watch(const SceneState& s, const Mem& m) {
             g_list_task = s.list.task;
             std::string text;
             item_speech(s, m, &text, true);
-            if (!text.empty()) say(text, true);
+            if (!text.empty() && !row_already_said(text) &&
+                g_frame - g_list_opened_frame >= kListQuietFrames) {
+                say(text, true);
+                note_row_said(text);
+                g_list_opened_frame = g_frame;
+            }
         } else if (index != g_list_index) {
             std::string text;
             item_speech(s, m, &text, true);
-            if (!text.empty()) say(text, true);
+            if (!text.empty() && !row_already_said(text)) {
+                say(text, true);
+                note_row_said(text);
+            }
         }
         g_list_index = index;
     } else {
         g_list_live = false;
         g_list_task = 0xFF;
         g_list_index = -9999;
+    }
+
+    // A trainer battle gets its own cue. The nav layer cued a trainer who
+    // *sights* the player, but a battle that began from a script's own
+    // challenge (a rival waiting on the route) announced the turn in speech
+    // only, so an earcon that means "trainer" never sounded at the moment it
+    // matters. The game's own sentence still carries the name.
+    if (s.battle.active && !g_battle_seen) {
+        // BATTLE_TYPE_TRAINER (include/constants/battle.h)
+        constexpr std::uint32_t kBattleTypeTrainer = 1u << 3;
+        const bool trainer = (s.battle.type_flags & kBattleTypeTrainer) != 0;
+        // The battle was marked seen even when the cue layer refused the earcon
+        // (a door or a map line 200 ms earlier), so that one sound was lost for
+        // the whole battle. Retry for one gap window. A refusal that outlasts
+        // it is the Trainer cooldown, which means the approach cue itself just
+        // sounded, so the moment was not silent after all.
+        const bool played = trainer
+            ? emerald::accessibility::play_cue(emerald::accessibility::Cue::Trainer, nullptr)
+            : true;
+        if (played) {
+            g_battle_seen = true;
+            g_battle_retry = 0;
+        } else if (g_battle_retry == 0) {
+            g_battle_retry = 15;
+        } else if (--g_battle_retry == 0) {
+            g_battle_seen = true;
+        }
+    } else if (!s.battle.active && g_battle_seen) {
+        g_battle_seen = false;
+        g_battle_retry = 0;
     }
 
     // Battle input menus.
@@ -2160,7 +2725,18 @@ void watch(const SceneState& s, const Mem& m) {
         const bool due = static_cast<int>(g_frame) >= g_pending_deadline;
         if (!text.empty() && (named || due)) {
             g_pending_item = false;
-            say(text, true);
+            // The same rule as the live menu: a prompt redrawn around every
+            // press re-announces its row otherwise.
+            const bool fresh = text != g_menu_said || g_message != g_menu_question;
+            if (fresh && !row_already_said(text)) {
+                say(text, true);
+                note_row_said(text);
+                if (s.menu.live) {
+                    g_menu_said = text;
+                    g_menu_question = g_message;
+                    g_menu_said_frame = g_frame;
+                }
+            }
         } else if (due) {
             g_pending_item = false;
         }
@@ -2331,6 +2907,7 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     // turned a missing frame into a crash inside the touch layer.
     if (!frame) return 0;
     g_frame = frame->frame_count;
+    ++g_tick;
     // A load/reset/rebind replaces the machine these caches describe. The
     // touch layer resets its own plans on the same epoch change; this layer has
     // to drop what it remembered about the old screen (see reset_after_restore).
@@ -2376,6 +2953,10 @@ std::uint16_t input_frame(const gbarecomp::TouchFrameInfo* frame) {
     poll_state_op();
     // Audio cues age their interaction expectations, then the navigation layer
     // reports exits, floor changes and whatever the player just walked up to.
+    // The field tells the cue layer whether an A press is advancing a scene
+    // (a box, a script holding the player) rather than interacting with nothing.
+    note_field_busy(message_box_up(s, m) || s.battle.active || s.text.printing ||
+                    s.text.waiting || s.text.script_wait_button);
     cues_frame();
     puzzle_frame(s, m, frame->host_keyinput);
     nav_frame(s, m);
@@ -2452,7 +3033,7 @@ void adopt_options(const SpokenOptionValues& values) {
 void push_action(Action action, int arg) {
     std::lock_guard<std::mutex> lk(g_action_m);
     if (g_actions.size() >= 16) g_actions.pop_front();
-    g_actions.emplace_back(static_cast<int>(action), arg);
+    g_actions.push_back({static_cast<int>(action), arg, g_frame, g_tick});
 }
 
 void enable(bool on) {

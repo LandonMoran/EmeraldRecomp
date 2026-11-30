@@ -53,8 +53,17 @@ get the cues; with cue play disabled you still get the announcements.
 * A nearby person/item/object is announced again only when it changes (different
   tile or different kind). Nothing repeats on a timer, so standing still is
   silent.
-* The cue layer never plays more than two streams at once (`SoundPool`
-  `maxStreams = 2`), so cues cannot pile up.
+* A new cue is at least 12 frames (200 ms) after the last one and the longest
+  asset is 0.5 s (`map.ogg`), so at most four are sounding at once. The player
+  builds its `SoundPool` with six streams: with two, the platform stopped the
+  oldest stream to make room and cut a cue off mid-sound (heard as a choppy,
+  half-length cue).
+* Cue samples use `AudioAttributes.USAGE_GAME`, which Android routes to
+  `STREAM_MUSIC` - the stream SDL plays Emerald's own audio on - so the cues
+  follow the same volume control as the game. The sonification usage used
+  before maps to `STREAM_SYSTEM`, which silent mode mutes on its own, leaving
+  the game audible with no cues at all. The fallback `ToneGenerator` uses
+  `STREAM_MUSIC` too.
 
 ## Assets
 

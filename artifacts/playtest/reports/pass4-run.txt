@@ -1,0 +1,399 @@
+
+==== 14:42:19 boot ====
+intro p0       f=69 scene=boot menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Starting Pokémon Emerald.
+intro p8       f=630 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p16      f=1190 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p24      f=1750 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p32      f=2310 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p40      f=2870 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p48      f=3430 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p56      f=3990 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p64      f=4570 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p72      f=5445 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p80      f=6005 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p88      f=6565 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro: in the world at (40, 25) (2, 2)
+   5493 All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be
+   6652 Inside of Truck.
+   6664 Something to read here. Press A.
+   6676 Overworld.
+truck free     f=7605 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(2, 2) lock=0 box=0 | Overworld.
+truck right0   f=7925 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(3, 2) lock=0 box=0 | Overworld.
+truck right1   f=8245 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(4, 2) lock=0 box=0 | Overworld.
+truck: exited to (9, 0) (4, 10)
+   7616 A warp arrow. Step on it.
+   7928 A warp arrow. Step on it.
+   8280 New area. Littleroot Town.
+   8292 Person west. Press A to talk.
+mom p0         f=8400 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=0 | Overworld.
+mom p6         f=8820 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=2 | MOM: AAA, we’re here, honey! It must be tiring riding with our things 
+mom p12        f=9240 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=2 | MOM: AAA, we’re here, honey! It must be tiring riding with our things 
+mom p18        f=9660 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | MOM: See, AAA? Isn’t it nice in here, too?
+mom p24        f=10080 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | The mover’s POKéMON do all the work of moving us in and cleaning up af
+mom p30        f=10500 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | The mover’s POKéMON do all the work of moving us in and cleaning up af
+mom p36        f=10920 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+mom: field free after 41 presses
+after mom      f=11200 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+house 1F       f=11204 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+   9776 Person east. Press A to talk.
+   9807 A warp arrow. Step on it.
+   9814 The mover’s POKéMON do all the work of moving us in and cleaning up after. This is so convenient! AAA, your room is upstairs. Go check it out, dear! DAD bought you a new clock to m
+   10577 Door here. Leads to Littleroot Town. Press A to exit.
+house1f p0     f=11274 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+house1f: field free after 3 presses
+1f free        f=11414 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+1f up          f=11484 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 6) lock=0 box=0 | Overworld.
+2F             f=11768 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(7, 1) lock=1 box=0 | Overworld.
+   11557 Door two steps north. Leads to Littleroot Town Brendans House. Press A to exit.
+   11746 New area. Littleroot Town Brendans House.
+   11758 Door here. Leads to Littleroot Town Brendans House. Press A to exit.
+2f p0          f=11838 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(7, 2) lock=0 box=0 | Overworld.
+2f: field free after 4 presses
+at clock       f=12188 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+clock p0       f=12413 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | The clock is stopped… Better set it and start it!
+clock p1       f=12503 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=0 | Overworld.
+clock p2       f=12593 scene=other menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=0 | 
+clock p3       f=12683 scene=other menu=True list=False items=['YES', 'NO'] sel=1 loc=(1, 1) pos=(5, 2) lock=1 box=0 | NO.
+clock p5       f=12923 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p6       f=13013 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p7       f=13103 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p8       f=13193 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p9       f=13283 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p10      f=13373 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p11      f=13463 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clockend p0    f=13533 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clockend p6    f=13953 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+clockend: field free after 9 presses
+clock set      f=14093 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+   12609 NO.
+   12686 YES.
+   12906 Object here. Press A.
+   12913 MOM: AAA, how do you like your new room? Good! Everything’s put away neatly! They finished moving everything in downstairs, too. POKéMON movers are so convenient! Oh, you should ma
+phase boot -> True (44.3s)
+
+==== 14:43:08 may ====
+may: not in town (1, 1)
+phase may -> False (0.0s)
+stopped        f=14093 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+   12609 NO.
+   12686 YES.
+   12906 Object here. Press A.
+   12913 MOM: AAA, how do you like your new room? Good! Everything’s put away neatly! They finished moving everything in downstairs, too. POKéMON movers are so convenient! Oh, you should ma
+
+==== 14:43:15 may ====
+walk 2F stairs (7,2) -> True at (7, 2) (1, 1)
+   14095 Door two steps north-east. Leads to Littleroot Town Brendans House. Press A to exit.
+   14194 New area. Littleroot Town Brendans House.
+   14275 Door one step north. Leads to Littleroot Town Brendans House. Press A to exit.
+   14298 MOM: Oh! AAA, AAA! Quick! Come quickly!
+   14458 You were moved 2 tiles south-west.
+   14486 Object here. Press A.
+   14490 You were moved 2 tiles west.
+   14505 MOM: Look! It’s PETALBURG GYM! Maybe DAD will be on!
+   14789 Object here. Press A.
+   14814 INTERVIEWER: …We brought you this report from in front of PETALBURG GYM.
+ground floor (0, 1) (4, 5)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+may: not in town (0, 1)
+phase may -> False (14.0s)
+stopped        f=17918 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=0 box=0 | Overworld.
+   17121 Door here. Leads to Littleroot Town. Press A to exit.
+   17331 Door here. Leads to Littleroot Town. Press A to exit.
+   17541 Door here. Leads to Littleroot Town. Press A to exit.
+   17751 Door here. Leads to Littleroot Town. Press A to exit.
+
+==== 14:43:42 may ====
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+walk house door (8,7) -> True at (8, 7) (0, 1)
+may: not in town (0, 1)
+phase may -> False (12.5s)
+stopped        f=21278 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=0 box=0 | Overworld.
+   19641 Door here. Leads to Littleroot Town. Press A to exit.
+   20061 Door here. Leads to Littleroot Town. Press A to exit.
+   20481 Door here. Leads to Littleroot Town. Press A to exit.
+   20901 Door here. Leads to Littleroot Town. Press A to exit.
+
+==== 14:44:19 may ====
+walk lab door (7,17) -> True at (7, 17) (9, 0)
+cross lab -> loc (4, 1) at (6, 12)
+walk aide (8,9) -> True at (8, 9) (4, 1)
+   22003 A warp arrow. Step on it.
+   22049 Door here. Leads to Littleroot Town. Press A to exit.
+   22296 Person east. Press A to talk.
+   22536 Person north. Press A to talk.
+   22722 Object here. Press A.
+   22974 Object here. Press A.
+aide           f=22989 scene=overworld menu=False list=False items=[] sel=-9999 loc=(4, 1) pos=(9, 8) lock=0 box=0 | Overworld.
+walk mat (6,12) -> True at (6, 12) (9, 0)
+cross town -> loc (9, 0) at (6, 12)
+walk may door (14,9) -> True at (14, 9) (9, 0)
+   23892 New area. Littleroot Town Mays House.
+   23933 Door here. Leads to Littleroot Town. Press A to exit.
+   24057 Object here. Press A.
+   24071 Oh, hello. And you are? … … … … … … … … … … … … … … … … … … Oh, you’re AAA, our new next-door neighbor! Hi! We have a daughter about the same age as you. Our daughter was excited a
+cross may 1F -> loc (2, 1) at (2, 8)
+walk may stairs (2,3) -> True at (2, 3) (2, 1)
+cross may 2F -> loc (3, 1) at (1, 2)
+   25187 Door two steps north. Leads to Littleroot Town Mays House. Press A to exit.
+   25268 New area. Littleroot Town Mays House.
+   25367 Door one step north. Leads to Littleroot Town Mays House. Press A to exit.
+phase may -> False (17.4s)
+stopped        f=26099 scene=overworld menu=False list=False items=[] sel=-9999 loc=(3, 1) pos=(0, 2) lock=0 box=0 | Overworld.
+   25955 Blocked north.
+
+==== 14:44:47 may ====
+may: not in town (3, 1)
+phase may -> False (0.0s)
+stopped        f=26099 scene=overworld menu=False list=False items=[] sel=-9999 loc=(3, 1) pos=(0, 2) lock=0 box=0 | Overworld.
+   25187 Door two steps north. Leads to Littleroot Town Mays House. Press A to exit.
+   25268 New area. Littleroot Town Mays House.
+   25367 Door one step north. Leads to Littleroot Town Mays House. Press A to exit.
+   25955 Blocked north.
+
+==== 14:45:06 may2 ====
+walk may stairs top (2,2) -> True at (2, 2) (3, 1)
+   26369 New area. Littleroot Town Mays House.
+   26492 Door two steps north. Leads to Littleroot Town Mays House. Press A to exit.
+   26627 Object here. Press A.
+   26646 Huh? Who… Who are you? … … … … … … … … … … … … … … … … Oh, you’re AAA. So your move was today. Um… I’m MAY. Glad to meet you! I… I have this dream of becoming friends with POKéMON 
+   29842 Object here. Press A.
+walk lab door (7,17) -> True at (7, 17) (9, 0)
+cross lab -> loc (4, 1) at (6, 12)
+walk aide (8,9) -> False at (8, 10) (4, 1)
+   31574 A warp arrow. Step on it.
+   31604 Door here. Leads to Littleroot Town. Press A to exit.
+   31720 Object here. Press A.
+   32847 Person east. Press A to talk.
+aide           f=32870 scene=overworld menu=False list=False items=[] sel=-9999 loc=(4, 1) pos=(8, 8) lock=0 box=0 | Overworld.
+walk mat (6,12) -> True at (6, 12) (9, 0)
+cross town -> loc (9, 0) at (6, 12)
+walk may door (14,9) -> True at (14, 9) (9, 0)
+cross may 1F -> loc (2, 1) at (2, 8)
+walk may stairs (2,3) -> True at (2, 3) (2, 1)
+cross may 2F -> loc (3, 1) at (1, 2)
+walk rival (6,2) -> True at (6, 2) (3, 1)
+   33874 Door here. Leads to Littleroot Town. Press A to exit.
+   34054 Door here. Leads to Littleroot Town Mays House. Press A to exit.
+   34072 New area. Littleroot Town Mays House.
+   34234 Door two steps north-west. Leads to Littleroot Town Mays House. Press A to exit.
+walk may stairs top (2,2) -> True at (2, 2) (3, 1)
+walk gap (11,2) -> True at (11, 2) (9, 0)
+   36620 Door here. Leads to Littleroot Town Mays House. Press A to exit.
+   36813 Person west. Press A to talk.
+   36837 Object here. Press A.
+   36844 Um, hi! There are scary POKéMON outside! I can hear their cries! I want to go see what’s going on, but I don’t have any POKéMON… Can you go see what’s happening for me?
+   38238 H-help me!
+   38308 Oldale Town south.
+   38448 You were moved 2 tiles north.
+   38464 Ledge two steps north. It only jumps south. You are on the far side.
+   38753 Hello! You over there! Please! Help! In my BAG! There’s a POKé BALL!
+cross gate -> loc (16, 0) at (11, 15)
+phase may2 -> True (47.3s)
+
+==== 14:45:59 lab ====
+walk r101 (11,16) -> True at (11, 16) (16, 0)
+walk bag (8,14) -> True at (8, 14) (16, 0)
+   39203 A ledge. Jump south to cross it.
+   39239 Ledge one step north. It only jumps south. You are on the far side.
+   39394 PROF. BIRCH is in trouble! Release a POKéMON and rescue him!
+   39404 CHICK POKéMON TORCHIC
+   39537 Do you choose this POKéMON?
+   39548 YES.
+bag menu       f=39665 scene=other menu=True list=False items=['YES', 'NO'] sel=0 loc=(16, 0) pos=(8, 14) lock=1 box=0 | YES.
+   39817 Battle.
+battle over after 20
+   41622 TORCHIC gained 17 EXP. Points!
+   41970 Overworld.
+   41971 Object here. Press A.
+   41990 PROF. BIRCH: Whew… I was in the tall grass studying wild POKéMON when I was jumped. You saved me. Thanks a lot! Oh? Hi, you’re AAA! This is not the place to chat, so come by my POK
+   43052 New area. Littleroot Town Professor Birchs Lab.
+   43064 Object here. Press A.
+   43080 PROF. BIRCH: So, AAA. I’ve heard so much about you from your father. I’ve heard that you don’t have your own POKéMON yet. But the way you battled earlier, you pulled it off with ap
+   44792 PROF. BIRCH: While you’re at it, why not give a nickname to that TORCHIC?
+   45008 YES.
+   45050 PROF. BIRCH: If you work at POKéMON and gain experience, I think you’ll make an extremely good TRAINER. My kid, MAY, is also studying POKéMON while helping me out. AAA, don’t you t
+   45928 YES.
+   46010 PROF. BIRCH: Oh, don’t be that way. You should go meet my kid.
+   46224 YES.
+   46464 YES.
+   46704 YES.
+   46944 YES.
+after rescue   f=46965 scene=overworld menu=True list=False items=['YES', 'NO'] sel=0 loc=(4, 1) pos=(6, 5) lock=1 box=0 | PROF. BIRCH: Oh, don’t be that way. You should go meet my kid. YES.
+phase lab -> True (28.3s)
+
+==== 14:46:41 out ====
+   48266 YES.
+   48611 YES.
+   48956 YES.
+   49301 YES.
+   49646 YES.
+   49991 YES.
+   50336 YES.
+   50681 YES.
+   51026 YES.
+walk mat (6,12) -> True at (6, 12) (9, 0)
+cross lab -> loc (9, 0) at (6, 12)
+walk town (9,11) -> True at (9, 11) (9, 0)
+walk north (9,4) -> True at (9, 4) (9, 0)
+walk gap (11,2) -> True at (11, 2) (9, 0)
+cross r101 -> loc (16, 0) at (11, 19)
+walk r101 north (11,2) -> True at (11, 2) (16, 0)
+cross oldale -> loc (10, 0) at (11, 19)
+phase out -> True (27.6s)
+   56377 Littleroot Town north.
+   56858 New area. Oldale Town.
+   56902 OLDALE TOWN
+   56948 Route 103 south.
+
+==== 14:47:17 mart ====
+walk mart door (14,8) -> True at (14, 8) (10, 0)
+walk mart step (14,7) -> True at (14, 7) (10, 0)
+cross inside mart -> loc (4, 2) at (3, 7)
+walk clerk (1,5) -> True at (1, 5) (4, 2)
+   57438 New area. Oldale Town Mart.
+   57450 Door here. Leads to Oldale Town. Press A to exit.
+   57641 Blocked north.
+   57741 Welcome! How may I serve you?
+   58005 BUY, 1 of 3.
+shop menu      f=58055 scene=overworld menu=True list=False items=['BUY', 'SELL', 'QUIT'] sel=0 loc=(4, 2) pos=(1, 5) lock=1 box=0 | Welcome! How may I serve you? BUY, 1 of 3.
+   58096 POTION, 300 yen, ANTIDOTE, 100 yen, 200 yen.
+   58097 PARLYZ HEAL, 250 yen, AWAKENING, CANCEL.
+   58111 POTION, 1 of 5.
+   58112 Shop.
+price list     f=58235 scene=shop menu=False list=True items=['POTION', 'ANTIDOTE', 'PARLYZ HEAL', 'AWAKENING', 'CANCEL'] sel=0 loc=(4, 2) pos=(1, 5) lock=1 box=0 | Shop. POTION, 1 of 5.
+   58238 ANTIDOTE, 2 of 5.
+   58239 Heals a poisoned POKéMON.
+   58240 ANTIDOTE, 2 of 5.
+row 2          f=58385 scene=shop menu=False list=True items=['POTION', 'ANTIDOTE', 'PARLYZ HEAL', 'AWAKENING', 'CANCEL'] sel=1 loc=(4, 2) pos=(1, 5) lock=1 box=0 | Shop. ANTIDOTE, 2 of 5.
+   58388 POTION, 1 of 5.
+   58389 Restores the HP of a POKéMON by 20 points.
+   58390 POTION, 1 of 5.
+   58539 POTION? Certainly. How many would you like?
+   58711 times01
+quantity       f=58715 scene=shop menu=False list=False items=[] sel=-9999 loc=(4, 2) pos=(1, 5) lock=1 box=0 | Shop.
+   58719 POTION? And you wanted 1? That will be 300.
+   58721 In bag 0, price 300.
+   58777 POTION? And you wanted 1? That will be 300.
+   58899 Here you go! Thank you very much.
+   58906 YES, NO.
+   58957 Here you go! Thank you very much.
+   59041 2700 yen.
+bought         f=59075 scene=shop menu=False list=False items=[] sel=-9999 loc=(4, 2) pos=(1, 5) lock=1 box=0 | Shop.
+   59420 BUY, 1 of 3.
+   59528 SELL, 2 of 3.
+   59668 QUIT, 3 of 3.
+   59810 Please come again!
+walk mart exit (3,6) -> True at (3, 6) (4, 2)
+phase mart -> True (11.9s)
+   60173 A warp arrow. Step on it.
+   60418 New area. Oldale Town.
+   60430 Door here. Leads to Oldale Town Mart. Press A to exit.
+   60461 OLDALE TOWN
+
+==== 14:47:42 r103 ====
+walk oldale n (11,2) -> True at (11, 2) (10, 0)
+cross route103 -> loc (18, 0) at (11, 18)
+route103       f=62020 scene=overworld menu=False list=False items=[] sel=-9999 loc=(18, 0) pos=(11, 18) lock=0 box=0 | Overworld.
+phase r103 -> False (6.3s)
+stopped        f=62020 scene=overworld menu=False list=False items=[] sel=-9999 loc=(18, 0) pos=(11, 18) lock=0 box=0 | Overworld.
+   60670 Door here. Leads to Oldale Town Mart. Press A to exit.
+   60782 Route 101 north.
+   61223 New area. Route 103.
+   61267 ROUTE 103
+
+==== 14:48:55 back ====
+walk r103 south (11,18) -> True at (11, 18) (18, 0)
+cross oldale -> loc (10, 0) at (11, 0)
+walk oldale south (11,18) -> True at (11, 18) (10, 0)
+cross r101 -> loc (10, 0) at (11, 18)
+phase back -> False (8.6s)
+stopped        f=76285 scene=overworld menu=False list=False items=[] sel=-9999 loc=(10, 0) pos=(11, 18) lock=0 box=0 | Overworld.
+   75079 Something to read here. Press A.
+   75223 Route 103 south.
+   75271 Object here. Press A.
+   76124 Route 103 south.
+
+==== 14:54:40 boot ====
+intro p0       f=69 scene=boot menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Starting Pokémon Emerald.
+intro p8       f=630 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p16      f=1190 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p24      f=1750 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p32      f=2310 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p40      f=2870 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p48      f=3430 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p56      f=3990 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p64      f=4570 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p72      f=5445 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p80      f=6005 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro p88      f=6565 scene=title_menus menu=False list=False items=[] sel=-9999 loc=(0, 0) pos=(0, 0) lock=0 box=0 | Title and main menu.
+intro: in the world at (40, 25) (2, 2)
+   5493 All right, are you ready? Your very own adventure is about to unfold. Take courage, and leap into the world of POKéMON where dreams, adventure, and friendships await! Well, I’ll be
+   6652 Inside of Truck.
+   6664 Something to read here. Press A.
+   6676 Overworld.
+truck free     f=7605 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(2, 2) lock=0 box=0 | Overworld.
+truck right0   f=7925 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(3, 2) lock=0 box=0 | Overworld.
+truck right1   f=8245 scene=overworld menu=False list=False items=[] sel=-9999 loc=(40, 25) pos=(4, 2) lock=0 box=0 | Overworld.
+truck: exited to (9, 0) (4, 10)
+   7616 A warp arrow. Step on it.
+   7928 A warp arrow. Step on it.
+   8280 New area. Littleroot Town.
+   8292 Person west. Press A to talk.
+mom p0         f=8400 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=0 | Overworld.
+mom p6         f=8820 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=2 | MOM: AAA, we’re here, honey! It must be tiring riding with our things 
+mom p12        f=9240 scene=overworld menu=False list=False items=[] sel=-9999 loc=(9, 0) pos=(4, 10) lock=1 box=2 | MOM: AAA, we’re here, honey! It must be tiring riding with our things 
+mom p18        f=9660 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | MOM: See, AAA? Isn’t it nice in here, too?
+mom p24        f=10080 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | The mover’s POKéMON do all the work of moving us in and cleaning up af
+mom p30        f=10500 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 8) lock=1 box=2 | The mover’s POKéMON do all the work of moving us in and cleaning up af
+mom p36        f=10920 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+mom: field free after 41 presses
+after mom      f=11200 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+house 1F       f=11204 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+   9776 Person east. Press A to talk.
+   9807 A warp arrow. Step on it.
+   9814 The mover’s POKéMON do all the work of moving us in and cleaning up after. This is so convenient! AAA, your room is upstairs. Go check it out, dear! DAD bought you a new clock to m
+   10577 Door here. Leads to Littleroot Town. Press A to exit.
+house1f p0     f=11274 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+house1f: field free after 3 presses
+1f free        f=11414 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 7) lock=0 box=0 | Overworld.
+1f up          f=11484 scene=overworld menu=False list=False items=[] sel=-9999 loc=(0, 1) pos=(8, 6) lock=0 box=0 | Overworld.
+2F             f=11768 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(7, 1) lock=1 box=0 | Overworld.
+   11557 Door two steps north. Leads to Littleroot Town Brendans House. Press A to exit.
+   11746 New area. Littleroot Town Brendans House.
+   11758 Door here. Leads to Littleroot Town Brendans House. Press A to exit.
+2f p0          f=11838 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(7, 2) lock=0 box=0 | Overworld.
+2f: field free after 4 presses
+at clock       f=12188 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+clock p0       f=12413 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | The clock is stopped… Better set it and start it!
+clock p1       f=12503 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=0 | Overworld.
+clock p2       f=12593 scene=other menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=0 | 
+clock p3       f=12683 scene=other menu=True list=False items=['YES', 'NO'] sel=1 loc=(1, 1) pos=(5, 2) lock=1 box=0 | NO.
+clock p5       f=12923 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p6       f=13013 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p7       f=13103 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p8       f=13193 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p9       f=13283 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p10      f=13373 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clock p11      f=13463 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clockend p0    f=13533 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=1 box=2 | MOM: AAA, how do you like your new room? Good! Everything’s put away n
+clockend p6    f=13953 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+clockend: field free after 9 presses
+clock set      f=14093 scene=overworld menu=False list=False items=[] sel=-9999 loc=(1, 1) pos=(5, 2) lock=0 box=0 | Overworld.
+   12609 NO.
+   12686 YES.
+   12906 Object here. Press A.
+   12913 MOM: AAA, how do you like your new room? Good! Everything’s put away neatly! They finished moving everything in downstairs, too. POKéMON movers are so convenient! Oh, you should ma
+phase boot -> True (48.8s)

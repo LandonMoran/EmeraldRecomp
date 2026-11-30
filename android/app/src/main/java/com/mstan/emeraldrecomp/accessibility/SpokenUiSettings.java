@@ -156,7 +156,9 @@ public final class SpokenUiSettings {
 
         final int feature = featureBlockStart(lines);
         if (feature < 0) {
-            appendFeature(lines, wanted);
+            final int packageStart = packageBlockStart(lines);
+            if (packageStart >= 0) appendFeatureToPackage(lines, packageStart, wanted);
+            else appendFeature(lines, wanted);
         } else {
             final int end = featureEnd(lines, feature);
             final int valuesHeader = valuesHeader(lines, feature + 1, end);
@@ -180,12 +182,34 @@ public final class SpokenUiSettings {
         lines.add("id = \"" + PACKAGE_ID + "\"");
         lines.add("version = \"1.0.0\"");
         lines.add("");
-        lines.add(FEATURE_HEADER);
-        lines.add("package_id = \"" + PACKAGE_ID + "\"");
-        lines.add("id = \"" + FEATURE_ID + "\"");
-        lines.add("");
-        lines.add(VALUES_HEADER);
-        for (String[] value : entries(wanted)) lines.add(entry(value[0], value[1]));
+        appendFeatureLines(lines, lines.size(), wanted);
+    }
+
+    // A state file can already contain the package while this build's spoken-ui
+    // feature block is absent (an older state, a partially edited file). Adding
+    // the feature must not add a second [[package]] with the same id: the
+    // engine's reader would see two packages and the file's ownership becomes
+    // ambiguous. Append the feature inside the existing package instead.
+    private static void appendFeatureToPackage(List<String> lines, int packageStart, Values wanted) {
+        int at = lines.size();
+        for (int i = packageStart + 1; i < lines.size(); ++i) {
+            if (strip(lines.get(i)).equals("[[package]]")) {
+                at = i;
+                break;
+            }
+        }
+        while (at > packageStart + 1 && lines.get(at - 1).trim().isEmpty()) --at;
+        lines.add(at, "");
+        appendFeatureLines(lines, at + 1, wanted);
+    }
+
+    private static void appendFeatureLines(List<String> lines, int at, Values wanted) {
+        lines.add(at++, FEATURE_HEADER);
+        lines.add(at++, "package_id = \"" + PACKAGE_ID + "\"");
+        lines.add(at++, "id = \"" + FEATURE_ID + "\"");
+        lines.add(at++, "");
+        lines.add(at++, VALUES_HEADER);
+        for (String[] value : entries(wanted)) lines.add(at++, entry(value[0], value[1]));
     }
 
     /** Adds the values section at the end of the feature's own lines. */
@@ -248,6 +272,14 @@ public final class SpokenUiSettings {
 
     private static boolean isHeader(String line) {
         return strip(line).startsWith("[");
+    }
+
+    private static int packageBlockStart(List<String> lines) {
+        for (int i = 0; i < lines.size(); ++i) {
+            if (!strip(lines.get(i)).equals("[[package]]")) continue;
+            if (assignmentFor(lines, i + 1, blockEnd(lines, i), "id", PACKAGE_ID)) return i;
+        }
+        return -1;
     }
 
     private static int featureBlockStart(List<String> lines) {

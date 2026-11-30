@@ -1,0 +1,13 @@
+steady     host=65536 tgt=62.5 fill=61.5 silence=0ms recover=-1ms rate=1.0000/1.0000 pushed=1310720 pulled=1311744 under=0
+stall200   host=65536 tgt=62.5 fill=62.6 silence=0ms recover=66ms rate=1.0000/1.0000 pushed=969933 pulled=984064 under=0
+stall500   host=65536 tgt=62.5 fill=62.6 silence=198ms recover=63ms rate=1.0000/1.0000 pushed=950272 pulled=984064 under=0
+slow95     host=65536 tgt=62.5 fill=61.5 silence=0ms recover=-1ms rate=0.9500/1.0000 pushed=1245184 pulled=1311744 under=0
+slow90     host=65536 tgt=62.5 fill=61.5 silence=0ms recover=-1ms rate=0.9000/1.0000 pushed=1179648 pulled=1311744 under=0
+resume     host=65536 tgt=62.5 fill=62.6 silence=0ms recover=-1ms rate=1.0000/1.0000 pushed=1022362 pulled=1049600 under=0
+steady     host=48000 tgt=85.3 fill=86.3 silence=0ms recover=-1ms rate=1.3654/1.3653 pushed=1310720 pulled=960512 under=0
+stall200   host=48000 tgt=85.3 fill=86.3 silence=0ms recover=99ms rate=1.3653/1.3653 pushed=969933 pulled=720896 under=0
+stall500   host=48000 tgt=85.3 fill=86.3 silence=208ms recover=98ms rate=1.3653/1.3653 pushed=950272 pulled=720896 under=0
+slow95     host=48000 tgt=85.3 fill=86.3 silence=0ms recover=-1ms rate=1.2971/1.3653 pushed=1245184 pulled=960512 under=0
+slow90     host=48000 tgt=85.3 fill=86.3 silence=0ms recover=-1ms rate=1.2288/1.3653 pushed=1179648 pulled=960512 under=0
+resume     host=48000 tgt=85.3 fill=85.6 silence=0ms recover=-1ms rate=1.3653/1.3653 pushed=1022362 pulled=769024 under=0
+host audio path: sustained, stall and slow-producer bounds met
