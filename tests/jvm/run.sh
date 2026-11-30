@@ -41,13 +41,19 @@ fi
 rm -rf "$out"
 mkdir -p "$out/src/$pkg" "$out/classes"
 
-for file in SpeechRate SpokenUiSettings VoiceSettings SetupVoice EmeraldAccessibility; do
+has_cues=1
+for file in SpeechRate SpokenUiSettings VoiceSettings SetupVoice EmeraldAccessibility A11yCues; do
     path="android/app/src/main/java/$pkg/$file.java"
     if [ -n "$rev" ]; then
         # A file added after <rev> simply does not exist there, which is part of
         # what the run shows.
         if git -C "$root" cat-file -e "$rev:$path" 2>/dev/null; then
             git -C "$root" show "$rev:$path" > "$out/src/$pkg/$file.java"
+        elif [ "$file" = "A11yCues" ]; then
+            # The cue player did not exist at this revision; there is nothing to
+            # run its test against, so that test is skipped instead of failing
+            # to compile.
+            has_cues=0
         fi
     else
         cp "$root/$path" "$out/src/$pkg/$file.java"
@@ -57,7 +63,13 @@ done
 find "$root/tests/jvm/stubs" -name '*.java' > "$out/sources.txt"
 find "$out/src" -name '*.java' >> "$out/sources.txt"
 echo "$root/tests/jvm/test/$pkg/TtsWiringTest.java" >> "$out/sources.txt"
+if [ "$has_cues" = "1" ]; then
+    echo "$root/tests/jvm/test/$pkg/CuePlayerTest.java" >> "$out/sources.txt"
+fi
 
 # shellcheck disable=SC2046
 "$javac_bin" -Xlint:-options -d "$out/classes" $(cat "$out/sources.txt")
 "$java_bin" -cp "$out/classes" com.mstan.emeraldrecomp.accessibility.TtsWiringTest
+if [ "$has_cues" = "1" ]; then
+    "$java_bin" -cp "$out/classes" com.mstan.emeraldrecomp.accessibility.CuePlayerTest
+fi

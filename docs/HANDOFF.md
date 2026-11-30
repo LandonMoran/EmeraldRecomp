@@ -55,7 +55,7 @@ force-update them unless the directories are actually empty.
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **9/9 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
+| Unit tests | **10/10 `emerald_*` tests pass** in this worktree's configured `build/` (`ctest --test-dir build -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
 | Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 

@@ -65,6 +65,13 @@ add_executable(emerald_hp_readout_test
     tests/a11y_hp_readout_test.cpp src/accessibility/emerald_text_filter.cpp)
 target_include_directories(emerald_hp_readout_test PRIVATE src)
 add_test(NAME emerald_hp_readout_test COMMAND emerald_hp_readout_test)
+# Interaction result cues (ok / fail) as behaviour: the real cue layer against a
+# recording sink. The regression is a cue dropped by the rate limiter and never
+# retried, which is silent even though the cue exists and the sink works.
+add_executable(emerald_cue_retry_test
+    tests/cue_retry_test.cpp src/accessibility/emerald_cues.cpp)
+target_include_directories(emerald_cue_retry_test PRIVATE src)
+add_test(NAME emerald_cue_retry_test COMMAND emerald_cue_retry_test)
 add_executable(emerald_terrain_test
     tests/emerald_terrain_test.cpp src/accessibility/emerald_terrain.cpp)
 target_include_directories(emerald_terrain_test PRIVATE src)

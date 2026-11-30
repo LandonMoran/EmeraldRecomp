@@ -38,6 +38,10 @@ public final class A11yCues {
     // says they are ready; a request that arrives early waits for that.
     private static final java.util.HashSet<Integer> sLoaded = new java.util.HashSet<>();
     private static final java.util.ArrayList<Integer> sWaiting = new java.util.ArrayList<>();
+    // id -> asset, so a failed decode can be reported, retired and answered with
+    // the tone that exists for it. Without this the id stayed cached, stayed in
+    // sWaiting and every later request for that asset did nothing at all.
+    private static final HashMap<Integer, String> sAssetById = new HashMap<>();
     private static AssetManager sAssets;
     private static android.content.Context sContext;
     private static SoundPool sPool;
@@ -60,6 +64,7 @@ public final class A11yCues {
             sIds.clear();
             sLoaded.clear();
             sWaiting.clear();
+            sAssetById.clear();
         }
         if (sPool != null) {
             try {
@@ -90,7 +95,22 @@ public final class A11yCues {
                 @Override
                 public void onLoadComplete(SoundPool pool, int sampleId, int status) {
                     if (status != 0) {
+                        // A decoder that refuses this file will refuse it every
+                        // time, so the id is retired instead of left pending:
+                        // the request that was waiting is answered with the
+                        // synthesized tone, and the cache remembers the asset as
+                        // unplayable (0) so later requests go straight to that
+                        // tone instead of waiting forever for a decode that
+                        // never comes. Before this, every cue whose sample failed
+                        // to decode was silent for the whole session.
                         Log.w(TAG, "cue sample " + sampleId + " failed to decode: " + status);
+                        synchronized (A11yCues.class) {
+                            sLoaded.remove(sampleId);
+                            final boolean wanted = sWaiting.remove((Integer) sampleId);
+                            final String asset = sAssetById.remove(sampleId);
+                            if (asset != null) sIds.put(asset, 0);
+                            if (wanted && asset != null) fallback(asset);
+                        }
                         return;
                     }
                     synchronized (A11yCues.class) {
@@ -167,6 +187,7 @@ public final class A11yCues {
         sIds.clear();
         sLoaded.clear();
         sWaiting.clear();
+        sAssetById.clear();
         sAssets = null;
         sContext = null;
     }
@@ -189,6 +210,7 @@ public final class A11yCues {
             }
         }
         sIds.put(asset, id);
+        if (id != 0) sAssetById.put(id, asset);
         return id;
     }
 

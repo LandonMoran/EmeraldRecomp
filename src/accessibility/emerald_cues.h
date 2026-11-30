@@ -61,6 +61,12 @@ int cue_priority(Cue cue);
 using CueFn = void (*)(const char* asset, const char* say, int interrupt);
 void install_cue_sink(CueFn fn);
 
+// Whether a platform sink is attached. The Android bridge uses this to keep
+// retrying the cue class when speech attached but the cue player did not (a
+// missing class used to leave cues logging for the whole session with no
+// second attempt, since the bridge considered itself ready).
+bool cue_sink_installed();
+
 // Play a cue. `say` is spoken alongside the sound when the spoken-announcement
 // option is on (default on); pass null to keep it silent.
 // Returns true when the cue actually sounded: a cue dropped by a cooldown

@@ -49,6 +49,10 @@ jmethodID g_rate = nullptr;
 jmethodID g_attach = nullptr;
 jmethodID g_shutdown = nullptr;
 bool g_ready = false;
+// Cues attach separately from speech: the Java player can be missing or refuse
+// to build its pool/tone generator while speech is fine. Tracking them apart is
+// what lets the bridge retry the cue half instead of calling the session done.
+bool g_cues_ready = false;
 
 bool clear(JNIEnv* e) {
     if (!e || !e->ExceptionCheck()) return false;
@@ -94,7 +98,9 @@ jclass load_app_class(JNIEnv* e, jobject activity, const char* name) {
 // Native cue sink: the asset name travels as a string; speech is already routed
 // through android_speak() by the cue layer, so `say` is not repeated here.
 void android_cue(const char* asset, const char*, int) {
-    if (!g_ready || !g_cues || !g_cue_play || !asset) return;
+    // g_cues is the readiness that matters here: the sink is installed in the
+    // same step that creates the global ref, so no cue can arrive in between.
+    if (!g_cues || !g_cue_play || !asset) return;
     JNIEnv* e = env();
     if (!e) return;
     jstring value = e->NewStringUTF(asset);
@@ -158,10 +164,60 @@ void android_slot_hotkey(int slot, int save) {
     SDL_PushEvent(&up);
 }
 
+// Load and attach the Java cue player. Speech and cues fail independently: a
+// missing class or a player with no audio must not stop speech, and the cue
+// half stays retryable after the speech half has attached. Returns true once a
+// sink is installed.
+bool attach_cues(JNIEnv* e, jobject activity) {
+    if (g_cues_ready) return true;
+    jclass cues = load_app_class(e, activity, kCuesClass);
+    if (!cues) {
+        __android_log_print(ANDROID_LOG_WARN, kTag, "cue player not found; cues log only");
+        return false;
+    }
+    jmethodID play = e->GetStaticMethodID(cues, "play", "(Ljava/lang/String;)V");
+    jmethodID attach = e->GetStaticMethodID(cues, "attach", "(Landroid/app/Activity;)Z");
+    jmethodID shutdown = e->GetStaticMethodID(cues, "shutdown", "()V");
+    if (clear(e) || !play || !attach) {
+        e->DeleteLocalRef(cues);
+        __android_log_print(ANDROID_LOG_WARN, kTag, "cue methods missing; cues log only");
+        return false;
+    }
+    g_cues = static_cast<jclass>(e->NewGlobalRef(cues));
+    e->DeleteLocalRef(cues);
+    const jboolean attached = e->CallStaticBooleanMethod(g_cues, attach, activity);
+    if (clear(e) || !attached) {
+        if (g_cues) e->DeleteGlobalRef(g_cues);
+        g_cues = nullptr;
+        // A player with neither a pool nor a tone generator returns false. Do
+        // not install a sink that can only swallow asset names: with no sink
+        // the cue layer logs them, and the retry below can still succeed once
+        // the player has audio.
+        __android_log_print(ANDROID_LOG_WARN, kTag, "cue player has no audio; cues log only");
+        return false;
+    }
+    g_cue_play = play;
+    g_cue_attach = attach;
+    g_cue_shutdown = shutdown;
+    install_cue_sink(&android_cue);
+    g_cues_ready = true;
+    return true;
+}
+
 }  // namespace
 
 bool install_platform_bridge() {
-    if (g_ready) return true;
+    if (g_ready) {
+        // Speech attached on an earlier attempt; the cue player did not. Try
+        // only that half, so a missing cue class at startup does not silence
+        // cues for the rest of the session.
+        if (g_cues_ready) return true;
+        JNIEnv* e = env();
+        if (!e || !g_activity) return false;
+        if (attach_cues(e, g_activity))
+            __android_log_print(ANDROID_LOG_INFO, kTag, "cue player attached on retry");
+        return g_cues_ready;
+    }
     JNIEnv* e = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
     if (!e || e->GetJavaVM(&g_vm) != JNI_OK) {
         __android_log_print(ANDROID_LOG_WARN, kTag, "no JNI environment");
@@ -203,26 +259,9 @@ bool install_platform_bridge() {
     install_sink(&android_speak, &android_stop, &android_rate);
     install_slot_hotkey(&android_slot_hotkey);
 
-    // Audio cues: same attachment point, separate class, never fatal.
-    jclass cues = load_app_class(e, activity, kCuesClass);
-    if (cues) {
-        g_cue_play = e->GetStaticMethodID(cues, "play", "(Ljava/lang/String;)V");
-        g_cue_attach = e->GetStaticMethodID(cues, "attach", "(Landroid/app/Activity;)Z");
-        g_cue_shutdown = e->GetStaticMethodID(cues, "shutdown", "()V");
-        if (clear(e) || !g_cue_play || !g_cue_attach) {
-            g_cue_play = nullptr;
-            g_cue_attach = nullptr;
-            g_cue_shutdown = nullptr;
-        } else {
-            g_cues = static_cast<jclass>(e->NewGlobalRef(cues));
-            e->CallStaticBooleanMethod(g_cues, g_cue_attach, g_activity);
-            clear(e);
-            install_cue_sink(&android_cue);
-        }
-        e->DeleteLocalRef(cues);
-    } else {
-        __android_log_print(ANDROID_LOG_WARN, kTag, "cue player not found; cues log only");
-    }
+    // Audio cues: same attachment point, separate class, never fatal, and
+    // retried by the layer if this first attempt does not produce a player.
+    attach_cues(e, activity);
 
     g_ready = true;
     __android_log_print(ANDROID_LOG_INFO, kTag, "spoken UI bridge attached");
@@ -252,6 +291,7 @@ void shutdown_platform_bridge() {
         if (g_activity) e->DeleteGlobalRef(g_activity);
     }
     g_cues = nullptr;
+    g_cues_ready = false;
     g_cue_play = g_cue_attach = g_cue_shutdown = nullptr;
     g_class = nullptr;
     g_activity = nullptr;

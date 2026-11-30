@@ -727,7 +727,11 @@ std::string storage_speech(const Mem& m) {
     if (store < 0x02000000u || store > 0x0203FFFFu) return {};
     const int area = m.u8(kStorageCursorArea);
     const int pos = m.u8(kStorageCursorPos);
-    const int box = m.u8(store);
+    // TOTAL_BOXES_COUNT is 14 (pokemon_storage_system.h). A currentBox outside
+    // 0..13 means the struct is mid-write or corrupt; indexing boxNames with it
+    // used to walk past the end of the storage struct into unrelated EWRAM and
+    // read whatever bytes were there as a box name and a party nickname.
+    const int box = std::min<int>(13, m.u8(store));
     std::string box_name =
         decode(m, store + kStorageBoxNames + static_cast<std::uint32_t>(box) * 9, 8);
     if (box_name.empty()) box_name = "Box " + std::to_string(box + 1);
@@ -1086,6 +1090,15 @@ std::string status_text(const SceneState& s, const Mem& m) {
             const std::string members = party_field_speech(m);
             if (members.empty()) return what.empty() ? "Party." : "Party. " + what;
             return "Party. " + members + (what.empty() ? "" : " " + what);
+        }
+        case SceneKind::Storage: {
+            // The PC box grid is drawn by the storage system, not a menu/list,
+            // so the read command fell through to "PC storage." while the
+            // player was on a named box and a 30-slot grid. The same speech
+            // that announces each cursor move answers the read instead.
+            const std::string here = storage_speech(m);
+            if (here.empty()) return "PC storage.";
+            return "PC storage. " + here;
         }
         case SceneKind::TitleMenus:
             return what.empty() ? "Title and main menu." : "Main menu. " + what;
@@ -1862,7 +1875,10 @@ void apply_settings() {
 
 // Android attaches the Java bridge before the SDL view exists, and a failed
 // attach used to leave the whole run silent (say() can only log). Retry a few
-// times, at most every two seconds, until a speech sink is installed.
+// times, at most every two seconds, until both a speech sink and a cue sink are
+// installed. The cue sink used to be outside this check: once speech attached,
+// a missing Java cue class was never tried again and every cue was a log line
+// for the rest of the session.
 #if defined(__ANDROID__)
 std::uint64_t g_last_sink_attempt = 0;
 unsigned g_sink_attempts = 0;
@@ -1870,11 +1886,13 @@ unsigned g_sink_attempts = 0;
 
 void retry_speech_sink_if_needed() {
 #if defined(__ANDROID__)
-    if (g_speak_fn || g_sink_attempts >= 8) return;
+    if (g_speak_fn && cue_sink_installed()) return;
+    if (g_sink_attempts >= 8) return;
     if (g_last_sink_attempt && g_frame - g_last_sink_attempt < 120) return;
     g_last_sink_attempt = g_frame;
     ++g_sink_attempts;
     install_platform_bridge();
+    if (g_speak_fn && cue_sink_installed()) g_sink_attempts = 0;
 #endif
 }
 

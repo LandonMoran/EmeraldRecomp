@@ -1,5 +1,8 @@
 package android.content;
 
+import android.content.res.AssetManager;
+
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,6 +16,19 @@ public class Context {
 
     public static void resetPreferences() {
         PREFS.clear();
+    }
+
+    /** The cue player reads its assets from here; a test can make either call fail. */
+    public AssetManager assets = new AssetManager();
+
+    public AssetManager getAssets() {
+        return assets;
+    }
+
+    public File getCacheDir() {
+        final File dir = new File(System.getProperty("java.io.tmpdir", "."), "emerald-cue-test");
+        dir.mkdirs();
+        return dir;
     }
 
     public SharedPreferences getSharedPreferences(final String name, int mode) {
