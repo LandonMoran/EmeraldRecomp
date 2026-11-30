@@ -1,0 +1,429 @@
+// nav_puzzle_test.cpp — drives the real navigation and puzzle layers against a
+// synthetic guest, so the rules they encode are tested as behaviour and not as
+// source text.
+//
+// The two production files are linked in unchanged:
+//   src/accessibility/emerald_nav.cpp
+//   src/accessibility/emerald_puzzle.cpp
+// plus the modules they call (cues, the map-name table, terrain, Trick House).
+// Only four things are supplied by this file: the guest's memory image, the
+// touch core, the spoken sink, and nothing else. The engine headers those
+// translation units include are shimmed in tests/stubs (see that directory);
+// the shipped game builds them against the real engine, so a drift between the
+// shim and the engine can only affect this test, never the product.
+//
+// Regressions covered, each of which failed on the previous code:
+//   1. The first map of a session was never named. A session starts inside the
+//      moving truck, so the opening room had no name at all ("truck scene not
+//      clear"). Now it is named, without the "New area." wording.
+//   2. A map line dropped by the cue layer was retried for 30 frames while the
+//      MapTransition cooldown is 90, so two map changes inside one cooldown
+//      lost the second room forever.
+//   3. A ledge or a pit set "this map has a puzzle" regardless of map type, so
+//      an outdoor route with a ledge and a story trigger on its coord-event
+//      list announced "Step plate two steps north." The indoor gate is now
+//      applied wherever that flag is set, and checked again at the trigger
+//      readout.
+//   4. The layers are read-only: 300 frames of both leave EWRAM, IWRAM and ROM
+//      byte-identical, so they cannot be the source of dropped input.
+//
+// Build: g++ -std=c++20 -Isrc -Itests/stubs tests/nav_puzzle_test.cpp \
+//            src/accessibility/emerald_{nav,puzzle,cues,map_names,terrain,trick_house}.cpp
+
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "accessibility/emerald_a11y.h"
+#include "accessibility/emerald_cues.h"
+#include "accessibility/emerald_nav.h"
+#include "accessibility/emerald_puzzle.h"
+#include "touch/emerald_guest.h"
+#include "touch/emerald_scene.h"
+#include "touch/emerald_touch.h"
+
+namespace a11y = emerald::accessibility;
+using emerald::guest::Mem;
+
+// ── Sink ─────────────────────────────────────────────────────────────────
+
+static std::vector<std::string> g_said;
+static std::vector<std::string> g_assets;
+
+namespace emerald::accessibility {
+void speak_now(const char* text, bool, bool) {
+    if (text && *text) g_said.push_back(text);
+}
+}  // namespace emerald::accessibility
+
+// ── Guest image ──────────────────────────────────────────────────────────
+//
+// Addresses are the ones src/touch/emerald_guest.h documents, from the pinned
+// pret/pokeemerald build of the USA ROM.
+
+static std::vector<std::uint8_t> g_ew(0x40000);
+static std::vector<std::uint8_t> g_iw(0x8000);
+static std::vector<std::uint8_t> g_rom(0x100000);
+
+namespace emerald::guest {
+Mem Mem::current() {
+    Mem m;
+    m.ewram = g_ew.data();
+    m.iwram = g_iw.data();
+    m.rom = g_rom.data();
+    m.rom_size = g_rom.size();
+    m.io = g_ew.data();
+    return m;
+}
+}  // namespace emerald::guest
+
+namespace emerald::touch {
+Core& core() {
+    static Core c;
+    return c;
+}
+}  // namespace emerald::touch
+
+namespace {
+
+constexpr std::uint32_t kSaveBlock1 = 0x02000000;   // where the pointer points
+constexpr std::uint32_t kSaveBlock1Ptr = 0x03005D8C;
+constexpr std::uint32_t kObjectEvents = 0x02037350;  // 16 x 0x24
+constexpr std::uint32_t kPlayerAvatar = 0x02037590;
+constexpr std::uint32_t kMapHeader = 0x02037318;
+constexpr std::uint32_t kBackupLayout = 0x03005DC0;
+constexpr std::uint32_t kMessageBoxMode = 0x020375BC;
+constexpr std::uint32_t kLocalTime = 0x03005CF8;
+
+std::uint8_t* at(std::uint32_t a) {
+    if (a >= 0x02000000u && a < 0x02040000u) return g_ew.data() + (a - 0x02000000u);
+    if (a >= 0x03000000u && a < 0x03008000u) return g_iw.data() + (a - 0x03000000u);
+    return g_rom.data() + (a - 0x08000000u);
+}
+void w8(std::uint32_t a, unsigned v) { *at(a) = static_cast<std::uint8_t>(v); }
+void w16(std::uint32_t a, unsigned v) { *at(a) = v & 0xFF; *at(a + 1) = (v >> 8) & 0xFF; }
+void w32(std::uint32_t a, std::uint32_t v) {
+    w16(a, v & 0xFFFF);
+    w16(a + 2, v >> 16);
+}
+
+std::uint32_t g_rom_top = 0x08001000;
+std::uint32_t rom_alloc(std::size_t n) {
+    const std::uint32_t p = g_rom_top;
+    g_rom_top = (g_rom_top + static_cast<std::uint32_t>(n) + 3u) & ~3u;
+    return p;
+}
+
+// The room currently installed, for the test to paint tiles into.
+std::uint32_t g_grid = 0, g_attributes = 0;
+int g_width = 0, g_height = 0;
+
+// Metatile 1 is the game's ordinary floor tile; block = metatile | collision<<10
+// | elevation<<12.
+constexpr unsigned kFloorBlock = 1;
+constexpr int kMbJumpNorth = 0x3A;   // include/constants/metatile_behaviors.h
+constexpr int kMbNormal = 0x00;
+constexpr int kMapTypeIndoor = 8;    // MAP_TYPE_INDOOR, map header +0x17
+
+void reset_guest() {
+    std::memset(g_ew.data(), 0, g_ew.size());
+    std::memset(g_iw.data(), 0, g_iw.size());
+    std::memset(g_rom.data(), 0, g_rom.size());
+    g_rom_top = 0x08001000;
+    g_said.clear();
+    g_assets.clear();
+    // The game's clock is invalid until RtcCalcLocalTime runs; the layer must
+    // then stay quiet about the time of day.
+    w8(kLocalTime + 2, 25);
+}
+
+// Build a map of `width` x `height` floor tiles, indoor or not, optionally with
+// one coord event (story trigger indoors, cutscene trigger outdoors) two tiles
+// north of the tile the tests stand on.
+void build_room(int group, int num, int mapType, int width, int height,
+                bool with_trigger) {
+    const std::uint32_t layout = rom_alloc(0x20);
+    const std::uint32_t grid = rom_alloc(static_cast<std::size_t>(width * height) * 2);
+    for (int i = 0; i < width * height; ++i) w16(grid + static_cast<std::uint32_t>(i) * 2, kFloorBlock);
+    const std::uint32_t tileset = rom_alloc(0x14);         // struct Tileset
+    const std::uint32_t attributes = rom_alloc(1024 * 2);  // 1024 metatiles
+    w32(tileset + 0x10, attributes);                       // metatileAttributes
+
+    w32(layout + 0x00, static_cast<std::uint32_t>(width));
+    w32(layout + 0x04, static_cast<std::uint32_t>(height));
+    w32(layout + 0x08, 0);   // border
+    w32(layout + 0x0C, grid);
+    w32(layout + 0x10, tileset);   // primary
+    w32(layout + 0x14, tileset);   // secondary (same table: behaviour only)
+
+    const std::uint32_t events = rom_alloc(0x14);   // struct MapEvents
+    if (with_trigger) {
+        const std::uint32_t coord = rom_alloc(16);
+        w16(coord + 0, 5);   // x
+        w16(coord + 2, 3);   // y: two tiles north of (5,5)
+        w8(coord + 4, 3);    // ELEVATION_TRANSITION
+        w16(coord + 6, 2);   // trigger (VAR-based, as the game stores it)
+        w8(events + 2, 1);   // coordEventCount
+        w32(events + 0x0C, coord);
+    }
+
+    w32(kMapHeader + 0x00, layout);
+    w32(kMapHeader + 0x04, events);
+    w8(kMapHeader + 0x17, static_cast<unsigned>(mapType));
+    w32(kBackupLayout, 0);   // no setmetatile copy: read the ROM layout
+
+    g_grid = grid;
+    g_attributes = attributes;
+    g_width = width;
+    g_height = height;
+    w32(kSaveBlock1Ptr, kSaveBlock1);
+    w8(kSaveBlock1 + 4, static_cast<unsigned>(group));
+    w8(kSaveBlock1 + 5, static_cast<unsigned>(num));
+}
+
+void set_tile(int x, int y, unsigned metatile) {
+    w16(g_grid + static_cast<std::uint32_t>((y * g_width + x) * 2), metatile);
+}
+void set_behavior(unsigned metatile, int behavior) {
+    const int index = metatile < 512 ? static_cast<int>(metatile)
+                                     : static_cast<int>(metatile) - 512;
+    w16(g_attributes + static_cast<std::uint32_t>(index * 2),
+        static_cast<unsigned>(behavior));
+}
+
+// SaveBlock1.pos is the map tile; object-event coords carry MAP_OFFSET (7).
+void set_player(int x, int y, int facing) {
+    w16(kSaveBlock1 + 0, static_cast<unsigned>(x));
+    w16(kSaveBlock1 + 2, static_cast<unsigned>(y));
+    w8(kPlayerAvatar + 5, 0);   // objectEventId of the player
+    const std::uint32_t o = kObjectEvents;
+    w8(o + 0x00, 1);            // active
+    w8(o + 0x02, 1);            // isPlayer
+    w8(o + 0x09, *at(kSaveBlock1 + 5));
+    w8(o + 0x0A, *at(kSaveBlock1 + 4));
+    w8(o + 0x0B, 0);            // elevation
+    w16(o + 0x10, static_cast<unsigned>(x + 7));
+    w16(o + 0x12, static_cast<unsigned>(y + 7));
+    w8(o + 0x18, static_cast<unsigned>(facing) & 0x0F);
+    w8(kMessageBoxMode, 0);
+}
+
+void set_map_id(int group, int num) {
+    w8(kSaveBlock1 + 4, static_cast<unsigned>(group));
+    w8(kSaveBlock1 + 5, static_cast<unsigned>(num));
+    w8(kObjectEvents + 0x09, static_cast<unsigned>(num));
+    w8(kObjectEvents + 0x0A, static_cast<unsigned>(group));
+}
+
+emerald::touch::SceneState field_scene() {
+    emerald::touch::SceneState s;
+    s.kind = emerald::touch::SceneKind::Overworld;
+    return s;
+}
+
+bool said_contains(const char* needle) {
+    for (const std::string& s : g_said)
+        if (s.find(needle) != std::string::npos) return true;
+    return false;
+}
+
+std::string said_log() {
+    std::string all;
+    for (const std::string& s : g_said) {
+        if (!all.empty()) all += " / ";
+        all += s;
+    }
+    return all;
+}
+
+int g_checks = 0, g_fails = 0;
+void check(bool ok, const char* what) {
+    ++g_checks;
+    if (!ok) {
+        ++g_fails;
+        std::printf("FAIL %s\n", what);
+    }
+}
+void check_said(bool want, const char* needle, const char* what) {
+    const bool has = said_contains(needle);
+    ++g_checks;
+    if (has != want) {
+        ++g_fails;
+        std::printf("FAIL %s (wanted %s\"%s\"; said: %s)\n", what,
+                    want ? "" : "no ", needle, said_log().c_str());
+    }
+}
+
+std::uint64_t hash_memory() {
+    std::uint64_t h = 1469598103934665603ull;
+    for (std::uint8_t b : g_ew) { h ^= b; h *= 1099511628211ull; }
+    for (std::uint8_t b : g_iw) { h ^= b; h *= 1099511628211ull; }
+    for (std::uint8_t b : g_rom) { h ^= b; h *= 1099511628211ull; }
+    return h;
+}
+
+}  // namespace
+
+int main() {
+    a11y::install_cue_sink([](const char* asset, const char*, int) {
+        if (asset) g_assets.push_back(asset);
+    });
+
+    // ── 1. The opening room is named ─────────────────────────────────────
+    // The session's first map is InsideOfTruck (group 25, num 40 in the pinned
+    // decomp's map_groups.json); before this fix the first map was skipped
+    // outright unless it was Shoal Cave, so the truck was never named.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(25, 40, kMapTypeIndoor, 3, 3, false);
+        set_player(1, 1, 2);
+        const auto s = field_scene();
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        check_said(true, "Inside of Truck", "first map (the truck) is named");
+        // The same announcement must reach the sound sink, not only the voice:
+        // the cue layer is what plays the .ogg on a device.
+        bool cued = false;
+        for (const std::string& a : g_assets)
+            if (a == "map") cued = true;
+        check(cued, "map announcement emits the map cue asset");
+    }
+
+    // ── 2. A map line dropped by the cooldown is retried until it sounds ─
+    // The MapTransition cooldown is 90 frames (emerald_cues.cpp). Occupy it
+    // with a cue of the same class, then walk into Mauville: the room line is
+    // refused at once, and only a retry longer than 90 frames can deliver it.
+    // This is the door-onto-a-warp case - two map loads inside one cooldown -
+    // and the old 30-frame retry gave up while the cue was still blocked.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        const auto s = field_scene();
+        check(a11y::cue_cooldown_frames(a11y::Cue::MapTransition) == 90,
+              "MapTransition cooldown is still 90 frames");
+        check(a11y::play_cue(a11y::Cue::MapTransition, nullptr),
+              "priming cue sounds (the cooldown starts here)");
+        a11y::cues_frame();
+
+        build_room(0, 0, 1, 5, 5, false);   // Petalburg City: first map
+        set_player(2, 2, 2);
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+
+        build_room(0, 2, 1, 5, 5, false);   // Mauville City, one frame later
+        set_map_id(0, 2);
+        for (int i = 0; i < 130; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "New area. Mauville City",
+                   "map line retried past the 90-frame cooldown");
+    }
+
+    // ── 3. A ledge outdoors does not turn a route into a puzzle room ─────
+    // Route 104 shape: outdoor map, a north-facing ledge one step north of the
+    // player, and a story trigger two steps north. The ledge line is expected
+    // (it is a real affordance); the plate line is not.
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        build_room(3, 10, 1, 10, 10, true);
+        set_tile(5, 4, 600);
+        set_behavior(600, kMbJumpNorth);
+        set_player(5, 5, 2);   // facing north, at the ledge
+        const auto s = field_scene();
+        for (int i = 0; i < 40; ++i) {
+            a11y::puzzle_frame(s, Mem::current(), 0xFFFF);
+            a11y::cues_frame();
+        }
+        check_said(true, "Ledge one step north", "outdoor ledge is still announced");
+        check_said(false, "Step plate", "outdoor trigger is not announced as a plate");
+
+        a11y::PuzzleState p;
+        check(a11y::read_puzzle(Mem::current(), &p), "outdoor room reads");
+        check(!p.indoor, "outdoor room is not indoor");
+        check(!p.puzzleMap, "outdoor route is not flagged as a puzzle map");
+    }
+
+    // ── 4. The same room indoors keeps its plate guidance ────────────────
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, true);   // a gym-shaped room
+        set_tile(5, 4, 600);
+        set_behavior(600, kMbJumpNorth);
+        set_player(5, 5, 2);
+        const auto s = field_scene();
+        for (int i = 0; i < 40; ++i) {
+            a11y::puzzle_frame(s, Mem::current(), 0xFFFF);
+            a11y::cues_frame();
+        }
+        check_said(true, "Step plate two steps north", "indoor plate is announced");
+
+        a11y::PuzzleState p;
+        check(a11y::read_puzzle(Mem::current(), &p), "indoor room reads");
+        check(p.indoor, "gym room is indoor");
+        check(p.puzzleMap, "indoor trigger tile makes it a puzzle map");
+    }
+
+    // ── 5. The layers never write guest memory, and cost is bounded ──────
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 1, kMapTypeIndoor, 12, 12, true);
+        set_tile(5, 4, 600);
+        set_behavior(600, kMbJumpNorth);
+        set_player(5, 5, 2);
+        const auto s = field_scene();
+        const std::uint64_t before = hash_memory();
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < 300; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::puzzle_frame(s, Mem::current(), 0xFFFF);
+            a11y::cues_frame();
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        check(before == hash_memory(), "300 frames leave EWRAM/IWRAM/ROM untouched");
+        const double us_per_frame =
+            std::chrono::duration<double, std::micro>(t1 - t0).count() / 300.0;
+        std::printf("info: nav+puzzle+talk cost %.2f us/frame (300 frames)\n",
+                    us_per_frame);
+        // Two orders of magnitude under a 16.7 ms frame: this layer cannot be
+        // what makes input feel late. The bound is deliberately loose so a slow
+        // CI host cannot fail it.
+        check(us_per_frame < 1000.0, "per-frame cost stays far below one frame");
+    }
+
+    // ── 6. Dialogue silences the field layer ─────────────────────────────
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, true);
+        set_player(5, 5, 2);
+        w8(kMessageBoxMode, 1);
+        g_said.clear();
+        const auto s = field_scene();
+        for (int i = 0; i < 20; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::puzzle_frame(s, Mem::current(), 0xFFFF);
+            a11y::cues_frame();
+        }
+        check(g_said.empty(), "nothing is spoken while a message box is open");
+    }
+
+    if (g_fails == 0)
+        std::printf("nav_puzzle_test: %d checks passed\n", g_checks);
+    else
+        std::printf("nav_puzzle_test: %d of %d checks FAILED\n", g_fails, g_checks);
+    return g_fails == 0 ? 0 : 1;
+}

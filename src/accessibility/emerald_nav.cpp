@@ -113,6 +113,12 @@ bool shoal_cave_map(int mapGroup, int mapNum) {
 
 // Announcement policy.
 constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
+// A map line the cue layer dropped is retried for this many frames. It has to
+// outlast the MapTransition cooldown (90 frames in emerald_cues.cpp): walking
+// through a door and onto a warp, or the intro's own run of map loads, changes
+// maps twice inside one cooldown, and a 30-frame retry gave up while the cue
+// was still blocked, so the second room was never named.
+constexpr int kMapRetryFrames = 120;
 // Nothing here repeats on a timer: a thing is described when it becomes what
 // the player is next to or looking at, and silence means nothing changed.
 
@@ -600,7 +606,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     const auto map_cue = [](const char* text) {
         if (!play_cue(Cue::MapTransition, text)) {
             std::snprintf(g_ann.map_line, sizeof(g_ann.map_line), "%s", text);
-            g_ann.map_retry = 30;
+            g_ann.map_retry = kMapRetryFrames;
         }
     };
 
@@ -618,16 +624,22 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         // player hears an area name that is missing the one fact that matters.
         const bool shoal = shoal_cave_map(n.mapGroup, n.mapNum);
         const bool high = shoal && flag_set(m, kFlagShoalTide);
-        if (!first) {
+        {
             // "New area." alone tells a player that something changed and not
             // what: walking into a house, a Centre and a gym all sounded the
             // same. The name comes from the compiled table, because the guest
             // keeps none.
+            //
+            // The first map of a session is named too, without "New area.":
+            // the session starts inside the moving truck, so staying silent
+            // there meant the opening room had no name at all and the player
+            // began the game nowhere in particular. A name it is; a change it
+            // is not.
             const char* name = map_name_spoken(n.mapGroup, n.mapNum);
-            char line[160];
+            char line[160] = {};
             if (name)
-                std::snprintf(line, sizeof(line), "New area. %s.", name);
-            else
+                std::snprintf(line, sizeof(line), first ? "%s." : "New area. %s.", name);
+            else if (!first)
                 std::snprintf(line, sizeof(line), "New area.");
             if (shoal) {
                 std::strncat(line,
@@ -635,10 +647,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                                  : " Low tide. The lower cave is open.",
                             sizeof(line) - std::strlen(line) - 1);
             }
-            map_cue(line);
-        } else if (shoal) {
-            map_cue(high ? "High tide. The lower cave is flooded."
-                         : "Low tide. The lower cave is open.");
+            if (line[0]) map_cue(line);
         }
         g_ann.tide_num = shoal ? n.mapNum : -1;
         g_ann.tide_high = shoal ? (high ? 1 : 0) : -1;

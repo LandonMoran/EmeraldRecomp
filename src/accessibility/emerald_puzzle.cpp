@@ -401,7 +401,8 @@ struct Tracker {
     int arrow_x = -999, arrow_y = -999, arrow_colour = -1, arrow_dir = -1;
     int button_x = -999, button_y = -999;
 
-    bool puzzle_map = false;        // geometry has changed on this map
+    bool puzzle_map = false;        // this map is indoors and has puzzle affordances
+    bool indoor = false;            // map header's MAP_TYPE_INDOOR for this map
     int trigger_notice_x = -999, trigger_notice_y = -999;
     // Latest nearest-trigger reading, so the read key can describe it.
     int trigger_dist = -1, trigger_dx = 0, trigger_dy = 0;
@@ -455,6 +456,7 @@ void reset_map_state() {
     g_t.forced_dx = g_t.forced_dy = 0;
     g_t.forced_idle = 0;
     g_t.puzzle_map = false;
+    g_t.indoor = false;
     g_t.trigger_notice_x = g_t.trigger_notice_y = -999;
     g_t.underfoot_notice_x = g_t.underfoot_notice_y = -999;
     g_t.have_gate = false;
@@ -824,8 +826,8 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         // id, so every indoor puzzle gets plate guidance from the first step
         // instead of only after a switch has already been found.
         Trigger probe[kCoordEventMax];
-        g_t.puzzle_map = m.u8(addr::gMapHeader + 0x17) == 8 &&   // MAP_TYPE_INDOOR
-                         read_triggers(m, probe, kCoordEventMax) > 0;
+        g_t.indoor = m.u8(addr::gMapHeader + 0x17) == 8;   // MAP_TYPE_INDOOR
+        g_t.puzzle_map = g_t.indoor && read_triggers(m, probe, kCoordEventMax) > 0;
     }
 
     // ── Terrain underfoot and in front ───────────────────────────────────
@@ -1188,8 +1190,9 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         }
         // From now on this map has proven to have switchable geometry, so
         // naming the trigger tiles you can step on is guidance the player
-        // asked for by being here — not chatter.
-        g_t.puzzle_map = true;
+        // asked for by being here — not chatter. Indoors only: a route can
+        // rewrite its own blocks for a cutscene, and that is not a puzzle.
+        if (g_t.indoor) g_t.puzzle_map = true;
     };
 
     const bool tile_changed =
@@ -1202,7 +1205,14 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
     }
 
     // ── Trigger tiles, once the map has shown it has a puzzle ────────────
-    if (g_t.puzzle_map && g_t.still >= kSettleFrames) {
+    // Both halves of the gate matter. puzzle_map is set by a room diff, a ledge
+    // or a pit, and only the first of those means "this room is a mechanism";
+    // an outdoor route has ledges (Route 103, 104, 110, 111, 119...) and story
+    // triggers on its coord-event list, so a ledge alone used to turn the
+    // route's cutscene tile into "Step plate two steps north." — the outdoor
+    // chatter this gate exists to prevent. The map type is the game's own
+    // answer, so it is checked again here rather than trusted transitively.
+    if (g_t.puzzle_map && g_t.indoor && g_t.still >= kSettleFrames) {
         Trigger triggers[kCoordEventMax];
         const int count = read_triggers(m, triggers, kCoordEventMax);
         int best = 1 << 30, bx = 0, by = 0;
@@ -1307,7 +1317,8 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             if (ready && fresh) {
                 // A map whose only affordance is ledges (Flannery's room) also
                 // has no coord events, so the read key needs telling here too.
-                g_t.puzzle_map = true;
+                // Outdoors a ledge is just a ledge: the map stays a route.
+                if (g_t.indoor) g_t.puzzle_map = true;
                 g_t.ledge_x = p.x + bx;
                 g_t.ledge_y = p.y + by;
                 const std::string line =
@@ -1352,8 +1363,10 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         }
         if (kind > 0) {
             // These maps are puzzles with no coord events and no room diff, so
-            // the read key needs telling; finding one is proof enough.
-            g_t.puzzle_map = true;
+            // the read key needs telling; finding one is proof enough. Pits are
+            // gym floors and dungeon holes, never a route feature, but the gate
+            // is the same map type as everywhere else: one rule, one place.
+            if (g_t.indoor) g_t.puzzle_map = true;
             if (best == 0) {
                 if (g_t.underfoot_notice_x != p.x || g_t.underfoot_notice_y != p.y) {
                     g_t.underfoot_notice_x = p.x;

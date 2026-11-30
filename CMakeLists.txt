@@ -79,6 +79,20 @@ add_test(NAME emerald_state_slots_test COMMAND emerald_state_slots_test)
 add_executable(emerald_a11y_text_test tests/text_decode_test.cpp)
 target_include_directories(emerald_a11y_text_test PRIVATE src)
 add_test(NAME emerald_a11y_text_test COMMAND emerald_a11y_text_test)
+# The navigation and puzzle layers as behaviour: the real .cpp files against a
+# synthetic guest memory image. tests/stubs holds the four engine headers those
+# translation units include (see the note in tests/nav_puzzle_test.cpp); the
+# shipped target still compiles against the engine itself.
+add_executable(emerald_nav_puzzle_test
+    tests/nav_puzzle_test.cpp
+    src/accessibility/emerald_nav.cpp
+    src/accessibility/emerald_puzzle.cpp
+    src/accessibility/emerald_cues.cpp
+    src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_terrain.cpp
+    src/accessibility/emerald_trick_house.cpp)
+target_include_directories(emerald_nav_puzzle_test PRIVATE src tests/stubs)
+add_test(NAME emerald_nav_puzzle_test COMMAND emerald_nav_puzzle_test)
 add_executable(emerald_view_capture_check
     tools/widescreen_capture_check.cpp src/emerald_extended_view.cpp src/emerald_object_view.cpp)
 target_include_directories(emerald_view_capture_check PRIVATE src "${GBARECOMP_ROOT}/src/gba")

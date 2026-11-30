@@ -388,7 +388,7 @@ static const MapNameEntry kMapNames[] = {
     {25, 37, "ContestHallCool", "Contest Hall Cool"},
     {25, 38, "ContestHallSmart", "Contest Hall Smart"},
     {25, 39, "ContestHallCute", "Contest Hall Cute"},
-    {25, 40, "InsideOfTruck", "Inside Of Truck"},
+    {25, 40, "InsideOfTruck", "Inside of Truck"},
     {25, 41, "SSTidalCorridor", "S S Tidal Corridor"},
     {25, 42, "SSTidalLowerDeck", "S S Tidal Lower Deck"},
     {25, 43, "SSTidalRooms", "S S Tidal Rooms"},
