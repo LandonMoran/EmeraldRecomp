@@ -246,6 +246,18 @@ static gbarecomp::Gesture corner_tap() {
     return g;
 }
 
+static gbarecomp::Gesture swipe_up() {
+    gbarecomp::Gesture g;
+    g.kind = gbarecomp::GestureKind::Swipe;
+    g.swipe = gbarecomp::SwipeDirection::Up;
+    g.start_in_view = true;
+    g.start_view_x = 120.0f;
+    g.start_view_y = 140.0f;
+    g.view_x = 120.0f;
+    g.view_y = 20.0f;
+    return g;
+}
+
 static gbarecomp::Gesture two_finger_tap() {
     gbarecomp::Gesture g;
     g.kind = gbarecomp::GestureKind::TwoFingerTap;
@@ -334,6 +346,18 @@ static void test_sheet() {
           g_touch_frame_calls == calls);
     check("the sheet never started a save of its own", g_slot_hotkey_calls == 0);
 
+    // A multitouch frame can report a tap and a swipe together. The sheet must
+    // act on one: the old loop started a save from the tap and then a load from
+    // the swipe, so one touch could overwrite a slot and immediately load it.
+    overworld_scene(false);
+    run_frame(&tap, 1);   // reopen
+    g_slot_hotkey_calls = 0;
+    const gbarecomp::Gesture both[] = {corner_tap(), swipe_up()};
+    run_frame(both, 2);
+    check("one multitouch frame cannot start both a save and a load",
+          g_slot_hotkey_calls == 1);
+    check("the first gesture closes the sheet",
+          !has(status_json(), "\"state_menu\":true"));
 
     // A cutscene holds sLockFieldControls without necessarily leaving a text
     // box up. The sheet is a field action; it must not steal that tap either.
@@ -527,6 +551,30 @@ static void test_summary_extra() {
     std::string line = read_line(emerald::touch::SceneKind::Summary);
     std::printf("summary (held item): %s\n", line.c_str());
     check("the info page names the held item", has(line, "Holding POTION"));
+
+    // The item table ends at gItems + 377 * 0x2C. A corrupted id must fall
+    // back to a number, not decode the next ROM table as an item name.
+    w16(sum + 0x2E, 400);
+    name_at(addr::gItems + 400 * 0x2C, "GARBAGE", 14);
+    w8(ptr + 0x40C0, 0);
+    line = read_line(emerald::touch::SceneKind::Summary);
+    std::printf("summary (invalid item): %s\n", line.c_str());
+    check("an out-of-range held item is named by number",
+          has(line, "Holding item 400") && !has(line, "GARBAGE"));
+    w16(sum + 0x2E, 13);
+
+    // gMoveNames has 355 entries. An invalid id used to bypass move_name() and
+    // decode gMoveNames + id * 13, which is the next table once past the end.
+    w16(sum + 0x14, 355);
+    w16(sum + 0x16, 0);
+    name_at(addr::gMoveNames + 355 * 13, "GARBAGE", 13);
+    w8(ptr + 0x40C0, 2);
+    line = read_line(emerald::touch::SceneKind::Summary);
+    std::printf("summary (invalid move): %s\n", line.c_str());
+    check("an out-of-range move id is named by number",
+          has(line, "Move 1: Move 355") && !has(line, "GARBAGE"));
+    w16(sum + 0x14, 33);
+    w16(sum + 0x16, 45);
 
     // ContestMove[33] = effect 1, category COOL; ContestMove[45] = effect 2,
     // category BEAUTY. ContestEffect[1] = appeal 2/jam 1, [2] = 1/3.
@@ -734,6 +782,40 @@ static void test_bounds() {
     check("an out-of-range box still names a real slot", has(line, "Slot 1 of 30"));
 }
 
+// A long line is cut to the speech limit, but the cut must not split a UTF-8
+// character. The old byte-count resize left a dangling lead byte whenever the
+// boundary fell inside a multibyte character, which Android TTS renders as a
+// replacement glyph or a dropped word.
+static bool valid_utf8(const std::string& s) {
+    for (std::size_t i = 0; i < s.size();) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        std::size_t n = 0;
+        if (c < 0x80) n = 1;
+        else if ((c & 0xE0) == 0xC0) n = 2;
+        else if ((c & 0xF0) == 0xE0) n = 3;
+        else if ((c & 0xF8) == 0xF0) n = 4;
+        else return false;
+        if (i + n > s.size()) return false;
+        for (std::size_t k = 1; k < n; ++k)
+            if ((static_cast<unsigned char>(s[i + k]) & 0xC0) != 0x80) return false;
+        i += n;
+    }
+    return true;
+}
+
+static void test_long_text_utf8() {
+    std::string text(999, 'a');
+    text += "\xC3\xA9";   // 1001 bytes: the 1000-byte cut would split the é
+    g_said.clear();
+    a11y::speak_now(text.c_str(), true, true);
+    check("a long line is still spoken once", g_said.size() == 1);
+    if (g_said.empty()) return;
+    const std::string& said = g_said.front();
+    check("the long line stays within the speech limit", said.size() <= 1000);
+    check("truncation does not leave a dangling UTF-8 lead byte", valid_utf8(said));
+    check("truncation keeps the complete prefix", said.size() == 999);
+}
+
 // Battle narration is expanded into gDisplayedStringBattle before
 // BattlePutTextOnWindow calls AddTextPrinter. The entry hook catches that call,
 // but the polling backstop (used when the hook is disabled or the printer is
@@ -794,9 +876,11 @@ int main(int argc, char** argv) {
         test_summary_extra();
     } else if (mode == "battle_fallback") {
         test_battle_fallback();
+    } else if (mode == "long_text") {
+        test_long_text_utf8();
     } else {
         std::printf(
-            "usage: %s read|bounds|null|sheet|restore|move_switch|options|trainer_card|party_egg|pokedex|summary|summary_extra|battle_fallback\n",
+            "usage: %s read|bounds|null|sheet|restore|move_switch|options|trainer_card|party_egg|pokedex|summary|summary_extra|battle_fallback|long_text\n",
             argv[0]);
         return 2;
     }

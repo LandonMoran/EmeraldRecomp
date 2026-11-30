@@ -116,12 +116,52 @@ public final class CuePlayerTest {
         check("the asset descriptor is closed after load", AssetFileDescriptor.closed == 1);
     }
 
+    /**
+     * A recreated activity replaces both players. The pool was already released;
+     * the tone generator is native audio state and was leaked on every recreate.
+     */
+    private static void reattachReleasesToneGenerator() {
+        freshActivity();
+        final int before = ToneGenerator.releases;
+        check("a second attach then releases the old tone generator",
+              A11yCues.attach(new Activity()) && ToneGenerator.releases == before + 1);
+    }
+
+    /**
+     * A copy that fails partway leaves a staging file, not a broken cache file.
+     * A transient failure is retried on the next request instead of being
+     * cached as an unplayable asset and replaced by a tone forever.
+     */
+    private static void partialCopyRetries() {
+        Activity activity = freshActivity();
+        final java.io.File dir = activity.getCacheDir();
+        final java.io.File file = new java.io.File(dir, "cue-partial.ogg");
+        final java.io.File temp = new java.io.File(dir, "cue-partial.ogg.part");
+        file.delete();
+        temp.delete();
+        activity.getAssets().fdFails = true;
+        activity.getAssets().failAfterBytes = 1;
+
+        A11yCues.play("partial");
+        check("a failed copy falls back to the tone", ToneGenerator.started == 1);
+        check("a failed copy is not loaded", SoundPool.loads == 0);
+        check("a failed copy leaves no staging file", !temp.exists());
+
+        activity.getAssets().failAfterBytes = -1;
+        A11yCues.play("partial");
+        check("a later request retries the copy", SoundPool.loads == 1);
+        check("the retried copy is complete", file.isFile() && file.length() > 0);
+        check("the staging file is gone after the rename", !temp.exists());
+    }
+
     public static void main(String[] args) {
         decodeFailureStillSounds();
         decodedSamplePlays();
         missingAssetSoundsTone();
         stalePoolCallbackIgnored();
         descriptorIsClosed();
+        reattachReleasesToneGenerator();
+        partialCopyRetries();
         A11yCues.shutdown();
         if (fails == 0) {
             System.out.println("cue player checks passed (" + checks + " checks)");

@@ -263,14 +263,20 @@ void say(std::string text, bool interrupt, bool allow_repeat = false) {
     trim(&out);
     if (out.empty()) return;
     if (out.size() > kMaxText) {
-        out.resize(kMaxText);
+        // Cut at a UTF-8 character boundary. Byte-count truncation can land in
+        // the middle of a multibyte character ("é" is two bytes, the emoji
+        // block four); handing the dangling lead byte to Android TTS produces
+        // a replacement character or a dropped word. Move back over the
+        // continuation bytes to the start of the character at the cut, then
+        // exclude it as a whole.
+        std::size_t cut = kMaxText;
+        while (cut > 0 &&
+               (static_cast<unsigned char>(out[cut]) & 0xC0) == 0x80)
+            --cut;
+        out.resize(cut);
         const std::size_t stop = out.find_last_of(".!?");
         if (stop != std::string::npos && stop > out.size() / 2)
             out.resize(stop + 1);      // end on a sentence, not inside a word
-        else
-            while (!out.empty() &&
-                   (static_cast<unsigned char>(out.back()) & 0xC0) == 0x80)
-                out.pop_back();
     }
     if (!interrupt && !allow_repeat && out == g_last_spoken &&
         g_frame - g_last_said_frame < 90)
@@ -446,13 +452,17 @@ bool corner_tap(const gbarecomp::TouchFrameInfo* frame) {
 // walk the player or confirm a game prompt.
 void state_menu_gestures(const gbarecomp::TouchFrameInfo* frame) {
     if (!frame || !frame->gestures) return;
+    // One gesture per frame. A multitouch frame can carry a tap and a swipe
+    // together; processing both made a single touch save and then load the same
+    // slot (the tap closes the sheet and starts a save, the swipe then starts a
+    // load). The sheet's first recognised action is the player's action.
     for (std::size_t i = 0; i < frame->gesture_count; ++i) {
         const gbarecomp::Gesture& g = frame->gestures[i];
         switch (g.kind) {
             case gbarecomp::GestureKind::Tap:
                 close_state_menu(nullptr);
                 begin_state_op(true, g_state_slot);
-                break;
+                return;
             case gbarecomp::GestureKind::Swipe:
                 if (g.swipe == gbarecomp::SwipeDirection::Up) {
                     close_state_menu(nullptr);
@@ -466,12 +476,12 @@ void state_menu_gestures(const gbarecomp::TouchFrameInfo* frame) {
                 } else {
                     close_state_menu("Closed.");
                 }
-                break;
+                return;
             case gbarecomp::GestureKind::TwoFingerTap:
             case gbarecomp::GestureKind::Back:
             case gbarecomp::GestureKind::LongPress:
                 close_state_menu("Closed.");
-                break;
+                return;
             default: break;
         }
     }
@@ -666,7 +676,12 @@ std::string party_field_speech(const Mem& m) {
 // contents are read from the save block instead, and named from the game's own
 // item table.
 std::string item_name(const Mem& m, int id) {
-    if (id <= 0) return {};
+    // gItems is 0x40CC bytes in BPEE (symbols/imported_data_symbols.tsv), and
+    // one entry is kItemSize (0x2C): 377 entries. A corrupted save or a glitch
+    // can put a larger id in a bag/summary slot; decoding it read past the item
+    // table into whatever ROM data followed. Callers fall back to "item N".
+    constexpr int kItemCount = 377;
+    if (id <= 0 || id >= kItemCount) return {};
     std::string name = decode(m, addr::gItems + static_cast<std::uint32_t>(id) * addr::kItemSize, 14);
     return name;
 }
@@ -1320,7 +1335,7 @@ std::string summary_speech(const Mem& m) {
         for (int i = 0; i < 4; ++i) {
             if (moves[i] == 0) continue;
             if (!list.empty()) list += " ";
-            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            std::string move = move_name(m, moves[i]);
             if (move.empty()) move = "Move " + std::to_string(moves[i]);
             list += "Move " + std::to_string(i + 1) + ": " + move + ", " +
                     std::to_string(pp[i]) + " PP.";
@@ -1334,7 +1349,7 @@ std::string summary_speech(const Mem& m) {
         for (int i = 0; i < 4; ++i) {
             if (moves[i] == 0) continue;
             if (!list.empty()) list += " ";
-            std::string move = decode(m, addr::gMoveNames + moves[i] * 13, 13);
+            std::string move = move_name(m, moves[i]);
             if (move.empty()) move = "Move " + std::to_string(moves[i]);
             if (moves[i] >= 355) {  // gContestMoves has MOVES_COUNT (355) entries
                 list += "Move " + std::to_string(i + 1) + ": " + move + ".";

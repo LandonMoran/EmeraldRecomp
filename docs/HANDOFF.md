@@ -6,9 +6,10 @@
 > execution contract) and [ACCESSIBILITY.md](ACCESSIBILITY.md) (the spoken
 > interface reference).
 
-Last updated: **2026-11-30**. Everything here describes branch
-`feature/puzzle-playtest`; run `git log --oneline -5` for the documentation
-commits that follow the Android build commit named above.
+Last updated: **2026-11-30**. The accessibility audit was squash-merged into
+`main` as `76a51e3` (PR #2). The current edge-case pass is on the local branch
+`audit/edge-cases-2026-11-30`, branched from that commit; run `git log
+--oneline -5` for the documentation commits.
 
 Cold-start tested on 2026-11-30: the smoke test, native tests, the Java compile
 block and the APK verification commands below were executed as written from a
@@ -22,20 +23,21 @@ Every command below assumes the repo root. Start here:
 
 ```sh
 cd "$(git rev-parse --show-toplevel)"
-git branch --show-current          # expect feature/puzzle-playtest
+git branch --show-current          # expect audit/edge-cases-2026-11-30, or main
 git log --oneline -3
 ```
 
-A new chat may start on its own branch at `main`. If so, branch **from the shared
-work**, never force a branch another chat has checked out:
+`main` now contains the accessibility audit (`76a51e3`). A new chat that starts
+on `main` can branch from it directly; do not force a branch another chat has
+checked out:
 
 ```sh
-git fetch origin feature/puzzle-playtest
-git checkout -b work origin/feature/puzzle-playtest
+git fetch origin main
+git checkout -b work origin/main
 ```
 
-When pushing, send the current HEAD to the shared branch (`cloud_git` with
-`branch: feature/puzzle-playtest`), not to `main`.
+Push to the branch the user names. Do not push this local edge-case branch to
+`main`.
 
 Tooling in this VM: **no `gh`, no `adb`, no JDK and no Android SDK**;
 `cmake`, `ninja` and `ctest` are in `./.toolvenv/bin`. `git submodule status` can
@@ -48,14 +50,14 @@ force-update them unless the directories are actually empty.
 | Item | Value |
 | --- | --- |
 | Repository | `LandonMoran/EmeraldRecomp` (public fork of `mstan/EmeraldRecomp`) |
-| Working branch | **`feature/puzzle-playtest`** — all accessibility work is here, not on `main` |
+| Working branch | **`audit/edge-cases-2026-11-30`** — local edge-case pass branched from merged `main` |
 | Android build commit | `0ddf4d3` — *Ignore a stale text-to-speech engine after a voice change* (this handoff's documentation commits sit on top of it) |
-| Open PR | #2 (`feature/puzzle-playtest` → `main`) |
-| `origin/main` | `0f6faba`; `main` does **not** contain the accessibility commits |
+| Open PR | none; PR #2 (`feature/puzzle-playtest` → `main`) was squash-merged as `76a51e3` |
+| `origin/main` | `76a51e3`; `main` contains the accessibility audit |
 | Android CI | **run #10 (`46329627854`) succeeded** on `0ddf4d3` (2026-11-30T01:02:56Z) |
 | APK artifact | `emeraldrecomp-debug-apk`, id **`15338317760`**, 143,335,014 bytes (zip) |
 | Gradle log artifact | `gradle-log`, id `15338263101` |
-| Unit tests | **23/23 `emerald_*` test entries pass** (11 programs) in this worktree's configured `build/cmake-check/` (`ctest --test-dir build/cmake-check -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
+| Unit tests | **24/24 `emerald_*` test entries pass** (11 programs) in this worktree's configured `build/cmake-check/` (`ctest --test-dir build/cmake-check -R '^emerald_'`); a fresh worktree without the corpus cannot build them |
 | Engine dependency | sibling `gbarecomp` checkout (submodule), live `main` |
 | ROM | never in the repo; Emerald USA, SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
@@ -123,14 +125,14 @@ Four player-reported Android problems were addressed on
 Compile checks performed in this workspace (not device tests):
 
 * `emerald_a11y.cpp` builds with the project's configured Ninja target.
-* All twenty-three `emerald_*` test entries pass (11 programs): extended view,
+* All twenty-four `emerald_*` test entries pass (11 programs): extended view,
   hotkeys, settings, HP readout, terrain, Trick House tables, state slots, the
   charmap decoder (`tests/text_decode_test.cpp`, 29 checks), cue retry
-  (`tests/cue_retry_test.cpp`, 21 checks), and the thirteen entries of
+  (`tests/cue_retry_test.cpp`, 21 checks), and the fourteen entries of
   `tests/pc_box_speech_test.cpp` (`read` 6 checks, `bounds` 3, `null` 2,
-  `sheet` 13, `restore` 2, `move_switch` 3, `options` 9, `trainer_card` 4,
-  `party_egg` 2, `pokedex` 4, `summary` 10, `summary_extra` 4,
-  `battle_fallback` 2), for 23 CTest entries total.
+  `sheet` 15, `restore` 2, `move_switch` 3, `options` 9, `trainer_card` 4,
+  `party_egg` 2, `pokedex` 4, `summary` 10, `summary_extra` 6,
+  `battle_fallback` 2, `long_text` 4), for 24 CTest entries total.
 * All spoken-Android Java files compile with `javac 17` against the Robolectric
   `android-all` jar, together with the engine's `GbaSetupActivity`,
   `GbaGameActivity`, `GbaGameConfig`, `GbaNative`, `NativeSaveStore` and a
@@ -421,7 +423,7 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
 ## Fresh-agent smoke test
 
 Five minutes, no rebuild needed. Expected: the docs commit on top of
-`0ddf4d3`, all three paths present, 23/23 test entries passing.
+`0ddf4d3`, all three paths present, 24/24 test entries passing.
 
 ```sh
 cd "$(git rev-parse --show-toplevel)"

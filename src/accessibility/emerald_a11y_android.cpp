@@ -252,6 +252,15 @@ bool install_platform_bridge() {
     e->DeleteLocalRef(cls);
     const jboolean attached = e->CallStaticBooleanMethod(g_class, g_attach, g_activity);
     if (clear(e) || !attached) {
+        // attach() can fail and be retried (the speech bridge retries a few
+        // times). Leaving the global refs behind made every retry overwrite the
+        // previous pair without deleting it, leaking the activity and its class
+        // until the process died.
+        if (g_class) e->DeleteGlobalRef(g_class);
+        if (g_activity) e->DeleteGlobalRef(g_activity);
+        g_class = nullptr;
+        g_activity = nullptr;
+        g_speak = g_stop = g_rate = g_attach = g_shutdown = nullptr;
         __android_log_print(ANDROID_LOG_WARN, kTag, "attach failed");
         return false;
     }
@@ -269,18 +278,18 @@ bool install_platform_bridge() {
 }
 
 void shutdown_platform_bridge() {
-    if (!g_ready) return;
-    if (g_class && g_shutdown) {
-        JNIEnv* e = env();
-        if (e) {
-            e->CallStaticVoidMethod(g_class, g_shutdown);
-            clear(e);
-        }
+    JNIEnv* e = env();
+    if (e && g_ready && g_class && g_shutdown) {
+        e->CallStaticVoidMethod(g_class, g_shutdown);
+        clear(e);
     }
     install_sink(nullptr, nullptr, nullptr);
     install_slot_hotkey(nullptr);
     install_cue_sink(nullptr);
-    JNIEnv* e = env();
+    // Do not return early when g_ready is false: a failed attach can still
+    // hold the class and activity refs, and those are exactly what shutdown
+    // must release. shutdown() is also the cleanup path for a bridge that was
+    // never usable.
     if (e) {
         if (g_cues && g_cue_shutdown) {
             e->CallStaticVoidMethod(g_cues, g_cue_shutdown);

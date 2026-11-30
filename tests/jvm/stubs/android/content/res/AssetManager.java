@@ -14,6 +14,8 @@ public class AssetManager {
     public boolean fdFails;
     public boolean openFails;
     public int opens;
+    /** -1 = never fail; otherwise deliver this many bytes, then throw. */
+    public int failAfterBytes = -1;
 
     public AssetFileDescriptor openFd(String name) throws IOException {
         ++opens;
@@ -23,6 +25,25 @@ public class AssetManager {
 
     public InputStream open(String name) throws IOException {
         if (openFails) throw new FileNotFoundException(name);
-        return new ByteArrayInputStream(new byte[] {0});
+        if (failAfterBytes < 0) return new ByteArrayInputStream(new byte[] {0});
+        return new InputStream() {
+            private int delivered;
+
+            @Override
+            public int read() throws IOException {
+                if (delivered >= failAfterBytes) throw new IOException("simulated read failure");
+                ++delivered;
+                return 0;
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                if (delivered >= failAfterBytes) throw new IOException("simulated read failure");
+                final int n = Math.min(len, failAfterBytes - delivered);
+                for (int i = 0; i < n; ++i) b[off + i] = 0;
+                delivered += n;
+                return n;
+            }
+        };
     }
 }

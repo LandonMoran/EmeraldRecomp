@@ -60,16 +60,22 @@ public final class A11yCues {
         // in sWaiting would wait for a load-complete that never arrives, so
         // the tables are emptied and the old pool released before the new one
         // is built.
-        final SoundPool old = sPool;
-        // Detach before clearing and releasing: a load-complete delivered while
-        // the tables are emptied, or during release, sees pool != sPool and
-        // returns instead of repopulating them.
-        sPool = null;
+        final SoundPool old;
+        final ToneGenerator oldTones;
         synchronized (A11yCues.class) {
+            // Detach both players before clearing and releasing: a load-complete
+            // delivered while the tables are emptied, or during release, sees
+            // pool != sPool and returns instead of repopulating them.
+            old = sPool;
+            oldTones = sTones;
+            sPool = null;
+            sTones = null;
             sIds.clear();
             sLoaded.clear();
             sWaiting.clear();
             sAssetById.clear();
+            sAssets = activity.getAssets();
+            sContext = activity.getApplicationContext();
         }
         if (old != null) {
             try {
@@ -77,8 +83,15 @@ public final class A11yCues {
             } catch (Throwable ignored) {
             }
         }
-        sAssets = activity.getAssets();
-        sContext = activity.getApplicationContext();
+        // The old tone generator is native audio state too. Leaving it behind
+        // leaks one per activity recreation (rotation, process recreation, a
+        // second game launch in the same process).
+        if (oldTones != null) {
+            try {
+                oldTones.release();
+            } catch (Throwable ignored) {
+            }
+        }
         try {
             // Sonification, not USAGE_ASSISTANCE_ACCESSIBILITY. Android treats
             // the accessibility usage as *speech* for volume and ducking, so
@@ -190,20 +203,35 @@ public final class A11yCues {
     }
 
     static void shutdown() {
-        if (sPool != null) {
-            sPool.release();
+        // The game thread can play a cue while an activity is being destroyed.
+        // Detach under the same lock as play()/onLoadComplete(), then release
+        // outside it so a callback cannot race the table clear.
+        final SoundPool pool;
+        final ToneGenerator tones;
+        synchronized (A11yCues.class) {
+            pool = sPool;
+            tones = sTones;
             sPool = null;
-        }
-        if (sTones != null) {
-            sTones.release();
             sTones = null;
+            sIds.clear();
+            sLoaded.clear();
+            sWaiting.clear();
+            sAssetById.clear();
+            sAssets = null;
+            sContext = null;
         }
-        sIds.clear();
-        sLoaded.clear();
-        sWaiting.clear();
-        sAssetById.clear();
-        sAssets = null;
-        sContext = null;
+        if (pool != null) {
+            try {
+                pool.release();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (tones != null) {
+            try {
+                tones.release();
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     private static int load(String asset) {
@@ -223,6 +251,10 @@ public final class A11yCues {
                 id = loadFromCopy(asset, path);
             }
         }
+        // A copy that failed for a transient reason (no space, an interrupted
+        // read) is not a property of the asset. Do not cache it: the next cue
+        // retries the copy instead of answering with a tone for the session.
+        if (id < 0) return 0;
         sIds.put(asset, id);
         if (id != 0) sAssetById.put(id, asset);
         return id;
@@ -232,22 +264,40 @@ public final class A11yCues {
     private static int loadFromCopy(String asset, String path) {
         if (sAssets == null || sPool == null || sContext == null) return 0;
         final java.io.File file = new java.io.File(sContext.getCacheDir(), "cue-" + asset + ".ogg");
+        final java.io.File temp = new java.io.File(file.getParentFile(), file.getName() + ".part");
         if (!file.isFile() || file.length() == 0) {
-            try (java.io.InputStream in = sAssets.open(path);
-                 java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+            // Copy to a staging file and rename only once the whole stream is
+            // written. Writing straight to `file` left a partial OGG behind
+            // when the copy failed; the next launch saw a non-empty file, tried
+            // to decode it, and retired the cue to a tone for good.
+            final java.io.InputStream in;
+            try {
+                in = sAssets.open(path);
+            } catch (Throwable missing) {
+                Log.i(TAG, "no asset for cue '" + asset + "', using synthesized tone", missing);
+                return 0;   // the asset is absent: cache the tone fallback
+            }
+            temp.delete();
+            try (java.io.InputStream stream = in;
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
                 final byte[] buffer = new byte[8192];
                 int read;
-                while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                while ((read = stream.read(buffer)) > 0) out.write(buffer, 0, read);
             } catch (Throwable copyFailed) {
-                Log.i(TAG, "no asset for cue '" + asset + "', using synthesized tone", copyFailed);
-                return 0;
+                temp.delete();
+                Log.w(TAG, "could not copy cue '" + asset + "'; will retry", copyFailed);
+                return -1;  // transient: do not poison the asset cache
+            }
+            if (!temp.renameTo(file)) {
+                temp.delete();
+                return -1;
             }
         }
         try {
             return sPool.load(file.getAbsolutePath(), 1);
         } catch (Throwable loadFailed) {
             Log.w(TAG, "could not load copied cue '" + asset + "'", loadFailed);
-            return 0;
+            return -1;
         }
     }
 

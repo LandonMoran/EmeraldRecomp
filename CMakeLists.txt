@@ -111,6 +111,7 @@ add_test(NAME emerald_pokedex_readout_test COMMAND emerald_pc_box_speech_test po
 add_test(NAME emerald_summary_readout_test COMMAND emerald_pc_box_speech_test summary)
 add_test(NAME emerald_summary_item_contest_test COMMAND emerald_pc_box_speech_test summary_extra)
 add_test(NAME emerald_battle_text_fallback_test COMMAND emerald_pc_box_speech_test battle_fallback)
+add_test(NAME emerald_long_text_utf8_test COMMAND emerald_pc_box_speech_test long_text)
 add_executable(emerald_terrain_test
     tests/emerald_terrain_test.cpp src/accessibility/emerald_terrain.cpp)
 target_include_directories(emerald_terrain_test PRIVATE src)
