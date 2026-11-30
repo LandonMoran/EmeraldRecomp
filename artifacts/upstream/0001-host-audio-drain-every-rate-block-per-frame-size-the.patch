@@ -1,0 +1,581 @@
+From 40246382cf67abf404a057354ad3803effad2f8e Mon Sep 17 00:00:00 2001
+From: Codebuff <noreply@codebuff.com>
+Date: Mon, 30 Nov 2026 22:35:48 +0000
+Subject: [PATCH] host audio: drain every rate block per frame, size the
+ cushion from the device, and stop concealing silences the producer did not
+ cause
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+run_game() drained one 2048-frame block per video frame. One frame produces
+4389 frames at 262144 Hz, so 2341 frames were stranded every frame and the
+16384-frame mixer ring overran and dropped over half the audio: continuous
+crackle. 131072 Hz stranded 146 per frame. Draining every rate-tagged block
+(bounded at 16 blocks) keeps production and consumption equal at all four
+SOUNDBIAS rates; the loop lives in host_audio_pump.h so the WEB and native
+paths cannot drift apart again.
+
+The bridge cushion was a fixed 60 ms target / 250 ms pre-roll. SDL is free to
+give back a different frequency and callback size than requested, so those
+constants were a guess about the device: at 48000/1024 the target was only
+2.8 callbacks of cushion. host_audio_config.h now derives target = 4 device
+periods and pre-roll = 16 periods, floored at the old 60/250 ms (62.5/250 at
+65536/1024, 85.3/341.3 at 48000/1024), and the GBA shim raises the servo to
+5% authority with a 3 pp/s slew and 300 ms of stretch so a stalled producer
+is concealed rather than cut.
+
+Tests: audio_drc_tests now runs steady, 200 ms stall, 500 ms stall, 95% and
+90% producers, and resume, at both 65536 -> 65536 and 65536 -> 48000, and
+prints the fill, silence, recovery and rate numbers it asserts.
+audio_playback_tests covers the per-frame pump at every SOUNDBIAS rate plus
+the sizing floors.
+
+Numbers (carried with recomp-audio-core#next, which serves the servo from the
+post-pull cushion and follows the measured production rate): steady fill
+61.5/62.5 and 86.3/85.3 ms, zero concealment, stall-200 silent 0 ms, stall-500
+concealed 198/208 ms then recovered in 63/98 ms, 95%/90% producers with zero
+underruns, exact pushed/pulled accounting.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ CMakeLists.txt                          |   2 +-
+ external/shared-cores/recomp-audio-core |   2 +-
+ src/runtime/host_audio_config.h         |  29 +++
+ src/runtime/host_audio_pump.h           |  40 +++++
+ src/runtime/host_window.cpp             |   8 +-
+ src/runtime/recomp_audio_drc.h          |   8 +
+ src/runtime/runtime.cpp                 |  37 ++--
+ tests/runtime/audio_drc_test.cpp        | 230 +++++++++++++++++++++++-
+ tests/runtime/audio_playback_test.cpp   |  46 +++++
+ 9 files changed, 376 insertions(+), 26 deletions(-)
+ create mode 100644 src/runtime/host_audio_config.h
+ create mode 100644 src/runtime/host_audio_pump.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ada68c6..702d7f4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1186,7 +1186,7 @@ endif()
+ add_executable(audio_playback_tests tests/runtime/audio_playback_test.cpp)
+ target_compile_definitions(audio_playback_tests PRIVATE
+     GBARECOMP_TEST_DEVICE_AUDIO_WINDOWS=1)
+-target_include_directories(audio_playback_tests PRIVATE src/debug)
++target_include_directories(audio_playback_tests PRIVATE src/debug src/runtime)
+ target_link_libraries(audio_playback_tests PRIVATE gbarecomp_gba)
+ add_test(NAME audio_playback_tests COMMAND audio_playback_tests)
+ 
+diff --git a/external/shared-cores/recomp-audio-core b/external/shared-cores/recomp-audio-core
+index 40d04b4..535e633 160000
+--- a/external/shared-cores/recomp-audio-core
++++ b/external/shared-cores/recomp-audio-core
+@@ -1 +1 @@
+-Subproject commit 40d04b4eedb93a154160c6afc0be624cc0ee7501
++Subproject commit 535e63325c00f6966707d5e0f6aa47be3cfbb560
+diff --git a/src/runtime/host_audio_config.h b/src/runtime/host_audio_config.h
+new file mode 100644
+index 0000000..7177ad0
+--- /dev/null
++++ b/src/runtime/host_audio_config.h
+@@ -0,0 +1,29 @@
++#pragma once
++
++namespace gbarecomp {
++
++struct HostAudioSizing {
++    double target_ms;
++    double preroll_ms;
++};
++
++// The bridge cushion must be expressed against what the device actually does,
++// not a fixed millisecond guess: SDL may hand back a different frequency (and
++// therefore a different callback duration) than requested. Four callbacks of
++// steady cushion gives the fill servo room between callbacks; sixteen callbacks
++// of pre-roll hides the cold-start recomp hitch. Both floor at the ecosystem
++// values (60 ms / 250 ms), which equal 3.84 / 16 periods at 65536 Hz with a
++// 1024-frame callback.
++inline HostAudioSizing host_audio_sizing(int device_frames, int device_rate) {
++    if (device_frames <= 0 || device_rate <= 0) return {60.0, 250.0};
++    const double period_ms = 1000.0 * static_cast<double>(device_frames) /
++                             static_cast<double>(device_rate);
++    HostAudioSizing s;
++    s.target_ms = period_ms * 4.0;
++    if (s.target_ms < 60.0) s.target_ms = 60.0;
++    s.preroll_ms = period_ms * 16.0;
++    if (s.preroll_ms < 250.0) s.preroll_ms = 250.0;
++    return s;
++}
++
++}  // namespace gbarecomp
+diff --git a/src/runtime/host_audio_pump.h b/src/runtime/host_audio_pump.h
+new file mode 100644
+index 0000000..d7a82bb
+--- /dev/null
++++ b/src/runtime/host_audio_pump.h
+@@ -0,0 +1,40 @@
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++
++namespace gbarecomp {
++
++// Move every sample the GBA mixer produced since the last video frame into the
++// host audio sink.
++//
++// This is deliberately a loop, not a single drain. The mixer's playback ring
++// holds 16384 frames, while one 59.7 Hz video frame produces:
++//   32768 Hz  ->  550 frames
++//   65536 Hz  -> 1097 frames
++//  131072 Hz  -> 2194 frames
++//  262144 Hz  -> 4389 frames
++// A single drain bounded by `max_frames` (2048) therefore strands 146 frames
++// per frame at 131072 Hz and 2341 per frame at 262144 Hz. The ring then
++// overruns and drops the oldest audio -- over half of every frame at
++// 262144 Hz -- which is heard as continuous crackle. Draining every block
++// keeps production and consumption equal at all four SOUNDBIAS rates.
++//
++// `drain` must return a run of frames that share one rate tag (the GbaAudio
++// contract); each block is delivered with its own tag. `budget` bounds the
++// worst case per frame; 16 x 2048 frames covers one 262144 Hz frame (4389)
++// and any ring backlog up to the 16384-frame ring capacity.
++template <class Drain, class Mix, class Push>
++inline void pump_host_audio_blocks(Drain&& drain, int16_t* scratch,
++                                   std::size_t max_frames, int budget,
++                                   Mix&& mix, Push&& push) {
++    for (int i = 0; i < budget; ++i) {
++        uint32_t rate = 0;
++        const std::size_t frames = drain(scratch, max_frames, rate);
++        if (frames == 0) return;
++        mix(scratch, frames, rate);
++        push(scratch, frames, rate);
++    }
++}
++
++}  // namespace gbarecomp
+diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
+index ea6455e..1cce261 100644
+--- a/src/runtime/host_window.cpp
++++ b/src/runtime/host_window.cpp
+@@ -2,6 +2,7 @@
+ // host_window.cpp — SDL2-backed window. Stubs out when SDL2 isn't found.
+ 
+ #include "host_window.h"
++#include "host_audio_config.h"
+ #include "host_capture.h"
+ #if defined(GBARECOMP_ENABLE_HQ2X)
+ #include "hq2x_filter.h"
+@@ -2163,9 +2164,10 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+             cfg.channels    = 2;
+             cfg.source_rate = 65536.0;                 // re-tuned on the first rate-tagged block
+             cfg.host_rate   = static_cast<double>(got.freq);
+-            cfg.target_ms   = 60.0;                     // steady cushion (matches NES)
+-            cfg.preroll_ms  = 250.0;                    // boot pre-roll: hide the cold-start
+-                                                        // recomp warm-up hitch (drains to target)
++            const HostAudioSizing sizing =
++                host_audio_sizing(static_cast<int>(got.samples), got.freq);
++            cfg.target_ms   = sizing.target_ms;         // 4 device callbacks (>= 60 ms)
++            cfg.preroll_ms  = sizing.preroll_ms;        // 16 device callbacks (>= 250 ms)
+             if (rab_init(&b->bridge, &cfg) == 0) b->bridge_ready = true;
+             SDL_PauseAudioDevice(b->audio_dev, 0);      // start the callback
+         }
+diff --git a/src/runtime/recomp_audio_drc.h b/src/runtime/recomp_audio_drc.h
+index 4b4c659..94a2fe7 100644
+--- a/src/runtime/recomp_audio_drc.h
++++ b/src/runtime/recomp_audio_drc.h
+@@ -3,5 +3,13 @@
+ static inline void gba_audio_config_defaults(rab_config* config) {
+     rab_config_defaults(config);
+     config->delivery_profile = 2;
++    /* GBA authority: phones render below real time, so the servo must follow a
++     * few percent of production deficit; the boot pre-roll must drain in
++     * seconds rather than at 5 ms/s; and concealment must cover a stall long
++     * enough to rebuild the cushion after the producer resumes. */
++    config->kp             = 0.08;
++    config->max_correction = 0.05;
++    config->slew_pp_per_s  = 3.0;
++    config->stretch_limit_ms = 300.0;
+ }
+ #define rab_config_defaults gba_audio_config_defaults
+diff --git a/src/runtime/runtime.cpp b/src/runtime/runtime.cpp
+index f539cf8..9c3133a 100644
+--- a/src/runtime/runtime.cpp
++++ b/src/runtime/runtime.cpp
+@@ -35,6 +35,7 @@
+ #include "gba_rom_header.h"
+ #include "host_platform.h"
+ #include "host_window.h"
++#include "host_audio_pump.h"
+ #include "host_capture.h"
+ #include "color_lut.h"
+ #include "touch_input.h"
+@@ -4534,25 +4535,23 @@ int run_game(int argc, char** argv, const RunOptions& opts) {
+             win.reset_audio();
+             host_audio_state_epoch = g_runtime_state_epoch;
+         }
+-#if defined(GBARECOMP_WEB_HOST)
+-        // Bounded work, including 262144 Hz source frames and rate transitions.
+-        for (int budget = 0; budget < 16; ++budget) {
+-            uint32_t rate = 0;
+-            const auto n = bus.audio().drain_stereo_sample_block(audio_buf, 2048, rate);
+-            if (!n) break;
+-            if (!fast_forward_active) {
+-                gba_mod_audio_mix_stereo_at_rate(audio_buf, n, rate);
+-                win.push_audio_stereo_block(audio_buf, n, rate);
+-            }
+-        }
+-#else
+-        uint32_t rate = 0;
+-        const auto n = bus.audio().drain_stereo_sample_block(audio_buf, 2048, rate);
+-        if (n && !fast_forward_active) {
+-            gba_mod_audio_mix_stereo_at_rate(audio_buf, n, rate);
+-            win.push_audio_stereo_block(audio_buf, n, rate);
+-        }
+-#endif
++        // Drain every rate-tagged block, not just one. A 262144 Hz source
++        // frame produces ~4389 frames and leaves the 2048-frame single drain
++        // 2341 frames behind per frame; the 16384-frame mixer ring then
++        // overruns and drops over half the audio (continuous crackle).
++        pump_host_audio_blocks(
++            [&](int16_t* out, std::size_t max, uint32_t& rate) {
++                return bus.audio().drain_stereo_sample_block(out, max, rate);
++            },
++            audio_buf, 2048, 16,
++            [&](int16_t* pcm, std::size_t n, uint32_t rate) {
++                if (!fast_forward_active)
++                    gba_mod_audio_mix_stereo_at_rate(pcm, n, rate);
++            },
++            [&](int16_t* pcm, std::size_t n, uint32_t rate) {
++                if (!fast_forward_active)
++                    win.push_audio_stereo_block(pcm, n, rate);
++            });
+     };
+     auto service_host_pause = [&]() {
+         bool waited = false;
+diff --git a/tests/runtime/audio_drc_test.cpp b/tests/runtime/audio_drc_test.cpp
+index f9f81c2..b0ce3c3 100644
+--- a/tests/runtime/audio_drc_test.cpp
++++ b/tests/runtime/audio_drc_test.cpp
+@@ -2,12 +2,21 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstring>
+ #include <vector>
+ 
+ #define RECOMP_AUDIO_DRC_IMPL
+ #include "recomp_audio_drc.h"
++#include "host_audio_config.h"
+ 
+-int main() {
++namespace {
++
++constexpr double kPi = 3.14159265358979323846;
++// GBA video frame: 280896 cycles at 16.777216 MHz.
++constexpr double kVideoMs = 280896.0 / 16777216.0 * 1000.0;
++constexpr double kSourceRate = 65536.0;
++
++int stall_concealment_test() {
+     rab_config cfg;
+     rab_config_defaults(&cfg);
+     cfg.channels = 1;
+@@ -26,7 +35,6 @@ int main() {
+ 
+     std::vector<int16_t> input(2400);
+     for (std::size_t i = 0; i < input.size(); ++i) {
+-        constexpr double kPi = 3.14159265358979323846;
+         input[i] = static_cast<int16_t>(
+             std::sin(2.0 * kPi * 440.0 * static_cast<double>(i) /
+                      cfg.source_rate) *
+@@ -64,3 +72,221 @@ int main() {
+     rab_free(&bridge);
+     return 0;
+ }
++
++struct Scenario {
++    const char* name;
++    double speed;         // producer media rate for the whole run
++    double change_at;     // >=0: switch speed_after at this wall time
++    double speed_after;
++    double stall_at;      // >=0: producer pauses at this wall time
++    double stall_ms;
++    double seconds;
++    double tolerance_ms;  // allowed |fill - target| once settled
++};
++
++struct PathResult {
++    double target_ms = 0.0;
++    double fill_settled_ms = 0.0;   // 1 s before the end
++    double fill_end_ms = 0.0;
++    double worst_silence_ms = 0.0;
++    double recovery_ms = -1.0;
++    double rate_est = 0.0;
++    uint64_t underrun_after_1s = 0;
++    uint64_t pushed = 0;
++    uint64_t pulled = 0;
++    uint64_t calls = 0;
++    bool full_buffers = true;
++};
++
++// The producer is the emulated CPU thread: it pushes at the media rate and
++// stops during a stall. Only the device write is stubbed.
++bool run_path(double host, int quantum, const Scenario& sc, PathResult* out) {
++    const gbarecomp::HostAudioSizing sizing =
++        gbarecomp::host_audio_sizing(quantum, static_cast<int>(host));
++    rab_config cfg;
++    rab_config_defaults(&cfg);
++    cfg.channels = 2;
++    cfg.source_rate = kSourceRate;
++    cfg.host_rate = host;
++    cfg.target_ms = sizing.target_ms;
++    cfg.preroll_ms = sizing.preroll_ms;
++
++    rab_bridge bridge{};
++    if (rab_init(&bridge, &cfg) != 0) {
++        std::fprintf(stderr, "%s: rab_init failed\n", sc.name);
++        return false;
++    }
++    out->target_ms = sizing.target_ms;
++
++    uint64_t pushed = 0;
++    auto media_at = [&](double t) {
++        double m;
++        if (sc.stall_at >= 0.0) {
++            if (t < sc.stall_at) m = t;
++            else if (t < sc.stall_at + sc.stall_ms) m = sc.stall_at;
++            else m = t - sc.stall_ms;
++        } else if (sc.change_at >= 0.0) {
++            m = (t <= sc.change_at)
++                    ? t * sc.speed
++                    : sc.change_at * sc.speed +
++                          (t - sc.change_at) * sc.speed_after;
++        } else {
++            m = t * sc.speed;
++        }
++        return m < 0.0 ? 0.0 : m;
++    };
++    auto push_to = [&](double media_ms) {
++        const uint64_t want =
++            static_cast<uint64_t>(std::llround(media_ms * kSourceRate / 1000.0));
++        while (pushed < want) {
++            const int n =
++                static_cast<int>(std::min<uint64_t>(1098, want - pushed));
++            std::vector<int16_t> block(static_cast<std::size_t>(n) * 2);
++            for (int i = 0; i < n; ++i) {
++                const double ph = 2.0 * kPi * 440.0 *
++                                  static_cast<double>(pushed + i) / kSourceRate;
++                const auto v =
++                    static_cast<int16_t>(std::lrint(std::sin(ph) * 12000.0));
++                block[static_cast<std::size_t>(i) * 2] = v;
++                block[static_cast<std::size_t>(i) * 2 + 1] = v;
++            }
++            rab_push(&bridge, block.data(), n);
++            pushed += static_cast<uint64_t>(n);
++        }
++    };
++
++    const double block_ms = 1000.0 * static_cast<double>(quantum) / host;
++    const double total_ms = sc.seconds * 1000.0;
++    double next_pull = 0.0;
++    double silence_run = 0.0, worst_silence = 0.0;
++    uint64_t calls = 0;
++    uint64_t under_ref = 0;
++    bool under_ref_taken = false;
++    rab_stats stats{};
++    std::vector<int16_t> out_buf(static_cast<std::size_t>(quantum) * 2);
++    const int16_t sentinel = 0x5a5a;
++
++    for (double t = 0.0; t <= total_ms; t += 1.0) {
++        push_to(media_at(t));
++        while (next_pull <= t + 1e-9) {
++            push_to(media_at(next_pull));
++            std::fill(out_buf.begin(), out_buf.end(), sentinel);
++            rab_pull(&bridge, out_buf.data(), quantum);
++            const std::size_t last = static_cast<std::size_t>(quantum) * 2 - 1;
++            if (out_buf[last] == sentinel && out_buf[last - 1] == sentinel)
++                out->full_buffers = false;
++            ++calls;
++            const double fill = rab_fill_ms(&bridge);
++            if (t >= 1000.0) {
++                for (int i = 0; i < quantum; ++i) {
++                    if (out_buf[static_cast<std::size_t>(i) * 2] == 0 &&
++                        out_buf[static_cast<std::size_t>(i) * 2 + 1] == 0) {
++                        silence_run += 1.0;
++                        if (silence_run > worst_silence) worst_silence = silence_run;
++                    } else {
++                        silence_run = 0.0;
++                    }
++                }
++            }
++            if (sc.stall_at >= 0.0 && t >= sc.stall_at + sc.stall_ms &&
++                out->recovery_ms < 0.0 &&
++                fill >= sizing.target_ms - 1.0) {
++                out->recovery_ms = t - (sc.stall_at + sc.stall_ms);
++            }
++            out->fill_settled_ms = fill;
++            next_pull += block_ms;
++        }
++        // Count starvation only once the producer is running: a 500 ms stall
++        // legitimately fades after the concealment bound, and those dry frames
++        // are not producer starvation. For a stall scenario the reference is
++        // taken at resume; otherwise after the first second of priming.
++        const double ref_at = sc.stall_at >= 0.0
++                                  ? sc.stall_at + sc.stall_ms
++                                  : 1000.0;
++        if (!under_ref_taken && t >= ref_at) {
++            rab_get_stats(&bridge, &stats);
++            under_ref = stats.underrun_events;
++            under_ref_taken = true;
++        }
++    }
++    rab_get_stats(&bridge, &stats);
++    out->fill_end_ms = rab_fill_ms(&bridge);
++    out->worst_silence_ms = worst_silence * 1000.0 / host;
++    out->underrun_after_1s = stats.underrun_events - under_ref;
++    out->pushed = pushed;
++    out->pulled = stats.pulled_frames;
++    out->calls = calls;
++    out->rate_est = bridge.rate_est;
++
++    const bool accounting =
++        stats.pushed_frames == pushed &&
++        stats.pulled_frames == calls * static_cast<uint64_t>(quantum);
++    rab_free(&bridge);
++    return accounting;
++}
++
++int path_case(double host, const Scenario& sc) {
++    PathResult r;
++    if (!run_path(host, 1024, sc, &r)) {
++        std::fprintf(stderr, "%s @%.0f: frame accounting mismatch\n", sc.name, host);
++        return 1;
++    }
++    const double nominal = kSourceRate / host;
++    const double expected_speed = sc.change_at >= 0.0 ? sc.speed_after : sc.speed;
++    const double tol = sc.tolerance_ms;
++    const double declared_silence = 300.0;  // stretch_limit_ms for GBA
++    int failures = 0;
++    auto check = [&](bool ok, const char* what) {
++        if (!ok) {
++            std::fprintf(stderr, "FAIL %s @%.0f: %s\n", sc.name, host, what);
++            ++failures;
++        }
++    };
++    check(r.full_buffers, "every device callback was written in full");
++    check(r.underrun_after_1s == 0, "no starvation while the producer runs");
++    check(std::fabs(r.fill_settled_ms - r.target_ms) <= tol,
++          "fill converges to the declared target");
++    check(r.worst_silence_ms <= declared_silence + 5.0,
++          "silent run stays within the declared concealment bound");
++    if (sc.stall_at >= 0.0) {
++        check(r.recovery_ms >= 0.0 && r.recovery_ms <= 200.0,
++              "cushion recovery after the stall is bounded");
++    }
++    if (expected_speed < 0.999) {
++        check(std::fabs(r.rate_est - expected_speed * nominal) <= 0.02 * nominal,
++              "production-rate estimate follows the slow producer");
++    }
++    std::printf(
++        "%-10s host=%.0f tgt=%.1f fill=%.1f silence=%.0fms recover=%.0fms "
++        "rate=%.4f/%.4f pushed=%llu pulled=%llu under=%llu\n",
++        sc.name, host, r.target_ms, r.fill_settled_ms, r.worst_silence_ms,
++        r.recovery_ms, r.rate_est, nominal,
++        static_cast<unsigned long long>(r.pushed),
++        static_cast<unsigned long long>(r.pulled),
++        static_cast<unsigned long long>(r.underrun_after_1s));
++    return failures;
++}
++
++}  // namespace
++
++int main() {
++    int rc = stall_concealment_test();
++    if (rc != 0) return rc;
++
++    const Scenario cases[] = {
++        {"steady",   1.00, -1.0, 1.00, -1.0, 0.0, 20.0, 8.0},
++        {"stall200", 1.00, -1.0, 1.00, 8000.0, 200.0, 15.0, 8.0},
++        {"stall500", 1.00, -1.0, 1.00, 8000.0, 500.0, 15.0, 8.0},
++        {"slow95",   0.95, -1.0, 0.95, -1.0, 0.0, 20.0, 8.0},
++        {"slow90",   0.90, -1.0, 0.90, -1.0, 0.0, 20.0, 8.0},
++        {"resume",   0.95, 8000.0, 1.00, -1.0, 0.0, 16.0, 8.0},
++    };
++    for (double host : {65536.0, 48000.0}) {
++        for (const Scenario& sc : cases) {
++            rc += path_case(host, sc);
++        }
++    }
++    if (rc != 0) return 1;
++    std::printf("host audio path: sustained, stall and slow-producer bounds met\n");
++    return 0;
++}
+diff --git a/tests/runtime/audio_playback_test.cpp b/tests/runtime/audio_playback_test.cpp
+index 2f612b7..efdf197 100644
+--- a/tests/runtime/audio_playback_test.cpp
++++ b/tests/runtime/audio_playback_test.cpp
+@@ -1,4 +1,5 @@
+ #include "gba_audio.h"
++#include "host_audio_pump.h"
+ #include "snapshot.h"
+ 
+ #include <array>
+@@ -318,6 +319,50 @@ void test_stereo_routes() {
+     restored->reset();
+     check(restored->drain_stereo_samples(y.data(),256)==0,"reset removes both channels");
+ }
++
++// Every SOUNDBIAS rate must deliver a whole video frame to the host. At
++// 262144 Hz one 59.7 Hz frame produces ~4389 frames, more than twice the
++// 2048-frame drain runtime.cpp used to perform; the remainder stranded in the
++// 16384-frame mixer ring and overran it within four frames.
++void test_high_rate_frame_pump() {
++    std::array<int16_t, 2048 * 2> pcm{};
++    for (unsigned rate_index = 0; rate_index < 4; ++rate_index) {
++        auto audio = fresh_audio();
++        audio->write_io16(0x088, static_cast<uint16_t>(0x0200 | (rate_index << 14)));
++        audio->discard_playback();
++        const auto before = audio->samples_generated();
++        audio->tick(280896);  // one GBA video frame
++        const uint64_t generated = audio->samples_generated() - before;
++        const uint32_t expected_rate = 32768u << rate_index;
++        check(generated > 0, "video frame produced audio");
++
++        uint32_t rate = 0;
++        const std::size_t single = audio->drain_stereo_sample_block(pcm.data(), 2048, rate);
++        check(single == std::min<std::size_t>(2048, generated),
++              "first drain is bounded by the 2048-frame block");
++        check(rate == expected_rate, "first drain carries the SOUNDBIAS rate");
++
++        uint64_t drained = single;
++        bool tags_ok = rate == expected_rate;
++        gbarecomp::pump_host_audio_blocks(
++            [&](int16_t* out, std::size_t max, uint32_t& r) {
++                return audio->drain_stereo_sample_block(out, max, r);
++            },
++            pcm.data(), 2048, 16,
++            [&](int16_t*, std::size_t, uint32_t r) {
++                tags_ok = tags_ok && r == expected_rate;
++            },
++            [&](int16_t*, std::size_t n, uint32_t) { drained += n; });
++        check(tags_ok, "each pumped block carries its production rate");
++        check(drained == generated,
++              "pump drains the whole video frame at every SOUNDBIAS rate");
++        check(audio->drain_stereo_sample_block(pcm.data(), 2048, rate) == 0,
++              "pump leaves no audio queued");
++        std::printf("frame pump %u Hz: generated=%llu first_block=%zu drained=%llu\n",
++                    expected_rate, static_cast<unsigned long long>(generated),
++                    single, static_cast<unsigned long long>(drained));
++    }
++}
+ }  // namespace
+ 
+ int main() {
+@@ -328,6 +373,7 @@ int main() {
+     test_hardware_owned_windows();
+     test_shared_event_observability();
+     test_stereo_routes();
++    test_high_rate_frame_pump();
+     if (failures) return 1;
+     std::puts("audio playback: rate boundaries, restore and discard passed");
+     return 0;
