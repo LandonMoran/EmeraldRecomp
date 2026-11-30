@@ -63,9 +63,13 @@ subclass only adds speech.
 What it does:
 
 * **Reads the screen on arrival** — the game title, each asset's state
-  ("ROM required", "BIOS: verified and ready"), whether Play is available, and
-  the buttons. TalkBack off: through its own `TextToSpeech`. TalkBack on: silence
-  from the game, because TalkBack already reads the views.
+  ("ROM required", "BIOS: verified and ready"), **every other line of text on
+  the page** (the card descriptions and the notes under them, including the
+  Spoken interface card's own explanation), whether Play is available, and the
+  buttons. Skipping the prose left a player who cannot see the card without the
+  text that says the spoken settings are there. TalkBack off: through its own
+  `TextToSpeech`. TalkBack on: silence from the game, because TalkBack already
+  reads the views.
 * **Reads every change** — the status lines and button labels are diffed on each
   layout pass, so "Checking ROM…", "Verified and ready", "REPLACE ROM" and
   "Saved game available" are spoken as they appear. A rejected file opens the
@@ -79,9 +83,12 @@ What it does:
   focus, so setup can be completed without sight and without TalkBack.
 * **Is fully TalkBack-navigable** — every control on the screen is a stock
   Android widget, so touch exploration reaches the ROM card, the BIOS card, the
-  saved-game card, each CHOOSE/REPLACE button, the skip-on-launch checkbox and
+  saved-game card, each CHOOSE/REPLACE button, the **Spoken interface** rows and
   PLAY; each is activated with a double-tap. Status lines carry an asset-qualified
   description ("ROM status: verified and ready") so they are not read bare.
+  The engine's "skip this screen on launch" checkbox is hidden: the spoken
+  settings live only on this screen, so an option that would skip past them is
+  not offered.
 
 Import is still chosen through Android's Storage Access Framework picker. That
 picker is a separate system app: game speech cannot reach it. With TalkBack on
@@ -101,7 +108,7 @@ and nothing else is bound by default:
 
 | Input | Spoken command |
 | --- | --- |
-| **L** | Read the current screen: scene, the highlighted choice with its position ("Potion, 2 of 5"), and the text the game last printed when there is no menu. |
+| **L** | Read the current screen. On a menu, a list or the bag that means **every entry**, not only the highlighted one: "Menu, 6 options: POKéMON, BAG, … Selected: POKéMON, 1 of 6" and the same whole-screen form for lists and bag contents. Battle screens read the field's HP, and with no menu up the text the game last printed is repeated. |
 | **Select** | Repeat the last utterance. |
 | **Select, then L** | Stop speech immediately. The two presses need not be simultaneous: see below. |
 | **Name entry: R instead of Select** | The naming screen reads Select itself (it swaps the keyboard page), so there the modifier moves to R, which that screen ignores: R repeats, R then L stops, L still reads. |
@@ -168,18 +175,29 @@ the launcher screen; on the desktop build, the Mods menu.
 ### Settings on the Android launcher
 
 The launcher (the screen that asks for your ROM and BIOS) carries a **Spoken
-interface** card with the same three options: read game text on/off, detail
-everything or menus-and-battles, and speech rate slow/normal/fast. Tap a row to
-cycle it; the value is spoken and saved as you tap, before the game starts.
+interface** card with the same options plus the Android voice: read game text
+on/off, detail everything or menus-and-battles, speech rate
+slow/normal/fast, and **Voice engine** (the installed text-to-speech engines, plus
+"System default"). Tap a row to cycle it; the value is spoken and saved as you
+tap, before the game starts.
 
-The values are written to the mod state the game reads at start-up
+The voice row exists because the system default engine is not necessarily the
+one a player chose for their screen reader: TalkBack keeps its own voice
+settings, while an app that starts a `TextToSpeech` gets the system default. The
+chosen engine is stored in the app's own preferences (an Android package name is
+not a game option) and is used by both the launcher's narration and the game's
+voice. If the chosen engine has since been uninstalled, speech falls back to the
+system default rather than going silent.
+
+The other values are written to the mod state the game reads at start-up
 (`mods/state.toml`), so the launcher and the Mods menu edit one setting, and
 nothing has to be set twice. **Nothing on the pad changes a setting**: the
 chords are read, repeat and stop only, so a combination pressed mid-game cannot
-alter how the game talks. To change a setting, quit the game: the launcher is
-behind it, and quitting returns you there. The Android back gesture and the
-runtime menu's **System → Quit game** both do this; the engine already supported
-it, so nothing was added for it.
+alter how the game talks. To change a setting, quit the game and open the app:
+the launcher is shown on every start, so the way back to the settings is always
+there. (The engine's own "skip this screen on launch" box is hidden here; an
+option that hides the only way back to the spoken settings is worse than no
+option.)
 
 The card also refuses to write while the game is running (say, in split screen)
 and says to quit first, so a running session cannot overwrite what you just set.
@@ -349,8 +367,8 @@ provenance, the CC0 license and how to add a cue.
 ## Options
 
 The options are set **before you play**, not from the pad. On Android the setup
-screen carries them in a **Spoken interface** card: each row cycles its value
-when you tap it and saves as it does. On desktop they are in the Mods menu
+screen carries them in a **Spoken interface** card (including the voice-engine
+row): each row cycles its value when you tap it and saves as it does. On desktop they are in the Mods menu
 (Mods → Accessibility → Spoken Interface). No button combination changes a
 setting while the game is running, so a fumbled press mid-battle cannot alter
 how the game talks, and nothing has to be remembered as a chord.
@@ -360,12 +378,15 @@ how the game talks, and nothing has to be remembered as a chord.
 | Read game text | on / off | Speak printed dialogue and battle text as it appears. Off keeps screens, menus, lists and battle choices. |
 | Detail | Everything / Menus and battles only | "Everything" reads all printed text, including banners and summaries. |
 | Speech rate | Slow / Normal / Fast | Android TTS rate of the game's own voice. |
+| Voice engine (Android) | System default / any installed engine | Which text-to-speech engine speaks. The system default is not necessarily the engine a screen reader uses. |
 
 These are the **same stored options** the Mods menu (Mods → Accessibility →
 Spoken Interface) shows, kept in the mod's own state file
 (`mods/state.toml`). The launcher writes that file directly and the game reads
 it at start-up, so the launcher and the menu are one setting: change it in
-either place and both agree, and it survives a restart.
+either place and both agree, and it survives a restart. The **Voice engine** row
+is the exception: it is an Android fact, stored in the app's preferences rather
+than the mod state, and only the launcher offers it.
 
 The feature ships **enabled** for fresh profiles so a player who cannot see the
 Mods menu still gets speech. Turning it off stops all speech until it is turned

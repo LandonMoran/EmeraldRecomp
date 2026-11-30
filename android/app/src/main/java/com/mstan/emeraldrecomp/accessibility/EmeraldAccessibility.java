@@ -153,7 +153,10 @@ public final class EmeraldAccessibility {
         }
         target.setImportantForAccessibility(
             View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        target.setFocusable(false);
+        // Deliberately not setFocusable(false): focusability has nothing to do
+        // with the accessibility tree, and taking focus off the game view made
+        // pad and key events route inconsistently through the activity, which
+        // showed up as menus that skipped or repeated entries.
         Log.i(TAG, "game screen hidden from accessibility services");
     }
 
@@ -177,52 +180,84 @@ public final class EmeraldAccessibility {
 
     // ── Text to speech ─────────────────────────────────────────────────
 
-    // One Android TextToSpeech engine for the whole run. Created as soon as an
-    // activity exists, independent of the view tree, and retried once if the
-    // platform reports the engine as unavailable, so the game cannot end up
-    // with no voice at all.
+    // One Android TextToSpeech engine for the whole run, created with the
+    // engine the player chose on the launcher (VoiceSettings) or the system
+    // default when they have not chosen one. Created as soon as an activity
+    // exists, independent of the view tree, and retried once if the platform
+    // reports the engine as unavailable, so the game cannot end up with no
+    // voice at all. A chosen engine that has since been uninstalled falls back
+    // to the system default instead of leaving the run silent.
     private static void ensureTts() {
+        ensureTts(false);
+    }
+
+    private static void ensureTts(final boolean systemDefault) {
         final Activity a = activity;
         if (a == null || tts != null || ttsReady) return;
+        final String engine = systemDefault ? "" : VoiceSettings.engine(a);
         try {
-            tts = new TextToSpeech(a.getApplicationContext(),
-                new TextToSpeech.OnInitListener() {
-                    public void onInit(int status) {
-                        if (status != TextToSpeech.SUCCESS) {
-                            Log.w(TAG, "TextToSpeech is unavailable");
-                            final TextToSpeech failed = tts;
-                            tts = null;
-                            ttsReady = false;
-                            try {
-                                if (failed != null) failed.shutdown();
-                            } catch (RuntimeException ignored) {
-                            }
-                            if (ttsAttempts < 1) {
-                                ttsAttempts++;
-                                try {
-                                    a.getWindow().getDecorView().postDelayed(new Runnable() {
-                                        public void run() {
-                                            ensureTts();
-                                        }
-                                    }, 1000);
-                                } catch (RuntimeException ignored) {
-                                }
-                            }
-                            return;
-                        }
-                        ttsReady = true;
-                        selectLanguage();
+            TextToSpeech.OnInitListener listener = new TextToSpeech.OnInitListener() {
+                public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS) {
+                        Log.w(TAG, engine.isEmpty()
+                            ? "TextToSpeech is unavailable"
+                            : "the chosen voice engine is unavailable: " + engine);
+                        final TextToSpeech failed = tts;
+                        tts = null;
+                        ttsReady = false;
                         try {
-                            tts.setSpeechRate(rate);
-                        } catch (RuntimeException e) {
-                            Log.w(TAG, "TextToSpeech rate failed", e);
+                            if (failed != null) failed.shutdown();
+                        } catch (RuntimeException ignored) {
                         }
-                        flushPending();
+                        if (!engine.isEmpty()) {
+                            retryAfter(a, 500, new Runnable() {
+                                public void run() {
+                                    ensureTts(true);
+                                }
+                            });
+                        } else if (ttsAttempts < 1) {
+                            ttsAttempts++;
+                            retryAfter(a, 1000, new Runnable() {
+                                public void run() {
+                                    ensureTts();
+                                }
+                            });
+                        }
+                        return;
                     }
-                });
+                    ttsReady = true;
+                    selectLanguage();
+                    try {
+                        tts.setSpeechRate(rate);
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "TextToSpeech rate failed", e);
+                    }
+                    flushPending();
+                }
+            };
+            if (engine.isEmpty()) {
+                tts = new TextToSpeech(a.getApplicationContext(), listener);
+            } else {
+                tts = new TextToSpeech(a.getApplicationContext(), listener, engine);
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "TextToSpeech could not start", e);
             tts = null;
+            if (!engine.isEmpty()) {
+                retryAfter(a, 500, new Runnable() {
+                    public void run() {
+                        ensureTts(true);
+                    }
+                });
+            }
+        }
+    }
+
+    private static void retryAfter(Activity a, long delayMs, final Runnable task) {
+        if (a == null) return;
+        try {
+            a.getWindow().getDecorView().postDelayed(task, delayMs);
+        } catch (RuntimeException ignored) {
         }
     }
 

@@ -10,6 +10,10 @@
 //     widgets and already speak; the setup activity sets polite live regions so
 //     status changes are announced too.
 //
+// It speaks with the same engine the game will use (VoiceSettings), and
+// restart() rebuilds the engine in place when the player changes that choice,
+// so the next thing they hear confirms the new voice before they press Play.
+//
 // This is deliberately separate from EmeraldAccessibility: the setup screen has
 // no game view, no virtual node tree and no native frame loop.
 
@@ -35,35 +39,76 @@ final class SetupVoice {
     private final ArrayDeque<String> pending = new ArrayDeque<String>();
     private TextToSpeech tts;
     private boolean ready;
+    private String engine;
+    private boolean fallbackTried;
     private String lastSpoken = "";
     private long lastSpokenAt;
 
     SetupVoice(Activity activity) {
         this.activity = activity;
+        this.engine = VoiceSettings.engine(activity);
         start();
     }
 
     private void start() {
+        stopEngine();
         try {
-            tts = new TextToSpeech(activity.getApplicationContext(),
-                new TextToSpeech.OnInitListener() {
-                    public void onInit(int status) {
-                        if (status != TextToSpeech.SUCCESS) {
-                            Log.w(TAG, "TextToSpeech is unavailable");
-                            return;
+            TextToSpeech.OnInitListener listener = new TextToSpeech.OnInitListener() {
+                public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS) {
+                        Log.w(TAG, "TextToSpeech is unavailable");
+                        final boolean retryDefault = !engine.isEmpty() && !fallbackTried;
+                        if (retryDefault) {
+                            // The chosen engine was uninstalled or refused to
+                            // start. Speak with the system default rather than
+                            // leaving the launcher silent.
+                            fallbackTried = true;
+                            engine = "";
                         }
-                        ready = true;
-                        try {
-                            tts.setLanguage(Locale.US);
-                        } catch (RuntimeException error) {
-                            Log.w(TAG, "language selection failed", error);
+                        stopEngine();
+                        if (retryDefault) {
+                            try {
+                                activity.getWindow().getDecorView().postDelayed(
+                                    new Runnable() {
+                                        public void run() {
+                                            start();
+                                        }
+                                    }, 500);
+                            } catch (RuntimeException ignored) {
+                            }
                         }
-                        flushPending();
+                        return;
                     }
-                });
+                    ready = true;
+                    try {
+                        tts.setLanguage(Locale.US);
+                    } catch (RuntimeException error) {
+                        Log.w(TAG, "language selection failed", error);
+                    }
+                    flushPending();
+                }
+            };
+            if (engine.isEmpty()) {
+                tts = new TextToSpeech(activity.getApplicationContext(), listener);
+            } else {
+                tts = new TextToSpeech(activity.getApplicationContext(), listener, engine);
+            }
         } catch (RuntimeException error) {
             Log.w(TAG, "TextToSpeech could not start", error);
         }
+    }
+
+    /** The engines the launcher can offer, listed through this live engine. */
+    java.util.List<VoiceSettings.Choice> choices() {
+        return VoiceSettings.choices(activity, tts);
+    }
+
+    /** Rebuild the voice after the player chose another engine. */
+    void restart() {
+        engine = VoiceSettings.engine(activity);
+        fallbackTried = false;
+        pending.clear();
+        start();
     }
 
     boolean talkbackActive() {
@@ -148,7 +193,7 @@ final class SetupVoice {
         }
     }
 
-    void shutdown() {
+    private void stopEngine() {
         if (tts != null) {
             try {
                 tts.stop();
@@ -159,6 +204,10 @@ final class SetupVoice {
             tts = null;
         }
         ready = false;
+    }
+
+    void shutdown() {
+        stopEngine();
         pending.clear();
     }
 }

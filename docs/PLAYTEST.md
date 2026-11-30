@@ -257,20 +257,26 @@ Battles, Poké Ball throws, catching and nicknaming are now exercised end to end
 ## Java bridge
 
 `javac 17` (Adoptium) with the Robolectric `android-all` platform jar compiles
-`EmeraldAccessibility.java`, `A11yCues.java` and `SetupVoice.java` cleanly in
-this VM:
+the whole spoken Android layer in this VM - `EmeraldAccessibility.java`,
+`A11yCues.java`, `SetupVoice.java`, `VoiceSettings.java`, `SpokenUiSettings.java`
+and `EmeraldSetupActivity.java` - together with the engine's
+`GbaSetupActivity`/`GbaGameActivity`/
+`GbaGameConfig`/`GbaNative`/`NativeSaveStore` and a one-class
+`org.libsdl.app.SDLActivity` stub (it exists only to satisfy the subclass):
 
 ```sh
 curl -fsSL -o /tmp/jdk/android-all.jar \
   https://repo1.maven.org/maven2/org/robolectric/android-all/13-robolectric-9030017/android-all-13-robolectric-9030017.jar
 javac -cp /tmp/jdk/android-all.jar -d out \
-  android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/EmeraldAccessibility.java
+  android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/*.java \
+  gbarecomp/platform/android/java/org/gbarecomp/*.java stubs/org/libsdl/app/SDLActivity.java
 ```
 
-`EmeraldSetupActivity.java` does not compile standalone: it extends
-`GbaSetupActivity`, which reaches `org.libsdl.app.SDLActivity` and the SDL
-Android project's generated resources. That is packaging, not accessibility
-code; it needs the Gradle build with the SDL subproject.
+The stub replaces only the SDL view's Java class so `EmeraldSetupActivity` is
+type-checked against the real launcher rather than a hand-written stand-in. It
+is packaging, not accessibility code; the Gradle build compiles the SDL
+subproject for real. Compilation does not exercise the launcher's layout or the
+voice engine picker - that needs a device.
 
 ## Verified spoken session (headless, this VM)
 

@@ -1020,6 +1020,81 @@ bool item_speech(const SceneState& s, const Mem& m, std::string* out) {
 
 // ── Status text (what read-status says) ──────────────────────────────────
 
+std::string menu_all_speech(const MenuState& menu) {
+    const int count = menu.max - menu.min + 1;
+    std::string items;
+    int listed = 0;
+    for (int i = menu.min; i <= menu.max; ++i) {
+        const std::string label = menu_label(menu, i);
+        if (label.empty()) continue;
+        if (!items.empty()) items += ", ";
+        items += label;
+        ++listed;
+    }
+    std::string out = "Menu, " + std::to_string(count) +
+                      (count == 1 ? " option" : " options");
+    if (listed > 0) out += ": " + items;
+    out += '.';
+    const int pos = menu.cursor - menu.min + 1;
+    const std::string selected = menu_label(menu, menu.cursor);
+    out += " Selected: ";
+    out += selected.empty() ? ("option " + std::to_string(pos)) : selected;
+    out += ", " + std::to_string(pos) + " of " + std::to_string(count) + ".";
+    return out;
+}
+
+std::string list_all_speech(const Mem& m, const ListState& l) {
+    std::string out = "List, " + std::to_string(l.total) +
+                      (l.total == 1 ? " item. " : " items. ");
+    // Long lists are read by name, but bounded: a bag list can carry a whole
+    // pocket, and the count plus the rest is enough after two dozen entries.
+    const int cap = std::min(l.total, 24);
+    for (int i = 0; i < cap; ++i) {
+        const std::string label = list_item_name(m, l, i);
+        if (label.empty()) continue;
+        out += std::to_string(i + 1) + ": " + label + ". ";
+    }
+    if (l.total > cap) out += "and " + std::to_string(l.total - cap) + " more. ";
+    const int index = list_index(l);
+    const std::string selected = list_item_name(m, l, index);
+    out += "Selected: ";
+    out += selected.empty() ? ("item " + std::to_string(index + 1)) : selected;
+    out += ", " + std::to_string(index + 1) + " of " + std::to_string(l.total) + ".";
+    return out;
+}
+
+// The bag's rows never reach ListMenu, so its whole contents come from the save
+// block: every occupied slot in the pocket, with the quantity in the bag.
+std::string bag_all_speech(const Mem& m) {
+    const std::uint32_t sb1 = m.u32(addr::gSaveBlock1Ptr);
+    if (sb1 < 0x02000000u || sb1 > 0x02040000u) return {};
+    const int pocket = bag_pocket(m);
+    if (pocket < 0) return {};
+    const int key = m.u16(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
+    const BagPocket& p = kBagPockets[pocket];
+    std::string items;
+    int total = 0;
+    for (int i = 0; i < p.slots; ++i) {
+        const std::uint32_t slot = sb1 + p.offset + static_cast<std::uint32_t>(i) * 4;
+        const int id = m.u16(slot);
+        if (id <= 0) continue;
+        const int count = m.u16(slot + 2) ^ key;
+        std::string name = item_name(m, id);
+        if (name.empty()) name = "Item " + std::to_string(id);
+        if (!items.empty()) items += ", ";
+        items += name;
+        if (count != 1) items += " times " + std::to_string(count);
+        ++total;
+    }
+    std::string out = p.name;
+    out += ". ";
+    if (total == 0) return out + "Empty.";
+    out += std::to_string(total) + (total == 1 ? " item: " : " items: ") + items + ". ";
+    const std::string selected = bag_cursor_speech(m, false);
+    if (!selected.empty()) out += "Selected: " + selected;
+    return out;
+}
+
 std::string status_text(const SceneState& s, const Mem& m) {
     if (s.kind == SceneKind::Naming) {
         NamingKey key;
@@ -1072,6 +1147,20 @@ std::string status_text(const SceneState& s, const Mem& m) {
             return what.empty() ? std::string(name) + "." : std::string(name) + ". " + what;
         }
     }
+}
+
+// What the read command answers. Menus, lists and the bag are read whole - the
+// player asked for the screen, not for the row the cursor happens to be on -
+// and every other surface keeps the status wording (scene, position, battle HP,
+// the selected move).
+std::string screen_speech(const SceneState& s, const Mem& m) {
+    if (s.menu.live) return menu_all_speech(s.menu);
+    if (s.kind == SceneKind::Bag) {
+        const std::string bag = bag_all_speech(m);
+        if (!bag.empty()) return "Bag. " + bag;
+    }
+    if (s.list.live) return list_all_speech(m, s.list);
+    return status_text(s, m);
 }
 
 // ── Scene/screen speech ──────────────────────────────────────────────────
@@ -1492,10 +1581,12 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             case Action::NextItem: c.synth.tap(k::kGbaKeyDown, kMenuPressFrames, 2); break;
             case Action::PrevItem: c.synth.tap(k::kGbaKeyUp, kMenuPressFrames, 2); break;
             case Action::ReadStatus: {
-                // Scene + selection, plus the text the game last printed when
-                // there is no surface to read (dialogue, cutscene lines): the
-                // message is the useful thing to hear again at a prompt.
-                std::string text = status_text(s, m);
+                // Scene + selection, plus every entry when the screen is a
+                // menu, a list or the bag (screen_speech), and the text the
+                // game last printed when there is no surface to read
+                // (dialogue, cutscene lines): the message is the useful thing
+                // to hear again at a prompt.
+                std::string text = screen_speech(s, m);
                 if (surface_count(s, m) <= 0 && !g_message.empty()) {
                     if (!text.empty()) text += ' ';
                     text += g_message;

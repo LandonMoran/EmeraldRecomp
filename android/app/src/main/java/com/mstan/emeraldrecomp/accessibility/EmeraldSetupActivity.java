@@ -22,6 +22,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -59,6 +61,18 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     private Button gameTextButton;
     private Button detailButton;
     private Button rateButton;
+    private Button voiceButton;
+
+    // The engine's launcher skips itself on every start once the ROM is
+    // imported (its "Skip this screen on launch" preference defaults to on).
+    // This screen is the only place the spoken settings - including which
+    // text-to-speech engine speaks - can be changed, so that preference is
+    // cleared before the engine reads it: opening the app always lands here,
+    // and the game is one Play press away. The engine's own skip checkbox is
+    // hidden below, since it cannot be honoured while this screen stays the
+    // way back to the settings.
+    private static final String SETUP_PREFERENCES = "setup";
+    private static final String SKIP_LAUNCHER_ON_BOOT = "skip_launcher_on_boot";
 
     private final ViewTreeObserver.OnGlobalLayoutListener layoutListener =
         new ViewTreeObserver.OnGlobalLayoutListener() {
@@ -70,6 +84,9 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        getSharedPreferences(SETUP_PREFERENCES, MODE_PRIVATE).edit()
+            .putBoolean(SKIP_LAUNCHER_ON_BOOT, false)
+            .apply();
         super.onCreate(state);
         // The engine goes straight to the game when its files are already in
         // private storage (or bundled); there is nothing to narrate then.
@@ -80,12 +97,42 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         if (((ViewGroup) root).getChildCount() == 0) return;
         voice = new SetupVoice(this);
         installSettingsCard();
+        hideSkipLauncherOption(root);
         installLiveRegions(root);
         hookControls(root);
         Snapshot snapshot = snapshot();
         previous = snapshot.lines;
         if (!voice.talkbackActive()) narrate(snapshot);
         root.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
+    }
+
+    // Android moves focus with a gamepad's D-pad but does not translate the
+    // pad's A button into a click: only DPAD_CENTER and ENTER activate the
+    // focused view, so a controller-only player could walk this screen and
+    // never press a row. Map the pad's confirm button onto the focused control,
+    // which is exactly what the platform does for its own.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getAction() == KeyEvent.ACTION_DOWN &&
+            event.getRepeatCount() == 0 && isPadConfirm(event.getKeyCode())) {
+            View focused = getCurrentFocus();
+            if (!(focused instanceof Button) && !(focused instanceof CheckBox) && root != null) {
+                focused = root.findFocus();
+            }
+            if (focused instanceof Button || focused instanceof CheckBox) {
+                focused.playSoundEffect(SoundEffectConstants.CLICK);
+                focused.performClick();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private static boolean isPadConfirm(int keyCode) {
+        // KEYCODE_BUTTON_A is the standard gamepad face button; BUTTON_1 is
+        // what several controllers report. DPAD_CENTER and ENTER are left to
+        // the platform so a single press cannot activate twice.
+        return keyCode == KeyEvent.KEYCODE_BUTTON_A || keyCode == KeyEvent.KEYCODE_BUTTON_1;
     }
 
     @Override
@@ -122,7 +169,9 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         gameTextButton = null;
         detailButton = null;
         rateButton = null;
+        voiceButton = null;
         installSettingsCard();
+        hideSkipLauncherOption(root);
         hookControls(root);
         installLiveRegions(root);
         previous = snapshot().lines;
@@ -207,6 +256,16 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
             if (!label.isEmpty() && !status.toLowerCase(Locale.US).contains(label.toLowerCase(Locale.US)))
                 out.append(label).append(": ");
             out.append(sentence(status)).append(' ');
+        }
+        // Everything else the screen says: the card descriptions, the file
+        // notes and the privacy line. They explain what the screen is for and
+        // that the spoken-settings card exists, so skipping them left a player
+        // who cannot see the page without the text that matters most.
+        for (int i = 0; i < snapshot.lines.size(); ++i) {
+            String line = snapshot.lines.get(i);
+            if (isStatus(line) || line.equals(snapshot.title)) continue;
+            if (snapshot.buttons.contains(line)) continue;   // read as controls below
+            out.append(sentence(line)).append(' ');
         }
         out.append(snapshot.playAvailable
             ? "Play is available. "
@@ -335,6 +394,26 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     // game's own Mods menu shows, stored where the game reads them
     // (mods/state.toml), so the launcher and the menu are one setting.
 
+    // The engine offers to skip this screen once the files are ready, but the
+    // spoken settings only exist here, and an option that would hide the only
+    // way back to them is worse than no option. Hide it rather than leave a
+    // checkbox that silently stops working.
+    private void hideSkipLauncherOption(View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE) return;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); ++i)
+                hideSkipLauncherOption(group.getChildAt(i));
+            return;
+        }
+        if (!(view instanceof CheckBox)) return;
+        CharSequence label = ((CheckBox) view).getText();
+        if (label != null &&
+            label.toString().toLowerCase(Locale.US).contains("skip this screen")) {
+            view.setVisibility(View.GONE);
+        }
+    }
+
     private void installSettingsCard() {
         ViewGroup host = scrollRoot();
         if (host == null) return;
@@ -366,7 +445,8 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
 
         TextView description = new TextView(this);
         description.setText("Set these before you play. They save as you tap. " +
-            "To change them later, quit the game and you will land back here.");
+            "To change them later, quit the game and open the app again: this " +
+            "screen is shown first.");
         description.setTextSize(13);
         description.setTextColor(Color.rgb(164, 175, 207));
         description.setLineSpacing(0, 1.12f);
@@ -383,6 +463,13 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         rateButton = settingsButton();
         rateButton.setOnClickListener(view -> changeRate());
         card.addView(rateButton, params(0, dip(6), 0, 0));
+
+        // Which installed engine speaks. The system default is not necessarily
+        // the one a player configured for their screen reader (TalkBack keeps
+        // its own voice settings), so the engines are named and cycled here.
+        voiceButton = settingsButton();
+        voiceButton.setOnClickListener(view -> changeVoice());
+        card.addView(voiceButton, params(0, dip(6), 0, 0));
         return card;
     }
 
@@ -409,6 +496,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         gameTextButton.setText(gameTextLabel(values.gameText));
         detailButton.setText(detailLabel(values.verbosity));
         rateButton.setText(rateLabel(values.rate));
+        if (voiceButton != null) voiceButton.setText(VoiceSettings.label(this));
     }
 
     private void changeGameText() {
@@ -429,6 +517,35 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         else if ("fast".equals(values.rate)) values.rate = "slow";
         else values.rate = "fast";
         commitSettings(values, rateLabel(values.rate));
+    }
+
+    private void changeVoice() {
+        if (NativeSaveStore.gameRunning()) {
+            speakSettings("Quit the game first. The voice engine is chosen here, " +
+                "on the launcher, before the game starts.");
+            return;
+        }
+        java.util.List<VoiceSettings.Choice> choices =
+            voice != null ? voice.choices() : VoiceSettings.choices(this, null);
+        if (choices.isEmpty()) return;
+        String current = VoiceSettings.engine(this);
+        int at = 0;
+        for (int i = 0; i < choices.size(); ++i) {
+            if (choices.get(i).packageName.equals(current)) {
+                at = i;
+                break;
+            }
+        }
+        int next = (at + 1) % choices.size();
+        VoiceSettings.Choice choice = choices.get(next);
+        VoiceSettings.setEngine(this, choice.packageName, choice.label);
+        if (voice != null) voice.restart();
+        refreshSettingsLabels();
+        String spoken = "Voice engine: " + choice.label + ", " + (next + 1) +
+            " of " + choices.size() + ".";
+        if (voice != null && !voice.talkbackActive() && choices.size() > 1)
+            spoken += " Tap again to try the next engine.";
+        speakSettings(spoken);
     }
 
     private void commitSettings(SpokenUiSettings.Values values, String spoken) {
