@@ -27,6 +27,7 @@
 
 #include "emerald_puzzle.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -336,12 +337,17 @@ struct Trigger {
 
 int read_triggers(const Mem& m, Trigger* out, int max) {
     const std::uint32_t events = m.u32(addr::gMapHeader + kMapEventsPtr);
-    if (events < 0x08000000u) return 0;
-    const int count = m.u8(events + kMapEventsCoordCount);
+    if (events < 0x08000000u || !m.ptr(events, 0x14)) return 0;
+    const int count = std::min<int>(m.u8(events + kMapEventsCoordCount), kCoordEventMax);
     const std::uint32_t table = m.u32(events + kMapEventsCoordEvents);
-    if (table < 0x08000000u) return 0;
+    if (count <= 0 || table < 0x08000000u) return 0;
+    // A pointer above 0x08000000 is not necessarily inside the ROM image. A
+    // corrupt header used to read zero bytes from unmapped space and invent a
+    // trigger at (0,0), which turned ordinary rooms into puzzles. Validate the
+    // whole bounded table before trusting any entry.
+    if (!m.ptr(table, static_cast<std::size_t>(count) * kCoordEventSize)) return 0;
     int n = 0;
-    for (int i = 0; i < count && i < kCoordEventMax && n < max; ++i) {
+    for (int i = 0; i < count && n < max; ++i) {
         const std::uint32_t c = table + static_cast<std::uint32_t>(i) * kCoordEventSize;
         Trigger t;
         t.x = m.s16(c);

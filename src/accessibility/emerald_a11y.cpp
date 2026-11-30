@@ -557,6 +557,14 @@ std::string move_name(const Mem& m, int move) {
     return decode(m, addr::gMoveNames + static_cast<std::uint32_t>(move) * 13, 13);
 }
 
+std::string species_name(const Mem& m, int species) {
+    // gSpeciesNames is 0x11B4 bytes in BPEE and one name is 11 bytes: 412
+    // entries. A corrupt summary species must not decode the table after it.
+    constexpr int kSpeciesCount = 412;
+    if (species <= 0 || species >= kSpeciesCount) return {};
+    return decode(m, addr::gSpeciesNames + static_cast<std::uint32_t>(species) * 11, 11);
+}
+
 std::string type_name(const Mem& m, int type) {
     if (type < 0 || type > 17) return {};
     return decode(m, addr::gTypeNames + static_cast<std::uint32_t>(type) * 7, 7);
@@ -1295,8 +1303,7 @@ std::string summary_speech(const Mem& m) {
             pp[i] = m.u8(sum + 0x1C + i);
         }
         name = decode(m, ptr + 0x0C + 0x08, 10);  // currentMon.box.nickname
-        if (name.empty() && m.u16(sum) != 0)
-            name = decode(m, addr::gSpeciesNames + m.u16(sum) * 11, 11);
+        if (name.empty()) name = species_name(m, m.u16(sum));
     } else {
         const int count = std::min<int>(6, m.u8(addr::gPlayerPartyCount));
         if (count <= 0) return "Summary. No Pok\xC3\xA9mon data.";

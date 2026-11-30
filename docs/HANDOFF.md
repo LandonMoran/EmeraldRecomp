@@ -50,7 +50,7 @@ force-update them unless the directories are actually empty.
 | Item | Value |
 | --- | --- |
 | Repository | `LandonMoran/EmeraldRecomp` (public fork of `mstan/EmeraldRecomp`) |
-| Working branch | **`audit/edge-cases-2026-11-30`** — local edge-case pass branched from merged `main` |
+| Working branch | **`audit/edge-cases-2026-11-30`** — edge-case pass branched from merged `main` (remote branch after this pass) |
 | Android build commit | `0ddf4d3` — *Ignore a stale text-to-speech engine after a voice change* (this handoff's documentation commits sit on top of it) |
 | Open PR | none; PR #2 (`feature/puzzle-playtest` → `main`) was squash-merged as `76a51e3` |
 | `origin/main` | `76a51e3`; `main` contains the accessibility audit |
@@ -131,7 +131,7 @@ Compile checks performed in this workspace (not device tests):
   (`tests/cue_retry_test.cpp`, 21 checks), and the fourteen entries of
   `tests/pc_box_speech_test.cpp` (`read` 6 checks, `bounds` 3, `null` 2,
   `sheet` 15, `restore` 2, `move_switch` 3, `options` 9, `trainer_card` 4,
-  `party_egg` 2, `pokedex` 4, `summary` 10, `summary_extra` 6,
+  `party_egg` 2, `pokedex` 4, `summary` 10, `summary_extra` 7,
   `battle_fallback` 2, `long_text` 4), for 24 CTest entries total.
 * All spoken-Android Java files compile with `javac 17` against the Robolectric
   `android-all` jar, together with the engine's `GbaSetupActivity`,

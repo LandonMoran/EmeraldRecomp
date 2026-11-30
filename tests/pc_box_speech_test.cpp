@@ -563,6 +563,19 @@ static void test_summary_extra() {
           has(line, "Holding item 400") && !has(line, "GARBAGE"));
     w16(sum + 0x2E, 13);
 
+    // A summary with no nickname falls back to gSpeciesNames. That table has
+    // 412 entries; an invalid id must not decode the next ROM table.
+    name_at(ptr + 0x0C + 0x08, "", 10);
+    w16(sum + 0x00, 500);
+    name_at(addr::gSpeciesNames + 500 * 11, "GARBAGE", 11);
+    w8(ptr + 0x40C0, 0);
+    line = read_line(emerald::touch::SceneKind::Summary);
+    std::printf("summary (invalid species): %s\n", line.c_str());
+    check("an out-of-range species does not decode the next table",
+          !has(line, "GARBAGE") && has(line, "Pokémon"));
+    name_at(ptr + 0x0C + 0x08, "TORCHIC", 10);
+    w16(sum + 0x00, 255);
+
     // gMoveNames has 355 entries. An invalid id used to bypass move_name() and
     // decode gMoveNames + id * 13, which is the next table once past the end.
     w16(sum + 0x14, 355);

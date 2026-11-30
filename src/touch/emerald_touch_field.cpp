@@ -466,6 +466,10 @@ bool bg_event_at(const Mem& m, Tile t) {
     if (!m.ptr(events, 20)) return false;
     const int count = m.u8(events + 3);
     const std::uint32_t list = m.u32(events + 16);
+    // A count with no valid list used to read zeros from unmapped memory and
+    // match tile (7,7) as an interaction on every map. Validate the whole
+    // bounded table, not just the pointer field.
+    if (count <= 0 || !m.ptr(list, static_cast<std::size_t>(count) * 12)) return false;
     for (int i = 0; i < count; ++i) {
         const std::uint32_t e = list + 12u * i;
         if (m.u16(e + 0) + 7 == t.x && m.u16(e + 2) + 7 == t.y) return true;

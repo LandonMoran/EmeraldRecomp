@@ -109,6 +109,11 @@ void w32(std::uint32_t a, std::uint32_t v) {
     w16(a, v & 0xFFFF);
     w16(a + 2, v >> 16);
 }
+std::uint32_t r32(std::uint32_t a) {
+    return *at(a) | (static_cast<std::uint32_t>(*at(a + 1)) << 8) |
+           (static_cast<std::uint32_t>(*at(a + 2)) << 16) |
+           (static_cast<std::uint32_t>(*at(a + 3)) << 24);
+}
 
 std::uint32_t g_rom_top = 0x08001000;
 std::uint32_t rom_alloc(std::size_t n) {
@@ -324,6 +329,24 @@ int main() {
         }
         check_said(true, "New area. Mauville City",
                    "map line retried past the 90-frame cooldown");
+    }
+
+    // ── 2b. A malformed coord-event table must not invent a trigger ──────
+    // A pointer above 0x08000000 can still be outside the loaded ROM. The old
+    // read accepted it and decoded zeroed memory as an event at (0,0), which
+    // marked the room as a puzzle and pointed the plate line at nothing.
+    {
+        reset_guest();
+        a11y::puzzle_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, true);
+        set_player(5, 5, 2);
+        const std::uint32_t events = r32(kMapHeader + 0x04);
+        w8(events + 2, 8);                 // coordEventCount
+        w32(events + 0x0C, 0x09000000u);   // outside the test ROM
+        a11y::PuzzleState p;
+        check(a11y::read_puzzle(Mem::current(), &p), "malformed trigger room reads");
+        check(p.coordEventCount == 0, "an out-of-ROM trigger table yields no triggers");
+        check(p.triggerDist == -1, "an out-of-ROM trigger table yields no phantom plate");
     }
 
     // ── 3. A ledge outdoors does not turn a route into a puzzle room ─────
