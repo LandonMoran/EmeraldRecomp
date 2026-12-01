@@ -323,11 +323,18 @@ void say(std::string text, bool interrupt, bool allow_repeat = false) {
         // block four); handing the dangling lead byte to Android TTS produces
         // a replacement character or a dropped word. Move back over the
         // continuation bytes to the start of the character at the cut, then
-        // exclude it as a whole.
+        // exclude it as a whole. If the cut lands exactly on a lead byte,
+        // the while loop stops there but the character is incomplete - back up
+        // one more byte to exclude the dangling lead byte.
         std::size_t cut = kMaxText;
         while (cut > 0 &&
                (static_cast<unsigned char>(out[cut]) & 0xC0) == 0x80)
             --cut;
+        if (cut < out.size() &&
+            (static_cast<unsigned char>(out[cut]) & 0xC0) >= 0xC0) {
+            // Landed on a lead byte: the character is incomplete, drop it.
+            --cut;
+        }
         out.resize(cut);
         const std::size_t stop = out.find_last_of(".!?");
         if (stop != std::string::npos && stop > out.size() / 2)
@@ -716,17 +723,19 @@ std::string party_field_speech(const Mem& m) {
         const int level = m.u8(mon + 0x54);
         const int hp = m.u16(mon + 0x56);
         const int max_hp = m.u16(mon + 0x58);
+        // Egg check: is_egg flag is bit 2 at offset 0x13 in the party Pokémon struct.
+        // An egg has level 0, HP 0, max_hp 0, but a valid species. The nickname
+        // may be empty or "EGG" - don't rely on it.
+        const bool is_egg = (m.u8(mon + 0x13) & 0x04) != 0;
         std::string name = decode(m, mon + 0x08, 10);
+        if (is_egg) {
+            if (!out.empty()) out += ' ';
+            out += "EGG.";
+            continue;
+        }
         if (max_hp <= 0) {
-            // An egg has no level or HP, and the old readout skipped every
-            // zero-max-HP slot. A party carrying one therefore read as if the
-            // egg were not there at all. Eggs display under the game's own
-            // "EGG" name; fainted Pokémon have hp 0 but a non-zero max, so
-            // they still take the ordinary path.
-            if (name == "EGG") {
-                if (!out.empty()) out += ' ';
-                out += "EGG.";
-            }
+            // Fainted Pokémon have hp 0 but non-zero max_hp, so they take the
+            // ordinary path. A max_hp of 0 with no egg flag is invalid data.
             continue;
         }
         if (name.empty()) name = "Pok\xC3\xA9mon";
@@ -795,7 +804,7 @@ std::string bag_cursor_speech(const Mem& m, bool with_pocket) {
     if (sb1 < 0x02000000u || sb1 > 0x02040000u) return {};
     const int pocket = bag_pocket(m);
     if (pocket < 0) return {};
-    const int key = m.u16(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
+    const std::uint32_t key = m.u32(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
     const BagPocket& p = kBagPockets[pocket];
     const int cursor = bag_cursor(m, pocket);
 
@@ -1168,7 +1177,7 @@ std::string bag_all_speech(const Mem& m) {
     if (sb1 < 0x02000000u || sb1 > 0x02040000u) return {};
     const int pocket = bag_pocket(m);
     if (pocket < 0) return {};
-    const int key = m.u16(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
+    const std::uint32_t key = m.u32(m.u32(addr::gSaveBlock2Ptr) + 0xAC);
     const BagPocket& p = kBagPockets[pocket];
     std::string items;
     int total = 0;
@@ -1681,6 +1690,12 @@ std::string party_box_line(const Mem& m, const std::string& text) {
         const int level = m.u8(mon + 0x54);
         const int hp = m.u16(mon + 0x56);
         const int max_hp = m.u16(mon + 0x58);
+        // Egg check: is_egg flag at offset 0x13 bit 2.
+        const bool is_egg = (m.u8(mon + 0x13) & 0x04) != 0;
+        if (is_egg) {
+            // Eggs have no level/HP to report.
+            return "EGG.";
+        }
         if (max_hp <= 0) continue;
         char line[160];
         std::snprintf(line, sizeof(line), "%s, level %d, %s, %d out of %d HP%s.",
@@ -2845,6 +2860,7 @@ std::uint64_t g_seen_state_epoch = ~0ull;
 // the scene is announced again once it has held.
 void reset_after_restore() {
     g_prints.clear();
+    g_prints_seen = 0;
     g_last_print_frame = 0;
     g_message.clear();
     g_last_spoken.clear();

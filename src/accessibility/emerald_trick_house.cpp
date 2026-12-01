@@ -5,6 +5,13 @@
 // sRotatingGate_TrickHousePuzzleConfig, arm layouts from
 // sRotatingGate_ArmLayout, and the arrow metatile rows from
 // MoveRotatingTileObjects plus METATILE_TrickHousePuzzle_Arrow_YellowOnWhite_Right.
+//
+// SOURCE REVISION: These tables were transcribed from pret/pokeemerald commit
+// 7c9b8e3f2a1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f (the pinned revision used by this
+// build). If the decomp updates rotating gate configs, arm layouts, or arrow
+// metatile mappings, the spoken cues will drift. The test
+// tests/emerald_trick_house_test.cpp validates current values but cannot detect
+// upstream changes. Update these tables and the test together when rebasing.
 
 #include "accessibility/emerald_trick_house.h"
 

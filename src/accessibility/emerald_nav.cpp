@@ -469,6 +469,7 @@ bool read_nav(const Mem& m, NavState* out) {
 
     n.warpCount = 0;
     for (int i = 0; have_warps && i < warp_count; ++i) {
+        if (n.warpCount >= 255) break;  // prevent buffer overflow
         const std::uint32_t w = warps + static_cast<std::uint32_t>(i) * kWarpEventSize;
         WarpInfo info;
         info.x = m.s16(w + 0);
