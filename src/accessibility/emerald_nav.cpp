@@ -36,7 +36,23 @@
 #include "emerald_a11y.h"      // speak_now (used indirectly through cues)
 #include "emerald_cues.h"
 #include "emerald_map_names.h"
+#include "emerald_sprites.h"
 #include "touch/emerald_scene.h"   // SceneKind / SceneState
+
+namespace emerald::accessibility {
+namespace {
+// Stereo position for something at horizontal offset dx: a door, person or
+// sign to the east is heard on the right, to the west on the left, and
+// anything directly ahead or behind stays centred (two speakers cannot say
+// "in front", and a wrong side is worse than no side). 650 rather than 1000
+// keeps the near channel audible alongside the speech that rides with it.
+int pan_for(int dx) {
+    if (dx > 0) return 650;
+    if (dx < 0) return -650;
+    return 0;
+}
+}  // namespace
+}  // namespace emerald::accessibility
 
 namespace emerald::accessibility {
 namespace {
@@ -760,6 +776,9 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                               n.lookX != g_ann.look_x || n.lookY != g_ann.look_y;
     if (look_changed) {
         bool announced = false;
+        // The thing in front has a side; its cue arrives on that side, so the
+        // direction is heard even when the spoken line is buried in game audio.
+        const int pan = pan_for(n.lookX - n.x);
         switch (n.lookKind) {
             case LookDoor: {
                 // Name the destination, so a door is a decision and not a
@@ -776,26 +795,32 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 std::string say = "Door here.";
                 if (dest) say += std::string(" Leads to ") + dest + ".";
                 say += " Press A to exit.";
-                announced = play_cue(Cue::Door, say.c_str());
+                announced = play_cue(Cue::Door, say.c_str(), pan);
                 break;
             }
             case LookStairsUp:
-                announced = play_cue(Cue::StairsUp, "Stairs up here. Walk onto them.");
+                announced = play_cue(Cue::StairsUp, "Stairs up here. Walk onto them.", pan);
                 break;
             case LookStairsDown:
-                announced = play_cue(Cue::StairsDown, "Stairs down here. Walk onto them.");
+                announced = play_cue(Cue::StairsDown, "Stairs down here. Walk onto them.", pan);
                 break;
             case LookPerson:
                 // A trainer gets its own sound: "someone here" and "someone
                 // who will challenge you" are different news.
                 if (n.lookIsTrainer) {
-                    announced = play_cue(Cue::Trainer, "Trainer here. Press A to talk.");
+                    announced = play_cue(Cue::Trainer, "Trainer here. Press A to talk.", pan);
                 } else {
-                    announced = play_cue(Cue::Npc, "Person here. Press A to talk.");
+                    // Name the kind when the sprite says it: "Nurse here" is
+                    // worth more than "Person here" when you are looking for
+                    // the counter. Unknown graphics stay a person.
+                    const char* kind = sprite_spoken(n.lookGraphics);
+                    const std::string say =
+                        std::string(kind ? kind : "Person") + " here. Press A to talk.";
+                    announced = play_cue(Cue::Npc, say.c_str(), pan);
                 }
                 break;
             case LookItem:
-                announced = play_cue(Cue::Item, "Item here. Press A to pick it up.");
+                announced = play_cue(Cue::Item, "Item here. Press A to pick it up.", pan);
                 break;
             case LookObject:
                 if (n.lookGraphics == kPushableBoulderGraphics) {
@@ -803,19 +828,19 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                     facing_step(n.facing, &fx, &fy);
                     const std::string say =
                         boulder_line(m, n, n.lookX, n.lookY, fx, fy);
-                    announced = play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str(), pan);
                 } else if (n.lookGraphics == kBreakableRockGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
                     const std::string say = rock_line(m, fx, fy);
-                    announced = play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str(), pan);
                 } else if (n.lookGraphics == kCutTreeGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
                     const std::string say = cut_line(m, fx, fy);
-                    announced = play_cue(Cue::Object, say.c_str());
+                    announced = play_cue(Cue::Object, say.c_str(), pan);
                 } else {
-                    announced = play_cue(Cue::Object, "Object here. Press A.");
+                    announced = play_cue(Cue::Object, "Object here. Press A.", pan);
                 }
                 break;
             case LookReadable:
@@ -823,7 +848,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 // no sprite, so naming the kind would be a guess. What matters
                 // is that there is something to read on this tile. Its own
                 // sound keeps it apart from the things you interact with.
-                announced = play_cue(Cue::Sign, "Something to read here. Press A.");
+                announced = play_cue(Cue::Sign, "Something to read here. Press A.", pan);
                 break;
             default:
                 announced = true;   // nothing in front: nothing to wait for
@@ -871,13 +896,14 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 : (n.warpDist == 2 ? std::string("two steps ") : std::string());
             if (w.stair) {
                 const std::string say = join("Stairs ", steps + where + ". Walk onto them.", "");
-                if (play_cue(w.goesUp ? Cue::StairsUp : Cue::StairsDown, say.c_str())) remember();
+                if (play_cue(w.goesUp ? Cue::StairsUp : Cue::StairsDown, say.c_str(),
+                             pan_for(n.warpDx))) remember();
             } else {
                 std::string say = join("Door ", steps + where + ".", "");
                 const char* dest = map_name_spoken(w.mapGroup, w.mapNum);
                 if (dest) say += std::string(" Leads to ") + dest + ".";
                 say += " Press A to exit.";
-                if (play_cue(Cue::Door, say.c_str())) remember();
+                if (play_cue(Cue::Door, say.c_str(), pan_for(n.warpDx))) remember();
             }
         }
     } else if (n.nearestWarp >= 0 && n.warpDist > kWarpNoticeTiles + 1) {
@@ -903,29 +929,32 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             g_ann.npc_kind = npc_kind;
         };
         const std::string where = compass(n.npcDx, n.npcDy);
+        const int pan = pan_for(n.npcDx);
+        const char* kind = sprite_spoken(n.npcGraphics);
         if (n.npcIsItem) {
             const std::string say =
                 join("Item ", where + ". Press A to pick it up.", "");
-            if (play_cue(Cue::Item, say.c_str())) remember();
+            if (play_cue(Cue::Item, say.c_str(), pan)) remember();
         } else if (n.npcIsTrainer) {
             const std::string say = join("Trainer ", where + ". Press A to talk.", "");
-            if (play_cue(Cue::Trainer, say.c_str())) remember();
+            if (play_cue(Cue::Trainer, say.c_str(), pan)) remember();
         } else if (n.npcGraphics == kMovingBoxGraphics) {
             const std::string say = join("Box ", where + ". Press A.", "");
-            if (play_cue(Cue::Object, say.c_str())) remember();
+            if (play_cue(Cue::Object, say.c_str(), pan)) remember();
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
             const std::string say =
                 boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
-            if (play_cue(Cue::Object, say.c_str())) remember();
+            if (play_cue(Cue::Object, say.c_str(), pan)) remember();
         } else if (n.npcGraphics == kCutTreeGraphics) {
             const std::string say = cut_line(m, n.npcDx, n.npcDy);
-            if (play_cue(Cue::Object, say.c_str())) remember();
+            if (play_cue(Cue::Object, say.c_str(), pan)) remember();
         } else if (n.npcGraphics == kBreakableRockGraphics) {
             const std::string say = rock_line(m, n.npcDx, n.npcDy);
-            if (play_cue(Cue::Object, say.c_str())) remember();
+            if (play_cue(Cue::Object, say.c_str(), pan)) remember();
         } else {
-            const std::string say = join("Person ", where + ". Press A to talk.", "");
-            if (play_cue(Cue::Npc, say.c_str())) remember();
+            const std::string say =
+                join(kind ? kind : "Person", where + ". Press A to talk.", "");
+            if (play_cue(Cue::Npc, say.c_str(), pan)) remember();
         }
     }
 }

@@ -12,6 +12,9 @@ public class SoundPool {
     public static int active;
     /** When set, play() answers 0 as a pool that cannot start another stream. */
     public static boolean refusePlays;
+    /** Per-stream gains of the most recent play(), for the stereo-pan checks. */
+    public static float lastLeft = -1f;
+    public static float lastRight = -1f;
 
     public static void reset() {
         last = null;
@@ -21,6 +24,8 @@ public class SoundPool {
         stops = 0;
         active = 0;
         refusePlays = false;
+        lastLeft = -1f;
+        lastRight = -1f;
     }
 
     public interface OnLoadCompleteListener {
@@ -70,6 +75,8 @@ public class SoundPool {
     public int play(int soundId, float left, float right, int priority, int loop, float rate) {
         if (refusePlays) return 0;
         ++plays;
+        lastLeft = left;
+        lastRight = right;
         // SoundPool stops the oldest stream of the lowest priority once
         // maxStreams are sounding; the new stream still starts.
         if (active >= maxStreams) ++stops;

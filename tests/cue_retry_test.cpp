@@ -41,6 +41,7 @@ static int g_checks = 0;
 // ── The sink ─────────────────────────────────────────────────────────────
 
 static std::vector<std::string> g_assets;
+static std::vector<int> g_pans;
 
 namespace emerald::accessibility {
 void speak_now(const char*, bool, bool) {}
@@ -55,10 +56,34 @@ static int count_asset(const char* asset) {
 
 static void reset_all() {
     a11y::cues_reset();
-    a11y::install_cue_sink([](const char* asset, const char*, int) {
-        if (asset) g_assets.emplace_back(asset);
+    a11y::install_cue_sink([](const char* asset, const char*, int, int pan) {
+        if (asset) {
+            g_assets.emplace_back(asset);
+            g_pans.push_back(pan);
+        }
     });
     g_assets.clear();
+    g_pans.clear();
+}
+
+// A side on a cue has to survive the layer, because the platform can only pan
+// what it is given: Pokemon Access pans its movement sounds by direction, and
+// this is the seam that carries the direction to SoundPool.
+static void check_pan_reaches_platform() {
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Wall, nullptr, -650));
+    CHECK(!g_pans.empty() && g_pans.back() == -650);
+    // Out-of-range values are clamped, not passed through as a silent stream.
+    a11y::cues_reset();
+    CHECK(a11y::play_cue(a11y::Cue::Wall, nullptr, 5000));
+    CHECK(!g_pans.empty() && g_pans.back() == 1000);
+    a11y::cues_reset();
+    CHECK(a11y::play_cue(a11y::Cue::Wall, nullptr, -5000));
+    CHECK(!g_pans.empty() && g_pans.back() == -1000);
+    // An un-panned cue is centred, exactly as before this change.
+    a11y::cues_reset();
+    CHECK(a11y::play_cue(a11y::Cue::Wall));
+    CHECK(!g_pans.empty() && g_pans.back() == 0);
 }
 
 // The interaction result must arrive even when another cue took the gap first.
@@ -163,6 +188,7 @@ static void check_second_press_after_first() {
 }
 
 int main() {
+    check_pan_reaches_platform();
     check_success_survives_gap();
     check_failure_survives_gap();
     check_busy_field_never_fails();

@@ -44,6 +44,9 @@ public final class A11yCues {
     // the tone that exists for it. Without this the id stayed cached, stayed in
     // sWaiting and every later request for that asset did nothing at all.
     private static final HashMap<Integer, String> sAssetById = new HashMap<>();
+    // id -> pan for a play that is waiting on the decoder, so a cue keeps its
+    // side when it finally sounds.
+    private static final HashMap<Integer, Integer> sPanById = new HashMap<>();
     private static AssetManager sAssets;
     private static android.content.Context sContext;
     private static volatile SoundPool sPool;
@@ -76,6 +79,7 @@ public final class A11yCues {
             sLoaded.clear();
             sWaiting.clear();
             sAssetById.clear();
+            sPanById.clear();
             sAssets = activity.getAssets();
             sContext = activity.getApplicationContext();
         }
@@ -143,6 +147,7 @@ public final class A11yCues {
                         synchronized (A11yCues.class) {
                             sLoaded.remove(sampleId);
                             final boolean wanted = sWaiting.remove((Integer) sampleId);
+                            sPanById.remove(sampleId);
                             final String asset = sAssetById.remove(sampleId);
                             if (asset != null) sIds.put(asset, 0);
                             if (wanted && asset != null) fallback(asset);
@@ -152,7 +157,8 @@ public final class A11yCues {
                     synchronized (A11yCues.class) {
                         sLoaded.add(sampleId);
                         final Integer key = sampleId;
-                        if (sWaiting.remove(key)) playLoaded(sampleId);
+                        final Integer pan = sPanById.remove(key);
+                        if (sWaiting.remove(key)) playLoaded(sampleId, pan == null ? 0 : pan);
                     }
                 }
             });
@@ -172,36 +178,63 @@ public final class A11yCues {
         return sPool != null || sTones != null;
     }
 
-    /** Play one cue asset ("door", "stairs_up", "ok", ...). */
+    /** Play one cue asset centred ("door", "stairs_up", "ok", ...). */
     static void play(String asset) {
+        play(asset, 0);
+    }
+
+    /**
+     * Play one cue asset at a stereo position.
+     *
+     * @param pan thousandths, -1000 hard left, 0 centre, +1000 hard right. The
+     *            native layer derives it from the direction of the thing being
+     *            announced (a door to the west pans left), the way Pokemon
+     *            Access pans its movement sounds, so a side is heard rather
+     *            than spelled out.
+     */
+    static void play(String asset, int pan) {
         if (!sEnabled || asset == null || asset.isEmpty()) return;
+        if (pan < -1000) pan = -1000;
+        if (pan > 1000) pan = 1000;
         // The game thread calls this; onLoadComplete runs on the pool's own
         // thread. Both touch the id tables.
         synchronized (A11yCues.class) {
-            playLocked(asset);
+            playLocked(asset, pan);
         }
     }
 
-    private static void playLocked(String asset) {
+    private static void playLocked(String asset, int pan) {
         final int id = load(asset);
         if (id == 0 || sPool == null) {
             fallback(asset);
             return;
         }
         if (sLoaded.contains(id)) {
-            playLoaded(id);
+            playLoaded(id, pan);
         } else if (!sWaiting.contains(id)) {
             // Not decoded yet. The play happens in onLoadComplete; the asset
-            // exists, so a synthesized tone here would double up on it.
+            // exists, so a synthesized tone here would double up on it. The
+            // pan is remembered with the wait: a door to the west would lose
+            // its side if only the id were queued.
             sWaiting.add(id);
+            sPanById.put(id, pan);
+        } else {
+            sPanById.put(id, pan);
         }
     }
 
-    private static void playLoaded(int id) {
+    private static void playLoaded(int id, int pan) {
         if (sPool == null) return;
+        // Volume, not channel routing: SoundPool's per-stream left/right gains
+        // are what a device actually honours for a mono sample. Equal gains are
+        // a centred cue, so an un-panned event sounds exactly as before.
+        final float near = 1.0f;
+        final float far = 1.0f - (Math.abs(pan) / 1000.0f);
+        final float left = pan < 0 ? near : far;
+        final float right = pan > 0 ? near : far;
         int stream = 0;
         try {
-            stream = sPool.play(id, 1.0f, 1.0f, 1, 0, 1.0f);
+            stream = sPool.play(id, left, right, 1, 0, 1.0f);
         } catch (Throwable t) {
             Log.w(TAG, "cue playback failed", t);
         }
@@ -238,6 +271,7 @@ public final class A11yCues {
             sLoaded.clear();
             sWaiting.clear();
             sAssetById.clear();
+            sPanById.clear();
             sAssets = null;
             sContext = null;
         }

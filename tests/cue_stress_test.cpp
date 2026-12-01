@@ -58,7 +58,7 @@ static std::vector<std::string> g_sink;
 static int g_null_assets = 0;
 static int g_interrupts = 0;
 
-static void record(const char* asset, const char* say, int interrupt) {
+static void record(const char* asset, const char* say, int interrupt, int) {
     (void)say;
     if (!asset) {
         ++g_null_assets;

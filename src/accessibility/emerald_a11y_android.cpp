@@ -95,9 +95,10 @@ jclass load_app_class(JNIEnv* e, jobject activity, const char* name) {
     return cls;
 }
 
-// Native cue sink: the asset name travels as a string; speech is already routed
+// Native cue sink: the asset name travels as a string, and `pan` as a jint so
+// the player can place the sound left or right. Speech is already routed
 // through android_speak() by the cue layer, so `say` is not repeated here.
-void android_cue(const char* asset, const char*, int) {
+void android_cue(const char* asset, const char*, int, int pan) {
     // g_cues is the readiness that matters here: the sink is installed in the
     // same step that creates the global ref, so no cue can arrive in between.
     if (!g_cues || !g_cue_play || !asset) return;
@@ -105,7 +106,7 @@ void android_cue(const char* asset, const char*, int) {
     if (!e) return;
     jstring value = e->NewStringUTF(asset);
     if (value) {
-        e->CallStaticVoidMethod(g_cues, g_cue_play, value);
+        e->CallStaticVoidMethod(g_cues, g_cue_play, value, static_cast<jint>(pan));
         e->DeleteLocalRef(value);
     }
     clear(e);
@@ -175,7 +176,7 @@ bool attach_cues(JNIEnv* e, jobject activity) {
         __android_log_print(ANDROID_LOG_WARN, kTag, "cue player not found; cues log only");
         return false;
     }
-    jmethodID play = e->GetStaticMethodID(cues, "play", "(Ljava/lang/String;)V");
+    jmethodID play = e->GetStaticMethodID(cues, "play", "(Ljava/lang/String;I)V");
     jmethodID attach = e->GetStaticMethodID(cues, "attach", "(Landroid/app/Activity;)Z");
     jmethodID shutdown = e->GetStaticMethodID(cues, "shutdown", "()V");
     if (clear(e) || !play || !attach) {

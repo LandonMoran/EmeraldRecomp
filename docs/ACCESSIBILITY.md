@@ -359,7 +359,7 @@ short sound:
 | --- | --- | --- |
 | Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` |
 | Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down` |
-| Person adjacent | "Person west. Press A to talk." | `npc` |
+| Person adjacent | "Boy west. Press A to talk." — the kind comes from the sprite (`Boy`, `Girl`, `Nurse`, `Sailor`, `Bug catcher`, `Old man` …); graphics with no entry still read "Person" | `npc` |
 | Trainer adjacent or faced | "Trainer west. Press A to talk." | `trainer` |
 | Item ball adjacent | "Item south. Press A to pick it up." | `item` |
 | Sign, PC, machine, script object adjacent | "Object east. Press A." | `object` |
@@ -383,6 +383,16 @@ north." — which is how the edge of a room is found by ear.
 
 Footsteps are deliberately the only cues with priority below every
 announcement, so a door, a sign or a person is never lost under a step.
+
+**A cue with a side is heard on that side.** Everything in the table that has a
+direction — a door, a person, a sign, an item, a wall you just walked into —
+arrives panned: to the west it is louder in the left ear, to the east in the
+right, and straight ahead or behind it stays centred (two speakers cannot say
+"in front", and a confident wrong side is worse than none). This is how
+Pokémon Access plays its own movement sounds (`audio.play(path, 0, pan, vol)`
+in `gba.lua`), and it means the half-second after a door cue tells you which
+way to turn even when the spoken line is buried under the game's music. A cue
+with no side of its own — a footstep, a new area — stays centred.
 
 A cue marks something the game itself is silent about. Menus, cursor moves and
 the start of a battle already have Emerald's own sounds and music, so the layer

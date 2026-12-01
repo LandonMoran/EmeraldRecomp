@@ -1129,7 +1129,10 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     // looked for. The bump is the sound of finding it: short,
                     // dull and unlike a footstep, so the edge of the room is
                     // felt on the way in rather than only spoken once.
-                    play_cue(Cue::Wall, nullptr);
+                    // The refused step has a side, so the bump does too: a
+                    // wall to the west is heard on the left.
+                    const int pan = g_t.press_x > 0 ? 650 : (g_t.press_x < 0 ? -650 : 0);
+                    play_cue(Cue::Wall, nullptr, pan);
                     speak_now(line.c_str(), false);
                 }
             }

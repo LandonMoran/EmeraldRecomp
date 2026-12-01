@@ -74,6 +74,26 @@ these cues are for.
 Speech and cues are independent switches: with "Read game text" off you still
 get the cues; with cue play disabled you still get the announcements.
 
+## Stereo position (pan)
+
+A cue that belongs to something with a side is played on that side. The native
+layer passes a pan with the cue: `play_cue(cue, say, pan)`, where `pan` is
+thousandths from -1000 (hard left) to +1000 (hard right), clamped in
+`emerald_cues.cpp`. The direction comes from where the thing is: a door to the
+west is -650, a person to the east is +650, straight ahead is 0.
+
+That value travels as `CueFn(asset, say, interrupt, pan)` → the JNI call
+`A11yCues.play(String, int)` → `SoundPool.play(id, left, right, …)`, where the
+far channel is damped to `1 - |pan|/1000` and the near one stays at 1.0, so a
+centred cue sounds exactly as it did before panning existed. A cue waiting on
+the decoder keeps its pan (`sPanById`), and the synthesized fallback tone is
+centred because `ToneGenerator` has no position.
+
+This mirrors Pokémon Access, which pans its movement and wall sounds by
+direction (`audio.play(scriptpath .. "sounds\\common\\s_wall.wav", 0, pan, vol)`
+in `gba.lua`) — the piece of that project worth taking, since it conveys a side
+without a sentence.
+
 ## Anti-repetition
 
 * Each cue has its own cooldown in `kCueTable` (in frames, 60 fps), so a door
