@@ -26,9 +26,14 @@ struct WarpInfo {
     int elevation = 0;
     int warpId = 0;
     int mapGroup = -1, mapNum = -1;
-    bool stair = false;      // differs in elevation from the player: a floor change
-    bool goesUp = false;     // stair that leads to a higher elevation
+    bool stair = false;         // a floor change, not a same-floor door
+    bool goesUp = false;        // meaningful when stairDirKnown
+    bool stairDirKnown = false; // false: a stair whose direction is not in the data
 };
+
+// Petalburg Gym has 38 warps. Eight silently dropped the rest, so a door past
+// the eighth never existed for the player. Forty covers every map in the ROM.
+constexpr int kWarpSlots = 40;
 
 // What sits on the tile the player is looking at. The field layer announces
 // this only when the player looks at it (turns to face it, or walks up to it
@@ -38,6 +43,7 @@ enum LookKind {
     LookDoor,
     LookStairsUp,
     LookStairsDown,
+    LookStairs,     // a stair whose direction the data does not say
     LookPerson,
     LookItem,
     LookObject,
@@ -52,7 +58,7 @@ struct NavState {
     int mapGroup = -1, mapNum = -1;
 
     int warpCount = 0;
-    WarpInfo warps[8];
+    WarpInfo warps[kWarpSlots];
 
     // Map connections: which edge of this map walks onto another map. A town's
     // exits are not warps, so without these a player hears the geometry and
@@ -81,6 +87,11 @@ struct NavState {
 
 // Read the player's tile and this map's warp events. Side-effect free.
 bool read_nav(const emerald::guest::Mem& m, NavState* out);
+
+// True when this map tile is a stair: a ladder/escalator behavior, or a warp
+// on the tile that classify_vertical_warp calls a floor change. The footstep
+// layer uses it so a step onto stairs pings instead of thudding.
+bool tile_is_stairs(const emerald::guest::Mem& m, int map_x, int map_y);
 
 // "north" / "north-east" / ... for a tile delta (screen axes: +y is south).
 const char* compass(int dx, int dy);

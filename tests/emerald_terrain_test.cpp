@@ -22,6 +22,10 @@ using emerald::accessibility::ledge_jump;
 using emerald::accessibility::terrain_name;
 using emerald::accessibility::terrain_of_behavior;
 using emerald::accessibility::terrain_speech;
+using emerald::accessibility::StairDir;
+using emerald::accessibility::classify_vertical_warp;
+using emerald::accessibility::map_floor_of_symbol;
+using emerald::accessibility::stair_dir_of_behavior;
 
 namespace {
 
@@ -166,6 +170,48 @@ int main() {
     // special sound for ground that is simply ground.
     expect(step_surface_of_behavior(0x08) == StepSurface::Plain, "MB_CAVE is plain",
            "0x08");
+
+    // ── Stairs versus doors ──────────────────────────────────────────────
+    // Elevation used to be the whole test, which called a same-elevation ladder
+    // a door and a door beside a stair a flight of stairs. These pin the bytes
+    // real maps use.
+    auto stair = [](int behavior, const char* here, const char* dest, int warp_elev,
+                    int player_elev) {
+        return classify_vertical_warp(behavior, here, dest, warp_elev, player_elev);
+    };
+    expect(map_floor_of_symbol(nullptr) == 0, "null symbol has no floor", "");
+    expect(map_floor_of_symbol("PetalburgCity") == 0, "a town has no floor", "");
+    expect(map_floor_of_symbol("PetalburgCity_PokemonCenter_1F") == 1, "1F", "");
+    expect(map_floor_of_symbol("GraniteCave_B1F") == -1, "B1F", "");
+    expect(map_floor_of_symbol("LilycoveCity_DepartmentStore_2F") == 2, "2F", "");
+    expect(map_floor_of_symbol("ShoalCave_LowTideStairsRoom") == 0,
+           "StairsRoom is not a floor token", "");
+    expect(stair_dir_of_behavior(0x6A) == StairDir::Up, "up escalator", "");
+    expect(stair_dir_of_behavior(0x6B) == StairDir::Down, "down escalator", "");
+    expect(stair_dir_of_behavior(0x61) == StairDir::Unknown, "ladder", "");
+    expect(stair_dir_of_behavior(0x65) == StairDir::None, "exit mat is not stairs", "");
+
+    expect(stair(0x6A, "PetalburgCity_PokemonCenter_1F", "PetalburgCity_PokemonCenter_2F",
+                 4, 4) == StairDir::Up,
+           "escalator is up even when elevations match", "");
+    expect(stair(0x61, "GraniteCave_1F", "GraniteCave_B1F", 3, 3) == StairDir::Down,
+           "same-elevation ladder follows the floor token", "");
+    expect(stair(0x61, "ShoalCave_LowTideStairsRoom", "ShoalCave_LowTideIceRoom", 3, 3) ==
+               StairDir::Unknown,
+           "ladder with no floor token is still stairs", "");
+    expect(stair(0x60, "LilycoveCity_DepartmentStore_1F",
+                 "LilycoveCity_DepartmentStore_2F", 0, 3) == StairDir::Up,
+           "door metatile onto another floor is stairs", "");
+    expect(stair(0x65, "PetalburgCity_PokemonCenter_1F", "PetalburgCity", 3, 4) ==
+               StairDir::None,
+           "a door beside a stair is still a door", "");
+    expect(stair(0x65, "PetalburgCity_PokemonCenter_1F", "PetalburgCity", 3, 3) ==
+               StairDir::None,
+           "same-elevation exit mat is a door", "");
+    expect(stair(0x08, "MtPyre_1F", "MtPyre_Summit", 4, 3) == StairDir::Up,
+           "non-door elevation fallback still climbs", "");
+    expect(stair(0x00, "PetalburgCity", "PetalburgCity_Gym", 0, 3) == StairDir::None,
+           "elevation 0 is not a stair by itself", "");
 
     if (failures == 0) {
         std::printf("emerald_terrain_test: all checks passed\n");

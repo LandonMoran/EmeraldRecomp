@@ -361,8 +361,9 @@ short sound:
 
 | Situation | Speech | Cue |
 | --- | --- | --- |
-| Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` |
-| Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down` |
+| Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` (keeps sounding while in range) |
+| Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down`, then `stairs_ping` while in range |
+| A step on stairs | nothing (the ping alone) | `stairs_ping` |
 | Person adjacent | "Person west. Press A to talk." | `npc` |
 | Trainer adjacent or faced | "Trainer west. Press A to talk." | `trainer` |
 | Item ball adjacent | "Item south. Press A to pick it up." | `item` |
@@ -403,11 +404,17 @@ guessing from tiles. Two rules keep it usable:
 
 * A warp whose destination is the ROM's `127/127` filler is ignored; several
   interior maps (the moving truck included) carry those.
-* Doors and stairs are told apart by the elevation they sit at: a warp on a
-  different elevation than the player's own is a stair and is announced as
-  stairs, otherwise it is a door.
-* A door is announced when it is within two tiles and the player is standing
-  still, so walking past a row of houses does not narrate each one at speed.
+* Doors and stairs are told apart by the metatile behavior and by the floor
+  token in the destination's map name (`1F`, `B1F`), not by elevation.
+  Elevation is the tile's required elevation: a cave ladder at the same
+  elevation as the floor is still stairs, and a door beside a stair is still a
+  door. A door-like tile onto a different floor (the department-store
+  escalator) is stairs. When the data does not say which way, the line is
+  "Stairs here."
+* A door is spoken when it comes within two tiles. The sentence does not
+  repeat while you stand there; the sound does, about every 0.4 s, and the
+  same pulse continues for stairs, a person, a sign, an item or an object
+  while that thing is still what you are next to.
 
 Signs, the wall clock, the TV and the rest of the furniture are not objects: the
 map lists them in a separate `bgEvents` table (`struct BgEvent`: tile,
@@ -423,10 +430,12 @@ find. The wording stays neutral ("Something to read here") because the table
 carries a script pointer, not a name; pressing A then reads the game's own text
 for that clock or sign.
 
-Nothing repeats on a timer. A thing is described when it becomes what you are
-facing or what you have just walked up to, and standing still afterwards is
-silent — the game stays playable by ear without a running commentary. The spoken
-line and the sound are separate switches — see [a11y-sfx.md](a11y-sfx.md) for the asset
+The sentence does not repeat on a timer. A thing is described when it becomes
+what you are facing or what you have just walked up to, and standing still
+afterwards does not narrate it again. The sound keeps pulsing while a door,
+stairs, a person, a sign, an item or an object is still in range, so the
+landmark stays findable after the sentence has finished. The spoken line and
+the sound are separate switches — see [a11y-sfx.md](a11y-sfx.md) for the asset
 provenance, the CC0 license and how to add a cue.
 
 ## Puzzles, gyms and maze rooms

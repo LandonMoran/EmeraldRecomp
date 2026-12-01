@@ -97,4 +97,31 @@ bool is_ledge(Terrain t);
 // every terrain that is not a ledge.
 void ledge_jump(Terrain t, int* jx, int* jy);
 
+// Whether a warp is a floor change, and which way. Elevation alone is not a
+// stair: it is the tile's required elevation, so a same-elevation ladder was
+// announced as a door, and standing on a stair made the door beside it sound
+// like stairs. Behavior and the floor token in the map symbol decide; elevation
+// is only a fallback, and never for a tile the game itself calls a door.
+enum class StairDir : int {
+    None = 0,
+    Up,
+    Down,
+    Unknown,   // a stair, but the data does not say which way
+};
+
+// Last `(B)?<digits>F` token in a decomp map symbol. 1F → 1, B1F → -1, none → 0.
+// A symbol with no floor token is unknown, not "the same floor".
+int map_floor_of_symbol(const char* symbol);
+
+// Ladder / escalator / ship-stairs behaviors, before floor names are consulted.
+StairDir stair_dir_of_behavior(int behavior);
+
+// behavior + the two map symbols + elevations. Floor delta wins over a door-like
+// behavior (the department-store escalator is a door metatile onto 2F). A
+// door-like behavior with no floor delta is a door even when the elevations
+// differ. Elevation 0 is never a stair by itself.
+StairDir classify_vertical_warp(int behavior, const char* here_symbol,
+                                const char* dest_symbol, int warp_elev,
+                                int player_elev);
+
 }  // namespace emerald::accessibility

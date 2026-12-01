@@ -159,6 +159,10 @@ bool has_badge(const emerald::guest::Mem& m, int flagId);
 // SaveBlock1's flag bank, the one FlagGet reads. Named for the badges because
 // that was the first use; any FLAG_* id works.
 bool flag_set(const emerald::guest::Mem& m, int flagId);
+// Metatile behavior byte at a map tile (MB_*). MB_NORMAL when the layout is
+// not readable. The navigation layer classifies stairs from this; it used to
+// be trapped in this file's anonymous namespace, so a ladder read as a door.
+int metatile_behavior_at(const emerald::guest::Mem& m, int x, int y);
 // FLAG_SYS_SHOAL_TIDE = SYSTEM_FLAGS (0x860) + 0x3A; set means high tide.
 constexpr int kFlagShoalTide = 0x89A;
 // FLAG_BADGE01_GET .. FLAG_BADGE08_GET, consecutive from 0x867.
