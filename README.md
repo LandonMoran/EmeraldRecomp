@@ -254,7 +254,7 @@ importer output, so you can regenerate the C and build directly:
 ```
 # from PowerShell, mingw64 on PATH
 gba_recompile --rom variants/emerald/roms/emerald_usa.gba \
-              --config variants/emerald/symbols/emerald_usa.toml \
+              --config variants/emerald/config/emerald_usa.toml \
               --out variants/emerald/generated
 cmake -S . -B build -G Ninja
 cmake --build build --target EmeraldRecomp

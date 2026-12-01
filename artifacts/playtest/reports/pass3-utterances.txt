@@ -1,0 +1,65 @@
+# One cold-boot session, frames 0..497161. Emulator utterance log (emerald_a11y_log).
+  393874  Something to read here. Press A.
+  393897  Blocked north.
+  393987  “Selected items for your convenience!” POKéMON MART
+  394465  Something to read here. Press A.
+  394537  Blocked north.
+  394627  OLDALE TOWN “Where things start off scarce.”
+  394782  Something to read here. Press A.
+  395121  Route 103 south.
+  395201  Door two steps north-west. Leads to Oldale Town Pokémon Center. Press A to exit.
+  395335  A warp arrow. Step on it.
+  395335  New area. Oldale Town Pokémon Center.
+  395381  Door here. Leads to Oldale Town. Press A to exit.
+  395543  Stairs two steps west. Walk onto them.
+  395555  Person south. Press A to talk.
+  395907  Object here. Press A.
+  396065  That PC in the corner there is for any POKéMON TRAINER to use. Naturally, that means you’re welcome to use it, too.
+  396489  Object here. Press A.
+  450157  Person north. Press A to talk.
+  450229  Blocked north.
+  450335  You were moved 2 tiles north-east.
+  450387  Blocked north.
+  450497  Door two steps south. Leads to Oldale Town. Press A to exit.
+  450529  A warp arrow. Step on it.
+  450677  Door two steps south. Leads to Oldale Town. Press A to exit.
+  451079  Blocked north.
+  451434  Door two steps south. Leads to Oldale Town. Press A to exit.
+  451614  Door here. Leads to Oldale Town. Press A to exit.
+  451937  New area. Oldale Town.
+  451949  Door here. Leads to Oldale Town Pokémon Center. Press A to exit.
+  451996  Option 3 of 3.
+  452140  Route 103 south.
+  452377  New area. Route 101.
+  452429  Option 3 of 3.
+  452573  Littleroot Town north.
+  452647  Ledge two steps south-west. Jump south to cross it.
+  452679  A ledge. Jump south to cross it.
+  452759  Ledge two steps south. Jump south to cross it.
+  452775  A ledge. Jump south to cross it.
+  452791  Ledge one step south. Jump south to cross it.
+  452807  A ledge. Jump south to cross it.
+  452855  Oldale Town south.
+  452945  New area. Littleroot Town.
+  452996  Option 3 of 3.
+  453649  Blocked north.
+  454579  Blocked west.
+  455961  Door two steps north-east. Leads to Littleroot Town Brendans House. Press A to exit.
+  456085  A warp arrow. Step on it.
+  456085  New area. Littleroot Town Brendans House.
+  456141  Door here. Leads to Littleroot Town. Press A to exit.
+  456321  Door here. Leads to Littleroot Town Brendans House. Press A to exit.
+  456363  New area. Littleroot Town Brendans House.
+  456501  Door one step north. Leads to Littleroot Town Brendans House. Press A to exit.
+  456646  Blocked north.
+  456658  Something to read here. Press A.
+  456665  AAA flipped open the notebook. ADVENTURE RULE NO. 1 Open the MENU with START. ADVENTURE RULE NO. 2 Record your progress with SAVE. The remaining pages are blank…
+  496114  Something to read here. Press A.
+  496137  Blocked north.
+  496237  AAA booted up the PC.
+  496416  What would you like to do?
+  496530  ITEM STORAGE, 1 of 4.
+  496564  MAILBOX, 2 of 4.
+  496696  There’s no MAIL here.
+  496869  What would you like to do?
+  496984  ITEM STORAGE, 1 of 4.

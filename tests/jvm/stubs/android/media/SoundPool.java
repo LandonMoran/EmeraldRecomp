@@ -6,12 +6,21 @@ public class SoundPool {
     public static int loads;
     public static int plays;
     public static int releases;
+    /** Streams the real pool would have stopped to make room for a new one. */
+    public static int stops;
+    /** Streams currently sounding (nothing in this stub ends them by itself). */
+    public static int active;
+    /** When set, play() answers 0 as a pool that cannot start another stream. */
+    public static boolean refusePlays;
 
     public static void reset() {
         last = null;
         loads = 0;
         plays = 0;
         releases = 0;
+        stops = 0;
+        active = 0;
+        refusePlays = false;
     }
 
     public interface OnLoadCompleteListener {
@@ -19,18 +28,28 @@ public class SoundPool {
     }
 
     public OnLoadCompleteListener listener;
+    public int maxStreams;
+    public AudioAttributes attributes;
+    private int nextSampleId = 100;
 
     public static class Builder {
+        private int streams;
+        private AudioAttributes attributes;
+
         public Builder setMaxStreams(int streams) {
+            this.streams = streams;
             return this;
         }
 
         public Builder setAudioAttributes(AudioAttributes attributes) {
+            this.attributes = attributes;
             return this;
         }
 
         public SoundPool build() {
             last = new SoundPool();
+            last.maxStreams = streams;
+            last.attributes = attributes;
             return last;
         }
     }
@@ -41,16 +60,21 @@ public class SoundPool {
 
     public int load(android.content.res.AssetFileDescriptor fd, int priority) {
         ++loads;
-        return 100 + loads;
+        return ++nextSampleId;
     }
 
     public int load(String path, int priority) {
         ++loads;
-        return 100 + loads;
+        return ++nextSampleId;
     }
 
     public int play(int soundId, float left, float right, int priority, int loop, float rate) {
+        if (refusePlays) return 0;
         ++plays;
+        // SoundPool stops the oldest stream of the lowest priority once
+        // maxStreams are sounding; the new stream still starts.
+        if (active >= maxStreams) ++stops;
+        else ++active;
         return 1;
     }
 
@@ -61,5 +85,10 @@ public class SoundPool {
     /** Test hook: deliver the platform's asynchronous load result. */
     public void complete(int sampleId, int status) {
         if (listener != null) listener.onLoadComplete(this, sampleId, status);
+    }
+
+    /** Test hook: the sounding samples have ended (shorter than the next cue). */
+    public void finishStreams() {
+        active = 0;
     }
 }

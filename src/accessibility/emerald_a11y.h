@@ -104,8 +104,8 @@ void speak_now(const char* text, bool interrupt, bool allow_repeat = false);
 //   Select                  repeat the last utterance
 //   Select, then L          stop speech
 //
-// Save states are not on the pad: they are the touch sheet below, or the
-// runtime's own menu rows.
+// Save-state commands can be bound to pad buttons; they are off by default
+// because those buttons are also delivered to the game.
 //
 // A real pad never presses both chord buttons on the same frame, so the chords
 // are separated by order and by a hold (emerald_hotkeys.h): Select alone waits
@@ -115,13 +115,11 @@ void speak_now(const char* text, bool interrupt, bool allow_repeat = false);
 // game image (a deliberate, single-finger gesture; a tap there has no meaning
 // in the field), and only while the overworld is free of menus, lists and
 // battles. Inside it: tap saves, swipe up loads, swipe left/right changes the
-// slot, and a two-finger tap closes it. Every action ends with the outcome —
-// "Saved to slot 3.", "Loaded slot 3.", "Nothing saved in slot 3."
+// slot, and a two-finger tap closes it. The optional pad bindings offer the
+// same save/load/slot actions. Every action ends with its outcome.
 //
-// Settings are not on the pad. The three options (read game text, detail,
-// speech rate) are set on the launcher before play, or in the game's own Mods
-// menu, and activate_from_options() reads the persisted values at start-up — so
-// no combination pressed while playing can change how the game talks.
+// Settings are configured on the launcher before play, or in the game's own
+// Mods menu; pad buttons can run commands but never change their settings.
 //
 // Select and L are the two buttons Emerald itself never reads, with one
 // exception: the naming screen reads Select (it swaps the keyboard page), so

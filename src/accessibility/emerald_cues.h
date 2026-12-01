@@ -40,6 +40,18 @@ enum class Cue : int {
     // these two do.
     Sign,               // a sign, the wall clock, the TV: something to read
     Trainer,            // a trainer, not just a person
+    // Footsteps. The game makes no sound when the player walks, so without these
+    // there is nothing to count tiles by and no way to hear a surface change.
+    // The set mirrors Pokemon Access's s_grass / s_sand / s_water / s_ice cues.
+    Step,               // ordinary floor: one step, so movement is audible
+    StepGrass,
+    StepSand,
+    StepWater,
+    StepIce,
+    StepAsh,
+    // A step the game refused: the sound of meeting the edge of the room, which
+    // is how a wall is found by ear instead of by being told once.
+    Wall,
     Count
 };
 
@@ -78,6 +90,11 @@ bool play_cue(Cue cue, const char* say = nullptr);
 // deadline expiring means nothing happened (InteractFail).
 void note_action(int action);   // emerald::accessibility::Action as int
 void note_game_text();
+// Tell the cue layer whether the field is occupied (a message box is up, a
+// script has the player locked, or a battle is running). An A press while it is
+// busy is paging or advancing that scene, not an interaction that produced
+// nothing, so it must not arm - or expire - the "nothing happened" deadline.
+void note_field_busy(bool busy);
 void cues_frame();              // ages the pending expectation; call once per frame
 void cues_reset();
 

@@ -21,6 +21,8 @@ package com.mstan.emeraldrecomp.accessibility;
 
 import android.app.Activity;
 import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.SoundPool;
 import android.media.ToneGenerator;
 
@@ -109,6 +111,49 @@ public final class CuePlayerTest {
         check("the new pool's own decode plays the cue", SoundPool.plays == 1);
     }
 
+    /** A callback that began on the old pool must recheck after taking the lock. */
+    private static void stalePoolRaceIgnored() {
+        freshActivity();
+        final SoundPool old = SoundPool.last;
+        A11yCues.play("door");
+        final Thread callback;
+        SoundPool current;
+        synchronized (A11yCues.class) {
+            callback = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    old.complete(101, 0);
+                }
+            });
+            callback.start();
+            try {
+                for (int i = 0; i < 100 && callback.getState() != Thread.State.BLOCKED; ++i) {
+                    Thread.sleep(1);
+                }
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("interrupted while arranging stale callback race", error);
+            }
+            check("the old callback waits on the cue table lock",
+                  callback.getState() == Thread.State.BLOCKED);
+            A11yCues.attach(new Activity());
+            current = SoundPool.last;
+            A11yCues.play("door");
+        }
+        try {
+            callback.join(1000);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("interrupted while joining stale callback", error);
+        }
+        check("the stale callback finishes after pool replacement", !callback.isAlive());
+        check("the stale callback does not play the new pool's sample",
+              SoundPool.plays == 0);
+        current.complete(101, 0);
+        check("the current callback plays the replacement pool's sample",
+              SoundPool.plays == 1);
+    }
+
     /** The asset descriptor is closed on the success path (no fd leak). */
     private static void descriptorIsClosed() {
         freshActivity();
@@ -116,12 +161,147 @@ public final class CuePlayerTest {
         check("the asset descriptor is closed after load", AssetFileDescriptor.closed == 1);
     }
 
+    /**
+     * A recreated activity replaces both players. The pool was already released;
+     * the tone generator is native audio state and was leaked on every recreate.
+     */
+    private static void reattachReleasesToneGenerator() {
+        freshActivity();
+        final int before = ToneGenerator.releases;
+        check("a second attach then releases the old tone generator",
+              A11yCues.attach(new Activity()) && ToneGenerator.releases == before + 1);
+    }
+
+    /**
+     * The cues ride the game's stream. USAGE_ASSISTANCE_SONIFICATION maps to
+     * STREAM_SYSTEM (AOSP AudioAttributes.usageToStreamType), which a phone in
+     * silent mode mutes while Emerald's STREAM_MUSIC keeps playing; the tone
+     * fallback was on STREAM_ACCESSIBILITY, a third stream that can be at zero
+     * on its own. Both now follow the game's volume, and the pool is wide
+     * enough for the cues the layer lets overlap.
+     */
+    private static void cuesRideTheGameStream() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        check("cue samples use USAGE_GAME (STREAM_MUSIC)",
+              pool.attributes != null
+              && pool.attributes.usage == AudioAttributes.USAGE_GAME);
+        check("the fallback tone uses STREAM_MUSIC",
+              ToneGenerator.lastStream == AudioManager.STREAM_MUSIC);
+        check("the pool has room for overlapping cues", pool.maxStreams >= 6);
+    }
+
+    /**
+     * Two streams truncated cues. map.ogg is 0.5 s and the layer sounds a new
+     * cue every 200 ms, so four can overlap; the platform stops the oldest to
+     * make room, cutting a cue off mid-sound. With six streams nothing is
+     * stopped.
+     */
+    private static void overlappingCuesAreNotTruncated() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        final String[] assets = {"map", "door", "ok", "sign", "npc", "item"};
+        for (String asset : assets) A11yCues.play(asset);
+        for (int i = 0; i < assets.length; ++i) pool.complete(101 + i, 0);
+        check("six overlapping cues all start", SoundPool.plays == 6);
+        check("no cue is stopped for want of a stream", SoundPool.stops == 0);
+        check("no cue falls back to a tone", ToneGenerator.started == 0);
+    }
+
+    /** A pool that refuses the stream still says something. */
+    private static void refusedStreamFallsBackToTone() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        A11yCues.play("target");
+        pool.complete(101, 0);
+        SoundPool.refusePlays = true;
+        A11yCues.play("target");
+        check("a refused stream sounds the fallback tone", ToneGenerator.started == 1);
+    }
+
+    /** Sustained requests: everyone reaches the pool, none is dropped or cut. */
+    private static void sustainedLoadDropsNothing() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        A11yCues.play("ok");
+        pool.complete(101, 0);
+        final int before = SoundPool.plays;
+        for (int i = 0; i < 300; ++i) {
+            A11yCues.play("ok");
+            pool.finishStreams();   // 0.29 s sample, 0.67 s until the next one
+        }
+        check("300 sustained requests all reach the pool",
+              SoundPool.plays - before == 300);
+        check("sustained load stops no cue", SoundPool.stops == 0);
+        check("sustained load never needs the tone", ToneGenerator.started == 0);
+    }
+
+    /**
+     * A copy that fails partway leaves a staging file, not a broken cache file.
+     * A transient failure is retried on the next request instead of being
+     * cached as an unplayable asset and replaced by a tone forever.
+     */
+    private static void partialCopyRetries() {
+        Activity activity = freshActivity();
+        final java.io.File dir = activity.getCacheDir();
+        final java.io.File file = new java.io.File(dir, "cue-partial.ogg");
+        final java.io.File temp = new java.io.File(dir, "cue-partial.ogg.part");
+        file.delete();
+        temp.delete();
+        activity.getAssets().fdFails = true;
+        activity.getAssets().failAfterBytes = 1;
+
+        A11yCues.play("partial");
+        check("a failed copy falls back to the tone", ToneGenerator.started == 1);
+        check("a failed copy is not loaded", SoundPool.loads == 0);
+        check("a failed copy leaves no staging file", !temp.exists());
+
+        activity.getAssets().failAfterBytes = -1;
+        A11yCues.play("partial");
+        check("a later request retries the copy", SoundPool.loads == 1);
+        check("the retried copy is complete", file.isFile() && file.length() > 0);
+        check("the staging file is gone after the rename", !temp.exists());
+    }
+
+    /**
+     * The footstep and wall cues ship as WAV (generated in the repository by
+     * tools/make_a11y_cues_stdlib.py, because no Ogg encoder is available where
+     * they are built), while the original cues are Ogg. A player that only
+     * looked for .ogg would find nothing on every step of every walk and answer
+     * with a fallback tone for a sound that is actually packaged, so the second
+     * extension has to be tried when the first is absent.
+     */
+    private static void wavAssetIsTried() {
+        Activity activity = freshActivity();
+        // The player keeps a copied asset in the cache dir; a copy left by an
+        // earlier run would satisfy the load and hide the search this tests.
+        for (String name : new String[] {"cue-step.ogg", "cue-step.wav"}) {
+            final java.io.File stale = new java.io.File(activity.getCacheDir(), name);
+            if (stale.exists() && !stale.delete()) System.out.println("note: kept " + stale);
+        }
+        activity.getAssets().missing.add("a11y/sfx/step.ogg");
+        A11yCues.play("step");
+        check("the wav is opened when the ogg is absent",
+              activity.getAssets().lastOpened != null &&
+              activity.getAssets().lastOpened.equals("a11y/sfx/step.wav"));
+        check("the wav is decoded once found", SoundPool.loads == 1);
+        check("no tone is used for an asset that exists", ToneGenerator.started == 0);
+    }
+
     public static void main(String[] args) {
         decodeFailureStillSounds();
         decodedSamplePlays();
         missingAssetSoundsTone();
         stalePoolCallbackIgnored();
+        stalePoolRaceIgnored();
         descriptorIsClosed();
+        reattachReleasesToneGenerator();
+        partialCopyRetries();
+        cuesRideTheGameStream();
+        overlappingCuesAreNotTruncated();
+        refusedStreamFallsBackToTone();
+        sustainedLoadDropsNothing();
+        wavAssetIsTried();
         A11yCues.shutdown();
         if (fails == 0) {
             System.out.println("cue player checks passed (" + checks + " checks)");

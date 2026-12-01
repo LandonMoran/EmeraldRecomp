@@ -28,9 +28,15 @@ on:
         description: Upload the Gradle log as an artifact
         type: boolean
         default: true
+      publish_tag:
+        description: Attach the APK to a release with this tag (empty = do not publish)
+        type: string
+        default: ''
 
 permissions:
-  contents: read
+  # The publish step attaches the APK to a release; builds that do not ask
+  # for one never touch it.
+  contents: write
 
 concurrency:
   group: android-apk
@@ -51,6 +57,20 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      # The pinned engine (`62b6a94`) predates the host-audio bridge fix and no
+      # commit carrying it exists on mstan/gbarecomp yet, so it travels as a
+      # patch instead of a submodule bump. Applying it here means the APK under
+      # test runs the same audio path the local suite measures, rather than the
+      # starved/silenced one. Delete this step and the patch once the engine
+      # carries the fix and the submodule pointer has moved.
+      - name: Apply the carried engine audio-bridge patch
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/patches/gbarecomp-audio-bridge.patch"
+          git -C gbarecomp apply --check "$patch"
+          git -C gbarecomp apply "$patch"
+          git -C gbarecomp status --short
 
       - name: Java 17
         uses: actions/setup-java@v4
@@ -171,6 +191,23 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Opt-in: hands out a link that needs no GitHub sign-in, which is the only
+      # way a tester on a phone can install this.
+      - name: Publish the APK as a release asset
+        if: inputs.publish_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.publish_tag }}
+        run: |
+          set -euo pipefail
+          test -n "$APK"
+          sha256sum "$APK"
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "EmeraldRecomp debug APK ($TAG)" \
+            --notes "Debug build including the spoken-layer work. No ROM or BIOS is included: point it at your own emerald_usa.gba on first run. The SHA-256 is printed in the build log and repeated above."
 
       - name: Keep the build log
         if: always() && inputs.keep_build_log

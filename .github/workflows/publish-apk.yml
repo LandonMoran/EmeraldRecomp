@@ -1,0 +1,49 @@
+name: publish-apk
+
+# Publishes a debug APK from an earlier CI run as a GitHub release asset, so it
+# can be downloaded without signing in. Dispatched by hand with the run id and
+# artifact name printed by android-apk.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Actions run that produced the APK artifact
+        required: true
+      artifact:
+        description: Artifact name to attach
+        required: true
+      tag:
+        description: Release tag to create
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the build artifact from the earlier run
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: apk
+
+      - name: Publish it as a release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          apk=$(find apk -name '*.apk' | head -1)
+          test -n "$apk"
+          echo "attaching $apk ($(stat -c%s "$apk") bytes)"
+          sha256sum "$apk"
+          gh release create "$TAG" "$apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "EmeraldRecomp debug APK ($TAG)" \
+            --notes "Debug build containing the spoken-layer work. No ROM or BIOS is included: point it at your own emerald_usa.gba on first run. SHA-256 is in the job log."

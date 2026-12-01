@@ -90,18 +90,39 @@ static void check_success_survives_gap() {
 static void check_failure_survives_gap() {
     reset_all();
     CHECK(a11y::play_cue(a11y::Cue::Door));   // frame 0, priority 3
-    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 45
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 90
     int fail_frame = -1;
-    for (int f = 1; f <= 80; ++f) {
+    for (int f = 1; f <= 130; ++f) {
         // A stair cue two frames before the deadline occupies the gap.
-        if (f == 43) CHECK(a11y::play_cue(a11y::Cue::StairsUp));
+        if (f == 88) CHECK(a11y::play_cue(a11y::Cue::StairsUp));
         a11y::cues_frame();
         if (fail_frame < 0 && count_asset("fail") > 0) fail_frame = f;
     }
     CHECK(count_asset("fail") == 1);
-    CHECK(fail_frame >= 46);   // not before the deadline
-    CHECK(fail_frame <= 60);   // ...and not much after it
+    CHECK(fail_frame >= 91);   // not before the deadline
+    CHECK(fail_frame <= 105);  // ...and not much after it
     CHECK(count_asset("ok") == 0);
+}
+
+// The field being busy (a box, a script, a battle) means an A press is paging
+// that scene, not an interaction with nothing: no failure cue, however long it
+// takes the game to print. Old code fired InteractFail on a trainer's opening
+// line and on the Pokédex grant.
+static void check_busy_field_never_fails() {
+    reset_all();
+    a11y::note_field_busy(true);
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    for (int f = 0; f < 200; ++f) a11y::cues_frame();
+    CHECK(count_asset("fail") == 0);
+    // The press never armed an expectation, so the success cue stays silent too:
+    // the scene's own text is what the player hears.
+    a11y::note_game_text();
+    CHECK(count_asset("ok") == 0);
+    a11y::note_field_busy(false);
+    // With the field free again an empty press reports itself as before.
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));
+    for (int f = 0; f < 130; ++f) a11y::cues_frame();
+    CHECK(count_asset("fail") == 1);
 }
 
 // A retried cue is delivered once, not once per frame while the gap is open.
@@ -133,7 +154,7 @@ static void check_second_press_after_first() {
     a11y::note_action(static_cast<int>(a11y::Action::Confirm));
     a11y::note_game_text();   // "ok" at frame 0
     CHECK(count_asset("ok") == 1);
-    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 45
+    a11y::note_action(static_cast<int>(a11y::Action::Confirm));   // deadline 90
     for (int f = 0; f < 10; ++f) a11y::cues_frame();
     a11y::note_game_text();   // inside the 40-frame cooldown: dropped
     for (int f = 0; f < 60; ++f) a11y::cues_frame();
@@ -144,6 +165,7 @@ static void check_second_press_after_first() {
 int main() {
     check_success_survives_gap();
     check_failure_survives_gap();
+    check_busy_field_never_fails();
     check_no_repeat();
     check_uncontended_path_unchanged();
     check_second_press_after_first();

@@ -49,6 +49,7 @@ final class SetupVoice {
     // starting must not let the old engine's callback mark the new one ready.
     private int generation;
     private boolean fallbackTried;
+    private boolean defaultRetryTried;
     // The rate the launcher has been told to preview. It survives restart(),
     // so changing the engine does not quietly return the preview to 1.0.
     private float rate = 1.0f;
@@ -79,26 +80,20 @@ final class SetupVoice {
                     }
                     if (status != TextToSpeech.SUCCESS) {
                         Log.w(TAG, "TextToSpeech is unavailable");
-                        final boolean retryDefault = !engine.isEmpty() && !fallbackTried;
-                        if (retryDefault) {
+                        boolean retry = false;
+                        if (!engine.isEmpty() && !fallbackTried) {
                             // The chosen engine was uninstalled or refused to
                             // start. Speak with the system default rather than
                             // leaving the launcher silent.
                             fallbackTried = true;
                             engine = "";
+                            retry = true;
+                        } else if (engine.isEmpty() && !defaultRetryTried) {
+                            defaultRetryTried = true;
+                            retry = true;
                         }
                         stopEngine();
-                        if (retryDefault) {
-                            try {
-                                activity.getWindow().getDecorView().postDelayed(
-                                    new Runnable() {
-                                        public void run() {
-                                            start();
-                                        }
-                                    }, 500);
-                            } catch (RuntimeException ignored) {
-                            }
-                        }
+                        if (retry) scheduleRetry();
                         return;
                     }
                     ready = true;
@@ -122,6 +117,31 @@ final class SetupVoice {
             tts = holder[0];
         } catch (RuntimeException error) {
             Log.w(TAG, "TextToSpeech could not start", error);
+            boolean retry = false;
+            if (!engine.isEmpty() && !fallbackTried) {
+                fallbackTried = true;
+                engine = "";
+                retry = true;
+            } else if (engine.isEmpty() && !defaultRetryTried) {
+                defaultRetryTried = true;
+                retry = true;
+            }
+            stopEngine();
+            if (retry) scheduleRetry();
+        }
+    }
+
+    private void scheduleRetry() {
+        final int retryGeneration = generation;
+        try {
+            activity.getWindow().getDecorView().postDelayed(
+                new Runnable() {
+                    public void run() {
+                        if (retryGeneration == generation) start();
+                    }
+                }, 500);
+        } catch (RuntimeException error) {
+            Log.w(TAG, "could not schedule TextToSpeech retry", error);
         }
     }
 
@@ -217,6 +237,7 @@ final class SetupVoice {
     void restart() {
         engine = VoiceSettings.engine(activity);
         fallbackTried = false;
+        defaultRetryTried = false;
         pending.clear();
         start();
     }

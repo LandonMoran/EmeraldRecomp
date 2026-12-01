@@ -27,12 +27,14 @@
 
 #include "emerald_puzzle.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
 
 #include "emerald_a11y.h"   // speak_now
+#include "emerald_cues.h"   // play_cue: footsteps and the wall bump
 #include "emerald_nav.h"    // compass, facing_step
 #include "accessibility/emerald_trick_house.h"   // gates, arrow tiles, colour buttons
 #include "touch/emerald_guest.h"
@@ -332,21 +334,40 @@ Objects neighbour_objects(const Mem& m, const Player& p) {
 
 struct Trigger {
     int x = 0, y = 0, elevation = 0;
+    std::uint16_t var = 0;   // the variable the trigger compares
 };
+
+// A coord event is a floor mechanism only when it fires off one of the game's
+// TEMP vars (VAR_TEMP_0..15, 0x4000..0x400F): gym plates, Trick House tiles and
+// pits all use one, because the value is scratch state that the map owns. Story
+// triggers use save vars (the truck uses VAR_LITTLEROOT_INTRO_STATE 0x4092), and
+// naming those as plates made an ordinary room announce a puzzle.
+bool trigger_is_mechanism(const Trigger& t) {
+    return t.var >= 0x4000 && t.var <= 0x400F;
+}
 
 int read_triggers(const Mem& m, Trigger* out, int max) {
     const std::uint32_t events = m.u32(addr::gMapHeader + kMapEventsPtr);
-    if (events < 0x08000000u) return 0;
-    const int count = m.u8(events + kMapEventsCoordCount);
+    if (events < 0x08000000u || !m.ptr(events, 0x14)) return 0;
+    const int count = std::min<int>(m.u8(events + kMapEventsCoordCount), kCoordEventMax);
     const std::uint32_t table = m.u32(events + kMapEventsCoordEvents);
-    if (table < 0x08000000u) return 0;
+    if (count <= 0 || table < 0x08000000u) return 0;
+    // A pointer above 0x08000000 is not necessarily inside the ROM image. A
+    // corrupt header used to read zero bytes from unmapped space and invent a
+    // trigger at (0,0), which turned ordinary rooms into puzzles. Validate the
+    // whole bounded table before trusting any entry.
+    if (!m.ptr(table, static_cast<std::size_t>(count) * kCoordEventSize)) return 0;
     int n = 0;
-    for (int i = 0; i < count && i < kCoordEventMax && n < max; ++i) {
+    for (int i = 0; i < count && n < max; ++i) {
         const std::uint32_t c = table + static_cast<std::uint32_t>(i) * kCoordEventSize;
         Trigger t;
         t.x = m.s16(c);
         t.y = m.s16(c + 2);
         t.elevation = m.u8(c + 4);
+        // struct CoordEvent: x(0) y(2) elevation(4) pad(5) trigger(6) index(8)
+        // script(0x0C), 16 bytes in ROM.
+        t.var = m.u16(c + 6);
+        if (!trigger_is_mechanism(t)) continue;
         out[n++] = t;
     }
     return n;
@@ -496,7 +517,8 @@ int puzzle_statues(const Mem& m, int* xs, int* ys, int max) {
 
 bool map_tile_open(const Mem& m, int x, int y) {
     const Grid g = grid_of(m);
-    return passable_block(block_at(m, g, x, y));
+    const std::uint16_t block = block_at(m, g, x, y);
+    return block != 0x03FFu && passable_block(block);
 }
 
 int map_block(const Mem& m, int x, int y) {
@@ -794,6 +816,20 @@ void append_directions(std::string* out, const bool open[4]);
 void capitalise(std::string* s) {
     if (!s->empty() && (*s)[0] >= 'a' && (*s)[0] <= 'z') (*s)[0] = static_cast<char>((*s)[0] - 'a' + 'A');
 }
+
+// The sound a footstep makes on each surface. A cue, not a word: walking
+// happens several times a second and speaking it would bury everything else,
+// while a different timbre per surface is read without attention.
+Cue step_cue_for(StepSurface s) {
+    switch (s) {
+        case StepSurface::Grass: return Cue::StepGrass;
+        case StepSurface::Sand: return Cue::StepSand;
+        case StepSurface::Water: return Cue::StepWater;
+        case StepSurface::Ice: return Cue::StepIce;
+        case StepSurface::Ash: return Cue::StepAsh;
+        default: return Cue::Step;
+    }
+}
 }  // namespace
 
 void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
@@ -844,6 +880,27 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         if (const char* line = terrain_speech(underfoot); line && *line)
             speak_now(line, false);
     }
+    // ── Footsteps ────────────────────────────────────────────────────────
+    // Walking is the one thing a player does constantly and the game says
+    // nothing about: a step is silent, so there is no way to count tiles, hear
+    // a corridor end, or notice that the ground underfoot has changed. One
+    // short sound per tile, coloured by surface, is what Pokemon Access gives a
+    // GBA player here (its s_grass / s_sand / s_water / s_ice sets) and it is
+    // the difference between walking and drifting.
+    //
+    // Only a change of tile counts: the game's sliding and forced moves are
+    // announced as speech elsewhere, and a cue per frame while an ice slide runs
+    // would machine-gun the other sounds.
+    if (g_t.have_pos && (p.x != g_t.last_x || p.y != g_t.last_y)) {
+        // gPlayerAvatar.flags bit 3 is surfing (the same byte read_puzzle uses
+        // for the bike bits). The tile under a surfer is water whatever the
+        // metatile says, and the step should sound like water.
+        const bool surfing = (m.u8(addr::gPlayerAvatar) & 0x08) != 0;
+        const StepSurface surface =
+            surfing ? StepSurface::Water : step_surface_of_behavior(behavior_at(m, p.x, p.y));
+        play_cue(step_cue_for(surface), nullptr);
+    }
+
     int fx = 0, fy = 0;
     facing_step(p.facing, &fx, &fy);
     const Terrain facing = terrain_of_behavior(behavior_at(m, p.x + fx, p.y + fy));
@@ -1069,6 +1126,11 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     g_t.block_dy = g_t.press_y;
                     const std::string line =
                         "Blocked " + std::string(compass(g_t.press_x, g_t.press_y)) + ".";
+                    // A refused step is silence, which is why a wall has to be
+                    // looked for. The bump is the sound of finding it: short,
+                    // dull and unlike a footstep, so the edge of the room is
+                    // felt on the way in rather than only spoken once.
+                    play_cue(Cue::Wall, nullptr);
                     speak_now(line.c_str(), false);
                 }
             }
@@ -1153,6 +1215,11 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         g_t.last_opened = opened;
         g_t.last_closed = closed;
         if (changed == 0) return;
+        // Narration is for a room whose floor IS a mechanism. A metatile change
+        // alone is not proof of one: the truck's door closes itself the moment
+        // the ride ends, and that rewrite was spoken as "The room changed
+        // east." on a map with no puzzle anywhere in it.
+        if (!g_t.puzzle_map) return;
         const std::string where = compass(
             std::abs(sum_dx) < 2 ? 0 : (sum_dx > 0 ? 1 : -1),
             std::abs(sum_dy) < 2 ? 0 : (sum_dy > 0 ? 1 : -1));
@@ -1188,11 +1255,6 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             }
             if (!way) speak_now("You are walled in.", false);
         }
-        // From now on this map has proven to have switchable geometry, so
-        // naming the trigger tiles you can step on is guidance the player
-        // asked for by being here — not chatter. Indoors only: a route can
-        // rewrite its own blocks for a cutscene, and that is not a puzzle.
-        if (g_t.indoor) g_t.puzzle_map = true;
     };
 
     const bool tile_changed =

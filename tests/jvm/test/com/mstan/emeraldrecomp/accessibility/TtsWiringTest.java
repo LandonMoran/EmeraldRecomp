@@ -223,6 +223,20 @@ public final class TtsWiringTest {
         check("a new state file stores medium", fresh.contains("rate = \"medium\""));
         check("a new state file never stores normal", !fresh.contains("rate = \"normal\""));
 
+        // A package block can exist before the feature block (an older state or
+        // a partially edited file). Adding the feature must not duplicate the
+        // package: two [[package]] entries with one id make ownership ambiguous.
+        final String packageOnly = "[[package]]\nid = \"" + SpokenUiSettings.PACKAGE_ID
+            + "\"\nversion = \"1.0.0\"\n";
+        final String expanded = SpokenUiSettings.apply(packageOnly, new SpokenUiSettings.Values());
+        int packageCount = 0;
+        for (int at = expanded.indexOf("[[package]]"); at >= 0;
+             at = expanded.indexOf("[[package]]", at + 1)) ++packageCount;
+        check("adding the feature to an existing package does not duplicate it",
+              packageCount == 1);
+        check("the added feature still carries the settings",
+              expanded.contains("[[feature]]") && expanded.contains("rate = \"medium\""));
+
         // 5. The in-game voice: stored engine + voice + rate at attach.
         TextToSpeech.reset();
         VoiceSettings.setEngine(activity, "engine.b", "Engine B");
@@ -239,8 +253,78 @@ public final class TtsWiringTest {
         check("the game's first line uses the stored voice and rate", game != null &&
               game.lastSpoken != null && "b-voice-two".equals(game.lastSpoken.voice) &&
               game.lastSpoken.rate == 0.7f);
+        activity.preferencesUnavailable = true;
+        check("engine preference write failures are reported",
+              !VoiceSettings.setEngine(activity, "engine.c", "Engine C"));
+        check("voice preference write failures are reported",
+              !VoiceSettings.setVoice(activity, "c-voice", "Engine C"));
+        activity.preferencesUnavailable = false;
+        activity.preferenceWritesFail = true;
+        check("engine preference commit failures are reported",
+              !VoiceSettings.setEngine(activity, "engine.c", "Engine C"));
+        check("voice preference commit failures are reported",
+              !VoiceSettings.setVoice(activity, "c-voice", "Engine C"));
+        check("a failed engine commit preserves the stored engine",
+              "engine.b".equals(VoiceSettings.engine(activity)));
+        check("a failed voice commit preserves the stored voice",
+              "b-voice-two".equals(VoiceSettings.voice(activity)));
+        activity.preferenceWritesFail = false;
 
-        // 6. The voice list waits for the engine instead of claiming it has none.
+        // 6. A late init from a shut-down activity must not ready the replacement
+        // engine or apply the old callback to it.
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech staleGame = TextToSpeech.INSTANCES.get(0);
+        EmeraldAccessibility.shutdown();
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech currentGame = TextToSpeech.last();
+        staleGame.initNow();
+        check("a stale init callback does not configure the replacement engine",
+              currentGame != null &&
+              !TextToSpeech.CALLS.contains(currentGame.engineName + ":setLanguage:" + Locale.US));
+        currentGame.initNow();
+        check("the replacement engine initializes from its own callback",
+              currentGame != null &&
+              TextToSpeech.CALLS.contains(currentGame.engineName + ":setLanguage:" + Locale.US));
+
+        // 7. A failed chosen engine falls back to the system default, and a
+        // failed default retries the default rather than re-selecting the choice.
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "missing.engine", "Missing engine");
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech unavailable = TextToSpeech.last();
+        unavailable.initNow(TextToSpeech.ERROR);
+        final TextToSpeech fallback = TextToSpeech.last();
+        check("a failed chosen engine falls back to system default",
+              unavailable != fallback && fallback != null && fallback.engineName.isEmpty());
+        fallback.initNow(TextToSpeech.ERROR);
+        final TextToSpeech retriedDefault = TextToSpeech.last();
+        check("a failed system default is retried without re-selecting the chosen engine",
+              retriedDefault != fallback && retriedDefault != null &&
+              retriedDefault.engineName.isEmpty());
+        retriedDefault.initNow();
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "engine.b", "Engine B");
+
+        // 8. Setup narration retries a failed system-default engine once.
+        VoiceSettings.setEngine(activity, "", "System default");
+        TextToSpeech.reset();
+        final SetupVoice defaultSetup = new SetupVoice(activity);
+        final TextToSpeech failedDefault = TextToSpeech.last();
+        failedDefault.initNow(TextToSpeech.ERROR);
+        final TextToSpeech retriedSetupDefault = TextToSpeech.last();
+        check("setup retries a failed system-default engine",
+              retriedSetupDefault != failedDefault && retriedSetupDefault != null &&
+              retriedSetupDefault.engineName.isEmpty());
+        retriedSetupDefault.initNow();
+        defaultSetup.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "engine.b", "Engine B");
+
+        // 9. The voice list waits for the engine instead of claiming it has none.
         TextToSpeech.reset();
         final SetupVoice starting = new SetupVoice(activity);
         final boolean[] ran = { false };

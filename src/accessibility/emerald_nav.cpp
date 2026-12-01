@@ -119,6 +119,11 @@ constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
 // maps twice inside one cooldown, and a 30-frame retry gave up while the cue
 // was still blocked, so the second room was never named.
 constexpr int kMapRetryFrames = 120;
+// A trainer's sight is one moment, but the cue can land inside the cue layer's
+// 12-frame global gap (a door or a map line a fraction of a second earlier).
+// One gap window of retries is enough: anything still refused after it is held
+// by the same cue's own cooldown, which means it just sounded.
+constexpr int kTrainerRetryFrames = 15;
 // Nothing here repeats on a timer: a thing is described when it becomes what
 // the player is next to or looking at, and silence means nothing changed.
 
@@ -138,7 +143,8 @@ struct Announcer {
     int look_x = -999, look_y = -999, look_kind = -1;  // what was looked at
     int conn_dir = -1;                                 // road edge already named
     int conn_frame = -100000;
-    bool approached = false;    // gTrainerApproachedPlayer last frame
+    bool approached = false;    // gTrainerApproachedPlayer last frame, cue heard
+    int trainer_retry = 0;      // frames left to retry a refused sight cue
     int tide_num = -1;          // Shoal Cave room whose tide was spoken
     int tide_high = -1;         // -1 unknown, 0 low, 1 high
     int frame = 0;
@@ -329,12 +335,17 @@ bool read_nav(const Mem& m, NavState* out) {
     // Routes have no warp entries at all, so a missing table must not skip the
     // facing probe below: what you are looking at matters on every map.
     const std::uint32_t events = m.u32(addr::gMapHeader + kMapEventsPtr);
-    const bool have_events = events >= 0x08000000u;
+    // A valid-looking ROM address can still point outside the loaded ROM (a
+    // corrupt header, or a map from another build). Reading it used to decode
+    // zeros as a real warp/connection table and invent a door at (0,0).
+    const bool have_events = events >= 0x08000000u && m.ptr(events, 0x14);
     const int warp_count = have_events ? m.u8(events + kMapEventsWarpCount) : 0;
     const std::uint32_t warps = have_events ? m.u32(events + kMapEventsWarps) : 0;
+    const bool have_warps = warps >= 0x08000000u &&
+        m.ptr(warps, static_cast<std::size_t>(warp_count) * kWarpEventSize);
 
     n.warpCount = 0;
-    for (int i = 0; warps >= 0x08000000u && i < warp_count && n.warpCount < 8; ++i) {
+    for (int i = 0; have_warps && i < warp_count && n.warpCount < 8; ++i) {
         const std::uint32_t w = warps + static_cast<std::uint32_t>(i) * kWarpEventSize;
         WarpInfo info;
         info.x = m.s16(w + 0);
@@ -360,10 +371,12 @@ bool read_nav(const Mem& m, NavState* out) {
         const std::uint32_t table = m.u32(addr::gMapHeader + kMapConnectionsPtr);
         int count = 0;
         std::uint32_t entries = 0;
-        if (table >= 0x08000000u) {
+        if (table >= 0x08000000u && m.ptr(table, 8)) {
             count = static_cast<int>(m.u32(table));
             entries = m.u32(table + 4);
-            if (count < 0 || count > 8 || entries < 0x08000000u) count = 0;
+            if (count < 0 || count > 8 || entries < 0x08000000u ||
+                !m.ptr(entries, static_cast<std::size_t>(count) * kMapConnectionSize))
+                count = 0;
         }
         for (int i = 0; i < count; ++i) {
             const std::uint32_t c = entries + static_cast<std::uint32_t>(i) * kMapConnectionSize;
@@ -660,9 +673,25 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     // the field a sighted player reacts to before anything is said.
     {
         const bool approached = m.u8(addr::gTrainerApproachedPlayer) != 0;
-        if (approached && !g_ann.approached)
-            play_cue(Cue::Trainer, "A trainer has seen you.");
-        g_ann.approached = approached;
+        if (!approached) {
+            g_ann.approached = false;
+            g_ann.trainer_retry = 0;
+        } else if (!g_ann.approached) {
+            // Remembered only once the cue sounded. A sighting that coincided
+            // with a door or map cue used to be marked "announced" by the
+            // refused call, so the one warning before the battle was lost.
+            if (play_cue(Cue::Trainer, "A trainer has seen you.")) {
+                g_ann.approached = true;
+                g_ann.trainer_retry = 0;
+            } else if (g_ann.trainer_retry == 0) {
+                g_ann.trainer_retry = kTrainerRetryFrames;
+            } else if (--g_ann.trainer_retry == 0) {
+                // Still refused after a full gap window: the Trainer cooldown
+                // is what holds it, and that means this cue sounded moments
+                // ago. Treat it as heard instead of repeating it.
+                g_ann.approached = true;
+            }
+        }
     }
 
     // ── Shoal Cave's tide, if it turns while the player is inside ────────
@@ -856,6 +885,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     }
 
     // ── People, items and interactive objects ────────────────────────────
+    if (n.npcDist <= 0) {
+        g_ann.npc_dx = 999;
+        g_ann.npc_dy = 999;
+        g_ann.npc_kind = -1;
+    }
     const int npc_kind = n.npcIsItem ? 2 : (n.npcIsTrainer ? 1 : 0);
     const bool npc_changed = n.npcDist > 0 &&
         (n.npcDx != g_ann.npc_dx || n.npcDy != g_ann.npc_dy || npc_kind != g_ann.npc_kind);

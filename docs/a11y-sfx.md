@@ -33,6 +33,36 @@ navigation code.
 | `target` | A navigation target is reached | `target.ogg` | "You have arrived." |
 | `ok` | A press produced a response (dialogue, menu, warp) | `ok.ogg` | (the game's own text) |
 | `fail` | A press produced nothing | `fail.ogg` | — |
+| `step` | A completed step on ordinary ground | `step.wav` | — |
+| `step_grass` | A step in tall, long or short grass | `step_grass.wav` | — |
+| `step_sand` | A step on sand or deep sand | `step_sand.wav` | — |
+| `step_water` | A step while surfing | `step_water.wav` | — |
+| `step_ice` | A step on ice, thin ice or cracked ice | `step_ice.wav` | — |
+| `step_ash` | A step in deep ash | `step_ash.wav` | — |
+| `wall` | A step the game refused (wall, closed door, fence) | `wall.wav` | "Blocked north." from the puzzle layer |
+
+### Footsteps
+
+Walking is the only thing the player does constantly and the game makes no
+sound for it at all: a step is silent, so there is nothing to count tiles by,
+no way to hear a corridor end, and no way to notice that the ground underfoot
+changed. This is the part of [nuive/pokemon-access](https://github.com/nuive/pokemon-access)
+(its `s_grass` / `s_sand` / `s_water` / `s_ice` cue set) that was still missing
+here, and it is what makes "am I still moving?" answerable at all.
+
+* One cue per **change of tile**, never per frame: an ice slide or a forced move
+  is announced as speech elsewhere, and a cue per frame would machine-gun
+  everything else.
+* The surface comes from the metatile behaviour byte the engine itself uses for
+  movement (`step_surface_of_behavior` in `emerald_terrain.h`), and a surfer's
+  step is water whatever the tile says (`gPlayerAvatar.flags` bit 3).
+* Footsteps are **priority 0 with a 6-frame cooldown**, unlike every other cue:
+  rate-limiting them like announcements would silence exactly the moments the
+  player is walking quickly. That also means any other cue wins the 12-frame
+  global gap, so a door or a sign is never lost under a step.
+* A refused step — pressing into a wall, a closed door or a fence — sounds
+  `wall` as well as speaking "Blocked north.". The bump is how the edge of a
+  room is found by ear rather than only being told once.
 
 **Only events Emerald is silent about get a cue.** Menus and their cursor moves,
 list scrolling, and the start of a battle all have the game's own effects and
@@ -53,8 +83,17 @@ get the cues; with cue play disabled you still get the announcements.
 * A nearby person/item/object is announced again only when it changes (different
   tile or different kind). Nothing repeats on a timer, so standing still is
   silent.
-* The cue layer never plays more than two streams at once (`SoundPool`
-  `maxStreams = 2`), so cues cannot pile up.
+* A new cue is at least 12 frames (200 ms) after the last one and the longest
+  asset is 0.5 s (`map.ogg`), so at most four are sounding at once. The player
+  builds its `SoundPool` with six streams: with two, the platform stopped the
+  oldest stream to make room and cut a cue off mid-sound (heard as a choppy,
+  half-length cue).
+* Cue samples use `AudioAttributes.USAGE_GAME`, which Android routes to
+  `STREAM_MUSIC` - the stream SDL plays Emerald's own audio on - so the cues
+  follow the same volume control as the game. The sonification usage used
+  before maps to `STREAM_SYSTEM`, which silent mode mutes on its own, leaving
+  the game audible with no cues at all. The fallback `ToneGenerator` uses
+  `STREAM_MUSIC` too.
 
 ## Assets
 
@@ -74,6 +113,33 @@ regenerate), so anyone can rebuild or retune them and check that the files match
 | --- | --- | --- | --- |
 | `sign.ogg` | paper rustle under a soft two-note chime (C6, G6) | `d8a56352bb9a625b4d3d0b5f58488673b07d91d4` | 5182 |
 | `trainer.ogg` | two firm descending blips (G5, C5) | `7a10a593ad802c0430e53bf30691e49729457003` | 4371 |
+
+### Generated for this project (footsteps and the wall bump)
+
+The seven footstep and wall cues are synthesized by
+`tools/make_a11y_cues_stdlib.py`, which uses **only the Python standard
+library** (`wave`, `math`, `random`). The sign/trainer generator above needs
+numpy and libsndfile, which are not available in every build environment, and
+these cues have to be regenerable by anyone checking the repository. They are
+original arithmetic waveforms with no third-party sample, dedicated to the
+public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
+`SoundPool` decodes exactly like the Ogg files next to them.
+
+    python3 tools/make_a11y_cues_stdlib.py
+
+| File | Shape | SHA-1 | Bytes |
+| --- | --- | --- | --- |
+| `step.wav` | a soft dull thud, 60 ms | `16c3866af1e507dee918e94e4f1b817ec384865a` | 2690 |
+| `step_grass.wav` | a brighter rustle, 80 ms | `1c934d7d458cedaea3102b15c652af7d5875baee` | 3352 |
+| `step_sand.wav` | a longer, lower crunch, 100 ms | `c24320257cc14410699243b2ed61bba5eb495864` | 4454 |
+| `step_water.wav` | a splash: noise that opens and closes, 120 ms | `51543ff5ea04e1a2b1033b18cc9cec9dcddf3984` | 5336 |
+| `step_ice.wav` | a bright tick under a short high ping, 70 ms | `2b8f3c6688cbfc1e9a543de0934acc76707108fd` | 3132 |
+| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
+| `wall.wav` | a dull double knock, 130 ms | `1756b41a62ce8d18280b505d1250bdcbf6df741d` | 5996 |
+
+The surfaces differ in **timbre, not pitch**: at 60-130 ms a pitch difference
+reads as melody, which is confusing when it arrives several times a second.
+The wall cue is the only one that repeats, so it is never mistaken for a step.
 
 ### Kenney Interface Sounds (the original ten)
 
@@ -105,6 +171,20 @@ The originals are 44.1 kHz mono Ogg Vorbis, between half a second and a second
 and a half long, and are copied unmodified — only the names change. The four
 generated files are the same format, 0.26–0.30 s long. Whole directory: 128 KB.
 
+## Where the cues are played (audio stream)
+
+`A11yCues` builds its `SoundPool` with **`USAGE_GAME`** and its fallback
+`ToneGenerator` on **`STREAM_MUSIC`**, so a cue shares the media stream with the
+game's own audio: it is audible whenever the game is, at the same volume, and it
+ducks nothing. Two earlier placements failed in ways worth not repeating:
+`USAGE_ASSISTANCE_ACCESSIBILITY` is treated as speech and ducks the game for the
+duration of every cue, and `USAGE_ASSISTANCE_SONIFICATION` routes to the system
+stream, which a phone can mute while media keeps playing — the game was heard
+perfectly and every cue was silent.
+
+The player looks for `<asset>.ogg` and then `<asset>.wav`: the ten original cues
+are Ogg Vorbis and the footsteps are the generated WAVs above.
+
 ## No asset? Synthesized fallback
 
 `A11yCues` asks `SoundPool` for `a11y/sfx/<name>.ogg`. If the file is missing
@@ -121,6 +201,8 @@ degrades a cue instead of silencing it:
 | `stairs_up` / `stairs_down` | `TONE_DTMF_9` / `TONE_DTMF_6` |
 | `npc`, `object`, `sign` | `TONE_PROP_BEEP` |
 | `trainer` | `TONE_PROP_ACK` |
+| `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` | `TONE_DTMF_1`, `_2`, `_3`, `_4`, `_5`, `_7` |
+| `wall` | `TONE_PROP_NACK` |
 
 Missing assets are logged once per name (`no asset for cue '…'`) and the tone
 takes over from then on.

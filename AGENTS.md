@@ -12,9 +12,11 @@ interface for blind players**. Before working, read, in order:
 
 ## Current state (2026-11-30)
 
-* Work on **`feature/puzzle-playtest`**, never `main` — `main` has no
-  accessibility work. The Android build described here is commit `0ddf4d3`;
-  handoff documentation commits follow on top (run `git log`).
+* Work on the branch the user names. PR #2 was squash-merged into `main` as
+  `76a51e3`, so `main` now contains the accessibility audit; the current
+  edge-case pass is `audit/edge-cases-2026-11-30`. The Android build described
+  here is commit `0ddf4d3`; handoff documentation commits follow on top (run
+  `git log`).
 * Android CI run #10 succeeded on that commit; the APK artifact is
   `emeraldrecomp-debug-apk` id `15338317760` on run `46329627854`.
 * The latest Android changes (voice-engine picker, whole-screen read, launcher
@@ -46,7 +48,7 @@ interface for blind players**. Before working, read, in order:
 export PATH="$PWD/.toolvenv/bin:$PATH"
 ls -d build           # a new chat starts without build products
 ninja -C build CMakeFiles/EmeraldRecomp.dir/src/accessibility/emerald_a11y.cpp.o
-ctest --test-dir build/cmake-check -R '^emerald_'   # expected: 23/23 (11 programs)
+ctest --test-dir build/cmake-check -R '^emerald_'   # expected: 26/26 (13 programs)
 ```
 
 If `build/` is missing, that is an environment gap (no ROM/BIOS corpus), not a
