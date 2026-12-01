@@ -112,6 +112,13 @@ android {
         main {
             java.srcDirs += new File(gameRoot, "android/app/src/main/java")
             manifest.srcFile spokenManifestFile
+            // The cue sounds. Without this line the shared shell packages only
+            // its own assets/payload tree, the APK ships no a11y/sfx at all,
+            // SoundPool cannot open a single asset, and every cue falls back to
+            // the synthesized tone: heard as "all the sounds are standard beeps
+            // and everything is quiet". The files were in the repository, in
+            // assets/, and simply never reached the package.
+            assets.srcDirs += new File(gameRoot, "android/app/src/main/assets")
         }
     }
 }

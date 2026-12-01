@@ -174,7 +174,10 @@ public final class A11yCues {
             // The same stream as the samples and the game. The accessibility
             // stream can sit at zero on a phone whose media volume is up, so a
             // fallback on it replaced one silence with another.
-            sTones = new ToneGenerator(AudioManager.STREAM_MUSIC, 60);
+            // 90, not 60: this tone is the last resort when a cue asset cannot
+            // be loaded, and a fallback that is too quiet to hear turns a
+            // packaging bug into "the game only beeps, quietly".
+            sTones = new ToneGenerator(AudioManager.STREAM_MUSIC, 90);
         } catch (Throwable t) {
             Log.w(TAG, "cue tone fallback unavailable", t);
             sTones = null;

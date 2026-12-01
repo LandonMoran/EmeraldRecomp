@@ -184,6 +184,26 @@ jobs:
           ls -l "$apk"
           echo "APK=$apk" >> "$GITHUB_ENV"
 
+      # The cue sounds live in android/app/src/main/assets, which the shared
+      # engine shell does not package unless the game's module adds the
+      # directory to its source set. When that wiring was missing, the APK
+      # shipped with no sounds at all and every cue degraded to the synthesized
+      # tone - which sounds like "the game only beeps", with nothing on screen or
+      # in the log to say why. Fail the build instead of shipping that.
+      - name: Confirm the APK carries the cue sounds
+        run: |
+          set -euo pipefail
+          apk="${APK:?no APK path recorded}"
+          missing=0
+          for asset in door step step_grass wall menu_click ok map sign; do
+            if ! unzip -l "$apk" | grep -q "assets/a11y/sfx/$asset\\.\\(ogg\\|wav\\)"; then
+              echo "::error::the APK is missing the cue sound assets/a11y/sfx/$asset"
+              missing=1
+            fi
+          done
+          test "$missing" -eq 0
+          echo "cue sounds packaged: $(unzip -l "$apk" | grep -c 'assets/a11y/sfx/')"
+
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
