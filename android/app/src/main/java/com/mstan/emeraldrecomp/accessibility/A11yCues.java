@@ -129,27 +129,28 @@ public final class A11yCues {
                     // request sees "loaded", plays it early, and the platform
                     // drops a play on a sample that is not ready - the cue is
                     // silent, with no error. Ignore anything from a dead pool.
-                    if (pool != sPool) return;
-                    if (status != 0) {
-                        // A decoder that refuses this file will refuse it every
-                        // time, so the id is retired instead of left pending:
-                        // the request that was waiting is answered with the
-                        // synthesized tone, and the cache remembers the asset as
-                        // unplayable (0) so later requests go straight to that
-                        // tone instead of waiting forever for a decode that
-                        // never comes. Before this, every cue whose sample failed
-                        // to decode was silent for the whole session.
-                        Log.w(TAG, "cue sample " + sampleId + " failed to decode: " + status);
-                        synchronized (A11yCues.class) {
+                    synchronized (A11yCues.class) {
+                        // Recheck under the same lock used by attach(): the pool
+                        // may be replaced after the first identity check but
+                        // before this callback can update the shared id tables.
+                        if (pool != sPool) return;
+                        if (status != 0) {
+                            // A decoder that refuses this file will refuse it every
+                            // time, so the id is retired instead of left pending:
+                            // the request that was waiting is answered with the
+                            // synthesized tone, and the cache remembers the asset as
+                            // unplayable (0) so later requests go straight to that
+                            // tone instead of waiting forever for a decode that
+                            // never comes. Before this, every cue whose sample failed
+                            // to decode was silent for the whole session.
+                            Log.w(TAG, "cue sample " + sampleId + " failed to decode: " + status);
                             sLoaded.remove(sampleId);
                             final boolean wanted = sWaiting.remove((Integer) sampleId);
                             final String asset = sAssetById.remove(sampleId);
                             if (asset != null) sIds.put(asset, 0);
                             if (wanted && asset != null) fallback(asset);
+                            return;
                         }
-                        return;
-                    }
-                    synchronized (A11yCues.class) {
                         sLoaded.add(sampleId);
                         final Integer key = sampleId;
                         if (sWaiting.remove(key)) playLoaded(sampleId);

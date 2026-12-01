@@ -253,6 +253,22 @@ public final class TtsWiringTest {
         check("the game's first line uses the stored voice and rate", game != null &&
               game.lastSpoken != null && "b-voice-two".equals(game.lastSpoken.voice) &&
               game.lastSpoken.rate == 0.7f);
+        activity.preferencesUnavailable = true;
+        check("engine preference write failures are reported",
+              !VoiceSettings.setEngine(activity, "engine.c", "Engine C"));
+        check("voice preference write failures are reported",
+              !VoiceSettings.setVoice(activity, "c-voice", "Engine C"));
+        activity.preferencesUnavailable = false;
+        activity.preferenceWritesFail = true;
+        check("engine preference commit failures are reported",
+              !VoiceSettings.setEngine(activity, "engine.c", "Engine C"));
+        check("voice preference commit failures are reported",
+              !VoiceSettings.setVoice(activity, "c-voice", "Engine C"));
+        check("a failed engine commit preserves the stored engine",
+              "engine.b".equals(VoiceSettings.engine(activity)));
+        check("a failed voice commit preserves the stored voice",
+              "b-voice-two".equals(VoiceSettings.voice(activity)));
+        activity.preferenceWritesFail = false;
 
         // 6. A late init from a shut-down activity must not ready the replacement
         // engine or apply the old callback to it.

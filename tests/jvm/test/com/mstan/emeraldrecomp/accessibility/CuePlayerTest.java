@@ -111,6 +111,49 @@ public final class CuePlayerTest {
         check("the new pool's own decode plays the cue", SoundPool.plays == 1);
     }
 
+    /** A callback that began on the old pool must recheck after taking the lock. */
+    private static void stalePoolRaceIgnored() {
+        freshActivity();
+        final SoundPool old = SoundPool.last;
+        A11yCues.play("door");
+        final Thread callback;
+        SoundPool current;
+        synchronized (A11yCues.class) {
+            callback = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    old.complete(101, 0);
+                }
+            });
+            callback.start();
+            try {
+                for (int i = 0; i < 100 && callback.getState() != Thread.State.BLOCKED; ++i) {
+                    Thread.sleep(1);
+                }
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("interrupted while arranging stale callback race", error);
+            }
+            check("the old callback waits on the cue table lock",
+                  callback.getState() == Thread.State.BLOCKED);
+            A11yCues.attach(new Activity());
+            current = SoundPool.last;
+            A11yCues.play("door");
+        }
+        try {
+            callback.join(1000);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("interrupted while joining stale callback", error);
+        }
+        check("the stale callback finishes after pool replacement", !callback.isAlive());
+        check("the stale callback does not play the new pool's sample",
+              SoundPool.plays == 0);
+        current.complete(101, 0);
+        check("the current callback plays the replacement pool's sample",
+              SoundPool.plays == 1);
+    }
+
     /** The asset descriptor is closed on the success path (no fd leak). */
     private static void descriptorIsClosed() {
         freshActivity();
@@ -250,6 +293,7 @@ public final class CuePlayerTest {
         decodedSamplePlays();
         missingAssetSoundsTone();
         stalePoolCallbackIgnored();
+        stalePoolRaceIgnored();
         descriptorIsClosed();
         reattachReleasesToneGenerator();
         partialCopyRetries();
