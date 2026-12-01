@@ -239,6 +239,12 @@ bool said_contains(const char* needle) {
     return false;
 }
 
+bool cued(const char* asset) {
+    for (const std::string& value : g_assets)
+        if (value == asset) return true;
+    return false;
+}
+
 std::string said_log() {
     std::string all;
     for (const std::string& s : g_said) {
@@ -281,6 +287,186 @@ int main() {
         if (asset) g_assets.push_back(asset);
     });
 
+    // Warp records identify destinations, while the tile behavior identifies
+    // how they are used. A real exit may occur after the eighth record.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(0, 0, 1, 20, 12, false);
+        set_player(10, 5, 2);
+        const auto events = r32(kMapHeader + 4);
+        const auto warps = rom_alloc(10 * 8);
+        w8(events + 1, 10);
+        w32(events + 8, warps);
+        for (int i = 0; i < 10; ++i) {
+            const auto w = warps + i * 8;
+            w16(w, 0); w16(w + 2, 0);
+            w8(w + 4, 3); w8(w + 6, 2); w8(w + 7, 0);
+        }
+        w16(warps + 9 * 8, 10); w16(warps + 9 * 8 + 2, 4);
+        w8(warps + 9 * 8 + 4, 3);
+        set_tile(10, 4, 2);
+        set_behavior(2, 0x69); // animated door
+        a11y::NavState n;
+        check(a11y::read_nav(Mem::current(), &n), "warp fixture is readable");
+        check(n.warpCount == 10 && n.nearestWarp == 9,
+              "nearby exit after the eighth record is not discarded");
+        check(n.warps[n.nearestWarp].kind == a11y::WarpKind::Door,
+              "transition elevation does not turn a door into stairs");
+        const auto s = field_scene();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Door ahead. Leads to Mauville City. Walk north into it.",
+                   "faced door names its destination and the movement to use it");
+        check_said(false, "Press A to exit", "door does not instruct a useless A press");
+
+        w8(warps + 9 * 8 + 6, 1);
+        w8(warps + 9 * 8 + 7, 1);
+        set_behavior(2, 0x61);
+        a11y::nav_reset();
+        a11y::cues_reset();
+        g_said.clear();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Ladder ahead. Leads to Littleroot Town Brendans House, floor 2.",
+                   "floor metadata distinguishes same-named destinations");
+        check(cued("ladder"), "faced ladder emits its own cue");
+
+        set_behavior(2, 0x61); // ladder, dynamic destination
+        w8(warps + 9 * 8 + 6, 127);
+        w8(warps + 9 * 8 + 7, 127);
+        a11y::nav_reset();
+        a11y::cues_reset();
+        g_said.clear();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Ladder ahead. Walk onto it.",
+                   "dynamic destination ladder is announced without inventing a floor");
+        check_said(false, "Stairs up", "ladder direction is not guessed from elevation");
+
+        set_behavior(2, 0x6B); // down escalator
+        a11y::nav_reset();
+        a11y::cues_reset();
+        g_said.clear();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Escalator down ahead. Walk onto it.",
+                   "escalator direction comes from its actual tile behavior");
+
+        w8(warps + 9 * 8 + 6, 8);
+        w8(warps + 9 * 8 + 7, 24);
+        set_behavior(2, 0x64); // north arrow
+        a11y::nav_reset();
+        a11y::cues_reset();
+        g_said.clear();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Exit ahead. Leads to Granite Cave, basement level 1. Walk north onto it.",
+                   "directional exits describe their approach and basement destination");
+    }
+
+    // Background-event elevation 3 is the game's transition elevation;
+    // elevation 0 is not a wildcard.
+    {
+        reset_guest();
+        build_room(0, 0, 1, 10, 10, false);
+        set_player(5, 5, 2);
+        w8(kObjectEvents + 0x0B, 4);
+        const auto events = r32(kMapHeader + 4);
+        const auto bg = rom_alloc(12);
+        w8(events + 3, 1);
+        w32(events + 0x10, bg);
+        w16(bg, 5); w16(bg + 2, 4);
+        w8(bg + 4, 3); w8(bg + 5, 0);
+        w32(bg + 8, 0x08001000);
+        a11y::NavState n;
+        a11y::read_nav(Mem::current(), &n);
+        check(n.lookKind == a11y::LookReadable,
+              "transition-elevation sign can be read from another elevation");
+        w8(bg + 4, 0);
+        a11y::read_nav(Mem::current(), &n);
+        check(n.lookKind == a11y::LookNone,
+              "sign at elevation zero is not read from elevation four");
+    }
+
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(0, 0, 1, 10, 10, false);
+        set_player(5, 5, 2);
+        const auto object = kObjectEvents + 0x24;
+        w8(object, 1);
+        w8(object + 5, 7); // boy
+        w8(object + 9, 0); w8(object + 10, 0);
+        w16(object + 0x10, 12); w16(object + 0x12, 11);
+        a11y::NavState n;
+        a11y::read_nav(Mem::current(), &n);
+        check(n.lookKind == a11y::LookPerson,
+              "a non-trainer person directly ahead is not an object");
+        w8(object + 1, 0x40);
+        a11y::read_nav(Mem::current(), &n);
+        check(n.lookKind == a11y::LookNone, "off-screen objects are not announced");
+        w8(object + 1, 0);
+        w8(object + 5, 60); // berry tree
+        const auto s = field_scene();
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Berry tree ahead. Press A.",
+                   "berry tree is named when facing it");
+        check(cued("berry_tree"), "faced berry tree emits its own cue");
+        a11y::nav_reset();
+        a11y::cues_reset();
+        g_assets.clear();
+        g_said.clear();
+        set_player(5, 5, 4);
+        for (int i = 0; i < 30; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Berry tree north. Press A.",
+                   "adjacent berry tree is described even when not faced");
+        check(cued("berry_tree"), "adjacent berry tree emits its own cue");
+    }
+
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(1, 0, kMapTypeIndoor, 5, 5, false);
+        set_player(2, 2, 2);
+        const auto s = field_scene();
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        check_said(true, "Littleroot Town Brendans House, floor 1.",
+                   "entering a named floor includes the floor number");
+        set_map_id(1, 1);
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        set_map_id(0, 2);
+        for (int i = 0; i < 130; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "New area. Mauville City.",
+                   "latest map change is announced after the cooldown");
+        check_said(false, "New area. Littleroot Town Brendans House, floor 2.",
+                   "pending announcement of a map already left is discarded");
+    }
+
     // ── 1. The opening room is named ─────────────────────────────────────
     // The session's first map is InsideOfTruck (group 25, num 40 in the pinned
     // decomp's map_groups.json); before this fix the first map was skipped
@@ -319,7 +505,7 @@ int main() {
 
         const std::uint32_t npc = kObjectEvents + 0x24;
         w8(npc + 0x00, 1);          // active
-        w8(npc + 0x05, 1);          // ordinary person
+        w8(npc + 0x05, 7);          // ordinary person
         w8(npc + 0x09, 0);          // map number
         w8(npc + 0x0A, 0);          // map group
         w16(npc + 0x10, 15);        // map tile (8,5) + MAP_OFFSET

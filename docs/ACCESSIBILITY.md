@@ -235,7 +235,7 @@ The card also refuses to write while the game is running (say, in split screen)
 and says to quit first, so a running session cannot overwrite what you just set.
 
 > **Verification status (2026-11-30):** the rate, engine and voice wiring is
-> proved on the JVM by `tests/jvm/run.sh` (46 TTS checks and 57 cue-player
+> proved on the JVM by `tests/jvm/run.sh` (46 TTS checks and 61 cue-player
 > checks), which compiles these classes
 > against recording `TextToSpeech`/`Voice` stubs and asserts that slow, medium
 > and fast reach `setSpeechRate(0.7/1.0/1.5)`, a chosen voice reaches
@@ -361,14 +361,14 @@ short sound:
 
 | Situation | Speech | Cue |
 | --- | --- | --- |
-| Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` |
-| Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down` |
+| Door nearby or faced | "Door ahead. Leads to Mauville City. Walk north into it." | `door` |
+| Ladder, escalator or exit nearby | "Ladder ahead. Leads to Littleroot Town Brendans House, floor 2. Walk onto it." | `ladder`, `door`, `stairs_up` / `stairs_down` |
 | Person adjacent | "Person west. Press A to talk." | `npc` |
 | Trainer adjacent or faced | "Trainer west. Press A to talk." | `trainer` |
 | Item ball adjacent | "Item south. Press A to pick it up." | `item` |
-| Sign, PC, machine, script object adjacent | "Object east. Press A." | `object` |
+| Berry tree or other object adjacent | "Berry tree east. Press A." / "Object east. Press A." | `berry_tree` / `object` |
 | Sign, wall clock, TV or other background event faced | "Something to read here. Press A." | `sign` |
-| Warp, stairs or a script moved you to another map | "New area." | `map` |
+| Warp, stairs or a script moved you to another map | "New area. Littleroot Town Brendans House, floor 2." | `map` |
 | A press made the game respond | (the game's own text follows) | `ok` |
 | A press did nothing | nothing (the cue alone) | `fail` |
 | Every completed step | nothing (the cue alone) | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` |
@@ -378,9 +378,10 @@ short sound:
 player walks, so before this there was nothing to count tiles by, no way to hear
 a corridor end, and no way to notice the ground changing underfoot — the part of
 [Pokémon Access](https://github.com/nuive/pokemon-access) whose `s_grass`,
-`s_sand`, `s_water` and `s_ice` cues this set follows. One cue sounds per
-**change of tile**, coloured by the metatile behaviour the engine uses for
-movement, and a surfer's step is water whatever the tile says. Walking on ice,
+`s_sand`, `s_water` and `s_ice` cues this set follows. The layer requests a cue for each **change of tile**, coloured by the metatile
+behaviour the engine uses for movement, and a surfer's step is water whatever
+the tile says. Rate limiting can suppress a step, especially during a more
+important announcement. Walking on ice,
 in sand or in ash therefore sounds different from walking on floor, and a step
 that the game refuses adds the `wall` bump on top of the spoken "Blocked
 north." — which is how the edge of a room is found by ear.
@@ -392,22 +393,19 @@ A cue marks something the game itself is silent about. Menus, cursor moves and
 the start of a battle already have Emerald's own sounds and music, so the layer
 adds nothing there and only speaks.
 
-The first line in that table is the important one for normal play: turning to
-face something describes *that* tile, and only that tile. Walking with your back
-to a door says nothing about it; there is no list to page through.
+Turning to face something describes that tile. Nearby exits and adjacent objects
+also have directional hints, including when they are not in front of you; there
+is no list to page through.
 
 Where the exits come from: the map header's `MapEvents` in ROM lists the warp
 events for the current map — each with its tile, its elevation and where it
-leads — so the layer knows the doors and stairs the mapper placed rather than
-guessing from tiles. Two rules keep it usable:
-
-* A warp whose destination is the ROM's `127/127` filler is ignored; several
-  interior maps (the moving truck included) carry those.
-* Doors and stairs are told apart by the elevation they sit at: a warp on a
-  different elevation than the player's own is a stair and is announced as
-  stairs, otherwise it is a door.
-* A door is announced when it is within two tiles and the player is standing
-  still, so walking past a row of houses does not narrate each one at speed.
+leads. Tile behavior distinguishes doors, ladders, escalators and directional
+exits; elevation alone does not identify a staircase or its direction.
+Destination names include floor numbers when the map metadata supplies them.
+Other warp tiles are described neutrally as exits rather than guessed stairs.
+Dynamic warps with a recognizable warp tile are included without inventing a
+destination; inert placeholder records are ignored. Nearby exits are announced
+within two tiles and are not repeated continuously.
 
 Signs, the wall clock, the TV and the rest of the furniture are not objects: the
 map lists them in a separate `bgEvents` table (`struct BgEvent`: tile,
@@ -417,7 +415,8 @@ The look probe now walks that table with the same rules as the engine's
 `GetBackgroundEventAtPosition`: the tile you face, your elevation (or a record
 that accepts any elevation), and the authored side from
 `BG_EVENT_PLAYER_FACING_*`, so a sign that is only readable from the south says
-nothing when you face it from the north. Hidden-item and secret-base records
+nothing when you face it from the north. Transition elevation 3 is accepted at
+any elevation, as in the game. Hidden-item and secret-base records
 are skipped: naming them would hand the player something the game means them to
 find. The wording stays neutral ("Something to read here") because the table
 carries a script pointer, not a name; pressing A then reads the game's own text

@@ -55,6 +55,8 @@ constexpr CueSpec kCueTable[] = {
     {"step_ice",         "step_ice",       6,  0,  "a step on ice"},
     {"step_ash",         "step_ash",       6,  0,  "a step in deep ash"},
     {"wall",             "wall",          30,  2,  "a step the game refused"},
+    {"ladder",           "ladder",       180,  3,  "a ladder is nearby"},
+    {"berry_tree",       "berry_tree",   240,  2,  "a berry tree is nearby"},
 };
 
 static_assert(static_cast<int>(Cue::Count) ==
@@ -62,6 +64,7 @@ static_assert(static_cast<int>(Cue::Count) ==
               "kCueTable must have one row per Cue enumerator");
 
 constexpr int kGlobalGapFrames = 12;      // no two cues closer than this
+constexpr int kFootstepGapFrames = 6;
 // 45 frames was shorter than a script takes to print: a trainer's "I saw you!"
 // scene arms on the press, the script runs, and the first line lands later, so
 // the press was reported as an interaction that produced nothing and the fail
@@ -147,7 +150,9 @@ bool play_cue(Cue cue, const char* say) {
 
     // Global gap: unless this cue outranks whatever just sounded, drop it
     // rather than queue (a queued cue would be stale by the time it plays).
-    if (g_has_cued && g_frame - g_last_cue_frame < kGlobalGapFrames &&
+    const int gap = spec.priority == 0 && g_priority_of_last == 0
+                        ? kFootstepGapFrames : kGlobalGapFrames;
+    if (g_has_cued && g_frame - g_last_cue_frame < gap &&
         spec.priority <= g_priority_of_last) {
         return false;
     }

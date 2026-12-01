@@ -288,6 +288,23 @@ public final class CuePlayerTest {
         check("no tone is used for an asset that exists", ToneGenerator.started == 0);
     }
 
+    private static void navigationWavAssetsAreTried() {
+        for (String name : new String[] {"ladder", "berry_tree"}) {
+            Activity activity = freshActivity();
+            for (String extension : new String[] {".ogg", ".wav"}) {
+                final java.io.File cached =
+                    new java.io.File(activity.getCacheDir(), "cue-" + name + extension);
+                if (cached.exists() && !cached.delete())
+                    throw new AssertionError("could not remove stale cue cache");
+            }
+            activity.getAssets().missing.add("a11y/sfx/" + name + ".ogg");
+            A11yCues.play(name);
+            check(name + " loads its packaged WAV",
+                  ("a11y/sfx/" + name + ".wav").equals(activity.getAssets().lastOpened) &&
+                  SoundPool.loads == 1 && ToneGenerator.started == 0);
+        }
+    }
+
     public static void main(String[] args) {
         decodeFailureStillSounds();
         decodedSamplePlays();
@@ -302,6 +319,7 @@ public final class CuePlayerTest {
         refusedStreamFallsBackToTone();
         sustainedLoadDropsNothing();
         wavAssetIsTried();
+        navigationWavAssetsAreTried();
         A11yCues.shutdown();
         if (fails == 0) {
             System.out.println("cue player checks passed (" + checks + " checks)");

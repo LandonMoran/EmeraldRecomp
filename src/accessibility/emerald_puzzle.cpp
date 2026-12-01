@@ -521,6 +521,10 @@ bool map_tile_open(const Mem& m, int x, int y) {
     return block != 0x03FFu && passable_block(block);
 }
 
+int map_behavior(const Mem& m, int x, int y) {
+    return behavior_at(m, x, y);
+}
+
 int map_block(const Mem& m, int x, int y) {
     const Grid g = grid_of(m);
     return static_cast<int>(block_at(m, g, x, y));

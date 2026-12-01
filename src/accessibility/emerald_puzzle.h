@@ -146,6 +146,7 @@ int puzzle_statues(const emerald::guest::Mem& m, int* xs, int* ys, int max);
 // or a wall, and whether the HM that acts on it is carried.
 bool map_tile_open(const emerald::guest::Mem& m, int x, int y);
 int map_block(const emerald::guest::Mem& m, int x, int y);   // raw map block, u16
+int map_behavior(const emerald::guest::Mem& m, int x, int y);
 // The same block out of the current map header's own layout (the ROM copy,
 // never touched by setmetatile). Comparing the two is how a stale backup grid
 // is caught: after a map change they must describe the same room.

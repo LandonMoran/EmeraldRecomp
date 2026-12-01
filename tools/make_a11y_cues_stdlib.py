@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the footstep and wall cues with the Python standard library only.
+"""Generate navigation cues with the Python standard library only.
 
 The ten original cues are Kenney's CC0 pack and the sign/trainer pair is made by
 tools/make_a11y_cues.py (numpy + libsndfile). Those dependencies are not
@@ -21,9 +21,11 @@ when they arrive several times a second.
     step_ice    a bright tick under a short high ping
     step_ash    a muffled thump, darker than sand
     wall        a dull double knock, deliberately unlike any step
+    ladder      three short, even notes
+    berry_tree  two bright notes
 
 Output: android/app/src/main/assets/a11y/sfx/{step,step_grass,step_sand,
-step_water,step_ice,step_ash,wall}.wav, peak -8 dBFS.
+step_water,step_ice,step_ash,wall,ladder,berry_tree}.wav, peak -8 dBFS.
 
 Run from the repository root:
     python3 tools/make_a11y_cues_stdlib.py
@@ -74,7 +76,7 @@ def envelope(count, attack=0.004, release=0.03, shape=1.0):
         env[i] = 0.5 - 0.5 * math.cos(math.pi * i / a)
     r = min(max(1, n_frames(release)), count)
     for i in range(r):
-        gain = 0.5 + 0.5 * math.cos(math.pi * i / r)
+        gain = 0.5 - 0.5 * math.cos(math.pi * i / r)
         env[count - 1 - i] *= gain ** shape
     return env
 
@@ -169,6 +171,18 @@ def wall_cue():
     return first + gap + second
 
 
+def ladder_cue():
+    note = apply(ping(700.0, 0.08, 0.04), envelope(n_frames(0.08)))
+    gap = [0.0] * n_frames(0.035)
+    return note + gap + note + gap + note
+
+
+def berry_tree_cue():
+    first = apply(ping(1150.0, 0.09, 0.045), envelope(n_frames(0.09)))
+    second = apply(ping(1500.0, 0.12, 0.06), envelope(n_frames(0.12)))
+    return first + [0.0] * n_frames(0.04) + second
+
+
 CUES = {
     "step": step_cue,
     "step_grass": grass_cue,
@@ -177,6 +191,8 @@ CUES = {
     "step_ice": ice_cue,
     "step_ash": ash_cue,
     "wall": wall_cue,
+    "ladder": ladder_cue,
+    "berry_tree": berry_tree_cue,
 }
 
 

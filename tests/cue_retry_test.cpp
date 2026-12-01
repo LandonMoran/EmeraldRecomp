@@ -162,6 +162,17 @@ static void check_second_press_after_first() {
     CHECK(count_asset("fail") == 0);
 }
 
+static void check_fast_footsteps() {
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Step));
+    for (int f = 0; f < 6; ++f) a11y::cues_frame();
+    CHECK(a11y::play_cue(a11y::Cue::Step));
+    CHECK(count_asset("step") == 2);
+    CHECK(a11y::play_cue(a11y::Cue::Door));
+    for (int f = 0; f < 6; ++f) a11y::cues_frame();
+    CHECK(!a11y::play_cue(a11y::Cue::Step));
+}
+
 int main() {
     check_success_survives_gap();
     check_failure_survives_gap();
@@ -169,6 +180,7 @@ int main() {
     check_no_repeat();
     check_uncontended_path_unchanged();
     check_second_press_after_first();
+    check_fast_footsteps();
     if (g_failures == 0) {
         std::printf("cue_retry_test: %d checks passed\n", g_checks);
         return 0;
