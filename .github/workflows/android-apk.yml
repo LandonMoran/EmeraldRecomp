@@ -184,6 +184,23 @@ jobs:
           ls -l "$apk"
           echo "APK=$apk" >> "$GITHUB_ENV"
 
+      # The cue sounds are assets, not code: a build without them succeeds,
+      # runs, and answers every cue with its synthesized tone, so nothing in
+      # Gradle or the native test suite notices. Run 23 shipped exactly that,
+      # because the engine's source set replaces assets.srcDirs. Check the files
+      # a listener actually hears with before the APK is handed out.
+      - name: Confirm the APK carries the cue sounds
+        run: |
+          set -euo pipefail
+          n=$(unzip -l "$APK" | grep -c 'assets/a11y/sfx/' || true)
+          echo "cue files packaged: $n"
+          test "$n" -ge 10 || {
+            echo "::error::the a11y cue sounds are missing from the APK"; exit 1; }
+          for cue in door npc sign stairs_up stairs_down; do
+            unzip -l "$APK" | grep -q "assets/a11y/sfx/$cue.ogg" || {
+              echo "::error::cue '$cue.ogg' is missing from the APK"; exit 1; }
+          done
+
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:

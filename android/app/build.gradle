@@ -122,6 +122,17 @@ android {
         main {
             java.srcDirs += new File(gameRoot, "android/app/src/main/java")
             manifest.srcFile spokenManifestFile
+            // The engine's source set replaces the assets roots with its staged
+            // payload alone (`assets.srcDirs = [stagedPayload]` in
+            // platform/android/gbarecomp-app.gradle), so this module's own
+            // src/main/assets never reached the APK. The accessibility cue
+            // sounds live there (a11y/sfx/*.ogg, opened by A11yCues through
+            // activity.getAssets()), so every cue fell back to its synthesized
+            // tone: a build that sounds like it works while playing none of the
+            // recorded samples, and the recordings each cue was mixed for never
+            // reached a player. Add the directory back; the staged payload
+            // stays the first root.
+            assets.srcDirs += new File(gameRoot, "android/app/src/main/assets")
         }
     }
 }
