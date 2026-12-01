@@ -1,20 +1,16 @@
-// emerald_hotkeys.h — pad-only commands for the spoken interface.
+// emerald_hotkeys.h — pad commands for the spoken interface.
 //
-// Every command the spoken interface has is a pad command: no keyboard, no
-// TalkBack, no visual menu. Emerald reads neither Select nor L, and the runtime
-// composes KEYINPUT as host AND synthesized keys, so a hotkey cannot be masked
-// out of the game -- those two buttons are the only ones a command may use, and
-// every command is a chord of them:
+// Every spoken command can be assigned a pad button: no keyboard, no TalkBack,
+// no visual menu. The runtime composes KEYINPUT as host AND synthesized keys,
+// so a hotkey cannot be masked out of the game. The shipped defaults use the
+// otherwise-unused L and Select buttons:
 //
 //   L                              read the current screen
 //   Select (R while naming)        repeat the last utterance
 //   Select first, then L           stop speech
 //
-// Settings are deliberately *not* a pad command. Changing a setting needs a save
-// and a deliberate trip back to the launcher (Android) or the game's own Mods
-// menu, so no combination of buttons pressed while playing can change how the
-// game talks. That keeps the pad surface to three commands a player can learn
-// once, and makes an accidental chord harmless.
+// Settings are deliberately *not* pad commands. They are configured on the
+// launcher (Android) or in the game's own Mods menu, never while playing.
 //
 // A physical pad never lands two presses on the same frame, so the stop chord is
 // told apart by order and by a hold, never by simultaneity:

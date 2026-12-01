@@ -885,6 +885,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     }
 
     // ── People, items and interactive objects ────────────────────────────
+    if (n.npcDist <= 0) {
+        g_ann.npc_dx = 999;
+        g_ann.npc_dy = 999;
+        g_ann.npc_kind = -1;
+    }
     const int npc_kind = n.npcIsItem ? 2 : (n.npcIsTrainer ? 1 : 0);
     const bool npc_changed = n.npcDist > 0 &&
         (n.npcDx != g_ann.npc_dx || n.npcDy != g_ann.npc_dy || npc_kind != g_ann.npc_kind);

@@ -172,7 +172,7 @@ std::uint64_t g_menu_said_frame = 0;
 // The same text is repeated only after this long, and a scene change forgets it.
 constexpr std::uint64_t kMenuRepeatFrames = 400;
 // The question the row answers. A prompt redrawn around every press keeps both
-// the same, and that pair is what says "nothing new to say".
+// the same; the timeout above still lets a genuinely reopened menu repeat it.
 std::string g_menu_question;
 bool g_battle_seen = false;   // a battle is running (for the trainer cue)
 int g_battle_retry = 0;       // frames left to retry a refused trainer cue
@@ -191,6 +191,11 @@ constexpr std::uint64_t kRowQuietFrames = 20;
 
 bool row_already_said(const std::string& text) {
     return text == g_row_text && g_frame - g_row_frame < kRowQuietFrames;
+}
+
+bool menu_row_is_new(const std::string& text) {
+    return text != g_menu_said || g_message != g_menu_question ||
+           g_frame - g_menu_said_frame >= kMenuRepeatFrames;
 }
 
 void note_row_said(const std::string& text) {
@@ -2534,7 +2539,7 @@ void watch(const SceneState& s, const Mem& m) {
             if (!item_speech(s, m, &text)) {
                 g_pending_item = true;
                 g_pending_deadline = static_cast<int>(g_frame) + 20;
-            } else if (text != g_menu_said || g_message != g_menu_question) {
+            } else if (menu_row_is_new(text)) {
                 say(text, true);
                 g_menu_said = text;
                 g_menu_question = g_message;
@@ -2551,7 +2556,7 @@ void watch(const SceneState& s, const Mem& m) {
             if (!item_speech(s, m, &text, true)) {
                 g_pending_item = true;
                 g_pending_deadline = static_cast<int>(g_frame) + 20;
-            } else if (text != g_menu_said || g_message != g_menu_question) {
+            } else if (menu_row_is_new(text)) {
                 say(text, true);
                 g_menu_said = text;
                 g_menu_question = g_message;
@@ -2727,7 +2732,7 @@ void watch(const SceneState& s, const Mem& m) {
             g_pending_item = false;
             // The same rule as the live menu: a prompt redrawn around every
             // press re-announces its row otherwise.
-            const bool fresh = text != g_menu_said || g_message != g_menu_question;
+            const bool fresh = menu_row_is_new(text);
             if (fresh && !row_already_said(text)) {
                 say(text, true);
                 note_row_said(text);
@@ -2850,6 +2855,9 @@ void reset_after_restore() {
     g_menu_live = false;
     g_menu_window = 0xFF;
     g_menu_cursor = -9999;
+    g_menu_said.clear();
+    g_menu_question.clear();
+    g_menu_said_frame = 0;
     g_list_live = false;
     g_list_task = 0xFF;
     g_list_index = -9999;
@@ -3054,6 +3062,9 @@ void enable(bool on) {
     g_kind = SceneKind::Unknown;
     g_menu_live = false;
     g_menu_cursor = -9999;
+    g_menu_said.clear();
+    g_menu_question.clear();
+    g_menu_said_frame = 0;
     g_list_live = false;
     g_list_index = -9999;
     g_control = BattleControl::None;

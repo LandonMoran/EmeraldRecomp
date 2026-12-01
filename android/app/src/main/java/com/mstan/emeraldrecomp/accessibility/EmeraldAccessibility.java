@@ -30,6 +30,7 @@ import android.view.ViewGroup;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class EmeraldAccessibility {
     private static final String TAG = "EmeraldA11y";
@@ -38,6 +39,7 @@ public final class EmeraldAccessibility {
     private static TextToSpeech tts;
     private static boolean ttsReady;
     private static int ttsAttempts;
+    private static final AtomicInteger ttsGeneration = new AtomicInteger();
     private static boolean installPending;
     private static float rate = 1.0f;
 
@@ -90,7 +92,8 @@ public final class EmeraldAccessibility {
                 if (tts != null) {
                     try {
                         tts.stop();
-                    } catch (RuntimeException ignored) {
+                    } catch (RuntimeException error) {
+                        Log.w(TAG, "TextToSpeech stop failed", error);
                     }
                 }
             }
@@ -106,7 +109,8 @@ public final class EmeraldAccessibility {
                 if (tts != null) {
                     try {
                         tts.setSpeechRate(rate);
-                    } catch (RuntimeException ignored) {
+                    } catch (RuntimeException error) {
+                        Log.w(TAG, "TextToSpeech rate failed", error);
                     }
                 }
             }
@@ -116,8 +120,12 @@ public final class EmeraldAccessibility {
     public static void shutdown() {
         final Activity a = activity;
         if (a == null) return;
+        final int generation = ttsGeneration.incrementAndGet();
         a.runOnUiThread(new Runnable() {
             public void run() {
+                // A new attach may have started before this UI task runs. Do
+                // not let an old shutdown tear down that newer engine.
+                if (generation != ttsGeneration.get()) return;
                 if (tts != null) {
                     try {
                         tts.stop();
@@ -198,9 +206,18 @@ public final class EmeraldAccessibility {
         final Activity a = activity;
         if (a == null || tts != null || ttsReady) return;
         final String engine = systemDefault ? "" : VoiceSettings.engine(a);
+        final int generation = ttsGeneration.incrementAndGet();
+        final TextToSpeech[] created = new TextToSpeech[1];
         try {
             TextToSpeech.OnInitListener listener = new TextToSpeech.OnInitListener() {
                 public void onInit(int status) {
+                    if (generation != ttsGeneration.get() || created[0] != tts) {
+                        try {
+                            if (created[0] != null) created[0].shutdown();
+                        } catch (RuntimeException ignored) {
+                        }
+                        return;
+                    }
                     if (status != TextToSpeech.SUCCESS) {
                         Log.w(TAG, engine.isEmpty()
                             ? "TextToSpeech is unavailable"
@@ -215,14 +232,14 @@ public final class EmeraldAccessibility {
                         if (!engine.isEmpty()) {
                             retryAfter(a, 500, new Runnable() {
                                 public void run() {
-                                    ensureTts(true);
+                                    if (generation == ttsGeneration.get()) ensureTts(true);
                                 }
                             });
                         } else if (ttsAttempts < 1) {
                             ttsAttempts++;
                             retryAfter(a, 1000, new Runnable() {
                                 public void run() {
-                                    ensureTts();
+                                    if (generation == ttsGeneration.get()) ensureTts(true);
                                 }
                             });
                         }
@@ -245,17 +262,25 @@ public final class EmeraldAccessibility {
                 }
             };
             if (engine.isEmpty()) {
-                tts = new TextToSpeech(a.getApplicationContext(), listener);
+                created[0] = new TextToSpeech(a.getApplicationContext(), listener);
             } else {
-                tts = new TextToSpeech(a.getApplicationContext(), listener, engine);
+                created[0] = new TextToSpeech(a.getApplicationContext(), listener, engine);
             }
+            tts = created[0];
         } catch (RuntimeException e) {
             Log.w(TAG, "TextToSpeech could not start", e);
             tts = null;
             if (!engine.isEmpty()) {
                 retryAfter(a, 500, new Runnable() {
                     public void run() {
-                        ensureTts(true);
+                        if (generation == ttsGeneration.get()) ensureTts(true);
+                    }
+                });
+            } else if (ttsAttempts < 1) {
+                ttsAttempts++;
+                retryAfter(a, 1000, new Runnable() {
+                    public void run() {
+                        if (generation == ttsGeneration.get()) ensureTts(true);
                     }
                 });
             }
@@ -273,7 +298,8 @@ public final class EmeraldAccessibility {
         if (a == null) return;
         try {
             a.getWindow().getDecorView().postDelayed(task, delayMs);
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException error) {
+            Log.w(TAG, "could not schedule TextToSpeech retry", error);
         }
     }
 

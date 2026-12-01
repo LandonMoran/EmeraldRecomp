@@ -517,7 +517,8 @@ int puzzle_statues(const Mem& m, int* xs, int* ys, int max) {
 
 bool map_tile_open(const Mem& m, int x, int y) {
     const Grid g = grid_of(m);
-    return passable_block(block_at(m, g, x, y));
+    const std::uint16_t block = block_at(m, g, x, y);
+    return block != 0x03FFu && passable_block(block);
 }
 
 int map_block(const Mem& m, int x, int y) {
