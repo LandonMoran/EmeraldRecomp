@@ -17,6 +17,7 @@ package com.mstan.emeraldrecomp.accessibility;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 
@@ -270,6 +271,32 @@ public final class TtsWiringTest {
         check("the launcher reports ready after onInit", isReady(starting));
         check("deferred work runs when the engine reports ready", ran[0]);
         starting.shutdown();
+
+        // 7. Every installed engine is offered, even when the live engine names
+        // only some of them: four engines installed showed two rows on the
+        // reported phone. PackageManager is asked first for exactly this reason.
+        TextToSpeech.reset();
+        PackageManager.reset();
+        PackageManager.addEngine("com.google.android.tts", "Google");
+        PackageManager.addEngine("com.samsung.android.tts", "Samsung");
+        PackageManager.addEngine("com.other.tts", "Other");
+        TextToSpeech.ENGINES.add(
+            new TextToSpeech.EngineInfo("com.google.android.tts", "Google"));
+        // Back to the system default first: a stored engine that is no longer
+        // installed is kept in the list on purpose, which would add a fifth row.
+        VoiceSettings.setEngine(activity, "", "System default");
+        TextToSpeech.initAll();
+        final java.util.List<VoiceSettings.Choice> listed =
+            VoiceSettings.choices(activity, TextToSpeech.last());
+        check("every installed engine is listed", listed.size() == 4);
+        boolean samsung = false, other = false;
+        for (VoiceSettings.Choice choice : listed) {
+            if ("com.samsung.android.tts".equals(choice.packageName)) samsung = true;
+            if ("com.other.tts".equals(choice.packageName)) other = true;
+        }
+        check("an engine the live instance did not name is still offered",
+              samsung && other);
+        PackageManager.reset();
 
         launcher.shutdown();
 

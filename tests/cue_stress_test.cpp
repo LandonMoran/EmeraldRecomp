@@ -120,11 +120,19 @@ static void check_sustained_load() {
     CHECK(accepted == static_cast<int>(g_sink.size()));
     CHECK(g_null_assets == 0);
     CHECK(g_interrupts == 0);   // a cue is never an interrupting announcement
-    for (int i = 0; i < kCueCount; ++i) {
-        // A row no code path can ever emit would still pass the count checks
-        // above; each class has to have sounded at least once under load.
-        CHECK(delivered[i] > 0);
+    for (int i = 0; i < kCueCount; ++i)
         CHECK(sink_count(a11y::cue_asset(static_cast<a11y::Cue>(i))) == delivered[i]);
+    // A row no code path can ever emit would still pass the counts above, so
+    // every class is also emitted on its own. This is deliberately not read off
+    // the load loop: that loop's fixed cadence can starve one class for the
+    // whole 12,000 frames (a priority-0 step always landing inside the global
+    // gap), which says nothing about whether the class can sound at all.
+    for (int i = 0; i < kCueCount; ++i) {
+        reset_layer();
+        const a11y::Cue cue = static_cast<a11y::Cue>(i);
+        CHECK(a11y::play_cue(cue, nullptr));
+        CHECK(g_sink.size() == 1);
+        CHECK(g_sink.back() == std::string(a11y::cue_asset(cue)));
     }
 }
 

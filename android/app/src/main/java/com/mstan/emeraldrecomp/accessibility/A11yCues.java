@@ -405,6 +405,21 @@ public final class A11yCues {
             case "trainer":
                 tone = ToneGenerator.TONE_PROP_ACK;
                 break;
+            // Terrain cues. Distinct digits, because these four are about a
+            // hazard rather than a landmark and have to be tellable apart at
+            // speed, without a spoken sentence.
+            case "ice_crack":
+                tone = ToneGenerator.TONE_DTMF_7;
+                break;
+            case "thin_ice":
+                tone = ToneGenerator.TONE_DTMF_8;
+                break;
+            case "waterfall":
+                tone = ToneGenerator.TONE_DTMF_0;
+                break;
+            case "fall":
+                tone = ToneGenerator.TONE_DTMF_S;
+                break;
             // Footsteps: DTMF digits are short and distinct enough to walk by
             // even when the assets are missing.
             case "step":

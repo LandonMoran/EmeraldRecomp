@@ -86,6 +86,21 @@ if (!engineManifestText.contains(engineLauncher)) {
         "Update the spoken-setup manifest rewrite in android/app/build.gradle.")
 }
 def spokenManifestText = engineManifestText.replace(engineLauncher, spokenLauncher)
+// Android 11+ hides other packages from queryIntentServices unless the query is
+// declared. The launcher lists installed voice engines through exactly that
+// query (VoiceSettings.choices), so without this a phone with four installed
+// engines offered only the one the TTS service happened to name. The check
+// keeps the element out if the engine manifest ever declares its own.
+def ttsQueries = '''    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+'''
+if (!spokenManifestText.contains("android.intent.action.TTS_SERVICE")) {
+    spokenManifestText = spokenManifestText.replace("<application",
+        ttsQueries + "    <application")
+}
 if (!spokenManifestFile.exists() ||
     spokenManifestFile.getText("UTF-8") != spokenManifestText) {
     spokenManifestFile.parentFile.mkdirs()

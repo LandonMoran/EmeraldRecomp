@@ -1,5 +1,6 @@
 package android.content;
 
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 
 import java.io.File;
@@ -23,6 +24,11 @@ public class Context {
 
     public AssetManager getAssets() {
         return assets;
+    }
+
+    /** The TTS engine list is queried through this manager. */
+    public PackageManager getPackageManager() {
+        return new PackageManager();
     }
 
     public File getCacheDir() {
