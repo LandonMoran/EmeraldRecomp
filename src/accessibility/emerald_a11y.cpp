@@ -1505,6 +1505,15 @@ std::string status_text(const SceneState& s, const Mem& m) {
                 read_puzzle(m, &pz) ? puzzle_context_speech(pz) : std::string();
             std::string text = what.empty() ? "Overworld." : "Overworld. " + what;
             if (!context.empty()) text += " " + context;
+            // Every exit on the map, nearest first. The announcements only name
+            // the door the player is close to; asking to read the screen is the
+            // moment to hear the whole room, which is what a sighted player gets
+            // from one glance.
+            NavState nv;
+            if (read_nav(m, &nv)) {
+                const std::string exits = nav_exits_line(nv);
+                if (!exits.empty()) text += " " + exits;
+            }
             return text;
         }
         case SceneKind::Battle: {

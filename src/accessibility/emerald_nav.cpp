@@ -536,6 +536,49 @@ bool read_nav(const Mem& m, NavState* out) {
     return n.ok;
 }
 
+std::string nav_exits_line(const NavState& n) {
+    if (n.warpCount <= 0) return std::string();
+    const int map_x = n.x - kMapOffset;
+    const int map_y = n.y - kMapOffset;
+    struct Exit { int dx, dy, dist; };
+    Exit list[8];
+    int count = 0;
+    for (int i = 0; i < n.warpCount && count < 8; ++i) {
+        const int dx = n.warps[i].x - map_x;
+        const int dy = n.warps[i].y - map_y;
+        list[count++] = Exit{dx, dy, std::abs(dx) + std::abs(dy)};
+    }
+    // Nearest first: a player planning a route wants the short trip, and three
+    // is as much as can be held in mind.
+    for (int i = 1; i < count; ++i) {
+        const Exit key = list[i];
+        int j = i - 1;
+        while (j >= 0 && list[j].dist > key.dist) {
+            list[j + 1] = list[j];
+            --j;
+        }
+        list[j + 1] = key;
+    }
+    std::string out = "Exits";
+    int used = 0;
+    for (int i = 0; i < count && used < 3; ++i) {
+        const char* where = compass(list[i].dx, list[i].dy);
+        // Two doors on the same wall read as noise ("north 3, north 5").
+        bool duplicate = false;
+        for (int k = 0; k < i && !duplicate; ++k)
+            if (std::strcmp(compass(list[k].dx, list[k].dy), where) == 0) duplicate = true;
+        if (duplicate) continue;
+        out += used ? ", " : " ";
+        out += where;
+        out += " ";
+        out += std::to_string(list[i].dist);
+        ++used;
+    }
+    if (used == 0) return std::string();
+    out += ".";
+    return out;
+}
+
 std::string nav_json(const NavState& n) {
     std::string out = "{\"ok\":";
     out += n.ok ? "true" : "false";
@@ -665,7 +708,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             // began the game nowhere in particular. A name it is; a change it
             // is not.
             const char* name = map_name_spoken(n.mapGroup, n.mapNum);
-            char line[160] = {};
+            char line[200] = {};
             if (name)
                 std::snprintf(line, sizeof(line), first ? "%s." : "New area. %s.", name);
             else if (!first)
@@ -675,6 +718,14 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                             high ? " High tide. The lower cave is flooded."
                                  : " Low tide. The lower cave is open.",
                             sizeof(line) - std::strlen(line) - 1);
+            }
+            // The room's exits, not just the closest one: a sighted player sees
+            // every door on the screen at once, and "where can I leave from
+            // here" is the question a new room raises.
+            const std::string exits = nav_exits_line(n);
+            if (!exits.empty()) {
+                std::strncat(line, " ", sizeof(line) - std::strlen(line) - 1);
+                std::strncat(line, exits.c_str(), sizeof(line) - std::strlen(line) - 1);
             }
             if (line[0]) map_cue(line);
         }
