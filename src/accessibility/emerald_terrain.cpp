@@ -65,6 +65,58 @@ constexpr int kMbHorizontalRail = 0xD6;
 constexpr int kMbTrashCan = 0xE4;
 constexpr int kMbSkyPillarClosedDoor = 0xEA;
 
+// Behaviours that are not already named in terrain_of_behavior above: the
+// grass and puddle families exist only for footsteps, so they are given names
+// here rather than widening Terrain (which the puzzle layer reasons about).
+constexpr int kMbTallGrass = 0x02;
+constexpr int kMbLongGrass = 0x03;
+constexpr int kMbShortGrass = 0x07;
+constexpr int kMbLongGrassSouthEdge = 0x09;
+constexpr int kMbPondWater = 0x10;
+
+StepSurface step_surface_of_behavior(int behavior) {
+    switch (behavior) {
+        case kMbTallGrass:
+        case kMbLongGrass:
+        case kMbShortGrass:
+        case kMbLongGrassSouthEdge:
+            return StepSurface::Grass;
+        case kMbSand:
+        case kMbDeepSand:
+            return StepSurface::Sand;
+        // The water families the puzzle layer already names, plus the pond and
+        // the waterfall. A puddle or shallow-water behaviour is deliberately
+        // not decided here: guessing one byte would make a whole surface family
+        // sound like the wrong thing, and silence is a better error than that.
+        case kMbPondWater:
+        case kMbInteriorDeepWater:
+        case kMbDeepWater:
+        case kMbWaterfall:
+        case kMbSootopolisDeepWater:
+        case kMbOceanWater:
+            return StepSurface::Water;
+        case kMbIce:
+        case kMbThinIce:
+        case kMbCrackedIce:
+            return StepSurface::Ice;
+        case kMbAshGrass:
+            return StepSurface::Ash;
+        default:
+            return StepSurface::Plain;
+    }
+}
+
+const char* step_surface_name(StepSurface s) {
+    switch (s) {
+        case StepSurface::Grass: return "grass";
+        case StepSurface::Sand: return "sand";
+        case StepSurface::Water: return "water";
+        case StepSurface::Ice: return "ice";
+        case StepSurface::Ash: return "ash";
+        default: return "plain";
+    }
+}
+
 bool is_ledge(Terrain t) {
     return t == Terrain::LedgeEast || t == Terrain::LedgeWest ||
            t == Terrain::LedgeNorth || t == Terrain::LedgeSouth ||

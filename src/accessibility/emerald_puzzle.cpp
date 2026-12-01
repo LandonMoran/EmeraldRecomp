@@ -34,6 +34,7 @@
 #include <vector>
 
 #include "emerald_a11y.h"   // speak_now
+#include "emerald_cues.h"   // play_cue: footsteps and the wall bump
 #include "emerald_nav.h"    // compass, facing_step
 #include "accessibility/emerald_trick_house.h"   // gates, arrow tiles, colour buttons
 #include "touch/emerald_guest.h"
@@ -814,6 +815,20 @@ void append_directions(std::string* out, const bool open[4]);
 void capitalise(std::string* s) {
     if (!s->empty() && (*s)[0] >= 'a' && (*s)[0] <= 'z') (*s)[0] = static_cast<char>((*s)[0] - 'a' + 'A');
 }
+
+// The sound a footstep makes on each surface. A cue, not a word: walking
+// happens several times a second and speaking it would bury everything else,
+// while a different timbre per surface is read without attention.
+Cue step_cue_for(StepSurface s) {
+    switch (s) {
+        case StepSurface::Grass: return Cue::StepGrass;
+        case StepSurface::Sand: return Cue::StepSand;
+        case StepSurface::Water: return Cue::StepWater;
+        case StepSurface::Ice: return Cue::StepIce;
+        case StepSurface::Ash: return Cue::StepAsh;
+        default: return Cue::Step;
+    }
+}
 }  // namespace
 
 void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
@@ -864,6 +879,27 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         if (const char* line = terrain_speech(underfoot); line && *line)
             speak_now(line, false);
     }
+    // ── Footsteps ────────────────────────────────────────────────────────
+    // Walking is the one thing a player does constantly and the game says
+    // nothing about: a step is silent, so there is no way to count tiles, hear
+    // a corridor end, or notice that the ground underfoot has changed. One
+    // short sound per tile, coloured by surface, is what Pokemon Access gives a
+    // GBA player here (its s_grass / s_sand / s_water / s_ice sets) and it is
+    // the difference between walking and drifting.
+    //
+    // Only a change of tile counts: the game's sliding and forced moves are
+    // announced as speech elsewhere, and a cue per frame while an ice slide runs
+    // would machine-gun the other sounds.
+    if (g_t.have_pos && (p.x != g_t.last_x || p.y != g_t.last_y)) {
+        // gPlayerAvatar.flags bit 3 is surfing (the same byte read_puzzle uses
+        // for the bike bits). The tile under a surfer is water whatever the
+        // metatile says, and the step should sound like water.
+        const bool surfing = (m.u8(addr::gPlayerAvatar) & 0x08) != 0;
+        const StepSurface surface =
+            surfing ? StepSurface::Water : step_surface_of_behavior(behavior_at(m, p.x, p.y));
+        play_cue(step_cue_for(surface), nullptr);
+    }
+
     int fx = 0, fy = 0;
     facing_step(p.facing, &fx, &fy);
     const Terrain facing = terrain_of_behavior(behavior_at(m, p.x + fx, p.y + fy));
@@ -1089,6 +1125,11 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     g_t.block_dy = g_t.press_y;
                     const std::string line =
                         "Blocked " + std::string(compass(g_t.press_x, g_t.press_y)) + ".";
+                    // A refused step is silence, which is why a wall has to be
+                    // looked for. The bump is the sound of finding it: short,
+                    // dull and unlike a footstep, so the edge of the room is
+                    // felt on the way in rather than only spoken once.
+                    play_cue(Cue::Wall, nullptr);
                     speak_now(line.c_str(), false);
                 }
             }

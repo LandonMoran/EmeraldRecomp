@@ -28,6 +28,8 @@ import java.util.HashMap;
 public final class A11yCues {
     private static final String TAG = "EmeraldA11yCues";
     private static final String DIR = "a11y/sfx/";
+    /** Containers the cue set ships in, in the order the player tries them. */
+    private static final String[] EXTENSIONS = {".ogg", ".wav"};
 
     private static final HashMap<String, Integer> sIds = new HashMap<>();
     // SoundPool decodes asynchronously: load() returns an id at once, and a
@@ -258,9 +260,16 @@ public final class A11yCues {
         if (cached != null) return cached;
         int id = 0;
         if (sAssets != null && sPool != null) {
-            final String path = DIR + asset + ".ogg";
+            // Ogg, then WAV. The original cues are Ogg Vorbis; the footstep and
+            // wall cues are generated as WAV by tools/make_a11y_cues_stdlib.py,
+            // because the environment that builds them has no Ogg encoder. Both
+            // decode in SoundPool - only the container differs - so the player
+            // tries each extension in turn instead of being able to see one.
+            for (final String extension : EXTENSIONS) {
+            final String path = DIR + asset + extension;
             try (AssetFileDescriptor fd = sAssets.openFd(path)) {
                 id = sPool.load(fd, 1);
+                break;
             } catch (Throwable notAFile) {
                 // openFd only works for assets stored uncompressed. A build that
                 // compresses them makes every cue fail here, and the fallback is
@@ -268,6 +277,11 @@ public final class A11yCues {
                 // zero volume, so the result is no cues at all with no error to
                 // hear. Copy the asset out and load it by path instead.
                 id = loadFromCopy(asset, path);
+                // 0 means this extension is not packaged: try the next one.
+                // -1 is a transient copy failure, which must reach the cache
+                // logic below untouched so the next cue retries it.
+                if (id != 0) break;
+            }
             }
         }
         // A copy that failed for a transient reason (no space, an interrupted
@@ -282,7 +296,10 @@ public final class A11yCues {
     /** Load a cue whose asset is packed compressed: copy it out, then load it. */
     private static int loadFromCopy(String asset, String path) {
         if (sAssets == null || sPool == null || sContext == null) return 0;
-        final java.io.File file = new java.io.File(sContext.getCacheDir(), "cue-" + asset + ".ogg");
+        // Keep the real extension: a copied WAV must not be stored as .ogg.
+        final int dot = path.lastIndexOf('.');
+        final String extension = dot >= 0 ? path.substring(dot) : ".ogg";
+        final java.io.File file = new java.io.File(sContext.getCacheDir(), "cue-" + asset + extension);
         final java.io.File temp = new java.io.File(file.getParentFile(), file.getName() + ".part");
         if (!file.isFile() || file.length() == 0) {
             // Copy to a staging file and rename only once the whole stream is
@@ -353,6 +370,29 @@ public final class A11yCues {
                 break;
             case "trainer":
                 tone = ToneGenerator.TONE_PROP_ACK;
+                break;
+            // Footsteps: DTMF digits are short and distinct enough to walk by
+            // even when the assets are missing.
+            case "step":
+                tone = ToneGenerator.TONE_DTMF_1;
+                break;
+            case "step_grass":
+                tone = ToneGenerator.TONE_DTMF_2;
+                break;
+            case "step_sand":
+                tone = ToneGenerator.TONE_DTMF_3;
+                break;
+            case "step_water":
+                tone = ToneGenerator.TONE_DTMF_4;
+                break;
+            case "step_ice":
+                tone = ToneGenerator.TONE_DTMF_5;
+                break;
+            case "step_ash":
+                tone = ToneGenerator.TONE_DTMF_7;
+                break;
+            case "wall":
+                tone = ToneGenerator.TONE_PROP_NACK;
                 break;
             case "object":
             default:

@@ -40,6 +40,18 @@ enum class Cue : int {
     // these two do.
     Sign,               // a sign, the wall clock, the TV: something to read
     Trainer,            // a trainer, not just a person
+    // Footsteps. The game makes no sound when the player walks, so without these
+    // there is nothing to count tiles by and no way to hear a surface change.
+    // The set mirrors Pokemon Access's s_grass / s_sand / s_water / s_ice cues.
+    Step,               // ordinary floor: one step, so movement is audible
+    StepGrass,
+    StepSand,
+    StepWater,
+    StepIce,
+    StepAsh,
+    // A step the game refused: the sound of meeting the edge of the room, which
+    // is how a wall is found by ear instead of by being told once.
+    Wall,
     Count
 };
 
