@@ -45,6 +45,9 @@ CUES = {
     "thin_ice": "gba/s_thin_ice.wav",
     "waterfall": "common/s_waterfall.wav",
     "fall": "common/s_hole.wav",
+    "menu_click": "gba/indicator.wav",
+    "boulder": "gba/s_boulder.wav",
+    "switch": "common/s_switch.wav",
 }
 
 # Assets this set supersedes. The player prefers .ogg over .wav, so an old Ogg

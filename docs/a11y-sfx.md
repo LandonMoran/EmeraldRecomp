@@ -44,6 +44,9 @@ navigation code.
 | `thin_ice` | Thin ice underfoot (`MB_THIN_ICE`): it may break now | `thin_ice.wav` | — |
 | `waterfall` | A waterfall underfoot or in front | `waterfall.wav` | — |
 | `fall` | A pit or hole underfoot, the square where the next step drops you | `fall.wav` | "Hole underfoot. You will fall through." |
+| `menu_click` | The menu or list cursor moved to another row | `menu_click.wav` | (the row, when it is named) |
+| `boulder` | A pushable boulder is the thing in the way | `boulder.wav` | "Boulder west. Push east to move it." |
+| `switch` | A floor plate answered the press | `switch.wav` | "Plate underfoot." |
 
 ### Footsteps
 
@@ -97,6 +100,30 @@ This mirrors Pokémon Access, which pans its movement and wall sounds by
 direction (`audio.play(scriptpath .. "sounds\\common\\s_wall.wav", 0, pan, vol)`
 in `gba.lua`) — the piece of that project worth taking, since it conveys a side
 without a sentence.
+
+## Sound-by-sound against Pokémon Access
+
+Their GBA script plays twelve sounds. Every one of them now has a home here,
+except the two that would duplicate something we say instead:
+
+| Theirs | Ours | Status |
+| --- | --- | --- |
+| `s_default`, `s_grass`, `s_water` | `step`, `step_grass`, `step_water` | imported |
+| `s_ice`, `s_thin_ice`, `s_cracked_ice` | `step_ice`, `thin_ice`, `ice_crack` | imported |
+| `s_wall` | `wall` | imported |
+| `s_door` | `door` | imported |
+| `s_rotating_door` | — | the Trick House gate speaks its state already; a cue is the next step |
+| `s_boulder` | `boulder` | imported (new) |
+| `s_hole` | `fall` | imported |
+| `s_waterfall` | `waterfall` | imported |
+| `pass` / `no_pass` | — | both would duplicate `step` and `wall` |
+| `indicator` | `menu_click` | imported (new) |
+| `s_switch` | `switch` | imported (new) |
+| `s_mad` | — | their "ledge in the way" sound; the ledge line is spoken here |
+
+Their `s_stairup` / `s_stairdown` are also imported (`stairs_up`,
+`stairs_down`). The `gb/` folder (`menusel`, `s_cut`, `s_rod`, `s_fly`,
+`s_whirl`) belongs to the Game Boy games and has no GBA trigger.
 
 ## Anti-repetition
 
@@ -195,6 +222,9 @@ pokecrystal-access tone set.
 | `thin_ice.wav` | `gba/s_thin_ice.wav` | `368122a1a60c3256d20fe651d82b132f963438f6` | 152044 |
 | `waterfall.wav` | `common/s_waterfall.wav` | `66d0f101adca519cd71762b223f2f42a9a6cb682` | 22266 |
 | `fall.wav` | `common/s_hole.wav` | `b0047324fbdcc95374929cee4fb6d5ffe46af672` | 19888 |
+| `menu_click.wav` | `gba/indicator.wav` | `d4e281697db563ce5a248dc36764e3a44a8600e3` | 58844 |
+| `boulder.wav` | `gba/s_boulder.wav` | `e4923c1786582f4923ad02bda5ce5b1d42c70ea7` | 72044 |
+| `switch.wav` | `common/s_switch.wav` | `e78461543f9976ec1d5f7e2bbfb819d8a5ac11ca` | 12512 |
 
 The player prefers `.ogg` over `.wav`, so the old `door.ogg`, `stairs_up.ogg`
 and `stairs_down.ogg` were deleted when the imports landed; otherwise the

@@ -373,6 +373,17 @@ short sound:
 | Thin ice underfoot | "Thin ice. It may break under you." (read key) | `thin_ice` |
 | Waterfall underfoot or faced | "A waterfall. You need Waterfall." / "Waterfall." | `waterfall` |
 | A pit or hole underfoot | "Hole underfoot. You will fall through." | `fall` |
+| Menu cursor moved | the row (when it is named) | `menu_click` |
+| Boulder in the way | "Boulder west. Push east to move it." | `boulder` |
+| Floor plate pressed | "Plate underfoot." | `switch` |
+
+**A button press stops the voice.** Every pad press the layer sees - a direction,
+A, B, Start, Select, next item - first stops whatever is being said and clears
+what was queued, then acts. This layer speaks every line the game prints, so
+without that a conversation built a backlog and the player heard it several
+presses behind; with it, mashing A through dialogue behaves like reading
+quickly. Lines that arrive *without* a press (a door you walked past, a cue's
+sentence) still queue, so nothing is cut off by the game merely talking to you.
 
 **Footsteps are the one continuous cue.** The game makes no sound when the
 player walks, so before this there was nothing to count tiles by, no way to hear

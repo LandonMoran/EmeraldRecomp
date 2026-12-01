@@ -1321,6 +1321,10 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             if (g_t.underfoot_notice_x != p.x || g_t.underfoot_notice_y != p.y) {
                 g_t.underfoot_notice_x = p.x;
                 g_t.underfoot_notice_y = p.y;
+                // The plate just answered: a switch click says so before the
+                // words, and does it while the player is still looking at the
+                // board rather than after a spoken sentence has finished.
+                play_cue(Cue::Switch, nullptr);
                 speak_now("Plate underfoot.", false);
             }
             // Forgetting the notice lets the next approach speak.

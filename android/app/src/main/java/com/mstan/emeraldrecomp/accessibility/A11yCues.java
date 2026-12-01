@@ -420,6 +420,17 @@ public final class A11yCues {
             case "fall":
                 tone = ToneGenerator.TONE_DTMF_S;
                 break;
+            // Interaction clicks: the menu step is the shortest tone there is,
+            // because it fires several times a second while paging.
+            case "menu_click":
+                tone = ToneGenerator.TONE_DTMF_5;
+                break;
+            case "boulder":
+                tone = ToneGenerator.TONE_DTMF_9;
+                break;
+            case "switch":
+                tone = ToneGenerator.TONE_DTMF_P;
+                break;
             // Footsteps: DTMF digits are short and distinct enough to walk by
             // even when the assets are missing.
             case "step":

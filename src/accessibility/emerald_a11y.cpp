@@ -2380,6 +2380,13 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
         // the keyboard felt laggy and a queued A could walk or talk long after
         // the key was released. An action older than half a second is dropped.
         if (g_tick > q.tick + 30) continue;
+        // A press is the player moving on. Stopping the voice here is what makes
+        // dialogue and menus playable: without it, every line the game printed
+        // stayed queued in front of the one the press was asking for, and a
+        // player mashing A through a conversation heard it several presses
+        // behind. Ports that read on demand never hit this; this layer speaks
+        // every printed line, so the flush has to come from the press itself.
+        if (g_stop_fn) g_stop_fn();
         // Only a press that can start an interaction is an interaction. A/B
         // pushed to advance a line or close a menu printed nothing, and each
         // one fired an "interaction failed" cue: 75 of them in one short
@@ -2389,6 +2396,25 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             m.u8(addr::sFieldMessageBoxMode) == 0)
             note_action(raw);   // A/B start an interaction; text resolves it
         const Action action = static_cast<Action>(raw);
+        // A click per cursor step, the way Pokemon Access plays indicator.wav on
+        // a menu move. The game has its own blip, but on a phone it sits under
+        // the music; this one rides the cue stream, and it says "the press
+        // landed" before the row is named.
+        if (s.menu.live || s.list.live) {
+            switch (action) {
+                case Action::Up:
+                case Action::Down:
+                case Action::Left:
+                case Action::Right:
+                case Action::NextItem:
+                case Action::PrevItem:
+                case Action::Start:
+                    play_cue(Cue::MenuClick, nullptr);
+                    break;
+                default:
+                    break;
+            }
+        }
         switch (action) {
             case Action::Up:
                 c.synth.tap(k::kGbaKeyUp, step_press_for(m, step, dir_press, 2), dir_release);
