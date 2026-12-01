@@ -54,9 +54,9 @@ Seven commands exist, and every one is a pad button you choose:
 Each option is a single pad button - `L`, `R`, `select`, `start`, `a`, `b` - or
 `none` to switch that command off. They are declared in the spoken-interface
 manifest next to the speech settings, editable in the game's Mods menu, and
-persisted in `mods/state.toml`. (The Android launcher's spoken-interface card
-shows only the speech options - read game text, detail, rate, and the Android
-voice engine - so the button binds are changed in the Mods menu.)
+persisted in `mods/state.toml`. The Android launcher's Spoken interface card
+also offers every command binding; the voice engine and voice are additional
+Android-only rows.
 
 ```toml
 [[feature]]
@@ -84,6 +84,9 @@ What the combinations mean after a remap:
   command off, so a typo cannot leave a player with no way to read.
 - If read and repeat are set to the same button, read wins; the repeat never
   fires, and the greeting says so by naming the same button for both.
+- If two single-press commands share a button, the first matching command in
+  the decoder wins (save, load, next slot, then state menu); avoid duplicate
+  bindings so no command becomes unreachable.
 
 Details that matter when using it:
 
@@ -100,10 +103,10 @@ Details that matter when using it:
   the three button binds live in the launcher (Android) or the game's own Mods
   menu, so no accidental press while playing can change how the game talks or
   which button reads it.
-- **Save states are not a pad chord either.** They are the spoken state sheet and
-  the numbered slots, driven by the launcher/companion actions
-  (`StateMenu`, `SaveState`, `LoadState`, `NextStateSlot` in
-  `src/accessibility/emerald_a11y.h`), not by the pad.
+- **Save states can also be bound to the pad.** Save, load, next slot and the
+  state sheet are off by default because their buttons also reach the game.
+  Bind them on the launcher or in the Mods menu only if that trade-off works
+  for your controller.
 
 ### What a button costs, and which ones to use
 
@@ -142,10 +145,10 @@ section).
 
 ## Where to look in the code
 
-- `src/accessibility/emerald_hotkeys.h` — the chord decoder, and why only L and
-  Select are used (pure, tested by `tests/hotkeys_test.cpp`).
-- `src/accessibility/emerald_a11y.cpp` — where `Hotkey::Read/Repeat/Stop` become
-  `Action::ReadStatus/Repeat/StopSpeech`.
+- `src/accessibility/emerald_hotkeys.h` — the chord decoder and remappable
+  command bindings (pure, tested by `tests/hotkeys_test.cpp`).
+- `src/accessibility/emerald_a11y.cpp` — where the hotkey commands become
+  `Action` requests.
 - `src/accessibility/emerald_a11y.h` — the full action list, including the
   non-pad actions above.
 - `gbarecomp/src/runtime/host_window.cpp` — keyboard defaults, `[player1]`

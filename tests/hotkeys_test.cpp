@@ -1,9 +1,9 @@
 // tests/hotkeys_test.cpp — the pad command decoder (emerald_hotkeys.h).
 //
 // A physical pad never lands two presses on the same frame, so every chord has
-// to survive staggered presses: Select then L stops, L then Select held opens
-// the spoken settings, Select alone repeats. These cases pin that down without
-// a pad, an emulator or text to speech.
+// to survive staggered presses: Select then L stops, L then Select held repeats,
+// and Select alone repeats. These cases pin that down without a pad, an emulator
+// or text to speech.
 #include "accessibility/emerald_hotkeys.h"
 
 #include <cstdint>

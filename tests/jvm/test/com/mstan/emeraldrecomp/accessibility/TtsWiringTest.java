@@ -254,7 +254,61 @@ public final class TtsWiringTest {
               game.lastSpoken != null && "b-voice-two".equals(game.lastSpoken.voice) &&
               game.lastSpoken.rate == 0.7f);
 
-        // 6. The voice list waits for the engine instead of claiming it has none.
+        // 6. A late init from a shut-down activity must not ready the replacement
+        // engine or apply the old callback to it.
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech staleGame = TextToSpeech.INSTANCES.get(0);
+        EmeraldAccessibility.shutdown();
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech currentGame = TextToSpeech.last();
+        staleGame.initNow();
+        check("a stale init callback does not configure the replacement engine",
+              currentGame != null &&
+              !TextToSpeech.CALLS.contains(currentGame.engineName + ":setLanguage:" + Locale.US));
+        currentGame.initNow();
+        check("the replacement engine initializes from its own callback",
+              currentGame != null &&
+              TextToSpeech.CALLS.contains(currentGame.engineName + ":setLanguage:" + Locale.US));
+
+        // 7. A failed chosen engine falls back to the system default, and a
+        // failed default retries the default rather than re-selecting the choice.
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "missing.engine", "Missing engine");
+        EmeraldAccessibility.attach(activity);
+        final TextToSpeech unavailable = TextToSpeech.last();
+        unavailable.initNow(TextToSpeech.ERROR);
+        final TextToSpeech fallback = TextToSpeech.last();
+        check("a failed chosen engine falls back to system default",
+              unavailable != fallback && fallback != null && fallback.engineName.isEmpty());
+        fallback.initNow(TextToSpeech.ERROR);
+        final TextToSpeech retriedDefault = TextToSpeech.last();
+        check("a failed system default is retried without re-selecting the chosen engine",
+              retriedDefault != fallback && retriedDefault != null &&
+              retriedDefault.engineName.isEmpty());
+        retriedDefault.initNow();
+        EmeraldAccessibility.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "engine.b", "Engine B");
+
+        // 8. Setup narration retries a failed system-default engine once.
+        VoiceSettings.setEngine(activity, "", "System default");
+        TextToSpeech.reset();
+        final SetupVoice defaultSetup = new SetupVoice(activity);
+        final TextToSpeech failedDefault = TextToSpeech.last();
+        failedDefault.initNow(TextToSpeech.ERROR);
+        final TextToSpeech retriedSetupDefault = TextToSpeech.last();
+        check("setup retries a failed system-default engine",
+              retriedSetupDefault != failedDefault && retriedSetupDefault != null &&
+              retriedSetupDefault.engineName.isEmpty());
+        retriedSetupDefault.initNow();
+        defaultSetup.shutdown();
+        TextToSpeech.reset();
+        VoiceSettings.setEngine(activity, "engine.b", "Engine B");
+
+        // 9. The voice list waits for the engine instead of claiming it has none.
         TextToSpeech.reset();
         final SetupVoice starting = new SetupVoice(activity);
         final boolean[] ran = { false };

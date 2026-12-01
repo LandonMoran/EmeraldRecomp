@@ -97,10 +97,14 @@ public class TextToSpeech {
         CALLS.add(this.engineName + ":constructed");
     }
 
-    private void initNow() {
+    public void initNow() {
+        initNow(SUCCESS);
+    }
+
+    public void initNow(int status) {
         if (initialised) return;
         initialised = true;
-        if (listener != null) listener.onInit(SUCCESS);
+        if (listener != null) listener.onInit(status);
     }
 
     public int setLanguage(Locale locale) {

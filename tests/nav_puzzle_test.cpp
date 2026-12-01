@@ -303,6 +303,51 @@ int main() {
         check(cued, "map announcement emits the map cue asset");
     }
 
+    // ── 1a. An adjacent object is announced again after walking away ─────
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(0, 0, 1, 20, 10, false);
+        set_player(5, 5, 2);
+        const auto s = field_scene();
+        a11y::nav_frame(s, Mem::current());
+        for (int i = 0; i < 20; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+
+        const std::uint32_t npc = kObjectEvents + 0x24;
+        w8(npc + 0x00, 1);          // active
+        w8(npc + 0x05, 1);          // ordinary person
+        w8(npc + 0x09, 0);          // map number
+        w8(npc + 0x0A, 0);          // map group
+        w16(npc + 0x10, 15);        // map tile (8,5) + MAP_OFFSET
+        w16(npc + 0x12, 12);
+        set_player(7, 5, 2);        // one tile west, facing away
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        auto npc_cues = [] {
+            int n = 0;
+            for (const std::string& asset : g_assets)
+                if (asset == "npc") ++n;
+            return n;
+        };
+        check(npc_cues() == 1, "an adjacent person is announced");
+
+        set_player(3, 5, 2);
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        for (int i = 0; i < 250; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        set_player(7, 5, 2);
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        check(npc_cues() == 2, "the same person is announced after re-approach");
+    }
+
     // ── 2. A map line dropped by the cooldown is retried until it sounds ─
     // The MapTransition cooldown is 90 frames (emerald_cues.cpp). Occupy it
     // with a cue of the same class, then walk into Mauville: the room line is
@@ -383,6 +428,8 @@ int main() {
         a11y::puzzle_reset();
         build_room(8, 1, kMapTypeIndoor, 10, 10, true);
         set_player(5, 5, 2);
+        check(!a11y::map_tile_open(Mem::current(), -1, 5),
+              "an undefined tile beyond the map is not open");
         const std::uint32_t events = r32(kMapHeader + 0x04);
         w8(events + 2, 8);                 // coordEventCount
         w32(events + 0x0C, 0x09000000u);   // outside the test ROM
