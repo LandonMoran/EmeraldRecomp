@@ -371,6 +371,22 @@ short sound:
 | Warp, stairs or a script moved you to another map | "New area." | `map` |
 | A press made the game respond | (the game's own text follows) | `ok` |
 | A press did nothing | nothing (the cue alone) | `fail` |
+| Every completed step | nothing (the cue alone) | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` |
+| A step the game refused | "Blocked north." (puzzle layer) | `wall` |
+
+**Footsteps are the one continuous cue.** The game makes no sound when the
+player walks, so before this there was nothing to count tiles by, no way to hear
+a corridor end, and no way to notice the ground changing underfoot — the part of
+[Pokémon Access](https://github.com/nuive/pokemon-access) whose `s_grass`,
+`s_sand`, `s_water` and `s_ice` cues this set follows. One cue sounds per
+**change of tile**, coloured by the metatile behaviour the engine uses for
+movement, and a surfer's step is water whatever the tile says. Walking on ice,
+in sand or in ash therefore sounds different from walking on floor, and a step
+that the game refuses adds the `wall` bump on top of the spoken "Blocked
+north." — which is how the edge of a room is found by ear.
+
+Footsteps are deliberately the only cues with priority below every
+announcement, so a door, a sign or a person is never lost under a step.
 
 A cue marks something the game itself is silent about. Menus, cursor moves and
 the start of a battle already have Emerald's own sounds and music, so the layer

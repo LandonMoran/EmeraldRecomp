@@ -65,6 +65,30 @@ const char* terrain_name(Terrain t);
 // One sentence, spoken when the tile becomes the one you face or stand on.
 const char* terrain_speech(Terrain t);
 
+// What a footstep lands on. This is the one fact the game is silent about on
+// every single tile: walking produces no sound of its own, so a player without
+// sight cannot count steps, hear a corridor end, or notice that the ground has
+// changed under them. Separated from Terrain because the puzzle layer only cares
+// about ground that *does* something (ice, pits, rails), while a footstep has to
+// answer for ordinary floor and grass too.
+enum class StepSurface : int {
+    Plain = 0,   // indoor and outdoor floor, cave rock: the default step
+    Grass,       // tall / long / short grass
+    Sand,        // soft sand and deep sand
+    Water,       // any water you are standing on while surfing
+    Ice,
+    Ash,
+    Count
+};
+
+// A behaviour byte (MB_*) to the surface a step lands on. Water behaviours are
+// reported for completeness; the caller says Water when the player is surfing,
+// because the tile does not change what surfing sounds like.
+StepSurface step_surface_of_behavior(int behavior);
+
+// "plain" / "grass" / "sand" / "water" / "ice" / "ash", for diagnostics.
+const char* step_surface_name(StepSurface s);
+
 // The eight MB_JUMP_* classes. They carry collision like a wall but are crossed
 // by jumping, so nothing that only reads collision can tell them apart.
 bool is_ledge(Terrain t);

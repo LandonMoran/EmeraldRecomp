@@ -14,17 +14,27 @@ public class AssetManager {
     public boolean fdFails;
     public boolean openFails;
     public int opens;
+    /** Names that are not packaged, so one extension can be absent. */
+    public final java.util.HashSet<String> missing = new java.util.HashSet<>();
+    /** The last name openFd() was asked for and found. */
+    public String lastOpened;
+
     /** -1 = never fail; otherwise deliver this many bytes, then throw. */
     public int failAfterBytes = -1;
 
     public AssetFileDescriptor openFd(String name) throws IOException {
         ++opens;
-        if (fdFails) throw new FileNotFoundException(name);
+        if (fdFails || missing.contains(name)) throw new FileNotFoundException(name);
+        lastOpened = name;
         return new AssetFileDescriptor(name);
     }
 
     public InputStream open(String name) throws IOException {
-        if (openFails) throw new FileNotFoundException(name);
+        // A name that is not packaged cannot be copied out either: the cue
+        // player falls back to loadFromCopy() when openFd() fails, so open()
+        // has to agree with it or an absent .ogg would look like a successful
+        // copy and the next extension would never be tried.
+        if (openFails || missing.contains(name)) throw new FileNotFoundException(name);
         if (failAfterBytes < 0) return new ByteArrayInputStream(new byte[] {0});
         return new InputStream() {
             private int delivered;

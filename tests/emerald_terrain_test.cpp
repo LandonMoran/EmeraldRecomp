@@ -13,8 +13,11 @@
 #include <cstring>
 #include <string>
 
+using emerald::accessibility::StepSurface;
 using emerald::accessibility::Terrain;
 using emerald::accessibility::is_ledge;
+using emerald::accessibility::step_surface_name;
+using emerald::accessibility::step_surface_of_behavior;
 using emerald::accessibility::ledge_jump;
 using emerald::accessibility::terrain_name;
 using emerald::accessibility::terrain_of_behavior;
@@ -117,6 +120,52 @@ int main() {
     // might meet must not become a ledge.
     expect_terrain(0x00, Terrain::Plain, "MB_NORMAL");
     expect_terrain(0x40, Terrain::Plain, "MB_UNUSED_40");
+
+    // ── Footstep surfaces ────────────────────────────────────────────────
+    // A step cue is the only sound the layer makes several times a second, so a
+    // wrong row here is loud: grass that sounds like stone removes the whole
+    // point of walking by ear. Each family is pinned, and ordinary ground must
+    // stay Plain rather than being swept into a surface by a loose match.
+    struct StepCase { int behavior; StepSurface surface; const char* name; };
+    const StepCase kSteps[] = {
+        {0x00, StepSurface::Plain, "plain"},      // MB_NORMAL
+        {0x02, StepSurface::Grass, "grass"},      // MB_TALL_GRASS
+        {0x03, StepSurface::Grass, "grass"},      // MB_LONG_GRASS
+        {0x07, StepSurface::Grass, "grass"},      // MB_SHORT_GRASS
+        {0x09, StepSurface::Grass, "grass"},      // MB_LONG_GRASS_SOUTH_EDGE
+        {0x06, StepSurface::Sand, "sand"},        // MB_DEEP_SAND
+        {0x21, StepSurface::Sand, "sand"},        // MB_SAND
+        {0x10, StepSurface::Water, "water"},      // MB_POND_WATER
+        {0x11, StepSurface::Water, "water"},      // MB_INTERIOR_DEEP_WATER
+        {0x12, StepSurface::Water, "water"},      // MB_DEEP_WATER
+        {0x13, StepSurface::Water, "water"},      // MB_WATERFALL
+        {0x14, StepSurface::Water, "water"},      // MB_SOOTOPOLIS_DEEP_WATER
+        {0x15, StepSurface::Water, "water"},      // MB_OCEAN_WATER
+        {0x20, StepSurface::Ice, "ice"},          // MB_ICE
+        {0x26, StepSurface::Ice, "ice"},          // MB_THIN_ICE
+        {0x27, StepSurface::Ice, "ice"},          // MB_CRACKED_ICE
+        {0x24, StepSurface::Ash, "ash"},          // MB_ASH_GRASS
+    };
+    for (const StepCase& c : kSteps) {
+        const StepSurface got = step_surface_of_behavior(c.behavior);
+        if (got != c.surface) {
+            std::printf("FAIL: step surface for 0x%02X = %s, wanted %s\n", c.behavior,
+                        step_surface_name(got), c.name);
+            ++failures;
+        }
+    }
+    // Every surface answers with a name, or a diagnostic would read "(null)".
+    for (int i = 0; i < static_cast<int>(StepSurface::Count); ++i) {
+        const char* name = step_surface_name(static_cast<StepSurface>(i));
+        if (!name || !name[0]) {
+            std::printf("FAIL: step surface %d has no name\n", i);
+            ++failures;
+        }
+    }
+    // An unremarkable cave/indoor byte stays plain: the cue set must not grow a
+    // special sound for ground that is simply ground.
+    expect(step_surface_of_behavior(0x08) == StepSurface::Plain, "MB_CAVE is plain",
+           "0x08");
 
     if (failures == 0) {
         std::printf("emerald_terrain_test: all checks passed\n");

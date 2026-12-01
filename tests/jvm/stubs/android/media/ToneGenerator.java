@@ -2,7 +2,16 @@ package android.media;
 
 /** Records the synthesized fallback tones. */
 public class ToneGenerator {
+    // DTMF digits are consecutive in android.media.ToneGenerator, 21..30 for
+    // 1..9 and 0. The footstep fallbacks use 1..5 and 7, so they are spelled
+    // out here rather than assumed by the player.
+    public static final int TONE_DTMF_1 = 21;
+    public static final int TONE_DTMF_2 = 22;
+    public static final int TONE_DTMF_3 = 23;
+    public static final int TONE_DTMF_4 = 24;
+    public static final int TONE_DTMF_5 = 25;
     public static final int TONE_DTMF_6 = 26;
+    public static final int TONE_DTMF_7 = 27;
     public static final int TONE_DTMF_9 = 29;
     public static final int TONE_PROP_ACK = 32;
     public static final int TONE_PROP_BEEP = 36;

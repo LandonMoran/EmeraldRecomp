@@ -43,6 +43,18 @@ constexpr CueSpec kCueTable[] = {
     {"interact_fail",    "fail",          120,  2,  "an interaction produced nothing"},
     {"sign",             "sign",          240,  2,  "a sign, clock or TV: something to read"},
     {"trainer",          "trainer",       240,  3,  "a trainer, not just a person"},
+    // Footsteps. The cooldown is short on purpose: a step cue that is rate
+    // limited like the others would go silent exactly when the player is walking
+    // quickly, which is when knowing they are moving matters most. Priority 0
+    // keeps them under everything else, so a door or a sign still wins the
+    // global gap.
+    {"step",             "step",           6,  0,  "a step on ordinary ground"},
+    {"step_grass",       "step_grass",     6,  0,  "a step in grass"},
+    {"step_sand",        "step_sand",      6,  0,  "a step on soft sand"},
+    {"step_water",       "step_water",     6,  0,  "a step while surfing"},
+    {"step_ice",         "step_ice",       6,  0,  "a step on ice"},
+    {"step_ash",         "step_ash",       6,  0,  "a step in deep ash"},
+    {"wall",             "wall",          30,  2,  "a step the game refused"},
 };
 
 static_assert(static_cast<int>(Cue::Count) ==

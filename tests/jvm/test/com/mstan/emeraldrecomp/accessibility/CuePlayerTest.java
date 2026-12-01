@@ -263,6 +263,31 @@ public final class CuePlayerTest {
         check("the staging file is gone after the rename", !temp.exists());
     }
 
+    /**
+     * The footstep and wall cues ship as WAV (generated in the repository by
+     * tools/make_a11y_cues_stdlib.py, because no Ogg encoder is available where
+     * they are built), while the original cues are Ogg. A player that only
+     * looked for .ogg would find nothing on every step of every walk and answer
+     * with a fallback tone for a sound that is actually packaged, so the second
+     * extension has to be tried when the first is absent.
+     */
+    private static void wavAssetIsTried() {
+        Activity activity = freshActivity();
+        // The player keeps a copied asset in the cache dir; a copy left by an
+        // earlier run would satisfy the load and hide the search this tests.
+        for (String name : new String[] {"cue-step.ogg", "cue-step.wav"}) {
+            final java.io.File stale = new java.io.File(activity.getCacheDir(), name);
+            if (stale.exists() && !stale.delete()) System.out.println("note: kept " + stale);
+        }
+        activity.getAssets().missing.add("a11y/sfx/step.ogg");
+        A11yCues.play("step");
+        check("the wav is opened when the ogg is absent",
+              activity.getAssets().lastOpened != null &&
+              activity.getAssets().lastOpened.equals("a11y/sfx/step.wav"));
+        check("the wav is decoded once found", SoundPool.loads == 1);
+        check("no tone is used for an asset that exists", ToneGenerator.started == 0);
+    }
+
     public static void main(String[] args) {
         decodeFailureStillSounds();
         decodedSamplePlays();
@@ -276,6 +301,7 @@ public final class CuePlayerTest {
         overlappingCuesAreNotTruncated();
         refusedStreamFallsBackToTone();
         sustainedLoadDropsNothing();
+        wavAssetIsTried();
         A11yCues.shutdown();
         if (fails == 0) {
             System.out.println("cue player checks passed (" + checks + " checks)");
