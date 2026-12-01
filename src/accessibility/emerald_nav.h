@@ -23,7 +23,11 @@ namespace emerald::accessibility {
 
 enum class WarpKind {
     Exit, Door, Ladder, EscalatorUp, EscalatorDown, ArrowNorth, ArrowSouth,
-    ArrowEast, ArrowWest, WarpPanel, Pit, Vent
+    ArrowEast, ArrowWest, WarpPanel, Pit, Vent,
+    // A floor change whose direction the game's data does not give (the
+    // Abandoned Ship's outside stairs, or a destination whose map symbol has no
+    // floor token). Appended so every existing enumerator keeps its value.
+    Stairs
 };
 
 struct WarpInfo {
@@ -33,6 +37,14 @@ struct WarpInfo {
     int warpId = 0;
     int mapGroup = -1, mapNum = -1;
     WarpKind kind = WarpKind::Exit;
+    // Whether this warp changes floor, decided by the metatile behavior and the
+    // destination's map symbol (classify_vertical_warp), never by elevation:
+    // a cave ladder sits at the floor's own elevation and a door metatile can be
+    // an escalator (Lilycove's department store is a door tile onto 2F). The
+    // kind above is already the classified one, so a door-metatile escalator is
+    // EscalatorUp and an undirected floor change is Stairs.
+    bool stair = false;
+    bool stairDirKnown = false;
 };
 
 // What sits on the tile the player is looking at. The field layer announces

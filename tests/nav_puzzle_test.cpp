@@ -169,7 +169,7 @@ void build_room(int group, int num, int mapType, int width, int height,
         const std::uint32_t coord = rom_alloc(16);
         w16(coord + 0, 5);   // x
         w16(coord + 2, 3);   // y: two tiles north of (5,5)
-        w8(coord + 4, 3);    // ELEVATION_TRANSITION
+        w8(coord + 4, 0);    // ELEVATION_TRANSITION: matches any elevation
         // A puzzle mechanism, not a story var: the layer only treats a
         // coord event as a floor plate when its var is in the mechanism range
         // (0x4000-0x400F). Var 2 is a cutscene trigger, so the old fixture
@@ -363,7 +363,7 @@ int main() {
         check(n.warpCount == 10 && n.nearestWarp == 9,
               "nearby exit after the eighth record is not discarded");
         check(n.warps[n.nearestWarp].kind == a11y::WarpKind::Door,
-              "transition elevation does not turn a door into stairs");
+              "a door authored at elevation 3 is still a door");
         const auto s = field_scene();
         for (int i = 0; i < 30; ++i) {
             a11y::nav_frame(s, Mem::current());
@@ -426,28 +426,37 @@ int main() {
                    "directional exits describe their approach and basement destination");
     }
 
-    // Background-event elevation 3 is the game's transition elevation;
-    // elevation 0 is not a wildcard.
+    // Background-event elevation. include/global.fieldmap.h: ELEVATION_TRANSITION
+    // is 0 and ELEVATION_DEFAULT is 3. GetBackgroundEventAtPosition matches
+    // `bgEvent->elevation == playerElevation || == ELEVATION_TRANSITION`, so 0 is
+    // the wildcard and 3 is an ordinary elevation. Reading it the other way
+    // round - 3 as "any", 0 as "not a wildcard" - made every sign authored at 0
+    // (the usual value for a town sign) silent as soon as the player stood at 3
+    // or 4.
     {
         reset_guest();
         build_room(0, 0, 1, 10, 10, false);
         set_player(5, 5, 2);
-        w8(kObjectEvents + 0x0B, 4);
+        w8(kObjectEvents + 0x0B, 4);   // the player stands at elevation 4
         const auto events = r32(kMapHeader + 4);
         const auto bg = rom_alloc(12);
         w8(events + 3, 1);
         w32(events + 0x10, bg);
         w16(bg, 5); w16(bg + 2, 4);
-        w8(bg + 4, 3); w8(bg + 5, 0);
+        w8(bg + 4, 0); w8(bg + 5, 0);
         w32(bg + 8, 0x08001000);
         a11y::NavState n;
         a11y::read_nav(Mem::current(), &n);
         check(n.lookKind == a11y::LookReadable,
-              "transition-elevation sign can be read from another elevation");
-        w8(bg + 4, 0);
+              "a sign at elevation 0 is read from any elevation");
+        w8(bg + 4, 4);
+        a11y::read_nav(Mem::current(), &n);
+        check(n.lookKind == a11y::LookReadable,
+              "a sign at the player's own elevation is read");
+        w8(bg + 4, 3);
         a11y::read_nav(Mem::current(), &n);
         check(n.lookKind == a11y::LookNone,
-              "sign at elevation zero is not read from elevation four");
+              "a sign at another real elevation is not read");
     }
 
     {
@@ -809,9 +818,15 @@ int main() {
         set_player(5, 5, 2);       // facing the ladder
         set_elevation(3);
         const auto s = field_scene();
-        a11y::nav_frame(s, Mem::current());
-        a11y::cues_frame();
-        check_said(true, "Stairs here", "a same-elevation ladder is stairs");
+        // The map line occupies the global gap on the first frame, so the facing
+        // line lands a moment later, exactly as it does in play. A ladder keeps
+        // its own word and cue; what matters is that it is a floor change and
+        // not a door.
+        for (int i = 0; i < 40 && !said_contains("Ladder ahead"); ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Ladder ahead", "a same-elevation ladder is stairs");
         check_said(false, "Door", "a ladder is not called a door");
         a11y::NavState n;
         check(a11y::read_nav(Mem::current(), &n) && n.lookKind == a11y::LookStairs,
@@ -829,12 +844,14 @@ int main() {
         set_player(5, 5, 2);
         set_elevation(4);          // standing on a stair, door is elevation 3
         const auto s = field_scene();
-        // The map line occupies the global gap; the door sentence is retried.
-        for (int i = 0; i < 40 && !said_contains("Door here"); ++i) {
+        // The map line occupies the global gap; the sentence is retried. This
+        // exit is an arrow mat, so it is described as an Exit; the point of the
+        // case is that the stair beside it does not turn it into stairs.
+        for (int i = 0; i < 40 && !said_contains("Exit ahead"); ++i) {
             a11y::nav_frame(s, Mem::current());
             a11y::cues_frame();
         }
-        check_said(true, "Door here", "a door beside a stair is still a door");
+        check_said(true, "Exit ahead", "a door beside a stair is still a door");
         check_said(false, "Stairs", "elevation mismatch does not invent stairs");
     }
     {
@@ -849,11 +866,11 @@ int main() {
         set_player(5, 5, 2);
         set_elevation(3);
         const auto s = field_scene();
-        for (int i = 0; i < 40 && !said_contains("Stairs up here"); ++i) {
+        for (int i = 0; i < 40 && !said_contains("Escalator up ahead"); ++i) {
             a11y::nav_frame(s, Mem::current());
             a11y::cues_frame();
         }
-        check_said(true, "Stairs up here",
+        check_said(true, "Escalator up ahead",
                    "a door metatile onto another floor is stairs up");
     }
 
@@ -926,7 +943,10 @@ int main() {
             a11y::nav_frame(s, Mem::current());
             a11y::cues_frame();
         }
-        check(said_count("Door") == 1, "a door is spoken once while you stand by it");
+        // This exit is an arrow mat, so it is described as an Exit; what is
+        // being pinned is that standing next to it does not repeat the sentence.
+        check(said_count("two steps north") == 1,
+              "an exit mat is spoken once while you stand by it");
         check(asset_count("door") >= 3, "the door sound keeps playing while in range");
     }
     {
@@ -937,7 +957,7 @@ int main() {
         set_player(5, 5, 1);   // facing away from the person
         const std::uint32_t npc = kObjectEvents + 0x24;
         w8(npc + 0x00, 1);
-        w8(npc + 0x05, 1);
+        w8(npc + 0x05, 4);   // graphics 4: a person sprite (0..3 are the player)
         w8(npc + 0x09, 0);
         w8(npc + 0x0A, 0);
         w16(npc + 0x10, 6 + 7);   // one tile east
@@ -964,6 +984,43 @@ int main() {
         }
         check(said_count("Something to read") == 1, "a sign is spoken once");
         check(asset_count("sign") >= 3, "the sign sound keeps playing while faced");
+    }
+
+    // ── 10c. Two landmarks share one pulse window ────────────────────────
+    // Each cue used to pulse on its own 30-frame clock, so a door two tiles
+    // away and a person beside the player were two loops on two phases: 11
+    // sounds in two seconds (measured on this fixture before the fix), which is
+    // what "everything pulses" sounds like. One landmark pulses per window now.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 4, kMapTypeIndoor, 10, 10, false);
+        set_tile(5, 3, 606);
+        set_behavior(606, 0x65);
+        const TestWarp door[] = {{5, 3, 3, 0, 0, 0}};
+        set_warps(door, 1);
+        set_player(5, 5, 2);      // facing away from both: two nearby landmarks
+        set_elevation(3);
+        const std::uint32_t npc = kObjectEvents + 0x24;
+        w8(npc + 0x00, 1);
+        w8(npc + 0x05, 4);        // a person sprite
+        w8(npc + 0x09, 4);
+        w8(npc + 0x0A, 8);
+        w16(npc + 0x10, 6 + 7);   // one tile east
+        w16(npc + 0x12, 5 + 7);
+        const auto s = field_scene();
+        for (int i = 0; i < 120; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        const int door_n = asset_count("door");
+        const int npc_n = asset_count("npc");
+        // Two sentences and at most four shared pulses in two seconds.
+        check(door_n + npc_n <= 8, "two landmarks share one pulse window");
+        // ...and neither is starved by the other, which is why the window goes
+        // to the landmark that has waited longest instead of the first asked.
+        check(door_n >= 2 && npc_n >= 2, "neither landmark is starved");
     }
 
     // ── 11. A stair step pings, and a door cue cannot swallow it ──────────

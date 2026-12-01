@@ -643,10 +643,16 @@ bool read_puzzle(const Mem& m, PuzzleState* out) {
     int best = 1 << 30;
     for (int i = 0; i < count; ++i) {
         // The engine fires a coord event when its elevation equals the player's
-        // or is ELEVATION_TRANSITION (3), which means "any elevation" — the
-        // value every floor-plate switch in a gym uses. Comparing only against
-        // the player's elevation hid exactly the triggers a puzzle needs.
-        if (triggers[i].elevation != pl.elevation && triggers[i].elevation != 3) continue;
+        // or is ELEVATION_TRANSITION, which is 0 (include/global.fieldmap.h),
+        // not 3. Comparing only against the player's elevation hid exactly the
+        // triggers a puzzle needs. 3 (ELEVATION_DEFAULT) is also accepted here
+        // as a hint widening: plates are authored at the usual ground elevation
+        // and the player may be reading from a neighbouring tile whose
+        // elevation differs. That only decides which plate is *described*; the
+        // game's own gate is unchanged.
+        if (triggers[i].elevation != 0 && triggers[i].elevation != 3 &&
+            triggers[i].elevation != pl.elevation)
+            continue;
         const int dx = triggers[i].x - pl.x;
         const int dy = triggers[i].y - pl.y;
         const int d = std::abs(dx) + std::abs(dy);
@@ -1341,7 +1347,8 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         const int count = read_triggers(m, triggers, kCoordEventMax);
         int best = 1 << 30, bx = 0, by = 0;
         for (int i = 0; i < count; ++i) {
-            if (triggers[i].elevation != p.elevation && triggers[i].elevation != 3)
+            if (triggers[i].elevation != 0 && triggers[i].elevation != 3 &&
+                triggers[i].elevation != p.elevation)
                 continue;
             const int ddx = triggers[i].x - p.x;
             const int ddy = triggers[i].y - p.y;

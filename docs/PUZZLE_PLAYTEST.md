@@ -164,7 +164,12 @@ after the fixes below. Still missing for a *full* run:
 
 1. Coord events with `elevation 3` were filtered out (`!= 0 && != player`), so
    every gym plate was invisible to the mod. The engine matches `elevation ==
-   player || elevation == ELEVATION_TRANSITION (3)`; the mod now does too.
+   player || elevation == ELEVATION_TRANSITION`, and that constant is **0**
+   (`include/global.fieldmap.h`); 3 is `ELEVATION_DEFAULT`. The mod accepts 0 and
+   the player's elevation, and also keeps 3 as a hint widening so a plate
+   authored at the usual ground elevation is still named while the player reads
+   from a neighbouring tile at a different elevation. (This entry originally
+   named 3 as the transition value; that was the wrong half of the pair.)
 2. The room-geometry snapshot was taken 20 still frames after landing, i.e.
    *after* the plate's script had already rewritten the room, so the diff was
    always zero and a switch could never be heard. It is now taken on the

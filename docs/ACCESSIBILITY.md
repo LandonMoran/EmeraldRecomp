@@ -361,14 +361,10 @@ short sound:
 
 | Situation | Speech | Cue |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Door nearby or faced | "Door ahead. Leads to Mauville City. Walk north into it." | `door` |
-| Ladder, escalator or exit nearby | "Ladder ahead. Leads to Littleroot Town Brendans House, floor 2. Walk onto it." | `ladder`, `door`, `stairs_up` / `stairs_down` |
-=======
-| Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` (keeps sounding while in range) |
-| Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down`, then `stairs_ping` while in range |
+| Door nearby or faced | "Door two steps north. Leads to Mauville City. Walk onto it." | `door` (keeps sounding while in range) |
+| Ladder nearby | "Ladder ahead. Walk onto it." | `ladder` |
+| Stairs nearby (any floor change the map data marks as stairs) | "Escalator up two steps west. Walk onto it." | `stairs_up` / `stairs_down`, then `stairs_ping` while in range |
 | A step on stairs | nothing (the ping alone) | `stairs_ping` |
->>>>>>> origin/main
 | Person adjacent | "Person west. Press A to talk." | `npc` |
 | Trainer adjacent or faced | "Trainer west. Press A to talk." | `trainer` |
 | Item ball adjacent | "Item south. Press A to pick it up." | `item` |
@@ -405,17 +401,14 @@ is no list to page through.
 
 Where the exits come from: the map header's `MapEvents` in ROM lists the warp
 events for the current map — each with its tile, its elevation and where it
-<<<<<<< HEAD
 leads. Tile behavior distinguishes doors, ladders, escalators and directional
 exits; elevation alone does not identify a staircase or its direction.
 Destination names include floor numbers when the map metadata supplies them.
 Other warp tiles are described neutrally as exits rather than guessed stairs.
 Dynamic warps with a recognizable warp tile are included without inventing a
-destination; inert placeholder records are ignored. Nearby exits are announced
-within two tiles and are not repeated continuously.
-=======
-leads — so the layer knows the doors and stairs the mapper placed rather than
-guessing from tiles. Two rules keep it usable:
+destination; inert placeholder records are ignored.
+
+Two rules keep the exits usable:
 
 * A warp whose destination is the ROM's `127/127` filler is ignored; several
   interior maps (the moving truck included) carry those.
@@ -425,12 +418,14 @@ guessing from tiles. Two rules keep it usable:
   elevation as the floor is still stairs, and a door beside a stair is still a
   door. A door-like tile onto a different floor (the department-store
   escalator) is stairs. When the data does not say which way, the line is
-  "Stairs here."
-* A door is spoken when it comes within two tiles. The sentence does not
-  repeat while you stand there; the sound does, about every 0.4 s, and the
-  same pulse continues for stairs, a person, a sign, an item or an object
-  while that thing is still what you are next to.
->>>>>>> origin/main
+  "Stairs ahead."
+
+A door is spoken when it comes within two tiles. The sentence does not repeat
+while you stand there; the sound does, about every half second. Only one
+landmark pulses at a time — the cues take turns, so a door, the person beside it
+and the sign in front do not all chime at once — and that pulse continues for
+stairs, a person, a sign, an item or an object while that thing is still what
+you are next to.
 
 Signs, the wall clock, the TV and the rest of the furniture are not objects: the
 map lists them in a separate `bgEvents` table (`struct BgEvent`: tile,
@@ -440,8 +435,13 @@ The look probe now walks that table with the same rules as the engine's
 `GetBackgroundEventAtPosition`: the tile you face, your elevation (or a record
 that accepts any elevation), and the authored side from
 `BG_EVENT_PLAYER_FACING_*`, so a sign that is only readable from the south says
-nothing when you face it from the north. Transition elevation 3 is accepted at
-any elevation, as in the game. Hidden-item and secret-base records
+nothing when you face it from the north. An elevation of **0** is the game's
+`ELEVATION_TRANSITION` and is accepted at any elevation, exactly as
+`GetBackgroundEventAtPosition` does; **3** is `ELEVATION_DEFAULT`, the ordinary
+ground elevation, so it matches only a player standing at 3. (Reading those two
+the other way round made every sign authored at 0 — the usual value for a town
+sign — silent as soon as the player's elevation differed.) Hidden-item and
+secret-base records
 are skipped: naming them would hand the player something the game means them to
 find. The wording stays neutral ("Something to read here") because the table
 carries a script pointer, not a name; pressing A then reads the game's own text
