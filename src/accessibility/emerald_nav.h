@@ -43,6 +43,7 @@ enum LookKind {
     LookDoor,
     LookStairsUp,
     LookStairsDown,
+    LookStairs,     // a stair whose direction the data does not say
     LookPerson,
     LookItem,
     LookObject,
@@ -87,6 +88,11 @@ struct NavState {
 
 // Read the player's tile and this map's warp events. Side-effect free.
 bool read_nav(const emerald::guest::Mem& m, NavState* out);
+
+// True when this map tile is a stair: a ladder/escalator behavior, or a warp
+// on the tile that classify_vertical_warp calls a floor change. The footstep
+// layer uses it so a step onto stairs pings instead of thudding.
+bool tile_is_stairs(const emerald::guest::Mem& m, int map_x, int map_y);
 
 // "north" / "north-east" / ... for a tile delta (screen axes: +y is south).
 const char* compass(int dx, int dy);

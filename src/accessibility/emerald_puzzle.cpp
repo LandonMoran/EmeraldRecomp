@@ -896,13 +896,22 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
     // announced as speech elsewhere, and a cue per frame while an ice slide runs
     // would machine-gun the other sounds.
     if (g_t.have_pos && (p.x != g_t.last_x || p.y != g_t.last_y)) {
-        // gPlayerAvatar.flags bit 3 is surfing (the same byte read_puzzle uses
-        // for the bike bits). The tile under a surfer is water whatever the
-        // metatile says, and the step should sound like water.
-        const bool surfing = (m.u8(addr::gPlayerAvatar) & 0x08) != 0;
-        const StepSurface surface =
-            surfing ? StepSurface::Water : step_surface_of_behavior(behavior_at(m, p.x, p.y));
-        play_cue(step_cue_for(surface), nullptr);
+        // A stair step is a ping, not the floor thud: that is how movement on
+        // stairs stays countable, and the beacon keeps the same ping going
+        // while the player is merely standing next to them. Forcing the beacon
+        // restarts its interval, so this frame does not sound twice.
+        if (tile_is_stairs(m, p.x, p.y)) {
+            play_cue_beacon(Cue::StepStairs, true);
+        } else {
+            // gPlayerAvatar.flags bit 3 is surfing (the same byte read_puzzle
+            // uses for the bike bits). The tile under a surfer is water
+            // whatever the metatile says, and the step should sound like water.
+            const bool surfing = (m.u8(addr::gPlayerAvatar) & 0x08) != 0;
+            const StepSurface surface =
+                surfing ? StepSurface::Water
+                        : step_surface_of_behavior(behavior_at(m, p.x, p.y));
+            play_cue(step_cue_for(surface), nullptr);
+        }
     }
 
     int fx = 0, fy = 0;
@@ -1725,6 +1734,10 @@ std::string puzzle_context_speech(const PuzzleState& p) {
         }
     }
     return out;
+}
+
+int metatile_behavior_at(const Mem& m, int x, int y) {
+    return behavior_at(m, x, y);
 }
 
 }  // namespace emerald::accessibility

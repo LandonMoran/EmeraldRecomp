@@ -46,8 +46,8 @@ constexpr CueSpec kCueTable[] = {
     // Footsteps. The cooldown is short on purpose: a step cue that is rate
     // limited like the others would go silent exactly when the player is walking
     // quickly, which is when knowing they are moving matters most. Priority 0
-    // keeps them under everything else, so a door or a sign still wins the
-    // global gap.
+    // keeps them from blocking a door or a sign, and they ignore the global gap
+    // so a landmark beacon cannot swallow the step being counted.
     {"step",             "step",           6,  0,  "a step on ordinary ground"},
     {"step_grass",       "step_grass",     6,  0,  "a step in grass"},
     {"step_sand",        "step_sand",      6,  0,  "a step on soft sand"},
@@ -57,6 +57,7 @@ constexpr CueSpec kCueTable[] = {
     {"wall",             "wall",          30,  2,  "a step the game refused"},
     {"ladder",           "ladder",       180,  3,  "a ladder is nearby"},
     {"berry_tree",       "berry_tree",   240,  2,  "a berry tree is nearby"},
+    {"step_stairs",      "stairs_ping",    6,  0,  "a step on stairs, and the stair presence ping"},
 };
 
 static_assert(static_cast<int>(Cue::Count) ==
@@ -64,7 +65,6 @@ static_assert(static_cast<int>(Cue::Count) ==
               "kCueTable must have one row per Cue enumerator");
 
 constexpr int kGlobalGapFrames = 12;      // no two cues closer than this
-constexpr int kFootstepGapFrames = 6;
 // 45 frames was shorter than a script takes to print: a trainer's "I saw you!"
 // scene arms on the press, the script runs, and the first line lands later, so
 // the press was reported as an interaction that produced nothing and the fail
@@ -90,6 +90,12 @@ struct LastFrameOf {
     const int& operator[](int i) const { return v[i]; }
 };
 LastFrameOf g_last_frame_of;
+// When a beacon of this cue last sounded. Separate from the announcement
+// cooldown: standing next to a door keeps the sound going without re-speaking.
+LastFrameOf g_beacon_frame;
+// 24 frames (0.4 s) overlaps a door or a sign into a presence without turning
+// the earcons into a machine gun. A stair step forces a ping and restarts this.
+constexpr int kBeaconFrames = 24;
 int g_priority_of_last = -1;
 
 bool g_expect_open = false;
@@ -144,20 +150,23 @@ bool play_cue(Cue cue, const char* say) {
     if (i < 0 || i >= static_cast<int>(Cue::Count)) return false;
     const CueSpec& spec = kCueTable[i];
 
-    // Per-cue cooldown: the same event must not retrigger while the player is
-    // still standing on it.
+    // Per-cue cooldown: the same announcement must not retrigger while the
+    // player is still standing on it. The presence sound is a beacon, not this.
     if (g_frame - g_last_frame_of.v[i] < spec.cooldown) return false;
 
     // Global gap: unless this cue outranks whatever just sounded, drop it
     // rather than queue (a queued cue would be stale by the time it plays).
-    const int gap = spec.priority == 0 && g_priority_of_last == 0
-                        ? kFootstepGapFrames : kGlobalGapFrames;
-    if (g_has_cued && g_frame - g_last_cue_frame < gap &&
+    // Footsteps (priority 0) are exempt: a door line or a map cue must not
+    // erase the step the player is counting. They still cannot block a higher
+    // cue, because that cue outranks the gap a step just set.
+    const bool footsteps = spec.priority == 0;
+    if (!footsteps && g_has_cued && g_frame - g_last_cue_frame < kGlobalGapFrames &&
         spec.priority <= g_priority_of_last) {
         return false;
     }
 
     g_last_frame_of.v[i] = g_frame;
+    g_beacon_frame[i] = g_frame;   // the announcement is the first pulse
     g_last_cue_frame = g_frame;
     g_has_cued = true;
     g_priority_of_last = spec.priority;
@@ -172,6 +181,22 @@ bool play_cue(Cue cue, const char* say) {
                      spoken ? " + speak: " : "", spoken ? spoken : "");
     }
     if (spoken) speak_now(spoken, false);
+    return true;
+}
+
+bool play_cue_beacon(Cue cue, bool force) {
+    const int i = static_cast<int>(cue);
+    if (i < 0 || i >= static_cast<int>(Cue::Count)) return false;
+    if (!force && g_frame - g_beacon_frame[i] < kBeaconFrames) return false;
+    g_beacon_frame[i] = g_frame;
+    const CueSpec& spec = kCueTable[i];
+    // Sound only. No speech, and no touch of the global gap: a landmark that
+    // keeps sounding must not silence a step, a sign line, or a map name.
+    if (g_sink) {
+        g_sink(spec.asset, nullptr, 0);
+    } else {
+        std::fprintf(stderr, "[emerald:a11y] cue: %s (%s) beacon\n", spec.name, spec.asset);
+    }
     return true;
 }
 
@@ -231,7 +256,10 @@ void cues_reset() {
     g_has_cued = false;
     g_last_cue_frame = -100000;
     g_priority_of_last = -1;
-    for (int i = 0; i < static_cast<int>(Cue::Count); ++i) g_last_frame_of[i] = -100000;
+    for (int i = 0; i < static_cast<int>(Cue::Count); ++i) {
+        g_last_frame_of[i] = -100000;
+        g_beacon_frame[i] = -100000;
+    }
     g_expect_open = false;
     g_expect_deadline = 0;
     g_ok_pending = false;

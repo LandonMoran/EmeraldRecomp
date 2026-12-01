@@ -55,6 +55,9 @@ enum class Cue : int {
     Wall,
     Ladder,
     BerryTree,
+    // A short ping on a stair tile, and the sound that keeps playing while
+    // stairs are in range.
+    StepStairs,
     Count
 };
 
@@ -87,6 +90,14 @@ bool cue_sink_installed();
 // Returns true when the cue actually sounded: a cue dropped by a cooldown
 // must not be remembered as announced, or the caller never retries it.
 bool play_cue(Cue cue, const char* say = nullptr);
+
+// Sound only, on a short interval, while a landmark is still what you are next
+// to. Speech stays with play_cue (once). A beacon ignores the announcement
+// cooldown and the global gap, and it does not set the gap, so a door that
+// keeps sounding cannot swallow a step or a sentence. `force` plays now and
+// restarts the interval — a stair step, which has to be heard even if the
+// beacon just pulsed. Returns true when a sound was sent.
+bool play_cue_beacon(Cue cue, bool force = false);
 
 // Interaction outcomes. `note_action` records that the player asked for an
 // interaction; the next printed game text confirms it (InteractOk) or the

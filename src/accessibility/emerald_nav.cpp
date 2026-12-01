@@ -36,6 +36,7 @@
 #include "emerald_a11y.h"      // speak_now (used indirectly through cues)
 #include "emerald_cues.h"
 #include "emerald_map_names.h"
+#include "emerald_terrain.h"   // stair vs door, from behavior and floor names
 #include "touch/emerald_scene.h"   // SceneKind / SceneState
 
 namespace emerald::accessibility {
@@ -126,8 +127,10 @@ constexpr int kMapRetryFrames = 120;
 // One gap window of retries is enough: anything still refused after it is held
 // by the same cue's own cooldown, which means it just sounded.
 constexpr int kTrainerRetryFrames = 15;
-// Nothing here repeats on a timer: a thing is described when it becomes what
-// the player is next to or looking at, and silence means nothing changed.
+// Speech does not repeat on a timer: a thing is described when it becomes what
+// the player is next to or looking at. The sound keeps pulsing while that
+// landmark is still in range (sustain_landmarks); silence of speech means
+// nothing changed.
 
 struct Target {
     bool set = false;
@@ -598,7 +601,7 @@ bool read_nav(const Mem& m, NavState* out) {
             const std::uint8_t flags1 = m.u8(e + 1);
             const std::uint8_t flags2 = m.u8(e + 2);
             if ((flags0 & 0x01) == 0) continue;      // active
-            if ((flags1 & 0x60) != 0) continue;      // invisible / off-screen
+            if ((flags1 & 0x60) != 0) continue;      // invisible (0x20) / off-screen (0x40)
             if ((flags2 & 0x01) != 0) continue;      // isPlayer
             if (m.u8(e + kEventMapNum) != n.mapNum) continue;
             if (m.u8(e + kEventMapGroup) != n.mapGroup) continue;
@@ -642,6 +645,21 @@ bool read_nav(const Mem& m, NavState* out) {
     return n.ok;
 }
 
+bool tile_is_stairs(const Mem& m, int map_x, int map_y) {
+    if (stair_dir_of_behavior(metatile_behavior_at(m, map_x, map_y)) != StairDir::None)
+        return true;
+    NavState n;
+    if (!read_nav(m, &n) || !n.ok) return false;
+    for (int i = 0; i < n.warpCount; ++i)
+        if (n.warps[i].x == map_x && n.warps[i].y == map_y &&
+            classify_vertical_warp(n.warps[i].behavior,
+                map_name_symbol(n.mapGroup, n.mapNum),
+                map_name_symbol(n.warps[i].mapGroup, n.warps[i].mapNum),
+                n.warps[i].elevation, n.elevation) != StairDir::None)
+            return true;
+    return false;
+}
+
 std::string nav_json(const NavState& n) {
     std::string out = "{\"ok\":";
     out += n.ok ? "true" : "false";
@@ -679,6 +697,7 @@ std::string nav_json(const NavState& n) {
         case LookDoor: out += "door"; break;
         case LookStairsUp: out += "stairs_up"; break;
         case LookStairsDown: out += "stairs_down"; break;
+        case LookStairs: out += "stairs"; break;
         case LookPerson: out += "person"; break;
         case LookItem: out += "item"; break;
         case LookObject: out += "object"; break;
@@ -724,6 +743,46 @@ void nav_set_target(int mapGroup, int mapNum, int x, int y) {
 }
 
 void nav_clear_target() { g_target = Target{}; }
+
+// Sound only, while the landmark is still what you are next to. Speech was
+// already said once above; this is the pulse that keeps a door, a stair, a
+// person or a sign findable after the sentence has finished. Each cue has its
+// own timer, so a door and the person beside it both keep sounding.
+void sustain_landmarks(const NavState& n, const Mem& m) {
+    const int map_x = n.x - kMapOffset;
+    const int map_y = n.y - kMapOffset;
+    bool door = false, ladder = false, stairs = false;
+    for (int i = 0; i < n.warpCount; ++i) {
+        const int d = std::abs(n.warps[i].x - map_x) + std::abs(n.warps[i].y - map_y);
+        if (d > kWarpNoticeTiles) continue;
+        if (n.warps[i].kind == WarpKind::Ladder) ladder = true;
+        else if (n.warps[i].kind == WarpKind::EscalatorUp ||
+                 n.warps[i].kind == WarpKind::EscalatorDown) stairs = true;
+        else door = true;
+    }
+    if (stair_dir_of_behavior(metatile_behavior_at(m, map_x, map_y)) != StairDir::None)
+        stairs = true;
+    if (door) play_cue_beacon(Cue::Door);
+    if (ladder) play_cue_beacon(Cue::Ladder);
+    if (stairs) play_cue_beacon(Cue::StepStairs);
+
+    if (n.lookKind == LookReadable) play_cue_beacon(Cue::Sign);
+    if (n.lookKind == LookItem) play_cue_beacon(Cue::Item);
+    if (n.lookKind == LookObject)
+        play_cue_beacon(berry_tree_graphics(n.lookGraphics) ? Cue::BerryTree : Cue::Object);
+    if (n.lookKind == LookPerson)
+        play_cue_beacon(n.lookIsTrainer ? Cue::Trainer : Cue::Npc);
+
+    const bool facing_neighbor = n.npcDist > 0 && n.lookKind != LookNone &&
+        n.lookX == n.x + n.npcDx && n.lookY == n.y + n.npcDy;
+    if (n.npcDist > 0 && !facing_neighbor) {
+        if (n.npcIsItem) play_cue_beacon(Cue::Item);
+        else if (n.npcIsTrainer) play_cue_beacon(Cue::Trainer);
+        else if (berry_tree_graphics(n.npcGraphics)) play_cue_beacon(Cue::BerryTree);
+        else if (person_graphics(n.npcGraphics)) play_cue_beacon(Cue::Npc);
+        else play_cue_beacon(Cue::Object);
+    }
+}
 
 void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     ++g_ann.frame;
@@ -1067,6 +1126,10 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             if (play_cue(Cue::Object, say.c_str())) remember();
         }
     }
+
+    // After the one-shot sentences, so an announcement that just sounded also
+    // arms the beacon timer and this frame does not play the asset twice.
+    sustain_landmarks(n, m);
 }
 
 }  // namespace emerald::accessibility

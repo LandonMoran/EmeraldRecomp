@@ -105,8 +105,9 @@ static void check_sustained_load() {
             CHECK(static_cast<int>(g_sink.size()) == accepted);
             CHECK(g_sink.back() == std::string(a11y::cue_asset(cue)));
             CHECK(f - last_accepted[i] >= a11y::cue_cooldown_frames(cue));
-            const int gap = a11y::cue_priority(cue) == 0 && last_priority == 0 ? 6 : 12;
-            if (have_any && f - last_any < gap)
+            // Footsteps (priority 0) ignore the gap so a landmark beacon cannot
+            // swallow a step. Every other cue still has to outrank the last one.
+            if (have_any && f - last_any < 12 && a11y::cue_priority(cue) > 0)
                 CHECK(a11y::cue_priority(cue) > last_priority);
             last_accepted[i] = f;
             last_any = f;
@@ -183,6 +184,30 @@ static void check_interaction_result_once() {
     CHECK(sink_count("fail") == 0);
 }
 
+// A presence beacon is sound only, on its own timer, and must not occupy the
+// global gap: the step the player is counting still has to land.
+static void check_beacon_leaves_the_gap() {
+    reset_layer();
+    CHECK(a11y::play_cue_beacon(a11y::Cue::Door, true));
+    CHECK(a11y::play_cue(a11y::Cue::Npc, nullptr));
+    CHECK(sink_count("door") == 1);
+    CHECK(sink_count("npc") == 1);
+
+    int extra = 0;
+    for (int f = 0; f < 10; ++f) {
+        if (a11y::play_cue_beacon(a11y::Cue::Door, false)) ++extra;
+        a11y::cues_frame();
+    }
+    CHECK(extra == 0);   // still inside the beacon interval
+
+    CHECK(a11y::play_cue(a11y::Cue::Door, nullptr));   // occupies the gap
+    CHECK(a11y::play_cue(a11y::Cue::Step, nullptr));   // a step is not dropped
+    CHECK(sink_count("step") == 1);
+
+    CHECK(a11y::play_cue_beacon(a11y::Cue::StepStairs, true));
+    CHECK(sink_count("stairs_ping") == 1);
+}
+
 int main() {
     a11y::install_cue_sink(&record);
     a11y::set_spoken_alongside(true);
@@ -192,6 +217,7 @@ int main() {
     check_retry_after_gap();
     check_burst_is_one_sound();
     check_interaction_result_once();
+    check_beacon_leaves_the_gap();
 
     if (g_failures == 0) {
         std::printf("cue_stress_test: %d checks passed\n", g_checks);

@@ -23,9 +23,10 @@ when they arrive several times a second.
     wall        a dull double knock, deliberately unlike any step
     ladder      three short, even notes
     berry_tree  two bright notes
+    stairs_ping a clean short ping, so a stair step is countable
 
 Output: android/app/src/main/assets/a11y/sfx/{step,step_grass,step_sand,
-step_water,step_ice,step_ash,wall,ladder,berry_tree}.wav, peak -8 dBFS.
+step_water,step_ice,step_ash,wall,ladder,berry_tree,stairs_ping}.wav, peak -8 dBFS.
 
 Run from the repository root:
     python3 tools/make_a11y_cues_stdlib.py
@@ -161,6 +162,13 @@ def ash_cue():
                thump(80.0, 0.07, 0.025, 0.4))
 
 
+def stairs_ping():
+    # Cleaner and a little lower than step_ice's tick-plus-ping, so a stair
+    # reads as a locator rather than another surface. Short enough to count
+    # steps by, and to repeat while the player is merely standing near stairs.
+    return ping(1760.0, 0.07, 0.018, 0.9)
+
+
 def wall_cue():
     # Two knocks, low and dull. Nothing else in the set repeats, so a wall is
     # never mistaken for a step, and the pair is long enough to not sound like
@@ -193,6 +201,7 @@ CUES = {
     "wall": wall_cue,
     "ladder": ladder_cue,
     "berry_tree": berry_tree_cue,
+    "stairs_ping": stairs_ping,
 }
 
 

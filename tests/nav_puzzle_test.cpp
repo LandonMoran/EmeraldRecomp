@@ -220,6 +220,42 @@ void set_player(int x, int y, int facing) {
     w8(kMessageBoxMode, 0);
 }
 
+void set_elevation(int elev) {
+    w8(kObjectEvents + 0x0B, static_cast<unsigned>(elev) & 0x0F);
+}
+
+struct TestWarp {
+    int x, y, elev, id, mapNum, mapGroup;
+};
+
+void set_warps(const TestWarp* specs, int count) {
+    const std::uint32_t events = r32(kMapHeader + 0x04);
+    const std::uint32_t table = rom_alloc(static_cast<std::size_t>(count) * 8);
+    for (int i = 0; i < count; ++i) {
+        const std::uint32_t w = table + static_cast<std::uint32_t>(i) * 8;
+        w16(w + 0, static_cast<unsigned>(specs[i].x));
+        w16(w + 2, static_cast<unsigned>(specs[i].y));
+        w8(w + 4, static_cast<unsigned>(specs[i].elev));
+        w8(w + 5, static_cast<unsigned>(specs[i].id));
+        w8(w + 6, static_cast<unsigned>(specs[i].mapNum));
+        w8(w + 7, static_cast<unsigned>(specs[i].mapGroup));
+    }
+    w8(events + 1, static_cast<unsigned>(count));
+    w32(events + 8, table);
+}
+
+void set_sign(int x, int y) {
+    const std::uint32_t events = r32(kMapHeader + 0x04);
+    const std::uint32_t bg = rom_alloc(12);
+    w16(bg + 0, static_cast<unsigned>(x));
+    w16(bg + 2, static_cast<unsigned>(y));
+    w8(bg + 4, 0);             // any elevation
+    w8(bg + 5, 0);             // readable from any side
+    w32(bg + 8, 0x08002000);   // a script pointer, so the sign is not inert
+    w8(events + 3, 1);
+    w32(events + 0x10, bg);
+}
+
 void set_map_id(int group, int num) {
     w8(kSaveBlock1 + 4, static_cast<unsigned>(group));
     w8(kSaveBlock1 + 5, static_cast<unsigned>(num));
@@ -243,6 +279,20 @@ bool cued(const char* asset) {
     for (const std::string& value : g_assets)
         if (value == asset) return true;
     return false;
+}
+
+int said_count(const char* needle) {
+    int n = 0;
+    for (const std::string& s : g_said)
+        if (s.find(needle) != std::string::npos) ++n;
+    return n;
+}
+
+int asset_count(const char* asset) {
+    int n = 0;
+    for (const std::string& a : g_assets)
+        if (a == asset) ++n;
+    return n;
 }
 
 std::string said_log() {
@@ -740,6 +790,202 @@ int main() {
             a11y::cues_frame();
         }
         check(g_said.empty(), "nothing is spoken while a message box is open");
+    }
+
+    // ── 7. A same-elevation ladder is stairs, a door beside one is not ───
+    // Warp elevation is the tile's required elevation, not "this is stairs".
+    // Cave ladders sit at elevation 3, the same as the floor, and used to be
+    // announced as doors. Standing on a stair (elevation 4) used to make the
+    // door beside it sound like stairs.
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 4, kMapTypeIndoor, 10, 10, false);   // Pokémon Center 1F
+        set_tile(5, 4, 600);
+        set_behavior(600, 0x61);   // MB_LADDER
+        const TestWarp ladder[] = {{5, 4, 3, 0, 0, 0}};
+        set_warps(ladder, 1);
+        set_player(5, 5, 2);       // facing the ladder
+        set_elevation(3);
+        const auto s = field_scene();
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        check_said(true, "Stairs here", "a same-elevation ladder is stairs");
+        check_said(false, "Door", "a ladder is not called a door");
+        a11y::NavState n;
+        check(a11y::read_nav(Mem::current(), &n) && n.lookKind == a11y::LookStairs,
+              "a ladder with no floor token has no invented direction");
+    }
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 4, kMapTypeIndoor, 10, 10, false);
+        set_tile(5, 4, 601);
+        set_behavior(601, 0x65);   // MB_SOUTH_ARROW_WARP, the exit mat
+        const TestWarp door[] = {{5, 4, 3, 0, 0, 0}};   // out to Petalburg City
+        set_warps(door, 1);
+        set_player(5, 5, 2);
+        set_elevation(4);          // standing on a stair, door is elevation 3
+        const auto s = field_scene();
+        // The map line occupies the global gap; the door sentence is retried.
+        for (int i = 0; i < 40 && !said_contains("Door here"); ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Door here", "a door beside a stair is still a door");
+        check_said(false, "Stairs", "elevation mismatch does not invent stairs");
+    }
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(13, 16, kMapTypeIndoor, 10, 10, false);   // Department Store 1F
+        set_tile(5, 4, 602);
+        set_behavior(602, 0x60);   // MB_NON_ANIMATED_DOOR, the escalator tile
+        const TestWarp up[] = {{5, 4, 0, 0, 17, 13}};  // 2F
+        set_warps(up, 1);
+        set_player(5, 5, 2);
+        set_elevation(3);
+        const auto s = field_scene();
+        for (int i = 0; i < 40 && !said_contains("Stairs up here"); ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Stairs up here",
+                   "a door metatile onto another floor is stairs up");
+    }
+
+    // ── 8. A warp past the eighth is still a door ────────────────────────
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 1, kMapTypeIndoor, 12, 12, false);
+        TestWarp many[9];
+        for (int i = 0; i < 8; ++i)
+            many[i] = TestWarp{0, i, 3, i, 0, 0};
+        many[8] = TestWarp{5, 4, 3, 8, 0, 0};   // the one the player is facing
+        set_warps(many, 9);
+        set_player(5, 5, 2);
+        set_elevation(3);
+        a11y::NavState n;
+        check(a11y::read_nav(Mem::current(), &n), "a nine-warp room reads");
+        check(n.warpCount == 9, "the ninth warp is kept");
+        check(n.lookKind == a11y::LookDoor, "the ninth warp is the door in front");
+    }
+
+    // ── 9. The look probe uses the same object flags as the rest ─────────
+    // flags1 0x10 is inanimate (a PC, a machine), not invisible. The look loop
+    // used 0x30 and skipped those, and it kept off-screen objects (0x40).
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, false);
+        set_player(5, 5, 2);   // facing north, look tile (5,4)
+        const std::uint32_t npc = kObjectEvents + 0x24;
+        w8(npc + 0x00, 1);
+        w8(npc + 0x01, 0x10);   // inanimate
+        w8(npc + 0x05, 1);
+        w8(npc + 0x09, 1);
+        w8(npc + 0x0A, 8);
+        w16(npc + 0x10, 5 + 7);
+        w16(npc + 0x12, 4 + 7);
+        const auto s = field_scene();
+        for (int i = 0; i < 40 && !said_contains("Object here"); ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check_said(true, "Object here", "an inanimate object in front is announced");
+
+        g_said.clear();
+        w8(npc + 0x01, 0x40);   // off-screen
+        a11y::nav_reset();
+        a11y::cues_reset();
+        a11y::nav_frame(s, Mem::current());
+        a11y::cues_frame();
+        check_said(false, "Object here", "an off-screen object is not announced");
+    }
+
+    // ── 10. Landmark sounds keep playing; the sentence does not ──────────
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 4, kMapTypeIndoor, 10, 10, false);
+        set_tile(5, 3, 603);
+        set_behavior(603, 0x65);
+        const TestWarp door[] = {{5, 3, 3, 0, 0, 0}};
+        set_warps(door, 1);
+        set_player(5, 5, 1);   // facing south, door two tiles north
+        set_elevation(3);
+        const auto s = field_scene();
+        for (int i = 0; i < 90; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(said_count("Door") == 1, "a door is spoken once while you stand by it");
+        check(asset_count("door") >= 3, "the door sound keeps playing while in range");
+    }
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(0, 0, 1, 10, 10, false);
+        set_player(5, 5, 1);   // facing away from the person
+        const std::uint32_t npc = kObjectEvents + 0x24;
+        w8(npc + 0x00, 1);
+        w8(npc + 0x05, 1);
+        w8(npc + 0x09, 0);
+        w8(npc + 0x0A, 0);
+        w16(npc + 0x10, 6 + 7);   // one tile east
+        w16(npc + 0x12, 5 + 7);
+        const auto s = field_scene();
+        for (int i = 0; i < 90; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(said_count("Person") == 1, "a person is spoken once");
+        check(asset_count("npc") >= 3, "the person sound keeps playing while adjacent");
+    }
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::cues_reset();
+        build_room(8, 1, kMapTypeIndoor, 10, 10, false);
+        set_sign(5, 4);
+        set_player(5, 5, 2);
+        const auto s = field_scene();
+        for (int i = 0; i < 90; ++i) {
+            a11y::nav_frame(s, Mem::current());
+            a11y::cues_frame();
+        }
+        check(said_count("Something to read") == 1, "a sign is spoken once");
+        check(asset_count("sign") >= 3, "the sign sound keeps playing while faced");
+    }
+
+    // ── 11. A stair step pings, and a door cue cannot swallow it ──────────
+    {
+        reset_guest();
+        a11y::nav_reset();
+        a11y::puzzle_reset();
+        a11y::cues_reset();
+        build_room(8, 4, kMapTypeIndoor, 10, 10, false);
+        set_tile(5, 4, 604);
+        set_behavior(604, 0x61);
+        set_player(5, 5, 2);
+        set_elevation(3);
+        const auto s = field_scene();
+        a11y::puzzle_frame(s, Mem::current(), 0xFFFF);   // establish the tile
+        check(a11y::play_cue(a11y::Cue::Door, nullptr), "a door cue occupies the gap");
+        a11y::cues_frame();
+        set_player(5, 4, 2);
+        set_elevation(3);
+        a11y::puzzle_frame(s, Mem::current(), 0xFFFF);
+        check(asset_count("stairs_ping") >= 1,
+              "stepping onto stairs pings even inside the global gap");
     }
 
     if (g_fails == 0)

@@ -369,6 +369,9 @@ public final class A11yCues {
             case "berry_tree":
                 tone = ToneGenerator.TONE_DTMF_0;
                 break;
+            case "stairs_ping":
+                tone = ToneGenerator.TONE_DTMF_8;
+                break;
             case "npc":
                 tone = ToneGenerator.TONE_PROP_BEEP;
                 break;

@@ -294,4 +294,104 @@ const char* terrain_speech(Terrain t) {
     }
 }
 
+// ── Stairs versus doors ──────────────────────────────────────────────────
+// include/constants/metatile_behaviors.h. These are the bytes real maps put on
+// a floor change; elevation is a different fact and is not consulted here.
+constexpr int kMbStairsOutsideAbandonedShip = 0x1B;
+constexpr int kMbNonAnimatedDoor = 0x60;
+constexpr int kMbLadder = 0x61;
+constexpr int kMbAnimatedDoor = 0x69;
+constexpr int kMbUpEscalator = 0x6A;
+constexpr int kMbDownEscalator = 0x6B;
+constexpr int kMbWaterDoor = 0x6C;
+
+bool vertical_warp_is_doorish(int behavior) {
+    switch (behavior) {
+        case kMbNonAnimatedDoor:
+        case kMbEastArrowWarp:
+        case kMbWestArrowWarp:
+        case kMbNorthArrowWarp:
+        case kMbSouthArrowWarp:
+        case kMbAnimatedDoor:
+        case kMbWaterDoor:
+        case kMbWaterSouthArrowWarp:
+        case kMbClosedSootopolisDoor:
+        case kMbTrickHousePuzzleDoor:
+        case kMbPetalburgGymDoor:
+        case kMbSkyPillarClosedDoor:
+            return true;
+        default:
+            return false;
+    }
+}
+
+StairDir stair_dir_of_behavior(int behavior) {
+    switch (behavior) {
+        case kMbUpEscalator: return StairDir::Up;
+        case kMbDownEscalator: return StairDir::Down;
+        case kMbLadder:
+        case kMbStairsOutsideAbandonedShip:
+            return StairDir::Unknown;
+        default:
+            return StairDir::None;
+    }
+}
+
+int map_floor_of_symbol(const char* symbol) {
+    if (!symbol || !symbol[0]) return 0;
+    int found = 0;
+    const char* p = symbol;
+    while (*p) {
+        const char* start = p;
+        while (*p && *p != '_') ++p;
+        const char* t = start;
+        int sign = 1;
+        if (t < p && *t == 'B') {
+            sign = -1;
+            ++t;
+        }
+        if (t < p && *t >= '1' && *t <= '9') {
+            int n = 0;
+            while (t < p && *t >= '0' && *t <= '9') {
+                n = n * 10 + (*t - '0');
+                ++t;
+            }
+            if (n > 0 && t < p && *t == 'F' && t + 1 == p) found = sign * n;
+        }
+        if (*p == '_') ++p;
+    }
+    return found;
+}
+
+StairDir stair_dir_of_floors(int here, int dest) {
+    if (here == 0 || dest == 0 || here == dest) return StairDir::None;
+    return dest > here ? StairDir::Up : StairDir::Down;
+}
+
+StairDir classify_vertical_warp(int behavior, const char* here_symbol,
+                                const char* dest_symbol, int warp_elev,
+                                int player_elev) {
+    const StairDir from_behavior = stair_dir_of_behavior(behavior);
+    const StairDir from_floors = stair_dir_of_floors(map_floor_of_symbol(here_symbol),
+                                                     map_floor_of_symbol(dest_symbol));
+    // An up escalator is up even when the floor token is missing or wrong.
+    if (from_behavior == StairDir::Up || from_behavior == StairDir::Down)
+        return from_behavior;
+    // Floor names beat everything else, including a door metatile: Lilycove's
+    // department-store escalator is MB_NON_ANIMATED_DOOR from 1F onto 2F.
+    if (from_floors == StairDir::Up || from_floors == StairDir::Down)
+        return from_floors;
+    if (from_behavior == StairDir::Unknown) {
+        if (warp_elev != 0 && player_elev != 0 && warp_elev != player_elev)
+            return warp_elev > player_elev ? StairDir::Up : StairDir::Down;
+        return StairDir::Unknown;
+    }
+    // A door the mapper marked as a door stays a door. Standing on a stair
+    // (player elevation 4, door elevation 3) used to turn that door into stairs.
+    if (vertical_warp_is_doorish(behavior)) return StairDir::None;
+    if (warp_elev != 0 && player_elev != 0 && warp_elev != player_elev)
+        return warp_elev > player_elev ? StairDir::Up : StairDir::Down;
+    return StairDir::None;
+}
+
 }  // namespace emerald::accessibility
