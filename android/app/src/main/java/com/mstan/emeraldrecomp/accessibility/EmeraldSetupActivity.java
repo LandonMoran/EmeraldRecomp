@@ -192,6 +192,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         // will actually use.
         if (voice == null) return;
         installSettingsCard();
+        applyStoredRate();
         hookControls(root);
     }
 
@@ -395,7 +396,8 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
             for (int i = 0; i < group.getChildCount(); ++i) installLiveRegions(group.getChildAt(i));
             return;
         }
-        if (view instanceof TextView && !(view instanceof Button)) {
+        if (view instanceof TextView && !(view instanceof Button) &&
+            isStatus(((TextView) view).getText().toString().trim())) {
             try {
                 view.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             } catch (RuntimeException ignored) {
@@ -676,8 +678,11 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         VoiceSettings.VoiceChoice choice = choices.get(which);
-                        VoiceSettings.setVoice(EmeraldSetupActivity.this,
-                            choice.name, choice.label);
+                        if (!VoiceSettings.setVoice(EmeraldSetupActivity.this,
+                                choice.name, choice.label)) {
+                            speakSettings("The voice choice could not be saved.");
+                            return;
+                        }
                         if (voice != null) voice.refreshVoice();
                         refreshSettingsLabels();
                         speakSettings("Voice: " + choice.label + ".");
@@ -729,8 +734,11 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         VoiceSettings.Choice choice = choices.get(which);
-                        VoiceSettings.setEngine(EmeraldSetupActivity.this,
-                            choice.packageName, choice.label);
+                        if (!VoiceSettings.setEngine(EmeraldSetupActivity.this,
+                                choice.packageName, choice.label)) {
+                            speakSettings("The voice engine choice could not be saved.");
+                            return;
+                        }
                         if (voice != null) voice.restart();
                         refreshSettingsLabels();
                         speakSettings("Voice engine: " + choice.label + ".");
@@ -846,15 +854,15 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         return new File(getFilesDir(), "mods/state.toml");
     }
 
-    /** The current mod state, or the copy that ships in the payload before it exists. */
+    /** The current mod state, or the packaged defaults before a state file exists. */
     private String stateText() {
         File file = stateFile();
         if (file.isFile()) {
             try {
                 return readAll(file);
             } catch (IOException unreadable) {
-                // Fall through to the packaged defaults: labels stay usable and
-                // a save rewrites the file.
+                // Labels remain usable, but saveSettings refuses to overwrite
+                // this unreadable file with defaults.
             }
         }
         try (InputStream input = getAssets().open("payload/mods/state.toml")) {
@@ -865,29 +873,40 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
     }
 
     private boolean saveSettings(SpokenUiSettings.Values values) {
-        String updated = SpokenUiSettings.apply(stateText(), values);
         File file = stateFile();
+        final String original;
+        if (file.isFile()) {
+            try {
+                original = readAll(file);
+            } catch (IOException unreadable) {
+                return false;
+            }
+        } else {
+            String packaged;
+            try (InputStream input = getAssets().open("payload/mods/state.toml")) {
+                packaged = readAll(input);
+            } catch (IOException missing) {
+                packaged = "";
+            }
+            original = packaged;
+        }
+        String updated = SpokenUiSettings.apply(original, values);
         File directory = file.getParentFile();
         if (directory != null && !directory.isDirectory() && !directory.mkdirs()) return false;
+        File temporary = null;
         try {
-            File temporary = File.createTempFile("state-", ".toml", directory);
+            temporary = File.createTempFile("state-", ".toml", directory);
             try (FileOutputStream output = new FileOutputStream(temporary)) {
                 output.write(updated.getBytes(StandardCharsets.UTF_8));
                 output.getFD().sync();
             }
-            // rename(2) replaces the file atomically on Android's filesystems;
-            // if the provider refuses, rewrite in place rather than leave the
-            // player with no state file at all.
-            if (temporary.renameTo(file)) return true;
-            try (FileOutputStream output = new FileOutputStream(file)) {
-                output.write(updated.getBytes(StandardCharsets.UTF_8));
-                output.getFD().sync();
-            } finally {
-                temporary.delete();
-            }
-            return true;
+            // Never replace an existing state file by writing in place: a
+            // partial write would discard unrelated mod settings.
+            return temporary.renameTo(file);
         } catch (IOException error) {
             return false;
+        } finally {
+            if (temporary != null && temporary.exists()) temporary.delete();
         }
     }
 

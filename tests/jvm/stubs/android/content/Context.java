@@ -14,6 +14,9 @@ public class Context {
     private static final Map<String, Map<String, String>> PREFS =
         new HashMap<String, Map<String, String>>();
 
+    public boolean preferencesUnavailable;
+    public boolean preferenceWritesFail;
+
     public static void resetPreferences() {
         PREFS.clear();
     }
@@ -32,6 +35,7 @@ public class Context {
     }
 
     public SharedPreferences getSharedPreferences(final String name, int mode) {
+        if (preferencesUnavailable) throw new IllegalStateException("preferences unavailable");
         Map<String, String> values = PREFS.get(name);
         if (values == null) {
             values = new HashMap<String, String>();
@@ -63,6 +67,7 @@ public class Context {
                     }
 
                     public boolean commit() {
+                        if (preferenceWritesFail) return false;
                         apply();
                         return true;
                     }

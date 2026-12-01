@@ -30,6 +30,7 @@ public class SoundPool {
     public OnLoadCompleteListener listener;
     public int maxStreams;
     public AudioAttributes attributes;
+    private int nextSampleId = 100;
 
     public static class Builder {
         private int streams;
@@ -59,12 +60,12 @@ public class SoundPool {
 
     public int load(android.content.res.AssetFileDescriptor fd, int priority) {
         ++loads;
-        return 100 + loads;
+        return ++nextSampleId;
     }
 
     public int load(String path, int priority) {
         ++loads;
-        return 100 + loads;
+        return ++nextSampleId;
     }
 
     public int play(int soundId, float left, float right, int priority, int loop, float rate) {

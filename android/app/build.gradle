@@ -67,9 +67,8 @@ apply from: new File(engineRoot, "platform/android/gbarecomp-app.gradle")
 // The engine declares org.gbarecomp.GbaSetupActivity as the launcher. The game
 // subclasses it (EmeraldSetupActivity) so ROM/BIOS import, verification and the
 // saved-game screen are narrated instead of silent. Point the launcher at the
-// subclass by deriving the app manifest from the engine's: only the one
-// activity class name is rewritten, so engine manifest changes (metadata,
-// permissions, new activities) still flow through untouched.
+// subclass by deriving the app manifest from the engine's. Engine manifest
+// changes (metadata, permissions, new activities) still flow through untouched.
 //
 // The generated copy lives in android/app/generated (git-ignored), not in
 // build/: a single `gradlew clean assembleDebug` would otherwise configure,
@@ -86,6 +85,32 @@ if (!engineManifestText.contains(engineLauncher)) {
         "Update the spoken-setup manifest rewrite in android/app/build.gradle.")
 }
 def spokenManifestText = engineManifestText.replace(engineLauncher, spokenLauncher)
+def ttsAction = "android.intent.action.TTS_SERVICE"
+if (!spokenManifestText.contains(ttsAction)) {
+    def ttsQuery = '''
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+'''
+    def queriesEnd = spokenManifestText.lastIndexOf("</queries>")
+    if (queriesEnd >= 0) {
+        spokenManifestText = spokenManifestText.substring(0, queriesEnd) +
+            ttsQuery + spokenManifestText.substring(queriesEnd)
+    } else if (spokenManifestText.contains("<queries")) {
+        throw new GradleException(
+            "The shared Android manifest has an unclosed <queries> element.")
+    } else {
+        def manifestTag = spokenManifestText =~ /<manifest\b[^>]*>/
+        if (!manifestTag.find()) {
+            throw new GradleException(
+                "The shared Android manifest has no <manifest> root element.")
+        }
+        def manifestEnd = manifestTag.end()
+        spokenManifestText = spokenManifestText.substring(0, manifestEnd) +
+            "\n    <queries>" + ttsQuery + "    </queries>" +
+            spokenManifestText.substring(manifestEnd)
+    }
+}
 if (!spokenManifestFile.exists() ||
     spokenManifestFile.getText("UTF-8") != spokenManifestText) {
     spokenManifestFile.parentFile.mkdirs()

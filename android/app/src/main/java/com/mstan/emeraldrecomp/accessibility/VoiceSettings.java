@@ -66,8 +66,8 @@ final class VoiceSettings {
         }
     }
 
-    static void setEngine(Context context, String packageName, String label) {
-        if (context == null) return;
+    static boolean setEngine(Context context, String packageName, String label) {
+        if (context == null) return false;
         try {
             final String previous = engine(context);
             final String wanted = packageName == null ? "" : packageName;
@@ -81,23 +81,22 @@ final class VoiceSettings {
                 // falls back to the default voice silently.
                 editor.remove(KEY_VOICE).remove(KEY_VOICE_LABEL);
             }
-            editor.apply();
+            return editor.commit();
         } catch (RuntimeException error) {
-            // Unreadable preferences leave the system default in place; the row
-            // still speaks the attempt and the game keeps its voice.
+            return false;
         }
     }
 
-    static void setVoice(Context context, String name, String label) {
-        if (context == null) return;
+    static boolean setVoice(Context context, String name, String label) {
+        if (context == null) return false;
         try {
-            context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            return context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
                 .edit()
                 .putString(KEY_VOICE, name == null ? "" : name)
                 .putString(KEY_VOICE_LABEL, label == null ? "" : label)
-                .apply();
+                .commit();
         } catch (RuntimeException error) {
-            // Same rule: keep speaking with whatever is already chosen.
+            return false;
         }
     }
 
