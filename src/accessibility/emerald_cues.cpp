@@ -55,6 +55,8 @@ constexpr CueSpec kCueTable[] = {
     {"step_ice",         "step_ice",       6,  0,  "a step on ice"},
     {"step_ash",         "step_ash",       6,  0,  "a step in deep ash"},
     {"wall",             "wall",          30,  2,  "a step the game refused"},
+    {"ladder",           "ladder",       180,  3,  "a ladder is nearby"},
+    {"berry_tree",       "berry_tree",   240,  2,  "a berry tree is nearby"},
     {"step_stairs",      "stairs_ping",    6,  0,  "a step on stairs, and the stair presence ping"},
 };
 

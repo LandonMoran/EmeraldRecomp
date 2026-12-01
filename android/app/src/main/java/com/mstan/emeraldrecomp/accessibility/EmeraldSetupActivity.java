@@ -34,6 +34,7 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.gbarecomp.GbaSetupActivity;
 import org.gbarecomp.NativeSaveStore;
@@ -613,8 +614,8 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         // setting took. Before this the row only rewrote the file, so tapping
         // it did nothing audible until a later game start.
         if (voice != null) voice.setRate(SpeechRate.multiplier(values.rate));
-        commitSettings(values, rateLabel(values.rate) + ". The game speaks at this rate " +
-            "from the next start.");
+        if (!commitSettings(values, rateLabel(values.rate) + ". The game speaks at this rate " +
+                "from the next start.")) applyStoredRate();
     }
 
     /** Applies the stored rate to the launcher's preview voice at start-up. */
@@ -680,7 +681,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
                         VoiceSettings.VoiceChoice choice = choices.get(which);
                         if (!VoiceSettings.setVoice(EmeraldSetupActivity.this,
                                 choice.name, choice.label)) {
-                            speakSettings("The voice choice could not be saved.");
+                            reportSettingsError("The voice choice could not be saved.");
                             return;
                         }
                         if (voice != null) voice.refreshVoice();
@@ -736,7 +737,7 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
                         VoiceSettings.Choice choice = choices.get(which);
                         if (!VoiceSettings.setEngine(EmeraldSetupActivity.this,
                                 choice.packageName, choice.label)) {
-                            speakSettings("The voice engine choice could not be saved.");
+                            reportSettingsError("The voice engine choice could not be saved.");
                             return;
                         }
                         if (voice != null) voice.restart();
@@ -802,15 +803,22 @@ public class EmeraldSetupActivity extends GbaSetupActivity {
         return value == null || value.isEmpty() ? "none (off)" : value;
     }
 
-    private void commitSettings(SpokenUiSettings.Values values, String spoken) {
+    private boolean commitSettings(SpokenUiSettings.Values values, String spoken) {
         if (NativeSaveStore.gameRunning()) {
-            speakSettings("Quit the game first. These settings are changed here, " +
+            reportSettingsError("Quit the game first. These settings are changed here, " +
                 "on the launcher, while the game is not running.");
-            return;
+            return false;
         }
         boolean saved = saveSettings(values);
         refreshSettingsLabels();
-        speakSettings(saved ? spoken : spoken + ", not saved.");
+        if (saved) speakSettings(spoken);
+        else reportSettingsError("The setting could not be saved.");
+        return saved;
+    }
+
+    private void reportSettingsError(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        speakSettings(text);
     }
 
     private void speakSettings(String text) {

@@ -10,7 +10,8 @@
 // and the player picks it up by name.
 //
 // Every cue is rate-limited twice: a per-cue cooldown, and a global minimum
-// gap so two events in the same moment cannot overlap. A higher-priority cue
+// gap so two events in the same moment cannot overlap (shorter between
+// footsteps). A higher-priority cue
 // may interrupt the gap; everything else waits and is dropped rather than
 // queued, so the ears never lag behind the game.
 
@@ -52,8 +53,10 @@ enum class Cue : int {
     // A step the game refused: the sound of meeting the edge of the room, which
     // is how a wall is found by ear instead of by being told once.
     Wall,
+    Ladder,
+    BerryTree,
     // A short ping on a stair tile, and the sound that keeps playing while
-    // stairs are in range. Added after Wall so existing cue numbers stay put.
+    // stairs are in range.
     StepStairs,
     Count
 };

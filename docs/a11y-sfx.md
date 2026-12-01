@@ -21,10 +21,18 @@ navigation code.
 
 | Cue | Event | Asset | Spoken alongside (optional) |
 | --- | --- | --- | --- |
+<<<<<<< HEAD
+| `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door ahead. Leads to Mauville City. Walk north into it." |
+| `stairs_up` | An up escalator is near | `stairs_up.ogg` | "Escalator up … Walk onto it." |
+| `stairs_down` | A down escalator is near | `stairs_down.ogg` | "Escalator down … Walk onto it." |
+| `ladder` | A ladder is near | `ladder.wav` | "Ladder ahead. Walk onto it." |
+| `berry_tree` | A berry tree is adjacent | `berry_tree.wav` | "Berry tree east. Press A." |
+=======
 | `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door here. Press A to exit." / "Door two steps north. Press A to exit." |
 | `stairs_up` | Stairs that lead up are near (spoken once) | `stairs_up.ogg` | "Stairs up … Walk onto them." |
 | `stairs_down` | Stairs that lead down are near (spoken once) | `stairs_down.ogg` | "Stairs down … Walk onto them." |
 | `step_stairs` | A step on stairs, and the repeating ping while stairs are in range | `stairs_ping.wav` | "Stairs here. Walk onto them." when the direction is unknown |
+>>>>>>> origin/main
 | `map_transition` | The map changed (door, stairs, script warp) | `map.ogg` | "New area." plus the area's own speech |
 | `npc` | A person is adjacent | `npc.ogg` | "Person west. Press A to talk." |
 | `object` | An interactive object is adjacent | `object.ogg` | "Object east. Press A." |
@@ -51,20 +59,26 @@ changed. This is the part of [nuive/pokemon-access](https://github.com/nuive/pok
 (its `s_grass` / `s_sand` / `s_water` / `s_ice` cue set) that was still missing
 here, and it is what makes "am I still moving?" answerable at all.
 
-* One cue per **change of tile**, never per frame: an ice slide or a forced move
+* One cue is requested per **change of tile**, never per frame: an ice slide or a forced move
   is announced as speech elsewhere, and a cue per frame would machine-gun
-  everything else.
+  everything else. The rate limiter may suppress a request.
 * The surface comes from the metatile behaviour byte the engine itself uses for
   movement (`step_surface_of_behavior` in `emerald_terrain.h`), and a surfer's
   step is water whatever the tile says (`gPlayerAvatar.flags` bit 3).
 * Footsteps are **priority 0 with a 6-frame cooldown**, unlike every other cue:
   rate-limiting them like announcements would silence exactly the moments the
+<<<<<<< HEAD
+  player is walking quickly. The gap between footsteps is six frames; any
+  other cue can take priority over a step in the 12-frame
+  global gap, so a door or a sign is never lost under a step.
+=======
   player is walking quickly. They ignore the 12-frame global gap, so a door
   line or a landmark beacon cannot swallow the step being counted. They still
   do not block a higher cue.
 * A step onto stairs plays `stairs_ping` instead of the surface thud, so
   movement on stairs is a countable ping. The same ping is the presence sound
   while stairs are merely nearby.
+>>>>>>> origin/main
 * A refused step — pressing into a wall, a closed door or a fence — sounds
   `wall` as well as speaking "Blocked north.". The bump is how the edge of a
   room is found by ear rather than only being told once.
@@ -123,9 +137,9 @@ regenerate), so anyone can rebuild or retune them and check that the files match
 | `sign.ogg` | paper rustle under a soft two-note chime (C6, G6) | `d8a56352bb9a625b4d3d0b5f58488673b07d91d4` | 5182 |
 | `trainer.ogg` | two firm descending blips (G5, C5) | `7a10a593ad802c0430e53bf30691e49729457003` | 4371 |
 
-### Generated for this project (footsteps and the wall bump)
+### Generated for this project (navigation cues)
 
-The seven footstep and wall cues are synthesized by
+The footstep, wall, ladder and berry-tree cues are synthesized by
 `tools/make_a11y_cues_stdlib.py`, which uses **only the Python standard
 library** (`wave`, `math`, `random`). The sign/trainer generator above needs
 numpy and libsndfile, which are not available in every build environment, and
@@ -138,18 +152,26 @@ public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
 
 | File | Shape | SHA-1 | Bytes |
 | --- | --- | --- | --- |
-| `step.wav` | a soft dull thud, 60 ms | `16c3866af1e507dee918e94e4f1b817ec384865a` | 2690 |
-| `step_grass.wav` | a brighter rustle, 80 ms | `1c934d7d458cedaea3102b15c652af7d5875baee` | 3352 |
-| `step_sand.wav` | a longer, lower crunch, 100 ms | `c24320257cc14410699243b2ed61bba5eb495864` | 4454 |
+| `step.wav` | a soft dull thud, 60 ms | `6ff609c44230d478ac4dbbed43d409b108f755a3` | 2690 |
+| `step_grass.wav` | a brighter rustle, 80 ms | `6fa85e31918c9956466a3d95b5288143c37b9e73` | 3352 |
+| `step_sand.wav` | a longer, lower crunch, 100 ms | `b83d3a92dc4043d670b1b6ec3586d35f23b0f194` | 4454 |
 | `step_water.wav` | a splash: noise that opens and closes, 120 ms | `51543ff5ea04e1a2b1033b18cc9cec9dcddf3984` | 5336 |
+<<<<<<< HEAD
+| `step_ice.wav` | a bright tick under a short high ping, 70 ms | `7f6a365eeae1d1ad46568f253597a82d6b662941` | 3132 |
+| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `9a32c17c2d6d07c7981cdb962bf7f4005fad5211` | 3572 |
+| `wall.wav` | a dull double knock, 130 ms | `92ec67edc821a60b95118985bcb433a7ee50ff0c` | 5996 |
+| `ladder.wav` | three short notes, 310 ms | `a4708aab3c0d26738f07cafd4372c22a475712e1` | 13716 |
+| `berry_tree.wav` | two bright notes, 250 ms | `5cbec2cfe2c6bd5fcfd6ba4bca8b6ba563e00d0c` | 11068 |
+=======
 | `step_ice.wav` | a bright tick under a short high ping, 70 ms | `2b8f3c6688cbfc1e9a543de0934acc76707108fd` | 3132 |
 | `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
 | `wall.wav` | a dull double knock, 130 ms | `1756b41a62ce8d18280b505d1250bdcbf6df741d` | 5996 |
 | `stairs_ping.wav` | a clean short ping, 70 ms | `15f679a05b13f680e4bfc0a865f40e81dca69992` | 3132 |
+>>>>>>> origin/main
 
 The surfaces differ in **timbre, not pitch**: at 60-130 ms a pitch difference
 reads as melody, which is confusing when it arrives several times a second.
-The wall cue is the only one that repeats, so it is never mistaken for a step.
+The wall cue repeats unlike the footsteps.
 
 ### Kenney Interface Sounds (the original ten)
 
@@ -209,7 +231,11 @@ degrades a cue instead of silencing it:
 | `item` | `TONE_PROP_BEEP2` |
 | `door`, `map` | `TONE_PROP_PROMPT` |
 | `stairs_up` / `stairs_down` | `TONE_DTMF_9` / `TONE_DTMF_6` |
+<<<<<<< HEAD
+| `ladder` / `berry_tree` | `TONE_DTMF_8` / `TONE_DTMF_0` |
+=======
 | `stairs_ping` | `TONE_DTMF_8` |
+>>>>>>> origin/main
 | `npc`, `object`, `sign` | `TONE_PROP_BEEP` |
 | `trainer` | `TONE_PROP_ACK` |
 | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` | `TONE_DTMF_1`, `_2`, `_3`, `_4`, `_5`, `_7` |

@@ -15,7 +15,7 @@
 //                         0 any, 1 north, 2 south, 3 east, 4 west,
 //                         7 hidden item, 8 secret base
 //   The engine's own GetBackgroundEventAtPosition walks that 12-byte table,
-//   matching x, y and (record elevation == 0 or == the player's); its caller
+//   matching x, y and (record elevation == 3 or == the player's); its caller
 //   GetInteractedBackgroundEventScript then gates on kind, so a sign is only
 //   readable from the side it was authored for. Both are mirrored here.
 //   struct ObjectEvent    active:1 @0, invisible:1 @1.5, isPlayer:1 @2,
@@ -92,6 +92,7 @@ constexpr std::uint32_t kEventElevation = 0x0B;
 constexpr int kEventCount = 16;
 
 constexpr int kItemBallGraphics = 59;   // OBJ_EVENT_GFX_ITEM_BALL
+constexpr int kBerryTreeFirst = 60, kBerryTreeLast = 62;
 // Strength boulders and Rock Smash rocks are object events, so without naming
 // them the field says only "Object here" — which is the difference between a
 // puzzle and a wall for a blind player.
@@ -114,6 +115,7 @@ bool shoal_cave_map(int mapGroup, int mapNum) {
 
 // Announcement policy.
 constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
+constexpr int kTransitionElevation = 3;
 // A map line the cue layer dropped is retried for this many frames. It has to
 // outlast the MapTransition cooldown (90 frames in emerald_cues.cpp): walking
 // through a door and onto a warp, or the intro's own run of map loads, changes
@@ -144,6 +146,8 @@ struct Announcer {
     int npc_frame = -100000;
     int npc_dx = 999, npc_dy = 999, npc_kind = -1;   // who was last announced
     int look_x = -999, look_y = -999, look_kind = -1;  // what was looked at
+    int look_graphics = -1;
+    bool look_trainer = false;
     int conn_dir = -1;                                 // road edge already named
     int conn_frame = -100000;
     bool approached = false;    // gTrainerApproachedPlayer last frame, cue heard
@@ -162,6 +166,19 @@ Target g_target;
 
 std::string join(const char* a, const std::string& b, const char* c) {
     return std::string(a) + b + c;
+}
+
+bool person_graphics(int id) {
+    return (id >= 4 && id <= 40) || (id >= 42 && id <= 58) ||
+           (id >= 64 && id <= 75) || (id >= 83 && id <= 85) ||
+           (id >= 99 && id <= 110) || (id >= 115 && id <= 139) ||
+           id == 189 || id == 190 || id == 195 || id == 196 ||
+           id == 213 || id == 215 || id == 218 || id == 219 ||
+           id == 223 || id == 227 || id == 230 || id == 231 || id == 234;
+}
+
+bool berry_tree_graphics(int id) {
+    return id >= kBerryTreeFirst && id <= kBerryTreeLast;
 }
 
 // Background-event kind to the facing it demands (0 = read from any side,
@@ -186,6 +203,109 @@ const char* facing_word(int facing) {
         case 4: return "east";
         default: return "nearby";
     }
+}
+
+WarpKind warp_kind(int behavior) {
+    switch (behavior) {
+        case 0x60: case 0x69: case 0x6C: return WarpKind::Door;
+        case 0x61: return WarpKind::Ladder;
+        case 0x6A: return WarpKind::EscalatorUp;
+        case 0x6B: return WarpKind::EscalatorDown;
+        case 0x62: return WarpKind::ArrowEast;
+        case 0x63: return WarpKind::ArrowWest;
+        case 0x64: return WarpKind::ArrowNorth;
+        case 0x65: case 0x6D: case 0x6E: return WarpKind::ArrowSouth;
+        case 0x0D: case 0x0E: case 0x67: return WarpKind::WarpPanel;
+        case 0x0F: case 0x68: return WarpKind::Pit;
+        case 0x29: return WarpKind::Vent;
+        default: return WarpKind::Exit;
+    }
+}
+
+const char* warp_name(WarpKind kind) {
+    switch (kind) {
+        case WarpKind::Door: return "Door";
+        case WarpKind::Ladder: return "Ladder";
+        case WarpKind::EscalatorUp: return "Escalator up";
+        case WarpKind::EscalatorDown: return "Escalator down";
+        case WarpKind::WarpPanel: return "Warp panel";
+        case WarpKind::Pit: return "Pit";
+        case WarpKind::Vent: return "Steam vent";
+        default: return "Exit";
+    }
+}
+
+const char* warp_kind_json(WarpKind kind) {
+    switch (kind) {
+        case WarpKind::Door: return "door";
+        case WarpKind::Ladder: return "ladder";
+        case WarpKind::EscalatorUp: return "escalator_up";
+        case WarpKind::EscalatorDown: return "escalator_down";
+        case WarpKind::WarpPanel: return "warp_panel";
+        case WarpKind::Pit: return "pit";
+        case WarpKind::Vent: return "vent";
+        default: return "exit";
+    }
+}
+
+Cue warp_cue(WarpKind kind) {
+    if (kind == WarpKind::EscalatorUp) return Cue::StairsUp;
+    if (kind == WarpKind::EscalatorDown) return Cue::StairsDown;
+    if (kind == WarpKind::Ladder) return Cue::Ladder;
+    return Cue::Door;
+}
+
+std::string map_floor(int group, int num) {
+    const char* symbol = map_name_symbol(group, num);
+    if (!symbol) return {};
+    const char* suffix = std::strrchr(symbol, '_');
+    if (!suffix) return {};
+    ++suffix;
+    const bool basement = *suffix == 'B';
+    if (basement) ++suffix;
+    if (*suffix < '1' || *suffix > '9') return {};
+    int floor = 0;
+    while (*suffix >= '0' && *suffix <= '9') {
+        floor = floor * 10 + (*suffix++ - '0');
+        if (floor > 99) return {};
+    }
+    if (suffix[0] != 'F' || suffix[1] != '\0') return {};
+    return std::string(basement ? "basement level " : "floor ") + std::to_string(floor);
+}
+
+std::string map_description(int group, int num) {
+    const char* name = map_name_spoken(group, num);
+    if (!name) return {};
+    std::string result = name;
+    const std::string floor = map_floor(group, num);
+    if (floor.compare(0, 15, "basement level ") == 0 &&
+        result.size() >= 2 && result.compare(result.size() - 2, 2, " B") == 0)
+        result.erase(result.size() - 2);
+    if (!floor.empty()) result += ", " + floor;
+    return result;
+}
+
+std::string warp_description(const WarpInfo& w, const std::string& location) {
+    std::string say = std::string(warp_name(w.kind)) + " " + location + ".";
+    const std::string dest = map_description(w.mapGroup, w.mapNum);
+    if (!dest.empty()) say += " Leads to " + dest + ".";
+    switch (w.kind) {
+        case WarpKind::Door:
+            say += w.behavior == 0x69 ? " Walk north into it." : " Walk onto it.";
+            break;
+        case WarpKind::Ladder:
+        case WarpKind::EscalatorUp:
+        case WarpKind::EscalatorDown:
+        case WarpKind::WarpPanel: say += " Walk onto it."; break;
+        case WarpKind::Pit: say += " Walking onto it makes you fall."; break;
+        case WarpKind::Vent: say += " Walking onto it sends you upward."; break;
+        case WarpKind::ArrowNorth: say += " Walk north onto it."; break;
+        case WarpKind::ArrowSouth: say += " Walk south onto it."; break;
+        case WarpKind::ArrowEast: say += " Walk east onto it."; break;
+        case WarpKind::ArrowWest: say += " Walk west onto it."; break;
+        default: break;
+    }
+    return say;
 }
 
 }  // namespace
@@ -348,8 +468,7 @@ bool read_nav(const Mem& m, NavState* out) {
         m.ptr(warps, static_cast<std::size_t>(warp_count) * kWarpEventSize);
 
     n.warpCount = 0;
-    const char* const here_symbol = map_name_symbol(n.mapGroup, n.mapNum);
-    for (int i = 0; have_warps && i < warp_count && n.warpCount < kWarpSlots; ++i) {
+    for (int i = 0; have_warps && i < warp_count; ++i) {
         const std::uint32_t w = warps + static_cast<std::uint32_t>(i) * kWarpEventSize;
         WarpInfo info;
         info.x = m.s16(w + 0);
@@ -358,19 +477,12 @@ bool read_nav(const Mem& m, NavState* out) {
         info.warpId = m.u8(w + 5);
         info.mapNum = m.u8(w + 6);
         info.mapGroup = m.u8(w + 7);
-        // Destination 127/127 is the game's "no warp here" filler entry (the
-        // truck and several interior maps carry them); it is not an exit.
-        if (info.mapGroup == 127 || info.mapNum == 127) continue;
-        // Elevation is the tile's required elevation, not "this is stairs".
-        // A same-elevation ladder (every cave) and a door-metatile escalator
-        // (the department store, elevation 0) are floor changes; a door beside
-        // a stair is still a door. Behavior and the floor token decide.
-        const StairDir dir = classify_vertical_warp(
-            metatile_behavior_at(m, info.x, info.y), here_symbol,
-            map_name_symbol(info.mapGroup, info.mapNum), info.elevation, n.elevation);
-        info.stair = dir != StairDir::None;
-        info.stairDirKnown = dir == StairDir::Up || dir == StairDir::Down;
-        info.goesUp = dir == StairDir::Up;
+        info.behavior = map_behavior(m, info.x, info.y);
+        info.kind = warp_kind(info.behavior);
+        // Dynamic warp destinations are resolved by the game at runtime.
+        // Inert placeholder entries have no warp metatile and are ignored.
+        if ((info.mapGroup == 127 || info.mapNum == 127) &&
+            info.kind == WarpKind::Exit) continue;
         n.warps[n.warpCount++] = info;
     }
 
@@ -479,12 +591,7 @@ bool read_nav(const Mem& m, NavState* out) {
     for (int i = 0; i < n.warpCount; ++i) {
         const WarpInfo& w = n.warps[i];
         if (w.x != n.lookX - kMapOffset || w.y != n.lookY - kMapOffset) continue;
-        if (!w.stair)
-            n.lookKind = LookDoor;
-        else if (!w.stairDirKnown)
-            n.lookKind = LookStairs;
-        else
-            n.lookKind = w.goesUp ? LookStairsUp : LookStairsDown;
+        n.lookKind = LookWarp;
         break;
     }
     if (n.lookKind == LookNone) {
@@ -504,7 +611,8 @@ bool read_nav(const Mem& m, NavState* out) {
             const bool item = n.lookGraphics == kItemBallGraphics;
             const bool trainer = m.u8(e + kEventTrainerType) != 0;
             n.lookIsTrainer = trainer;
-            n.lookKind = item ? LookItem : (trainer ? LookPerson : LookObject);
+            n.lookKind = item ? LookItem :
+                ((trainer || person_graphics(n.lookGraphics)) ? LookPerson : LookObject);
             break;
         }
     }
@@ -512,18 +620,20 @@ bool read_nav(const Mem& m, NavState* out) {
     // Background events: the things with no sprite that the game still lets you
     // read by pressing A — signs, the wall clock, the TV. Same rule the engine
     // uses (GetBackgroundEventAtPosition): the faced tile, the player's
-    // elevation (or the record's own "any elevation" 0), and the authored
+    // elevation (or the record's transition elevation 3), and the authored
     // facing from the record's kind.
     if (n.lookKind == LookNone && have_events) {
         const int bg_count = m.u8(events + kMapEventsBgCount);
         const std::uint32_t bg_events = m.u32(events + kMapEventsBgEvents);
-        for (int i = 0; bg_events >= 0x08000000u && i < bg_count &&
+        const bool valid_bg = bg_events >= 0x08000000u &&
+            m.ptr(bg_events, static_cast<std::size_t>(bg_count) * kBgEventSize);
+        for (int i = 0; valid_bg && i < bg_count &&
                         i < kBgEventCountMax; ++i) {
             const std::uint32_t b = bg_events + static_cast<std::uint32_t>(i) * kBgEventSize;
             if (m.u16(b + kBgEventX) != n.lookX - kMapOffset) continue;
             if (m.u16(b + kBgEventY) != n.lookY - kMapOffset) continue;
             const int elevation = m.u8(b + kBgEventElevation);
-            if (elevation != 0 && elevation != n.elevation) continue;
+            if (elevation != kTransitionElevation && elevation != n.elevation) continue;
             const int required = bg_event_required_facing(m.u8(b + kBgEventKind));
             if (required < 0) continue;
             if (required != 0 && required != n.facing) continue;
@@ -541,15 +651,13 @@ bool tile_is_stairs(const Mem& m, int map_x, int map_y) {
     NavState n;
     if (!read_nav(m, &n) || !n.ok) return false;
     for (int i = 0; i < n.warpCount; ++i)
-        if (n.warps[i].stair && n.warps[i].x == map_x && n.warps[i].y == map_y)
+        if (n.warps[i].x == map_x && n.warps[i].y == map_y &&
+            classify_vertical_warp(n.warps[i].behavior,
+                map_name_symbol(n.mapGroup, n.mapNum),
+                map_name_symbol(n.warps[i].mapGroup, n.warps[i].mapNum),
+                n.warps[i].elevation, n.elevation) != StairDir::None)
             return true;
     return false;
-}
-
-const char* warp_kind_name(const WarpInfo& w) {
-    if (!w.stair) return "door";
-    if (!w.stairDirKnown) return "stairs";
-    return w.goesUp ? "stairs_up" : "stairs_down";
 }
 
 std::string nav_json(const NavState& n) {
@@ -565,7 +673,7 @@ std::string nav_json(const NavState& n) {
         const WarpInfo& w = n.warps[i];
         out += "{\"x\":" + std::to_string(w.x) + ",\"y\":" + std::to_string(w.y) +
                ",\"elev\":" + std::to_string(w.elevation) + ",\"kind\":\"" +
-               warp_kind_name(w) +
+               warp_kind_json(w.kind) +
                "\",\"dest\":[" + std::to_string(w.mapGroup) + "," +
                std::to_string(w.mapNum) + "]}";
     }
@@ -578,7 +686,7 @@ std::string nav_json(const NavState& n) {
         out += "{\"index\":" + std::to_string(n.nearestWarp);
         out += ",\"x\":" + std::to_string(w.x) + ",\"y\":" + std::to_string(w.y);
         out += ",\"kind\":\"";
-        out += warp_kind_name(w);
+        out += warp_kind_json(w.kind);
         out += "\",\"direction\":\"" + std::string(compass(n.warpDx, n.warpDy)) + "\"";
         out += ",\"dist\":" + std::to_string(n.warpDist);
         out += ",\"dest\":[" + std::to_string(w.mapGroup) + "," +
@@ -594,6 +702,17 @@ std::string nav_json(const NavState& n) {
         case LookItem: out += "item"; break;
         case LookObject: out += "object"; break;
         case LookReadable: out += "readable"; break;
+        case LookWarp: {
+            const char* kind = "exit";
+            for (int i = 0; i < n.warpCount; ++i)
+                if (n.warps[i].x == n.lookX - kMapOffset &&
+                    n.warps[i].y == n.lookY - kMapOffset) {
+                    kind = warp_kind_json(n.warps[i].kind);
+                    break;
+                }
+            out += kind;
+            break;
+        }
         default: out += "nothing"; break;
     }
     out += "\",\"x\":" + std::to_string(n.lookX) + ",\"y\":" + std::to_string(n.lookY);
@@ -625,11 +744,6 @@ void nav_set_target(int mapGroup, int mapNum, int x, int y) {
 
 void nav_clear_target() { g_target = Target{}; }
 
-bool landmark_object(int graphics) {
-    return graphics == kPushableBoulderGraphics || graphics == kBreakableRockGraphics ||
-           graphics == kCutTreeGraphics || graphics == kMovingBoxGraphics;
-}
-
 // Sound only, while the landmark is still what you are next to. Speech was
 // already said once above; this is the pulse that keeps a door, a stair, a
 // person or a sign findable after the sentence has finished. Each cue has its
@@ -637,23 +751,25 @@ bool landmark_object(int graphics) {
 void sustain_landmarks(const NavState& n, const Mem& m) {
     const int map_x = n.x - kMapOffset;
     const int map_y = n.y - kMapOffset;
-    bool door = n.lookKind == LookDoor;
-    bool stairs = n.lookKind == LookStairs || n.lookKind == LookStairsUp ||
-                  n.lookKind == LookStairsDown;
+    bool door = false, ladder = false, stairs = false;
     for (int i = 0; i < n.warpCount; ++i) {
         const int d = std::abs(n.warps[i].x - map_x) + std::abs(n.warps[i].y - map_y);
         if (d > kWarpNoticeTiles) continue;
-        if (n.warps[i].stair) stairs = true;
+        if (n.warps[i].kind == WarpKind::Ladder) ladder = true;
+        else if (n.warps[i].kind == WarpKind::EscalatorUp ||
+                 n.warps[i].kind == WarpKind::EscalatorDown) stairs = true;
         else door = true;
     }
     if (stair_dir_of_behavior(metatile_behavior_at(m, map_x, map_y)) != StairDir::None)
         stairs = true;
     if (door) play_cue_beacon(Cue::Door);
+    if (ladder) play_cue_beacon(Cue::Ladder);
     if (stairs) play_cue_beacon(Cue::StepStairs);
 
     if (n.lookKind == LookReadable) play_cue_beacon(Cue::Sign);
     if (n.lookKind == LookItem) play_cue_beacon(Cue::Item);
-    if (n.lookKind == LookObject) play_cue_beacon(Cue::Object);
+    if (n.lookKind == LookObject)
+        play_cue_beacon(berry_tree_graphics(n.lookGraphics) ? Cue::BerryTree : Cue::Object);
     if (n.lookKind == LookPerson)
         play_cue_beacon(n.lookIsTrainer ? Cue::Trainer : Cue::Npc);
 
@@ -662,8 +778,9 @@ void sustain_landmarks(const NavState& n, const Mem& m) {
     if (n.npcDist > 0 && !facing_neighbor) {
         if (n.npcIsItem) play_cue_beacon(Cue::Item);
         else if (n.npcIsTrainer) play_cue_beacon(Cue::Trainer);
-        else if (landmark_object(n.npcGraphics)) play_cue_beacon(Cue::Object);
-        else play_cue_beacon(Cue::Npc);
+        else if (berry_tree_graphics(n.npcGraphics)) play_cue_beacon(Cue::BerryTree);
+        else if (person_graphics(n.npcGraphics)) play_cue_beacon(Cue::Npc);
+        else play_cue_beacon(Cue::Object);
     }
 }
 
@@ -683,6 +800,10 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     NavState n;
     if (!read_nav(m, &n) || !n.ok) return;
 
+    if (g_ann.have_map && (n.mapGroup != g_ann.mapGroup || n.mapNum != g_ann.mapNum)) {
+        g_ann.map_retry = 0;
+        g_ann.map_line[0] = '\0';
+    }
     // Retry a room announcement the cue layer refused a moment ago. Safe to
     // repeat: the text is fixed and it only runs until the cue sounds.
     if (g_ann.map_retry > 0) {
@@ -705,6 +826,10 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         g_ann.mapGroup = n.mapGroup;
         g_ann.mapNum = n.mapNum;
         g_ann.warp_index = -1;
+        g_ann.look_kind = -1;
+        g_ann.npc_dx = g_ann.npc_dy = 999;
+        g_ann.npc_kind = -1;
+        g_ann.conn_dir = -1;
         // Shoal Cave's rooms are named "Low Tide" whatever the tide is doing,
         // because that is the room's name and not its state. FLAG_SYS_SHOAL_TIDE
         // is what the cave's own scripts test to pick which rooms exist, so the
@@ -723,10 +848,10 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             // there meant the opening room had no name at all and the player
             // began the game nowhere in particular. A name it is; a change it
             // is not.
-            const char* name = map_name_spoken(n.mapGroup, n.mapNum);
+            const std::string name = map_description(n.mapGroup, n.mapNum);
             char line[160] = {};
-            if (name)
-                std::snprintf(line, sizeof(line), first ? "%s." : "New area. %s.", name);
+            if (!name.empty())
+                std::snprintf(line, sizeof(line), first ? "%s." : "New area. %s.", name.c_str());
             else if (!first)
                 std::snprintf(line, sizeof(line), "New area.");
             if (shoal) {
@@ -832,37 +957,23 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     // back to it and it says nothing. The key includes the tile so walking
     // along a wall of doors does not repeat the same one.
     const bool look_changed = n.lookKind != g_ann.look_kind ||
-                              n.lookX != g_ann.look_x || n.lookY != g_ann.look_y;
+                              n.lookX != g_ann.look_x || n.lookY != g_ann.look_y ||
+                              n.lookGraphics != g_ann.look_graphics ||
+                              n.lookIsTrainer != g_ann.look_trainer;
     if (look_changed) {
         bool announced = false;
         switch (n.lookKind) {
-            case LookDoor: {
-                // Name the destination, so a door is a decision and not a
-                // guess: standing in a town's doorway, "where does this go?"
-                // is the question a sighted player answers from the sign.
-                const char* dest = nullptr;
+            case LookWarp: {
                 for (int i = 0; i < n.warpCount; ++i) {
                     if (n.warps[i].x == n.lookX - kMapOffset &&
                         n.warps[i].y == n.lookY - kMapOffset) {
-                        dest = map_name_spoken(n.warps[i].mapGroup, n.warps[i].mapNum);
+                        const std::string say = warp_description(n.warps[i], "ahead");
+                        announced = play_cue(warp_cue(n.warps[i].kind), say.c_str());
                         break;
                     }
                 }
-                std::string say = "Door here.";
-                if (dest) say += std::string(" Leads to ") + dest + ".";
-                say += " Press A to exit.";
-                announced = play_cue(Cue::Door, say.c_str());
                 break;
             }
-            case LookStairsUp:
-                announced = play_cue(Cue::StairsUp, "Stairs up here. Walk onto them.");
-                break;
-            case LookStairsDown:
-                announced = play_cue(Cue::StairsDown, "Stairs down here. Walk onto them.");
-                break;
-            case LookStairs:
-                announced = play_cue(Cue::StepStairs, "Stairs here. Walk onto them.");
-                break;
             case LookPerson:
                 // A trainer gets its own sound: "someone here" and "someone
                 // who will challenge you" are different news.
@@ -876,7 +987,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 announced = play_cue(Cue::Item, "Item here. Press A to pick it up.");
                 break;
             case LookObject:
-                if (n.lookGraphics == kPushableBoulderGraphics) {
+                if (berry_tree_graphics(n.lookGraphics)) {
+                    announced = play_cue(Cue::BerryTree, "Berry tree ahead. Press A.");
+                } else if (n.lookGraphics == kMovingBoxGraphics) {
+                    announced = play_cue(Cue::Object, "Box ahead. Press A.");
+                } else if (n.lookGraphics == kPushableBoulderGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
                     const std::string say =
@@ -917,6 +1032,8 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             g_ann.look_kind = n.lookKind;
             g_ann.look_x = n.lookX;
             g_ann.look_y = n.lookY;
+            g_ann.look_graphics = n.lookGraphics;
+            g_ann.look_trainer = n.lookIsTrainer;
         }
     }
 
@@ -947,20 +1064,8 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             const std::string steps = n.warpDist == 1
                 ? std::string("one step ")
                 : (n.warpDist == 2 ? std::string("two steps ") : std::string());
-            if (w.stair) {
-                const char* head = !w.stairDirKnown ? "Stairs "
-                                   : (w.goesUp ? "Stairs up " : "Stairs down ");
-                const Cue cue = !w.stairDirKnown ? Cue::StepStairs
-                                : (w.goesUp ? Cue::StairsUp : Cue::StairsDown);
-                const std::string say = join(head, steps + where + ". Walk onto them.", "");
-                if (play_cue(cue, say.c_str())) remember();
-            } else {
-                std::string say = join("Door ", steps + where + ".", "");
-                const char* dest = map_name_spoken(w.mapGroup, w.mapNum);
-                if (dest) say += std::string(" Leads to ") + dest + ".";
-                say += " Press A to exit.";
-                if (play_cue(Cue::Door, say.c_str())) remember();
-            }
+            const std::string say = warp_description(w, steps + where);
+            if (play_cue(warp_cue(w.kind), say.c_str())) remember();
         }
     } else if (n.nearestWarp >= 0 && n.warpDist > kWarpNoticeTiles + 1) {
         g_ann.warp_index = -1;   // walked away: re-announce on the next approach
@@ -972,7 +1077,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         g_ann.npc_dy = 999;
         g_ann.npc_kind = -1;
     }
-    const int npc_kind = n.npcIsItem ? 2 : (n.npcIsTrainer ? 1 : 0);
+    const int npc_kind = n.npcGraphics * 4 + (n.npcIsItem ? 2 : (n.npcIsTrainer ? 1 : 0));
     const bool npc_changed = n.npcDist > 0 &&
         (n.npcDx != g_ann.npc_dx || n.npcDy != g_ann.npc_dy || npc_kind != g_ann.npc_kind);
     if (look_is_npc) {
@@ -1000,6 +1105,9 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         } else if (n.npcGraphics == kMovingBoxGraphics) {
             const std::string say = join("Box ", where + ". Press A.", "");
             if (play_cue(Cue::Object, say.c_str())) remember();
+        } else if (berry_tree_graphics(n.npcGraphics)) {
+            const std::string say = join("Berry tree ", where + ". Press A.", "");
+            if (play_cue(Cue::BerryTree, say.c_str())) remember();
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
             const std::string say =
                 boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
@@ -1010,9 +1118,12 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         } else if (n.npcGraphics == kBreakableRockGraphics) {
             const std::string say = rock_line(m, n.npcDx, n.npcDy);
             if (play_cue(Cue::Object, say.c_str())) remember();
-        } else {
+        } else if (person_graphics(n.npcGraphics)) {
             const std::string say = join("Person ", where + ". Press A to talk.", "");
             if (play_cue(Cue::Npc, say.c_str())) remember();
+        } else {
+            const std::string say = join("Object ", where + ". Press A.", "");
+            if (play_cue(Cue::Object, say.c_str())) remember();
         }
     }
 

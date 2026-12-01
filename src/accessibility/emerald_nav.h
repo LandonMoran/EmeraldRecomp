@@ -4,8 +4,8 @@
 // Emerald keeps the current map's interactive geometry in the map header: a
 // pointer to MapEvents in ROM, which lists warp tiles (doors, stairs, cave
 // mouths) with their coordinates, elevation and destination map. Reading that
-// gives a blind player what a sighted one gets from the screen: which exits
-// this room has, where the nearest one is, and which button opens it.
+// supplies nearby destinations and their approach directions; tile behavior
+// distinguishes doors, ladders and escalators when the game identifies them.
 //
 // The layer only READS guest memory. Nothing here writes to the game or steers
 // it; announcements are spoken through the accessibility sink.
@@ -21,19 +21,19 @@ namespace emerald::touch { struct SceneState; }
 
 namespace emerald::accessibility {
 
+enum class WarpKind {
+    Exit, Door, Ladder, EscalatorUp, EscalatorDown, ArrowNorth, ArrowSouth,
+    ArrowEast, ArrowWest, WarpPanel, Pit, Vent
+};
+
 struct WarpInfo {
     int x = 0, y = 0;
     int elevation = 0;
+    int behavior = 0;
     int warpId = 0;
     int mapGroup = -1, mapNum = -1;
-    bool stair = false;         // a floor change, not a same-floor door
-    bool goesUp = false;        // meaningful when stairDirKnown
-    bool stairDirKnown = false; // false: a stair whose direction is not in the data
+    WarpKind kind = WarpKind::Exit;
 };
-
-// Petalburg Gym has 38 warps. Eight silently dropped the rest, so a door past
-// the eighth never existed for the player. Forty covers every map in the ROM.
-constexpr int kWarpSlots = 40;
 
 // What sits on the tile the player is looking at. The field layer announces
 // this only when the player looks at it (turns to face it, or walks up to it
@@ -48,6 +48,7 @@ enum LookKind {
     LookItem,
     LookObject,
     LookReadable,   // a background event: a sign, the wall clock, the TV
+    LookWarp,
 };
 
 struct NavState {
@@ -58,7 +59,7 @@ struct NavState {
     int mapGroup = -1, mapNum = -1;
 
     int warpCount = 0;
-    WarpInfo warps[kWarpSlots];
+    WarpInfo warps[255];
 
     // Map connections: which edge of this map walks onto another map. A town's
     // exits are not warps, so without these a player hears the geometry and

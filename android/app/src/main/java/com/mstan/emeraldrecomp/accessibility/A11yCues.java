@@ -363,6 +363,12 @@ public final class A11yCues {
             case "stairs_down":
                 tone = ToneGenerator.TONE_DTMF_6;
                 break;
+            case "ladder":
+                tone = ToneGenerator.TONE_DTMF_8;
+                break;
+            case "berry_tree":
+                tone = ToneGenerator.TONE_DTMF_0;
+                break;
             case "stairs_ping":
                 tone = ToneGenerator.TONE_DTMF_8;
                 break;
