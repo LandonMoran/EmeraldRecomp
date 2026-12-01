@@ -1,0 +1,95 @@
+boot frame 1400 scene other
+step 0 loc (0, 0) pos (0, 0) scene other
+step 1 loc (0, 0) pos (0, 0) scene title_menus
+step 2 loc (0, 0) pos (0, 0) scene title_menus
+step 3 loc (0, 0) pos (0, 0) scene title_menus
+step 4 loc (0, 0) pos (0, 0) scene title_menus
+step 5 loc (0, 0) pos (0, 0) scene title_menus
+step 6 loc (0, 0) pos (0, 0) scene title_menus
+step 7 loc (0, 0) pos (0, 0) scene title_menus
+step 8 loc (0, 0) pos (0, 0) scene title_menus
+step 9 loc (0, 0) pos (0, 0) scene title_menus
+step 10 loc (0, 0) pos (0, 0) scene title_menus
+step 11 loc (0, 0) pos (0, 0) scene title_menus
+step 12 loc (0, 0) pos (0, 0) scene title_menus
+step 13 loc (0, 0) pos (0, 0) scene title_menus
+step 14 loc (0, 0) pos (0, 0) scene title_menus
+step 15 loc (0, 0) pos (0, 0) scene title_menus
+step 16 loc (0, 0) pos (0, 0) scene title_menus
+step 17 loc (0, 0) pos (0, 0) scene title_menus
+step 18 loc (0, 0) pos (0, 0) scene title_menus
+step 19 loc (0, 0) pos (0, 0) scene title_menus
+step 20 loc (0, 0) pos (0, 0) scene title_menus
+step 21 loc (0, 0) pos (0, 0) scene title_menus
+step 22 loc (0, 0) pos (0, 0) scene title_menus
+step 23 loc (0, 0) pos (0, 0) scene title_menus
+step 24 loc (0, 0) pos (0, 0) scene title_menus
+step 25 loc (0, 0) pos (0, 0) scene title_menus
+step 26 loc (0, 0) pos (0, 0) scene title_menus
+step 27 loc (0, 0) pos (0, 0) scene title_menus
+step 28 loc (0, 0) pos (0, 0) scene title_menus
+step 29 loc (0, 0) pos (0, 0) scene title_menus
+step 30 loc (0, 0) pos (0, 0) scene title_menus
+step 31 loc (0, 0) pos (0, 0) scene title_menus
+step 32 loc (0, 0) pos (0, 0) scene title_menus
+step 33 loc (0, 0) pos (0, 0) scene title_menus
+step 34 loc (0, 0) pos (0, 0) scene title_menus
+step 35 loc (0, 0) pos (0, 0) scene title_menus
+step 36 loc (0, 0) pos (0, 0) scene title_menus
+step 37 loc (0, 0) pos (0, 0) scene title_menus
+step 38 loc (0, 0) pos (0, 0) scene title_menus
+step 39 loc (0, 0) pos (0, 0) scene title_menus
+step 40 loc (0, 0) pos (0, 0) scene title_menus
+step 41 loc (0, 0) pos (0, 0) scene title_menus
+step 42 loc (0, 0) pos (0, 0) scene title_menus
+step 43 loc (0, 0) pos (0, 0) scene title_menus
+step 44 loc (0, 0) pos (0, 0) scene title_menus
+step 45 loc (0, 0) pos (0, 0) scene title_menus
+step 46 loc (0, 0) pos (0, 0) scene title_menus
+step 47 loc (0, 0) pos (0, 0) scene title_menus
+step 48 loc (0, 0) pos (0, 0) scene title_menus
+step 49 loc (0, 0) pos (0, 0) scene title_menus
+step 50 loc (0, 0) pos (0, 0) scene title_menus
+step 51 loc (0, 0) pos (0, 0) scene title_menus
+step 52 loc (0, 0) pos (0, 0) scene title_menus
+step 53 loc (0, 0) pos (0, 0) scene title_menus
+step 54 loc (0, 0) pos (0, 0) scene title_menus
+step 55 loc (0, 0) pos (0, 0) scene title_menus
+step 56 loc (0, 0) pos (0, 0) scene title_menus
+step 57 loc (0, 0) pos (0, 0) scene title_menus
+step 58 loc (0, 0) pos (0, 0) scene naming
+step 59 loc (0, 0) pos (0, 0) scene title_menus
+step 60 loc (0, 0) pos (0, 0) scene title_menus
+step 61 loc (0, 0) pos (0, 0) scene title_menus
+step 62 loc (0, 0) pos (0, 0) scene title_menus
+step 63 loc (0, 0) pos (0, 0) scene title_menus
+step 64 loc (0, 0) pos (0, 0) scene title_menus
+step 65 loc (0, 0) pos (0, 0) scene title_menus
+step 66 loc (0, 0) pos (0, 0) scene title_menus
+step 67 loc (0, 0) pos (0, 0) scene title_menus
+step 68 loc (0, 0) pos (0, 0) scene title_menus
+step 69 loc (0, 0) pos (0, 0) scene title_menus
+step 70 loc (0, 0) pos (0, 0) scene title_menus
+step 71 loc (0, 0) pos (0, 0) scene title_menus
+step 72 loc (0, 0) pos (0, 0) scene title_menus
+step 73 loc (0, 0) pos (0, 0) scene title_menus
+step 74 loc (0, 0) pos (0, 0) scene title_menus
+step 75 loc (0, 0) pos (0, 0) scene title_menus
+step 76 loc (0, 0) pos (0, 0) scene title_menus
+step 77 loc (0, 0) pos (0, 0) scene title_menus
+step 78 loc (0, 0) pos (0, 0) scene title_menus
+step 79 loc (0, 0) pos (0, 0) scene title_menus
+step 80 loc (0, 0) pos (0, 0) scene title_menus
+step 81 loc (0, 0) pos (0, 0) scene title_menus
+step 82 loc (0, 0) pos (0, 0) scene title_menus
+step 83 loc (0, 0) pos (0, 0) scene title_menus
+step 84 loc (0, 0) pos (0, 0) scene title_menus
+step 85 loc (0, 0) pos (0, 0) scene title_menus
+at truck (40, 25) (2, 2) frame 7500
+after 1560 idle frames: lock 0 script 2 box 0 pos (2, 2) frame 9060
+savestate {'ok': True, 'saved': 'build/play/truck.state'}
+--- movement ---
+right 0 pos (3, 2) obj {'eid': 0, 'flags0': 193, 'flags1': 128, 'x': 3, 'y': 2, 'facing': 4} lock 0
+right 1 pos (4, 2) obj {'eid': 0, 'flags0': 193, 'flags1': 128, 'x': 4, 'y': 2, 'facing': 4} lock 0
+right 2 pos (3, 10) obj {'eid': 0, 'flags0': 193, 'flags1': 128, 'x': 3, 'y': 10, 'facing': 1} lock 1
+savestate {'ok': True, 'saved': 'build/play/truck_moved.state'}
