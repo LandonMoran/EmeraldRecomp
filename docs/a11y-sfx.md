@@ -22,8 +22,9 @@ navigation code.
 | Cue | Event | Asset | Spoken alongside (optional) |
 | --- | --- | --- | --- |
 | `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door here. Press A to exit." / "Door two steps north. Press A to exit." |
-| `stairs_up` | Stairs that lead up are near | `stairs_up.ogg` | "Stairs up … Walk onto them." |
-| `stairs_down` | Stairs that lead down are near | `stairs_down.ogg` | "Stairs down … Walk onto them." |
+| `stairs_up` | Stairs that lead up are near (spoken once) | `stairs_up.ogg` | "Stairs up … Walk onto them." |
+| `stairs_down` | Stairs that lead down are near (spoken once) | `stairs_down.ogg` | "Stairs down … Walk onto them." |
+| `step_stairs` | A step on stairs, and the repeating ping while stairs are in range | `stairs_ping.wav` | "Stairs here. Walk onto them." when the direction is unknown |
 | `map_transition` | The map changed (door, stairs, script warp) | `map.ogg` | "New area." plus the area's own speech |
 | `npc` | A person is adjacent | `npc.ogg` | "Person west. Press A to talk." |
 | `object` | An interactive object is adjacent | `object.ogg` | "Object east. Press A." |
@@ -58,8 +59,12 @@ here, and it is what makes "am I still moving?" answerable at all.
   step is water whatever the tile says (`gPlayerAvatar.flags` bit 3).
 * Footsteps are **priority 0 with a 6-frame cooldown**, unlike every other cue:
   rate-limiting them like announcements would silence exactly the moments the
-  player is walking quickly. That also means any other cue wins the 12-frame
-  global gap, so a door or a sign is never lost under a step.
+  player is walking quickly. They ignore the 12-frame global gap, so a door
+  line or a landmark beacon cannot swallow the step being counted. They still
+  do not block a higher cue.
+* A step onto stairs plays `stairs_ping` instead of the surface thud, so
+  movement on stairs is a countable ping. The same ping is the presence sound
+  while stairs are merely nearby.
 * A refused step — pressing into a wall, a closed door or a fence — sounds
   `wall` as well as speaking "Blocked north.". The bump is how the edge of a
   room is found by ear rather than only being told once.
@@ -76,13 +81,17 @@ get the cues; with cue play disabled you still get the announcements.
 
 ## Anti-repetition
 
-* Each cue has its own cooldown in `kCueTable` (in frames, 60 fps), so a door
-  does not retrigger while you stand next to it.
-* A global gap of 12 frames separates any two cues, and higher-priority cues
-  (`door`, `map_transition`, `interact_ok`, `interact_fail`) win over ambience.
-* A nearby person/item/object is announced again only when it changes (different
-  tile or different kind). Nothing repeats on a timer, so standing still is
-  silent.
+* Each announcement has its own cooldown in `kCueTable` (in frames, 60 fps), so
+  the sentence does not retrigger while you stand next to a door.
+* The sound does. While a door, stairs, a person, a sign, an item or an object
+  is still in range, that cue's asset pulses about every 24 frames (0.4 s),
+  sound only. Speech stays once. The pulse ignores the announcement cooldown
+  and the global gap, and it does not set the gap, so it cannot swallow a step
+  or a sentence.
+* A global gap of 12 frames separates announcements. Higher-priority cues win
+  over a lower one. Footsteps (priority 0) are exempt from being dropped by it.
+* A nearby person/item/object is *spoken* again only when it changes (different
+  tile or different kind). Standing still does not repeat the sentence.
 * A new cue is at least 12 frames (200 ms) after the last one and the longest
   asset is 0.5 s (`map.ogg`), so at most four are sounding at once. The player
   builds its `SoundPool` with six streams: with two, the platform stopped the
@@ -136,6 +145,7 @@ public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
 | `step_ice.wav` | a bright tick under a short high ping, 70 ms | `2b8f3c6688cbfc1e9a543de0934acc76707108fd` | 3132 |
 | `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
 | `wall.wav` | a dull double knock, 130 ms | `1756b41a62ce8d18280b505d1250bdcbf6df741d` | 5996 |
+| `stairs_ping.wav` | a clean short ping, 70 ms | `15f679a05b13f680e4bfc0a865f40e81dca69992` | 3132 |
 
 The surfaces differ in **timbre, not pitch**: at 60-130 ms a pitch difference
 reads as melody, which is confusing when it arrives several times a second.
@@ -199,6 +209,7 @@ degrades a cue instead of silencing it:
 | `item` | `TONE_PROP_BEEP2` |
 | `door`, `map` | `TONE_PROP_PROMPT` |
 | `stairs_up` / `stairs_down` | `TONE_DTMF_9` / `TONE_DTMF_6` |
+| `stairs_ping` | `TONE_DTMF_8` |
 | `npc`, `object`, `sign` | `TONE_PROP_BEEP` |
 | `trainer` | `TONE_PROP_ACK` |
 | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` | `TONE_DTMF_1`, `_2`, `_3`, `_4`, `_5`, `_7` |
