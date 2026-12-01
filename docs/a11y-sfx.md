@@ -125,6 +125,27 @@ Their `s_stairup` / `s_stairdown` are also imported (`stairs_up`,
 `stairs_down`). The `gb/` folder (`menusel`, `s_cut`, `s_rod`, `s_fly`,
 `s_whirl`) belongs to the Game Boy games and has no GBA trigger.
 
+## Level and stream budget
+
+The imported cues are game-audio captures, not designed earcons, so two things
+had to be fixed before they could be heard over Emerald's own music:
+
+* **Loudness.** The captures arrived at whatever gain the recording had —
+  `door.wav` peaked at −6 dBFS, `wall.wav` and `switch.wav` the same, while
+  `menu_click.wav` peaked at 0 — so the door was half the loudness of a cursor
+  click. `tools/normalize_a11y_sfx.py` trims the silence off each WAV, caps its
+  length, fades the cut, and peak-normalises every cue to **−1.5 dBFS**.
+* **Stream budget.** The step cue fires every 100 ms (a 6-frame cooldown), and
+  `step_grass.wav` was 0.86 s long: footsteps alone needed nine `SoundPool`
+  streams while the pool had six, so every door, stairs and wall cue had its
+  stream stolen by the next footstep about 100 ms in. That is heard as "the door
+  sound is gone" and "all the cues are quiet". Footsteps are trimmed to 0.20 s
+  (shorter than the gap between steps) and the pool holds 24 streams, so no cue
+  that can legitimately overlap another is cut off.
+
+Run `python3 tools/normalize_a11y_sfx.py --check` to see what a re-import would
+change; it exits 1 when anything would.
+
 ## Anti-repetition
 
 * Each cue has its own cooldown in `kCueTable` (in frames, 60 fps), so a door

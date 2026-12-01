@@ -112,13 +112,17 @@ public final class A11yCues {
                     .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
-            // Six, not two. The cue layer keeps a 12-frame (200 ms) global gap
-            // and the longest asset is 0.5 s (map.ogg), so up to four cues can
-            // legitimately be sounding together. With two streams SoundPool
-            // stopped the oldest stream to make room, which cuts a cue off in
-            // the middle - heard as choppy, half-length cues.
+            // Twenty-four, not six. Six was sized for the original half-second
+            // blips, but the imported Pokemon Access cues are game-audio
+            // captures and the footstep cue retriggers every 100 ms (a 6-frame
+            // cooldown), so footsteps alone held six streams of a 0.53 s sample.
+            // Every door, stairs and wall cue had its stream stolen by the next
+            // footstep about 100 ms in: heard as "the door sound is gone" and
+            // "all the cues are quiet". The step samples are trimmed to 0.2 s by
+            // tools/normalize_a11y_sfx.py, and the pool is large enough that no
+            // legitimately overlapping cue can be cut off by another one.
             sPool = new SoundPool.Builder()
-                    .setMaxStreams(6)
+                    .setMaxStreams(24)
                     .setAudioAttributes(attrs)
                     .build();
             sPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
