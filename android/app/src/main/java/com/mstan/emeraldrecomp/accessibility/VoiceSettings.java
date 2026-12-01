@@ -277,17 +277,28 @@ final class VoiceSettings {
      * the engine's default (setLanguage has already chosen the language), and
      * says so in the log rather than leaving the player wondering why the row
      * and the sound disagree.
+     * 
+     * The stored voice name must match both the name AND the engine package,
+     * because the same voice name (e.g., "en-US-Standard") can exist in multiple
+     * engines (Google, Samsung, etc.). Matching by name alone could select a
+     * voice from the wrong engine.
      */
     static boolean applyVoice(Context context, TextToSpeech tts) {
         if (context == null || tts == null) return false;
         final String stored = voice(context);
         if (stored.isEmpty()) return false;
+        final String storedEngine = engine(context); // may be "" for system default
         try {
             final Set<Voice> installed = tts.getVoices();
             if (installed == null) return false;
             for (Voice voice : installed) {
                 if (voice != null && stored.equals(voice.getName())) {
-                    return tts.setVoice(voice) == TextToSpeech.SUCCESS;
+                    // Verify the voice belongs to the selected engine.
+                    String voiceEngine = voice.getEngine();
+                    if (voiceEngine == null) voiceEngine = "";
+                    if (storedEngine.equals(voiceEngine)) {
+                        return tts.setVoice(voice) == TextToSpeech.SUCCESS;
+                    }
                 }
             }
         } catch (RuntimeException error) {

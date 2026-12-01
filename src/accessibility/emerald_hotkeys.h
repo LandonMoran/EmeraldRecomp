@@ -114,12 +114,22 @@ public:
             // chord made every press a Stop and the screen could never be
             // read. Read wins; stop is unavailable until it is given its own
             // button, which is what controller_hotkeys_help() already says.
-            if ((edge & binds_.read) && stop_key != kPadNone &&
+            // If both read and stop keys are pressed on the same frame (simultaneous
+            // press, possible via synthetic input/TCP), the order is ambiguous.
+            // Treat simultaneous press as Read, not Stop.
+            const bool read_edge = (edge & binds_.read) != 0;
+            const bool stop_edge = stop_key != kPadNone && stop_key != binds_.read && (edge & stop_key) != 0;
+            if (read_edge && stop_edge) {
+                // Simultaneous press: order ambiguous, Read wins
+                waiting_ = false;
+                return Hotkey::Read;
+            }
+            if (read_edge && stop_key != kPadNone &&
                 stop_key != binds_.read && (pressed & stop_key)) {
                 waiting_ = false;                       // stop button, then read
                 return Hotkey::Stop;
             }
-            if (edge & binds_.read) {
+            if (read_edge) {
                 waiting_ = false;
                 return Hotkey::Read;
             }

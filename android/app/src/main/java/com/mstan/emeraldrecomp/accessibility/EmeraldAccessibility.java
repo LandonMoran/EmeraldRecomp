@@ -58,6 +58,7 @@ public final class EmeraldAccessibility {
     public static boolean attach(Activity a) {
         if (a == null) return false;
         activity = a;
+        ttsAttempts = 0; // Reset retry budget on each fresh attach
         a.runOnUiThread(new Runnable() {
             public void run() {
                 // The voice comes first: the engine must not depend on the SDL

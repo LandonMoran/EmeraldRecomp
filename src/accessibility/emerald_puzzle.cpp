@@ -438,6 +438,9 @@ struct Tracker {
     unsigned stone_hash = 0;         // statue tiles, so a switch that moves only
     bool have_stone = false;         // them is still audible
     int stone_frame = -1000;
+    unsigned puzzle_object_hash = 0; // non-statue puzzle objects (turnstiles, barriers)
+    bool have_puzzle_objects = false;
+    int puzzle_object_frame = -1000;
     int ice_steps = -1;
 
     // Refused steps: a press that ends without the player leaving the tile.
@@ -489,6 +492,9 @@ void reset_map_state() {
     g_t.stone_hash = 0;
     g_t.have_stone = false;
     g_t.stone_frame = -1000;
+    g_t.puzzle_object_hash = 0;
+    g_t.have_puzzle_objects = false;
+    g_t.puzzle_object_frame = -1000;
     g_t.ice_steps = -1;
     g_t.press_active = false;
     g_t.press_moved = false;
@@ -878,11 +884,20 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
     if (underfoot != Terrain::Plain &&
         (static_cast<int>(underfoot) != g_t.announced_underfoot ||
          p.x != g_t.announced_underfoot_x || p.y != g_t.announced_underfoot_y)) {
+        // Ice cracking underfoot: if the tile was Ice or ThinIce and is now
+        // CrackedIce, the player gets no visual cue - announce the transition.
+        const bool ice_cracked = (g_t.announced_underfoot == static_cast<int>(Terrain::Ice) ||
+                                  g_t.announced_underfoot == static_cast<int>(Terrain::ThinIce)) &&
+                                  underfoot == Terrain::CrackedIce &&
+                                  p.x == g_t.announced_underfoot_x && p.y == g_t.announced_underfoot_y;
         g_t.announced_underfoot = static_cast<int>(underfoot);
         g_t.announced_underfoot_x = p.x;
         g_t.announced_underfoot_y = p.y;
-        if (const char* line = terrain_speech(underfoot); line && *line)
+        if (ice_cracked) {
+            speak_now("The ice cracks!", false, true);
+        } else if (const char* line = terrain_speech(underfoot); line && *line) {
             speak_now(line, false);
+        }
     }
     // ── Footsteps ────────────────────────────────────────────────────────
     // Walking is the one thing a player does constantly and the game says
@@ -1047,6 +1062,40 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
         } else {
             g_t.have_stone = false;
         }
+    }
+
+    // ── Puzzle objects (turnstiles, barriers, etc.) ───────────────────────
+    // Fortree Gym turnstiles, Mauville Gym barriers, and similar puzzle objects
+    // are object events that move/rotate via scripts without metatile changes.
+    // The room diff only sees metatile rewrites (setmetatile), so object motion
+    // was invisible. Hash all non-player, non-statue objects on puzzle maps.
+    if (g_t.puzzle_map) {
+        unsigned hash = 2166136261u;
+        for (int i = 0; i < kEventCount; ++i) {
+            const std::uint32_t e = addr::gObjectEvents + static_cast<std::uint32_t>(i) * kEventSize;
+            if ((m.u8(e) & 0x01) == 0) continue;       // inactive slot
+            if ((m.u8(e + 1) & 0x60) != 0) continue;   // invisible / off-screen
+            if ((m.u8(e + 2) & 0x01) != 0) continue;   // the player
+            if (m.u8(e + kEventMapNum) != p.mapNum) continue;
+            if (m.u8(e + kEventMapGroup) != p.mapGroup) continue;
+            const int gfx = m.u8(e + kEventGraphics);
+            if (gfx == kStatueGraphics) continue;      // already tracked above
+            const int x = m.s16(e + kEventCoords) - kMapOffset;
+            const int y = m.s16(e + kEventCoords + 2) - kMapOffset;
+            hash = (hash ^ static_cast<unsigned>(x * 131 + y + gfx * 17)) * 16777619u;
+        }
+        if (!g_t.have_puzzle_objects) {
+            g_t.have_puzzle_objects = true;
+            g_t.puzzle_object_hash = hash;
+        } else if (hash != g_t.puzzle_object_hash) {
+            g_t.puzzle_object_hash = hash;
+            if (g_t.frame - g_t.puzzle_object_frame > 90) {
+                g_t.puzzle_object_frame = g_t.frame;
+                speak_now("Objects moved.", false, true);
+            }
+        }
+    } else {
+        g_t.have_puzzle_objects = false;
     }
 
     // Sootopolis's staircase opens at 8, 28 and 67 ice steps, and the map script
