@@ -145,13 +145,18 @@ static void check_retry_after_gap() {
     a11y::cues_frame();
 
     int first = -1;
-    for (int f = 1; f <= 80; ++f) {
+    for (int f = 1; f <= 13; ++f) {
         if (a11y::play_cue(a11y::Cue::Door, "Door here.") && first < 0) first = f;
         a11y::cues_frame();
     }
     CHECK(first > 0);
     CHECK(first <= 13);                       // one 12-frame gap, not "eventually"
     CHECK(sink_count("door") == 1);           // and not once per retry frame
+    // A door cue's cooldown is 30 frames, not the 3 seconds it used to be: the
+    // next door in a row of houses has to be heard.
+    for (int f = 0; f < 40; ++f) a11y::cues_frame();
+    CHECK(a11y::play_cue(a11y::Cue::Door, nullptr));
+    CHECK(sink_count("door") == 2);
 }
 
 // ── 3. One frame of requests is one sound ───────────────────────────────

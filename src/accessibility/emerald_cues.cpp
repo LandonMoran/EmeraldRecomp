@@ -31,9 +31,19 @@ struct CueSpec {
 
 constexpr CueSpec kCueTable[] = {
     // name              asset            cool  pri  description
-    {"door",             "door",          180,  3,  "a door or exit warp is adjacent"},
-    {"stairs_up",        "stairs_up",     120,  3,  "stairs leading up are adjacent"},
-    {"stairs_down",      "stairs_down",   120,  3,  "stairs leading down are adjacent"},
+    // Doors are the one cue a player walks past several of in a few seconds (a
+    // row of houses, a Centre next to a Mart, in and out of a gatehouse). The
+    // cooldown used to be 180 frames, and because it is per cue class rather
+    // than per door, the second door in that row made no sound at all - the
+    // reported "we used to have a door sound and now I do not hear it".
+    // Announcing once per approach is already handled by the warp the nav layer
+    // remembers, so the cooldown only has to stop a single frame's double call.
+    // Priority 5 also lets a door speak over the map cue's tail: entering a room
+    // and immediately facing its exit put the two inside the 12-frame gap, and
+    // the door lost.
+    {"door",             "door",           30,  5,  "a door or exit warp is adjacent"},
+    {"stairs_up",        "stairs_up",      30,  4,  "stairs leading up are adjacent"},
+    {"stairs_down",      "stairs_down",    30,  4,  "stairs leading down are adjacent"},
     {"map_transition",   "map",            90,  4,  "the map changed (new area)"},
     {"npc",              "npc",           240,  2,  "a person is adjacent"},
     {"object",           "object",        240,  2,  "an interactive object is adjacent"},

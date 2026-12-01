@@ -128,9 +128,15 @@ Their `s_stairup` / `s_stairdown` are also imported (`stairs_up`,
 ## Anti-repetition
 
 * Each cue has its own cooldown in `kCueTable` (in frames, 60 fps), so a door
-  does not retrigger while you stand next to it.
+  does not retrigger while you stand next to it. The cooldown is per cue class,
+  not per event, so it must stay short: a row of houses, a Centre beside a Mart
+  or walking straight back out of a gatehouse meets several doors inside the old
+  180-frame (3-second) window, and every door after the first was silent. Doors
+  and stairs are 30 frames now, and a door outranks `map_transition` so facing
+  the exit of the room you just entered still sounds.
 * A global gap of 12 frames separates any two cues, and higher-priority cues
-  (`door`, `map_transition`, `interact_ok`, `interact_fail`) win over ambience.
+  (`door` at 5, then `map_transition`, `interact_ok`, `interact_fail`) win over
+  ambience.
 * A nearby person/item/object is announced again only when it changes (different
   tile or different kind). Nothing repeats on a timer, so standing still is
   silent.

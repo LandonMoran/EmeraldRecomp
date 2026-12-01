@@ -203,7 +203,31 @@ static void check_terrain_cue_rows() {
     CHECK(a11y::cue_table_size() == static_cast<int>(a11y::Cue::Count));
 }
 
+// Doors are the cue a player meets several of in a few seconds. The cooldown is
+// per cue class, not per door, so a 180-frame cooldown silenced every door after
+// the first in a row of houses or a Centre next to a Mart. The warp the nav layer
+// remembers already stops a repeat of the same door, so the cooldown only has to
+// separate two calls in the same instant.
+static void check_two_doors_in_a_row() {
+    reset_all();
+    CHECK(a11y::cue_cooldown_frames(a11y::Cue::Door) <= 60);
+    CHECK(a11y::cue_priority(a11y::Cue::Door) >
+          a11y::cue_priority(a11y::Cue::MapTransition));
+    CHECK(a11y::play_cue(a11y::Cue::Door, nullptr));
+    for (int f = 0; f < 31; ++f) a11y::cues_frame();
+    CHECK(a11y::play_cue(a11y::Cue::Door, nullptr));
+    CHECK(count_asset("door") == 2);
+    // Walking into a room and immediately facing its exit: the map cue used to
+    // outrank the door and the door lost the gap.
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::MapTransition, nullptr));
+    a11y::cues_frame();
+    CHECK(a11y::play_cue(a11y::Cue::Door, nullptr));
+    CHECK(count_asset("door") == 1);
+}
+
 int main() {
+    check_two_doors_in_a_row();
     check_terrain_cue_rows();
     check_pan_reaches_platform();
     check_success_survives_gap();
