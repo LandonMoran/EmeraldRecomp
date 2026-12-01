@@ -300,8 +300,9 @@ int main() {
 
     // ── 0b. The exits line ───────────────────────────────────────────────
     // Pokemon Access lists every warp on the map; ours names only the nearest
-    // one while walking. This is the listing, nearest first and de-duplicated
-    // by direction, so "Exits north 2, east 4." is what a new room says.
+    // one while walking. This is the listing, nearest first, naming the kind so
+    // the stairs can be told from the way out: "Exits door north 2, stairs up
+    // east 4." is what a new room says.
     {
         a11y::NavState ns;
         ns.ok = true;
@@ -310,10 +311,13 @@ int main() {
         ns.warpCount = 3;
         ns.warps[0].x = 10; ns.warps[0].y = 18;   // north 2
         ns.warps[1].x = 14; ns.warps[1].y = 20;   // east 4
+        ns.warps[1].stair = true;                 // and it is the stairs
+        ns.warps[1].goesUp = true;
         ns.warps[2].x = 10; ns.warps[2].y = 8;    // north 12: same wall
         const std::string line = a11y::nav_exits_line(ns);
-        check(line.find("Exits north 2") != std::string::npos, "nearest exit listed first");
-        check(line.find("east 4") != std::string::npos, "a second direction is listed");
+        check(line.find("Exits door north 2") != std::string::npos, "nearest exit listed first");
+        check(line.find("stairs up east 4") != std::string::npos,
+              "the stairs are named as stairs, with their floor");
         check(line.find("north 12") == std::string::npos,
               "a second door on the same wall is not repeated");
         a11y::NavState none;

@@ -357,8 +357,8 @@ short sound:
 
 | Situation | Speech | Cue |
 | --- | --- | --- |
-| Door or exit warp adjacent, or one tile away | "Door two steps north. Press A to exit." | `door` |
-| Stairs near | "Stairs up two steps west. Walk onto them." | `stairs_up` / `stairs_down` |
+| Door or exit warp within four tiles | "Door two steps north. Walk into it." — and again each time it gets a step closer, so arriving at the wall still tells you which tile it is | `door` |
+| Stairs near | "Stairs up, two steps west. Walk onto them." — doors and stairs in Emerald are walk-on, so the line says to walk, never to press A | `stairs_up` / `stairs_down` |
 | Person adjacent | "Boy west. Press A to talk." — the kind comes from the sprite (`Boy`, `Girl`, `Nurse`, `Sailor`, `Bug catcher`, `Old man` …); graphics with no entry still read "Person" | `npc` |
 | Trainer adjacent or faced | "Trainer west. Press A to talk." | `trainer` |
 | Item ball adjacent | "Item south. Press A to pick it up." | `item` |
@@ -427,8 +427,11 @@ guessing from tiles. Two rules keep it usable:
 * Doors and stairs are told apart by the elevation they sit at: a warp on a
   different elevation than the player's own is a stair and is announced as
   stairs, otherwise it is a door.
-* A door is announced when it is within two tiles and the player is standing
-  still, so walking past a row of houses does not narrate each one at speed.
+* A door is announced when it is within four tiles, and again on each approach
+  until it is underfoot. The once-per-approach rule is the warp the layer
+  remembers, not a short notice radius: a door first named only when it was
+  already two tiles away was often never named at all, leaving a player at the
+  wall with no idea which tile was the exit.
 
 Signs, the wall clock, the TV and the rest of the furniture are not objects: the
 map lists them in a separate `bgEvents` table (`struct BgEvent`: tile,

@@ -128,7 +128,11 @@ bool shoal_cave_map(int mapGroup, int mapNum) {
 }
 
 // Announcement policy.
-constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
+// Four tiles, not two. A door noticed only when it was already inside two tiles
+// was often never mentioned at all: a player walking a room's width hears
+// nothing, reaches the wall, and has no idea which tile was the exit. Four is
+// far enough to plan a two-step route to it and near enough to stay relevant.
+constexpr int kWarpNoticeTiles = 4;
 // A map line the cue layer dropped is retried for this many frames. It has to
 // outlast the MapTransition cooldown (90 frames in emerald_cues.cpp): walking
 // through a door and onto a warp, or the intro's own run of map loads, changes
@@ -153,6 +157,7 @@ struct Announcer {
     int mapGroup = -1, mapNum = -1;
     bool have_map = false;
     int warp_index = -1;
+    int warp_dist = 999;        // how far that exit was when it was announced
     int warp_frame = -100000;
     int npc_frame = -100000;
     int npc_dx = 999, npc_dy = 999, npc_kind = -1;   // who was last announced
@@ -540,13 +545,14 @@ std::string nav_exits_line(const NavState& n) {
     if (n.warpCount <= 0) return std::string();
     const int map_x = n.x - kMapOffset;
     const int map_y = n.y - kMapOffset;
-    struct Exit { int dx, dy, dist; };
+    struct Exit { int dx, dy, dist; bool stair; bool up; };
     Exit list[8];
     int count = 0;
     for (int i = 0; i < n.warpCount && count < 8; ++i) {
         const int dx = n.warps[i].x - map_x;
         const int dy = n.warps[i].y - map_y;
-        list[count++] = Exit{dx, dy, std::abs(dx) + std::abs(dy)};
+        list[count++] = Exit{dx, dy, std::abs(dx) + std::abs(dy), n.warps[i].stair,
+                             n.warps[i].goesUp};
     }
     // Nearest first: a player planning a route wants the short trip, and three
     // is as much as can be held in mind.
@@ -563,12 +569,22 @@ std::string nav_exits_line(const NavState& n) {
     int used = 0;
     for (int i = 0; i < count && used < 3; ++i) {
         const char* where = compass(list[i].dx, list[i].dy);
-        // Two doors on the same wall read as noise ("north 3, north 5").
+        // Name the kind. "Exits north 2, east 4" left a player unable to tell
+        // which of those was the stairs and which the way out of the room; the
+        // read key is the one place this list can be consulted at leisure.
+        const char* kind = list[i].stair ? (list[i].up ? "stairs up " : "stairs down ") : "door ";
+        // Two doors on the same wall read as noise ("north 3, north 5"), but a
+        // door and the stairs beside it are different news.
         bool duplicate = false;
-        for (int k = 0; k < i && !duplicate; ++k)
-            if (std::strcmp(compass(list[k].dx, list[k].dy), where) == 0) duplicate = true;
+        for (int k = 0; k < i && !duplicate; ++k) {
+            const char* other = list[k].stair ? (list[k].up ? "stairs up " : "stairs down ")
+                                              : "door ";
+            if (std::strcmp(compass(list[k].dx, list[k].dy), where) == 0 &&
+                std::strcmp(other, kind) == 0) duplicate = true;
+        }
         if (duplicate) continue;
         out += used ? ", " : " ";
+        out += kind;
         out += where;
         out += " ";
         out += std::to_string(list[i].dist);
@@ -845,7 +861,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 }
                 std::string say = "Door here.";
                 if (dest) say += std::string(" Leads to ") + dest + ".";
-                say += " Press A to exit.";
+                say += " Walk into it.";
                 announced = play_cue(Cue::Door, say.c_str(), pan);
                 break;
             }
@@ -929,9 +945,11 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     // ── Exits ────────────────────────────────────────────────────────────
     if (n.nearestWarp >= 0 && n.warpDist <= kWarpNoticeTiles && !look_is_warp) {
         const WarpInfo& w = n.warps[n.nearestWarp];
-        // Announce a door when it becomes the nearest one; standing next to it
-        // is not news and the player asked not to be nagged.
-        const bool again = n.nearestWarp != g_ann.warp_index;
+        // Announce when the nearest exit changes, and again each time it gets
+        // closer: one mention at the far edge of notice range left a player
+        // walking four tiles with nothing said, arriving at the wall without
+        // knowing which tile was the door or the stairs.
+        const bool again = n.nearestWarp != g_ann.warp_index || n.warpDist < g_ann.warp_dist;
         if (again) {
             // Recorded only when the cue sounded, for the same reason as the
             // facing line: a door announced on the frame a map cue was still
@@ -939,6 +957,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
             // tried again until the player walked away and came back.
             auto remember = [&]() {
                 g_ann.warp_index = n.nearestWarp;
+                g_ann.warp_dist = n.warpDist;
                 g_ann.warp_frame = g_ann.frame;
             };
             const std::string where = compass(n.warpDx, n.warpDy);
@@ -946,14 +965,21 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                 ? std::string("one step ")
                 : (n.warpDist == 2 ? std::string("two steps ") : std::string());
             if (w.stair) {
-                const std::string say = join("Stairs ", steps + where + ". Walk onto them.", "");
+                // Say up or down, and how to use it. Emerald's stairs are
+                // walk-on: a player told only "stairs" stood next to them
+                // pressing A.
+                const std::string say = join(
+                    "Stairs ", std::string(w.goesUp ? "up, " : "down, ") + steps + where +
+                    ". Walk onto them.", "");
                 if (play_cue(w.goesUp ? Cue::StairsUp : Cue::StairsDown, say.c_str(),
                              pan_for(n.warpDx))) remember();
             } else {
                 std::string say = join("Door ", steps + where + ".", "");
                 const char* dest = map_name_spoken(w.mapGroup, w.mapNum);
                 if (dest) say += std::string(" Leads to ") + dest + ".";
-                say += " Press A to exit.";
+                // Doors are walk-on warps too. "Press A to exit" sent players
+                // pressing A at a door that only opens under their feet.
+                say += " Walk into it.";
                 if (play_cue(Cue::Door, say.c_str(), pan_for(n.warpDx))) remember();
             }
         }
