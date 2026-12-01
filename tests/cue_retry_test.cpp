@@ -43,6 +43,7 @@ static int g_checks = 0;
 
 static std::vector<std::string> g_assets;
 static std::vector<int> g_pans;
+static std::vector<std::string> g_says;
 
 namespace emerald::accessibility {
 void speak_now(const char*, bool, bool) {}
@@ -57,14 +58,16 @@ static int count_asset(const char* asset) {
 
 static void reset_all() {
     a11y::cues_reset();
-    a11y::install_cue_sink([](const char* asset, const char*, int, int pan) {
+    a11y::install_cue_sink([](const char* asset, const char* say, int, int pan) {
         if (asset) {
             g_assets.emplace_back(asset);
             g_pans.push_back(pan);
+            g_says.emplace_back(say ? say : "");
         }
     });
     g_assets.clear();
     g_pans.clear();
+    g_says.clear();
 }
 
 // A side on a cue has to survive the layer, because the platform can only pan
@@ -226,7 +229,50 @@ static void check_two_doors_in_a_row() {
     CHECK(count_asset("door") == 1);
 }
 
+// Sound and speech together: every cue the player meets says what happened as
+// well as sounding, except the three cases where a sentence would be worse than
+// the sound (a step per tile, the menu click whose row already speaks, and the
+// A-press results the game's own text covers).
+static void check_every_cue_speaks_or_is_deliberately_silent() {
+    int with_line = 0;
+    int silent = 0;
+    for (int i = 0; i < static_cast<int>(a11y::Cue::Count); ++i) {
+        const a11y::Cue cue = static_cast<a11y::Cue>(i);
+        reset_all();
+        CHECK(a11y::play_cue(cue, nullptr));
+        const char* fallback = a11y::cue_default_say(cue);
+        CHECK(g_says.size() == 1);
+        if (fallback && fallback[0]) {
+            CHECK(g_says.size() == 1 && g_says[0] == fallback);
+            ++with_line;
+        } else {
+            CHECK(g_says.size() == 1 && g_says[0].empty());
+            ++silent;
+        }
+    }
+    CHECK(with_line >= 15);
+    CHECK(silent == 8);      // 6 steps, the menu click, and the two A results
+    // The same cue table the sounds come from: nothing may be a sound with no
+    // way to say it, and the deliberate silences stay deliberate.
+    CHECK(a11y::cue_default_say(a11y::Cue::Door) != nullptr);
+    CHECK(a11y::cue_default_say(a11y::Cue::ThinIce) != nullptr);
+    CHECK(a11y::cue_default_say(a11y::Cue::Step) == nullptr);
+    CHECK(a11y::cue_default_say(a11y::Cue::MenuClick) == nullptr);
+    // A caller with a richer line keeps it; the default only fills a gap.
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Door, "Door two steps north.", 0));
+    CHECK(g_says.size() == 1 && g_says[0] == "Door two steps north.");
+    // And a caller that spoke the line itself passes "" so the sound lands
+    // without the same fact being said twice (the pit line must stay
+    // repeatable, which the default path is not).
+    reset_all();
+    CHECK(a11y::play_cue(a11y::Cue::Fall, "", 0));
+    CHECK(count_asset("fall") == 1);
+    CHECK(g_says.size() == 1 && g_says[0].empty());
+}
+
 int main() {
+    check_every_cue_speaks_or_is_deliberately_silent();
     check_two_doors_in_a_row();
     check_terrain_cue_rows();
     check_pan_reaches_platform();

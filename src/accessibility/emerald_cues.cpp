@@ -181,8 +181,22 @@ bool play_cue(Cue cue, const char* say, int pan) {
     g_has_cued = true;
     g_priority_of_last = spec.priority;
 
+    // Sound and speech together: a caller that has a richer line ("Door two
+    // steps north.") passes it, and every other cue falls back to the short
+    // sentence the table gives it. That is what makes "both for everything"
+    // true: the cue is never a sound with nothing said, and never a sentence
+    // with nothing to hear.
     const char* spoken = nullptr;
-    if (g_spoken && say && say[0]) spoken = say;
+    if (g_spoken) {
+        if (say) {
+            // "" is a caller that has spoken the line itself (the pit's line has
+            // to be repeatable, which the default path is not): the sound plays
+            // and nothing is said twice.
+            spoken = say[0] ? say : nullptr;
+        } else {
+            spoken = cue_default_say(cue);
+        }
+    }
 
     // Clamp here, not at the sink: every platform would otherwise repeat the
     // bounds check, and a runaway value must not become a silent cue.
@@ -198,6 +212,49 @@ bool play_cue(Cue cue, const char* say, int pan) {
     }
     if (spoken) speak_now(spoken, false);
     return true;
+}
+
+// One sentence per cue, in enum order, for callers that have no line of their
+// own. Steps, the menu click and the A-press results are null on purpose: a
+// sentence per footstep would talk over everything, the menu already speaks its
+// row, and an interaction's text is the game's own speech.
+constexpr const char* kDefaultSay[] = {
+    "Door.",                                    // Door
+    "Stairs up.",                              // StairsUp
+    "Stairs down.",                            // StairsDown
+    "New area.",                               // MapTransition
+    "Person here.",                            // Npc
+    "Object here.",                            // Object
+    "Item here.",                              // Item
+    "You are there.",                          // Target
+    nullptr,                                    // InteractOk: the game's text speaks
+    "Nothing happens.",                        // InteractFail
+    "Something to read here.",                 // Sign
+    "Trainer here.",                           // Trainer
+    nullptr,                                    // Step
+    nullptr,                                    // StepGrass
+    nullptr,                                    // StepSand
+    nullptr,                                    // StepWater
+    nullptr,                                    // StepIce
+    nullptr,                                    // StepAsh
+    "Wall.",                                   // Wall
+    "The ice is cracking.",                    // IceCrack
+    "Thin ice. It may break.",                 // ThinIce
+    "Waterfall. The water is loud.",           // Waterfall
+    "You fell.",                               // Fall
+    nullptr,                                    // MenuClick: the row's label speaks
+    "Boulder. It can be pushed.",              // Boulder
+    "A switch answers.",                       // Switch
+};
+
+constexpr int kDefaultSayCount = static_cast<int>(sizeof(kDefaultSay) / sizeof(kDefaultSay[0]));
+static_assert(kDefaultSayCount == static_cast<int>(Cue::Count),
+              "every cue needs a default sentence entry");
+
+const char* cue_default_say(Cue cue) {
+    const int i = static_cast<int>(cue);
+    if (i < 0 || i >= kDefaultSayCount) return nullptr;
+    return kDefaultSay[i];
 }
 
 void note_field_busy(bool busy) {

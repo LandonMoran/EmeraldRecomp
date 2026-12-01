@@ -125,6 +125,20 @@ Their `s_stairup` / `s_stairdown` are also imported (`stairs_up`,
 `stairs_down`). The `gb/` folder (`menusel`, `s_cut`, `s_rod`, `s_fly`,
 `s_whirl`) belongs to the Game Boy games and has no GBA trigger.
 
+## Every sound also speaks
+
+A cue is never a sound on its own. `play_cue(cue, say, pan)` plays the asset and
+speaks a sentence in the same call: the caller's own line when it has one ("Door
+two steps north."), and otherwise the cue's default sentence from
+`kDefaultSay` ("Door.", "Thin ice. It may break.", "You fell.", "A switch
+answers."). A caller that has already spoken passes `""`, which plays the sound
+without saying the same fact twice — the pit line uses that because falling into
+the same hole twice is two events and the default path de-duplicates repeats.
+
+Three classes stay deliberately silent, and the test pins them: footsteps (one
+sentence per tile would talk over everything), the menu click (the row's own
+label is the speech), and the A-press results (the game's printed text is).
+
 ## Level and stream budget
 
 The imported cues are game-audio captures, not designed earcons, so two things

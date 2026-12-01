@@ -1146,8 +1146,7 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     // The refused step has a side, so the bump does too: a
                     // wall to the west is heard on the left.
                     const int pan = g_t.press_x > 0 ? 650 : (g_t.press_x < 0 ? -650 : 0);
-                    play_cue(Cue::Wall, nullptr, pan);
-                    speak_now(line.c_str(), false);
+                    play_cue(Cue::Wall, line.c_str(), pan);
                 }
             }
         }
@@ -1324,8 +1323,7 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                 // The plate just answered: a switch click says so before the
                 // words, and does it while the player is still looking at the
                 // board rather than after a spoken sentence has finished.
-                play_cue(Cue::Switch, nullptr);
-                speak_now("Plate underfoot.", false);
+                play_cue(Cue::Switch, "Plate underfoot.", 0);
             }
             // Forgetting the notice lets the next approach speak.
             g_t.trigger_notice_x = g_t.trigger_notice_y = -999;
@@ -1458,7 +1456,9 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     // first said the same words.
                     // A pit or a hole is the one square where the next step is
                     // a fall: the sound is the floor giving way under the words.
-                    if (kind == 1 || kind == 3) play_cue(Cue::Fall, nullptr);
+                    // "" keeps the sound while the pit's own line below stays
+                    // repeatable: falling into the same pit twice is two events.
+                    if (kind == 1 || kind == 3) play_cue(Cue::Fall, "", 0);
                     speak_now(kind == 1 ? "Pit underfoot."
                               : kind == 3 ? "Hole underfoot. You will fall through."
                                           : "Vent underfoot.",

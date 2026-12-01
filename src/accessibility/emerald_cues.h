@@ -81,6 +81,12 @@ const char* cue_asset(Cue cue);
 int cue_cooldown_frames(Cue cue);
 int cue_priority(Cue cue);
 
+// The sentence a cue speaks when its caller passed none, so a cue is never a
+// sound on its own: every event that has a sound also says what happened. Null
+// for the cues that must stay silent - footsteps (one per step), the menu click
+// (the row's own label speaks) and the A-press results (the game's text speaks).
+const char* cue_default_say(Cue cue);
+
 // Platform sink. `asset` is a cue_asset() name, `say` an optional string to
 // speak alongside the sound (null when the caller already spoke). When no sink
 // is installed, cues are logged as "[emerald:a11y] cue: <name> (<asset>)".
