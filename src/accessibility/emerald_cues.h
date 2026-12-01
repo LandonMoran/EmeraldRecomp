@@ -94,9 +94,12 @@ bool play_cue(Cue cue, const char* say = nullptr);
 // Sound only, on a short interval, while a landmark is still what you are next
 // to. Speech stays with play_cue (once). A beacon ignores the announcement
 // cooldown and the global gap, and it does not set the gap, so a door that
-// keeps sounding cannot swallow a step or a sentence. `force` plays now and
-// restarts the interval — a stair step, which has to be heard even if the
-// beacon just pulsed. Returns true when a sound was sent.
+// keeps sounding cannot swallow a step or a sentence. Only one landmark pulses
+// at a time (one per half second, oldest wait first), so a room full of things
+// cannot turn into a chorus. `force` plays now and restarts the interval — a
+// stair step, which has to be heard even if the beacon just pulsed. Returns true
+// when a sound was sent by this call; a pulse deferred to the shared window
+// returns false and is sent later.
 bool play_cue_beacon(Cue cue, bool force = false);
 
 // Interaction outcomes. `note_action` records that the player asked for an

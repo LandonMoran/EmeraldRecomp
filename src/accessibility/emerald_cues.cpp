@@ -93,9 +93,23 @@ LastFrameOf g_last_frame_of;
 // When a beacon of this cue last sounded. Separate from the announcement
 // cooldown: standing next to a door keeps the sound going without re-speaking.
 LastFrameOf g_beacon_frame;
-// 24 frames (0.4 s) overlaps a door or a sign into a presence without turning
-// the earcons into a machine gun. A stair step forces a ping and restarts this.
-constexpr int kBeaconFrames = 24;
+// A landmark's presence pulse. 30 frames (0.5 s) is longer than every beacon
+// sample except npc.ogg (0.49 s), so a pulse never overlaps its own tail, and
+// slow enough to read as a reminder rather than a rhythm. A stair step forces a
+// ping and restarts the interval.
+constexpr int kBeaconFrames = 30;
+// Only one landmark pulses at a time. Each cue used to run its own 30-frame
+// clock, so standing in a doorway beside a person and a sign was three loops
+// starting on three different frames - the room simply would not stop making
+// noise, which is what "everything pulses" sounds like. One pulse per window is
+// a presence you can follow; the cues take turns (see cues_frame).
+constexpr int kBeaconGlobalGapFrames = 30;
+// A pulse the window refused waits its turn, but not forever: a landmark the
+// player walked away from must not sound a second later.
+constexpr int kBeaconWantFrames = 60;
+int g_last_beacon_frame = -100000;
+// Frame each beacon was first refused a slot, or -100000 when it wants nothing.
+LastFrameOf g_beacon_want;
 int g_priority_of_last = -1;
 
 bool g_expect_open = false;
@@ -167,6 +181,15 @@ bool play_cue(Cue cue, const char* say) {
 
     g_last_frame_of.v[i] = g_frame;
     g_beacon_frame[i] = g_frame;   // the announcement is the first pulse
+    g_beacon_want[i] = -100000;    // and it answered any pending pulse
+    // A stair sentence and the stair presence ping are different cues for the
+    // same landmark, so without this the ping fired on top of the sentence
+    // announcing it: two sounds at once the moment you turned to face stairs.
+    if (cue == Cue::StairsUp || cue == Cue::StairsDown) {
+        const int ping = static_cast<int>(Cue::StepStairs);
+        g_beacon_frame[ping] = g_frame;
+        g_beacon_want[ping] = -100000;
+    }
     g_last_cue_frame = g_frame;
     g_has_cued = true;
     g_priority_of_last = spec.priority;
@@ -188,7 +211,17 @@ bool play_cue_beacon(Cue cue, bool force) {
     const int i = static_cast<int>(cue);
     if (i < 0 || i >= static_cast<int>(Cue::Count)) return false;
     if (!force && g_frame - g_beacon_frame[i] < kBeaconFrames) return false;
+    // The shared window: this landmark has to wait until the last pulse is half
+    // a second old. It stays wanted, and cues_frame gives the slot to whichever
+    // landmark has been waiting longest, so a door that re-arms every frame
+    // cannot starve the person standing beside it.
+    if (!force && g_frame - g_last_beacon_frame < kBeaconGlobalGapFrames) {
+        if (g_beacon_want[i] < 0) g_beacon_want[i] = g_frame;
+        return false;
+    }
     g_beacon_frame[i] = g_frame;
+    g_last_beacon_frame = g_frame;
+    g_beacon_want[i] = -100000;
     const CueSpec& spec = kCueTable[i];
     // Sound only. No speech, and no touch of the global gap: a landmark that
     // keeps sounding must not silence a step, a sign line, or a map name.
@@ -250,15 +283,41 @@ void cues_frame() {
             g_frame - g_fail_frame >= kResultCueRetryFrames)
             g_fail_pending = false;
     }
+    // The shared beacon window opens: give it to the landmark that has been
+    // waiting longest, and give up on one whose landmark is long gone.
+    if (g_frame - g_last_beacon_frame >= kBeaconGlobalGapFrames) {
+        int pick = -1;
+        for (int i = 0; i < static_cast<int>(Cue::Count); ++i) {
+            if (g_beacon_want[i] < 0) continue;
+            if (g_frame - g_beacon_want[i] > kBeaconWantFrames) {
+                g_beacon_want[i] = -100000;
+                continue;
+            }
+            if (pick < 0 || g_beacon_want[i] < g_beacon_want[pick]) pick = i;
+        }
+        if (pick >= 0) {
+            g_beacon_want[pick] = -100000;
+            g_beacon_frame[pick] = g_frame;
+            g_last_beacon_frame = g_frame;
+            if (g_sink) {
+                g_sink(kCueTable[pick].asset, nullptr, 0);
+            } else {
+                std::fprintf(stderr, "[emerald:a11y] cue: %s (%s) beacon\n",
+                             kCueTable[pick].name, kCueTable[pick].asset);
+            }
+        }
+    }
 }
 
 void cues_reset() {
     g_has_cued = false;
     g_last_cue_frame = -100000;
     g_priority_of_last = -1;
+    g_last_beacon_frame = -100000;
     for (int i = 0; i < static_cast<int>(Cue::Count); ++i) {
         g_last_frame_of[i] = -100000;
         g_beacon_frame[i] = -100000;
+        g_beacon_want[i] = -100000;
     }
     g_expect_open = false;
     g_expect_deadline = 0;

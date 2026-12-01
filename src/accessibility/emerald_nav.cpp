@@ -15,7 +15,9 @@
 //                         0 any, 1 north, 2 south, 3 east, 4 west,
 //                         7 hidden item, 8 secret base
 //   The engine's own GetBackgroundEventAtPosition walks that 12-byte table,
-//   matching x, y and (record elevation == 3 or == the player's); its caller
+//   matching x, y and (record elevation == ELEVATION_TRANSITION or == the
+//   player's); ELEVATION_TRANSITION is 0 in include/global.fieldmap.h and 3 is
+//   ELEVATION_DEFAULT, so 0 is the value that means "any elevation". Its caller
 //   GetInteractedBackgroundEventScript then gates on kind, so a sign is only
 //   readable from the side it was authored for. Both are mirrored here.
 //   struct ObjectEvent    active:1 @0, invisible:1 @1.5, isPlayer:1 @2,
@@ -115,7 +117,13 @@ bool shoal_cave_map(int mapGroup, int mapNum) {
 
 // Announcement policy.
 constexpr int kWarpNoticeTiles = 2;     // start mentioning an exit this close
-constexpr int kTransitionElevation = 3;
+// include/global.fieldmap.h: ELEVATION_TRANSITION = 0, ELEVATION_DEFAULT = 3.
+// A map event authored at 0 matches any player elevation (GetBackgroundEventAt-
+// Position, GetWarpEventAtPosition and GetCoordEventScriptAtPosition all test
+// `elevation == player || elevation == ELEVATION_TRANSITION`); 3 is just the
+// usual ground elevation and has to match like any other. Reading 0 as "not a
+// wildcard" and 3 as the wildcard hid every sign authored at 0.
+constexpr int kElevationAny = 0;        // ELEVATION_TRANSITION
 // A map line the cue layer dropped is retried for this many frames. It has to
 // outlast the MapTransition cooldown (90 frames in emerald_cues.cpp): walking
 // through a door and onto a warp, or the intro's own run of map loads, changes
@@ -228,6 +236,7 @@ const char* warp_name(WarpKind kind) {
         case WarpKind::Ladder: return "Ladder";
         case WarpKind::EscalatorUp: return "Escalator up";
         case WarpKind::EscalatorDown: return "Escalator down";
+        case WarpKind::Stairs: return "Stairs";
         case WarpKind::WarpPanel: return "Warp panel";
         case WarpKind::Pit: return "Pit";
         case WarpKind::Vent: return "Steam vent";
@@ -244,6 +253,7 @@ const char* warp_kind_json(WarpKind kind) {
         case WarpKind::WarpPanel: return "warp_panel";
         case WarpKind::Pit: return "pit";
         case WarpKind::Vent: return "vent";
+        case WarpKind::Stairs: return "stairs";
         default: return "exit";
     }
 }
@@ -252,6 +262,9 @@ Cue warp_cue(WarpKind kind) {
     if (kind == WarpKind::EscalatorUp) return Cue::StairsUp;
     if (kind == WarpKind::EscalatorDown) return Cue::StairsDown;
     if (kind == WarpKind::Ladder) return Cue::Ladder;
+    // Stairs with no direction share the ping, which is the sound of a stair
+    // tile rather than of a step up or down.
+    if (kind == WarpKind::Stairs) return Cue::StepStairs;
     return Cue::Door;
 }
 
@@ -297,6 +310,7 @@ std::string warp_description(const WarpInfo& w, const std::string& location) {
         case WarpKind::EscalatorUp:
         case WarpKind::EscalatorDown:
         case WarpKind::WarpPanel: say += " Walk onto it."; break;
+        case WarpKind::Stairs: say += " Walk onto them."; break;
         case WarpKind::Pit: say += " Walking onto it makes you fall."; break;
         case WarpKind::Vent: say += " Walking onto it sends you upward."; break;
         case WarpKind::ArrowNorth: say += " Walk north onto it."; break;
@@ -468,6 +482,10 @@ bool read_nav(const Mem& m, NavState* out) {
         m.ptr(warps, static_cast<std::size_t>(warp_count) * kWarpEventSize);
 
     n.warpCount = 0;
+    // The destination's own map symbol carries its floor token (1F, B1F), which
+    // is what tells a door-metatile escalator from a door. It is the same symbol
+    // the arrival line speaks, so the two can never disagree.
+    const char* const here_symbol = map_name_symbol(n.mapGroup, n.mapNum);
     for (int i = 0; have_warps && i < warp_count; ++i) {
         const std::uint32_t w = warps + static_cast<std::uint32_t>(i) * kWarpEventSize;
         WarpInfo info;
@@ -479,6 +497,26 @@ bool read_nav(const Mem& m, NavState* out) {
         info.mapGroup = m.u8(w + 7);
         info.behavior = map_behavior(m, info.x, info.y);
         info.kind = warp_kind(info.behavior);
+        // Elevation is the tile's required elevation, not "this is stairs": a
+        // cave ladder sits at the floor's elevation, and a door beside a stair
+        // (standing on a stair is elevation 4, the door 3) used to be announced
+        // as stairs. Behavior and the destination's floor token decide; the kind
+        // is replaced by the answer so wording, cue, beacon and JSON all agree.
+        const StairDir dir = classify_vertical_warp(
+            info.behavior, here_symbol,
+            map_name_symbol(info.mapGroup, info.mapNum), info.elevation, n.elevation);
+        info.stair = dir != StairDir::None;
+        info.stairDirKnown = dir == StairDir::Up || dir == StairDir::Down;
+        if (info.stair) {
+            if (!info.stairDirKnown) {
+                // A ladder keeps its own name: it has its own cue and asset. Any
+                // other undirected floor change is plain stairs.
+                if (info.kind != WarpKind::Ladder) info.kind = WarpKind::Stairs;
+            } else {
+                info.kind = dir == StairDir::Up ? WarpKind::EscalatorUp
+                                                : WarpKind::EscalatorDown;
+            }
+        }
         // Dynamic warp destinations are resolved by the game at runtime.
         // Inert placeholder entries have no warp metatile and are ignored.
         if ((info.mapGroup == 127 || info.mapNum == 127) &&
@@ -591,7 +629,15 @@ bool read_nav(const Mem& m, NavState* out) {
     for (int i = 0; i < n.warpCount; ++i) {
         const WarpInfo& w = n.warps[i];
         if (w.x != n.lookX - kMapOffset || w.y != n.lookY - kMapOffset) continue;
-        n.lookKind = LookWarp;
+        // A floor change is not a door: say "stairs" and, when the data gives a
+        // direction, which way. Everything else on a warp tile is described by
+        // its own kind (a pit, a warp panel, a door, an exit mat).
+        if (!w.stair)
+            n.lookKind = LookDoor;
+        else if (!w.stairDirKnown)
+            n.lookKind = LookStairs;
+        else
+            n.lookKind = w.kind == WarpKind::EscalatorUp ? LookStairsUp : LookStairsDown;
         break;
     }
     if (n.lookKind == LookNone) {
@@ -620,8 +666,14 @@ bool read_nav(const Mem& m, NavState* out) {
     // Background events: the things with no sprite that the game still lets you
     // read by pressing A — signs, the wall clock, the TV. Same rule the engine
     // uses (GetBackgroundEventAtPosition): the faced tile, the player's
-    // elevation (or the record's transition elevation 3), and the authored
-    // facing from the record's kind.
+    // elevation or a record authored at 0 (ELEVATION_TRANSITION, "any"), and
+    // the authored facing from the record's kind. One deliberate difference:
+    // the engine hands that function ELEVATION_TRANSITION instead of the
+    // player's elevation when the faced tile's own grid elevation is 0
+    // (GetInFrontOfPlayerPosition), and this probe does not read the grid's
+    // elevation. So on a transition tile this layer can name a sign authored at
+    // the player's elevation that pressing A would not read — it never hides
+    // one, which is the failure that mattered.
     if (n.lookKind == LookNone && have_events) {
         const int bg_count = m.u8(events + kMapEventsBgCount);
         const std::uint32_t bg_events = m.u32(events + kMapEventsBgEvents);
@@ -633,7 +685,7 @@ bool read_nav(const Mem& m, NavState* out) {
             if (m.u16(b + kBgEventX) != n.lookX - kMapOffset) continue;
             if (m.u16(b + kBgEventY) != n.lookY - kMapOffset) continue;
             const int elevation = m.u8(b + kBgEventElevation);
-            if (elevation != kTransitionElevation && elevation != n.elevation) continue;
+            if (elevation != kElevationAny && elevation != n.elevation) continue;
             const int required = bg_event_required_facing(m.u8(b + kBgEventKind));
             if (required < 0) continue;
             if (required != 0 && required != n.facing) continue;
@@ -651,11 +703,7 @@ bool tile_is_stairs(const Mem& m, int map_x, int map_y) {
     NavState n;
     if (!read_nav(m, &n) || !n.ok) return false;
     for (int i = 0; i < n.warpCount; ++i)
-        if (n.warps[i].x == map_x && n.warps[i].y == map_y &&
-            classify_vertical_warp(n.warps[i].behavior,
-                map_name_symbol(n.mapGroup, n.mapNum),
-                map_name_symbol(n.warps[i].mapGroup, n.warps[i].mapNum),
-                n.warps[i].elevation, n.elevation) != StairDir::None)
+        if (n.warps[i].stair && n.warps[i].x == map_x && n.warps[i].y == map_y)
             return true;
     return false;
 }
@@ -755,9 +803,11 @@ void sustain_landmarks(const NavState& n, const Mem& m) {
     for (int i = 0; i < n.warpCount; ++i) {
         const int d = std::abs(n.warps[i].x - map_x) + std::abs(n.warps[i].y - map_y);
         if (d > kWarpNoticeTiles) continue;
+        // The same classification the sentence used, so a door-metatile escalator
+        // pulses the stair ping and a cave ladder pulses the ladder, rather than
+        // every warp but two sounding like a door.
         if (n.warps[i].kind == WarpKind::Ladder) ladder = true;
-        else if (n.warps[i].kind == WarpKind::EscalatorUp ||
-                 n.warps[i].kind == WarpKind::EscalatorDown) stairs = true;
+        else if (n.warps[i].stair) stairs = true;
         else door = true;
     }
     if (stair_dir_of_behavior(metatile_behavior_at(m, map_x, map_y)) != StairDir::None)
@@ -963,15 +1013,28 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
     if (look_changed) {
         bool announced = false;
         switch (n.lookKind) {
+            case LookDoor:
+            case LookStairs:
+            case LookStairsUp:
+            case LookStairsDown:
             case LookWarp: {
+                // One sentence for every warp kind, built from the tile's own
+                // classification: a pit says pit, a ladder says ladder, a door
+                // metatile onto the floor above says stairs up.
+                bool found = false;
                 for (int i = 0; i < n.warpCount; ++i) {
                     if (n.warps[i].x == n.lookX - kMapOffset &&
                         n.warps[i].y == n.lookY - kMapOffset) {
                         const std::string say = warp_description(n.warps[i], "ahead");
                         announced = play_cue(warp_cue(n.warps[i].kind), say.c_str());
+                        found = true;
                         break;
                     }
                 }
+                // A warp tile the table could not name (a dynamic warp) has
+                // nothing useful to say, so it is not left waiting for a retry.
+                // A refused cue stays unannounced and is tried again next frame.
+                if (!found) announced = true;
                 break;
             }
             case LookPerson:

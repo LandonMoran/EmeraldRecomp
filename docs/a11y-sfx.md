@@ -21,18 +21,12 @@ navigation code.
 
 | Cue | Event | Asset | Spoken alongside (optional) |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door ahead. Leads to Mauville City. Walk north into it." |
-| `stairs_up` | An up escalator is near | `stairs_up.ogg` | "Escalator up … Walk onto it." |
-| `stairs_down` | A down escalator is near | `stairs_down.ogg` | "Escalator down … Walk onto it." |
+| `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door ahead. Leads to Mauville City. Walk onto it." / "Door two steps north. Leads to … Walk onto it." |
+| `stairs_up` | A floor change upward is near (spoken once) | `stairs_up.ogg` | "Escalator up ahead. Walk onto it." |
+| `stairs_down` | A floor change downward is near (spoken once) | `stairs_down.ogg` | "Escalator down ahead. Walk onto it." |
 | `ladder` | A ladder is near | `ladder.wav` | "Ladder ahead. Walk onto it." |
 | `berry_tree` | A berry tree is adjacent | `berry_tree.wav` | "Berry tree east. Press A." |
-=======
-| `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door here. Press A to exit." / "Door two steps north. Press A to exit." |
-| `stairs_up` | Stairs that lead up are near (spoken once) | `stairs_up.ogg` | "Stairs up … Walk onto them." |
-| `stairs_down` | Stairs that lead down are near (spoken once) | `stairs_down.ogg` | "Stairs down … Walk onto them." |
-| `step_stairs` | A step on stairs, and the repeating ping while stairs are in range | `stairs_ping.wav` | "Stairs here. Walk onto them." when the direction is unknown |
->>>>>>> origin/main
+| `step_stairs` | A step on stairs, and the ping while stairs are in range | `stairs_ping.wav` | "Stairs ahead. Walk onto them." when the data gives no direction |
 | `map_transition` | The map changed (door, stairs, script warp) | `map.ogg` | "New area." plus the area's own speech |
 | `npc` | A person is adjacent | `npc.ogg` | "Person west. Press A to talk." |
 | `object` | An interactive object is adjacent | `object.ogg` | "Object east. Press A." |
@@ -67,18 +61,12 @@ here, and it is what makes "am I still moving?" answerable at all.
   step is water whatever the tile says (`gPlayerAvatar.flags` bit 3).
 * Footsteps are **priority 0 with a 6-frame cooldown**, unlike every other cue:
   rate-limiting them like announcements would silence exactly the moments the
-<<<<<<< HEAD
-  player is walking quickly. The gap between footsteps is six frames; any
-  other cue can take priority over a step in the 12-frame
-  global gap, so a door or a sign is never lost under a step.
-=======
   player is walking quickly. They ignore the 12-frame global gap, so a door
   line or a landmark beacon cannot swallow the step being counted. They still
   do not block a higher cue.
 * A step onto stairs plays `stairs_ping` instead of the surface thud, so
   movement on stairs is a countable ping. The same ping is the presence sound
   while stairs are merely nearby.
->>>>>>> origin/main
 * A refused step — pressing into a wall, a closed door or a fence — sounds
   `wall` as well as speaking "Blocked north.". The bump is how the edge of a
   room is found by ear rather than only being told once.
@@ -90,27 +78,34 @@ only fight the one the player is already hearing. A sign, the wall clock, a TV o
 a trainer standing in front of you makes no sound at all, which is exactly what
 these cues are for.
 
-Speech and cues are independent switches: with "Read game text" off you still
-get the cues; with cue play disabled you still get the announcements.
+Speech and cues are independent: with "Read game text" off you still get the
+cues, and a cue's sentence is only spoken when the cue itself sounds. There is
+no player-facing switch that mutes the cues yet — `A11yCues.setEnabled` exists
+but nothing calls it — so turning speech off leaves the sounds playing.
 
 ## Anti-repetition
 
 * Each announcement has its own cooldown in `kCueTable` (in frames, 60 fps), so
   the sentence does not retrigger while you stand next to a door.
 * The sound does. While a door, stairs, a person, a sign, an item or an object
-  is still in range, that cue's asset pulses about every 24 frames (0.4 s),
-  sound only. Speech stays once. The pulse ignores the announcement cooldown
-  and the global gap, and it does not set the gap, so it cannot swallow a step
-  or a sentence.
+  is still in range, that cue's asset pulses about every 30 frames (half a
+  second), sound only. Speech stays once. The pulse ignores the announcement
+  cooldown and the global gap, and it does not set the gap, so it cannot swallow
+  a step or a sentence. **Only one landmark pulses in a given window**: several
+  landmarks in range take turns, longest-waiting first, instead of each running
+  its own loop — that is what stops a doorway with a person and a sign beside it
+  from chiming three times over, and it is why one pulse is not lost behind a
+  door that re-arms every frame.
 * A global gap of 12 frames separates announcements. Higher-priority cues win
   over a lower one. Footsteps (priority 0) are exempt from being dropped by it.
 * A nearby person/item/object is *spoken* again only when it changes (different
   tile or different kind). Standing still does not repeat the sentence.
-* A new cue is at least 12 frames (200 ms) after the last one and the longest
-  asset is 0.5 s (`map.ogg`), so at most four are sounding at once. The player
-  builds its `SoundPool` with six streams: with two, the platform stopped the
-  oldest stream to make room and cut a cue off mid-sound (heard as a choppy,
-  half-length cue).
+* A new cue is at least 12 frames (200 ms) after the last one, the longest
+  asset is 0.5 s (`map.ogg`), and landmark pulses share a single half-second
+  window however many landmarks are in range, so at most four samples are
+  sounding at once. The player builds its `SoundPool` with six streams: with
+  two, the platform stopped the oldest stream to make room and cut a cue off
+  mid-sound (heard as a choppy, half-length cue).
 * Cue samples use `AudioAttributes.USAGE_GAME`, which Android routes to
   `STREAM_MUSIC` - the stream SDL plays Emerald's own audio on - so the cues
   follow the same volume control as the game. The sonification usage used
@@ -156,18 +151,12 @@ public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
 | `step_grass.wav` | a brighter rustle, 80 ms | `6fa85e31918c9956466a3d95b5288143c37b9e73` | 3352 |
 | `step_sand.wav` | a longer, lower crunch, 100 ms | `b83d3a92dc4043d670b1b6ec3586d35f23b0f194` | 4454 |
 | `step_water.wav` | a splash: noise that opens and closes, 120 ms | `51543ff5ea04e1a2b1033b18cc9cec9dcddf3984` | 5336 |
-<<<<<<< HEAD
 | `step_ice.wav` | a bright tick under a short high ping, 70 ms | `7f6a365eeae1d1ad46568f253597a82d6b662941` | 3132 |
 | `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `9a32c17c2d6d07c7981cdb962bf7f4005fad5211` | 3572 |
 | `wall.wav` | a dull double knock, 130 ms | `92ec67edc821a60b95118985bcb433a7ee50ff0c` | 5996 |
 | `ladder.wav` | three short notes, 310 ms | `a4708aab3c0d26738f07cafd4372c22a475712e1` | 13716 |
 | `berry_tree.wav` | two bright notes, 250 ms | `5cbec2cfe2c6bd5fcfd6ba4bca8b6ba563e00d0c` | 11068 |
-=======
-| `step_ice.wav` | a bright tick under a short high ping, 70 ms | `2b8f3c6688cbfc1e9a543de0934acc76707108fd` | 3132 |
-| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
-| `wall.wav` | a dull double knock, 130 ms | `1756b41a62ce8d18280b505d1250bdcbf6df741d` | 5996 |
 | `stairs_ping.wav` | a clean short ping, 70 ms | `15f679a05b13f680e4bfc0a865f40e81dca69992` | 3132 |
->>>>>>> origin/main
 
 The surfaces differ in **timbre, not pitch**: at 60-130 ms a pitch difference
 reads as melody, which is confusing when it arrives several times a second.
@@ -231,11 +220,8 @@ degrades a cue instead of silencing it:
 | `item` | `TONE_PROP_BEEP2` |
 | `door`, `map` | `TONE_PROP_PROMPT` |
 | `stairs_up` / `stairs_down` | `TONE_DTMF_9` / `TONE_DTMF_6` |
-<<<<<<< HEAD
 | `ladder` / `berry_tree` | `TONE_DTMF_8` / `TONE_DTMF_0` |
-=======
 | `stairs_ping` | `TONE_DTMF_8` |
->>>>>>> origin/main
 | `npc`, `object`, `sign` | `TONE_PROP_BEEP` |
 | `trainer` | `TONE_PROP_ACK` |
 | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` | `TONE_DTMF_1`, `_2`, `_3`, `_4`, `_5`, `_7` |

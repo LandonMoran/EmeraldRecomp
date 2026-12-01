@@ -170,7 +170,13 @@ static void check_fast_footsteps() {
     CHECK(count_asset("step") == 2);
     CHECK(a11y::play_cue(a11y::Cue::Door));
     for (int f = 0; f < 6; ++f) a11y::cues_frame();
-    CHECK(!a11y::play_cue(a11y::Cue::Step));
+    // Footsteps are exempt from the global gap on purpose: a door line or a
+    // landmark pulse must not erase the step the player is counting, so this
+    // one is still delivered. The invariant that matters is the other
+    // direction, asserted next: a step can never swallow a higher cue.
+    CHECK(a11y::play_cue(a11y::Cue::Step));
+    CHECK(a11y::play_cue(a11y::Cue::Npc));
+    CHECK(count_asset("npc") == 1);
 }
 
 int main() {
