@@ -14,10 +14,18 @@ name: Android APK
 #
 # Setup (secret and variable) is documented in docs/ANDROID_APK_CI.md.
 #
-# Deliberately manual: without EMERALD_ROM_SOURCE / EMERALD_ROM_TOKEN a push
-# build would only fail, so this workflow runs on demand.
+# Runs automatically for every push to main, so the newest APK always exists
+# without anyone dispatching a run by hand. Docs-only pushes are skipped
+# because they cannot change the binary. workflow_dispatch still runs a build
+# on any branch and adds the publish inputs.
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'artifacts/**'
   workflow_dispatch:
     inputs:
       use_cache:
@@ -101,7 +109,8 @@ jobs:
       # carries both: a game.toml hook change correctly misses and recompiles.
       - name: Restore ROM and recompiled corpus
         id: corpus
-        if: inputs.use_cache
+        # A push carries no inputs, so it always takes the cache path.
+        if: github.event_name == 'push' || inputs.use_cache
         uses: actions/cache@v4
         with:
           path: |
@@ -212,7 +221,7 @@ jobs:
       # Opt-in: hands out a link that needs no GitHub sign-in, which is the only
       # way a tester on a phone can install this.
       - name: Publish the APK as a release asset
-        if: inputs.publish_tag != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.publish_tag }}
@@ -227,7 +236,7 @@ jobs:
             --notes "Debug build including the spoken-layer work. No ROM or BIOS is included: point it at your own emerald_usa.gba on first run. The SHA-256 is printed in the build log and repeated above."
 
       - name: Keep the build log
-        if: always() && inputs.keep_build_log
+        if: always() && (github.event_name == 'push' || inputs.keep_build_log)
         uses: actions/upload-artifact@v4
         with:
           name: gradle-log

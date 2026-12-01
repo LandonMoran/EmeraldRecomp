@@ -129,7 +129,12 @@ default is the USA dump this repository's symbols are built for
 
 ### 4. Run it
 
-Actions → **Android APK** → *Run workflow*.
+It runs by itself: every push to `main` builds an APK and uploads it as the
+`emeraldrecomp-debug-apk` artifact on that run. (Commits that only touch
+`docs/`, `*.md` or `artifacts/` are skipped — they cannot change the binary.)
+
+To build another branch, or to publish an installable release link: Actions →
+**Android APK** → *Run workflow* with the branch selected.
 
 The APK appears as the `emeraldrecomp-debug-apk` artifact on the run. Debug
 builds are large (~150 MB) because they keep full symbols.
