@@ -101,6 +101,7 @@ add_executable(emerald_pc_box_speech_test
     src/accessibility/emerald_nav.cpp
     src/accessibility/emerald_puzzle.cpp
     src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_sprites.cpp
     src/accessibility/emerald_terrain.cpp
     src/accessibility/emerald_trick_house.cpp)
 target_include_directories(emerald_pc_box_speech_test PRIVATE
@@ -151,6 +152,7 @@ add_executable(emerald_nav_puzzle_test
     src/accessibility/emerald_puzzle.cpp
     src/accessibility/emerald_cues.cpp
     src/accessibility/emerald_map_names.cpp
+    src/accessibility/emerald_sprites.cpp
     src/accessibility/emerald_terrain.cpp
     src/accessibility/emerald_trick_house.cpp)
 target_include_directories(emerald_nav_puzzle_test PRIVATE src tests/stubs)
@@ -193,6 +195,7 @@ function(add_gba_variant TARGET NAME PORT WIN_TITLE GAME_NAME ROM_SHA1 ROM_CRC32
             src/accessibility/emerald_nav.cpp
             src/accessibility/emerald_puzzle.cpp
             src/accessibility/emerald_terrain.cpp
+            src/accessibility/emerald_sprites.cpp
             src/accessibility/emerald_trick_house.cpp
             src/mods/emerald_accessibility_plugin.cpp
             src/touch/emerald_scene.cpp

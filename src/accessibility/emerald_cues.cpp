@@ -159,7 +159,7 @@ bool cue_sink_installed() { return g_sink != nullptr; }
 bool spoken_alongside() { return g_spoken; }
 void set_spoken_alongside(bool on) { g_spoken = on; }
 
-bool play_cue(Cue cue, const char* say) {
+bool play_cue(Cue cue, const char* say, int pan) {
     const int i = static_cast<int>(cue);
     if (i < 0 || i >= static_cast<int>(Cue::Count)) return false;
     const CueSpec& spec = kCueTable[i];
@@ -197,11 +197,17 @@ bool play_cue(Cue cue, const char* say) {
     const char* spoken = nullptr;
     if (g_spoken && say && say[0]) spoken = say;
 
+    // Clamp here, not at the sink: every platform would otherwise repeat the
+    // bounds check, and a runaway value must not become a silent cue.
+    if (pan < -1000) pan = -1000;
+    if (pan > 1000) pan = 1000;
+
     if (g_sink) {
-        g_sink(spec.asset, spoken, 0);
+        g_sink(spec.asset, spoken, 0, pan);
     } else {
-        std::fprintf(stderr, "[emerald:a11y] cue: %s (%s)%s%s\n", spec.name, spec.asset,
-                     spoken ? " + speak: " : "", spoken ? spoken : "");
+        std::fprintf(stderr, "[emerald:a11y] cue: %s (%s)%s%s%s%d\n", spec.name, spec.asset,
+                     spoken ? " + speak: " : "", spoken ? spoken : "",
+                     pan != 0 ? " pan=" : "", pan != 0 ? pan : 0);
     }
     if (spoken) speak_now(spoken, false);
     return true;
@@ -226,7 +232,7 @@ bool play_cue_beacon(Cue cue, bool force) {
     // Sound only. No speech, and no touch of the global gap: a landmark that
     // keeps sounding must not silence a step, a sign line, or a map name.
     if (g_sink) {
-        g_sink(spec.asset, nullptr, 0);
+        g_sink(spec.asset, nullptr, 0, 0);
     } else {
         std::fprintf(stderr, "[emerald:a11y] cue: %s (%s) beacon\n", spec.name, spec.asset);
     }
@@ -300,7 +306,7 @@ void cues_frame() {
             g_beacon_frame[pick] = g_frame;
             g_last_beacon_frame = g_frame;
             if (g_sink) {
-                g_sink(kCueTable[pick].asset, nullptr, 0);
+                g_sink(kCueTable[pick].asset, nullptr, 0, 0);
             } else {
                 std::fprintf(stderr, "[emerald:a11y] cue: %s (%s) beacon\n",
                              kCueTable[pick].name, kCueTable[pick].asset);

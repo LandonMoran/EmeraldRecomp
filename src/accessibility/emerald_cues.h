@@ -76,7 +76,13 @@ int cue_priority(Cue cue);
 // Platform sink. `asset` is a cue_asset() name, `say` an optional string to
 // speak alongside the sound (null when the caller already spoke). When no sink
 // is installed, cues are logged as "[emerald:a11y] cue: <name> (<asset>)".
-using CueFn = void (*)(const char* asset, const char* say, int interrupt);
+//
+// `pan` is stereo position in thousandths: -1000 hard left, 0 centre, +1000
+// hard right. Pokemon Access plays its movement sounds that way
+// (`audio.play(..., pan, vol)` in gba.lua), which is how a blind player learns
+// which side a door or a wall is on without a sentence. A cue with no side of
+// its own (a footstep, a map change) passes 0.
+using CueFn = void (*)(const char* asset, const char* say, int interrupt, int pan);
 void install_cue_sink(CueFn fn);
 
 // Whether a platform sink is attached. The Android bridge uses this to keep
@@ -86,10 +92,11 @@ void install_cue_sink(CueFn fn);
 bool cue_sink_installed();
 
 // Play a cue. `say` is spoken alongside the sound when the spoken-announcement
-// option is on (default on); pass null to keep it silent.
+// option is on (default on); pass null to keep it silent. `pan` places the
+// sound left or right (see CueFn); it is clamped to [-1000, 1000].
 // Returns true when the cue actually sounded: a cue dropped by a cooldown
 // must not be remembered as announced, or the caller never retries it.
-bool play_cue(Cue cue, const char* say = nullptr);
+bool play_cue(Cue cue, const char* say = nullptr, int pan = 0);
 
 // Sound only, on a short interval, while a landmark is still what you are next
 // to. Speech stays with play_cue (once). A beacon ignores the announcement

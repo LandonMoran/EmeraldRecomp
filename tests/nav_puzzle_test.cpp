@@ -41,6 +41,7 @@
 #include "accessibility/emerald_cues.h"
 #include "accessibility/emerald_nav.h"
 #include "accessibility/emerald_puzzle.h"
+#include "accessibility/emerald_sprites.h"
 #include "touch/emerald_guest.h"
 #include "touch/emerald_scene.h"
 #include "touch/emerald_touch.h"
@@ -333,7 +334,7 @@ std::uint64_t hash_memory() {
 }  // namespace
 
 int main() {
-    a11y::install_cue_sink([](const char* asset, const char*, int) {
+    a11y::install_cue_sink([](const char* asset, const char*, int, int) {
         if (asset) g_assets.push_back(asset);
     });
 
@@ -525,6 +526,22 @@ int main() {
         check_said(false, "New area. Littleroot Town Brendans House, floor 2.",
                    "pending announcement of a map already left is discarded");
     }
+
+    // ── 0. Sprite kinds ──────────────────────────────────────────────────
+    // Pokemon Access names every field sprite (sprites.lua); the ids here are
+    // the decomp's OBJ_EVENT_GFX_* order, so a person is named by who they
+    // are instead of "Person". Unknown ids must stay nameless rather than
+    // guess, which is what the callers fall back from.
+    check(std::strcmp(a11y::sprite_spoken(7), "Boy") == 0, "sprite 7 is a boy");
+    check(std::strcmp(a11y::sprite_spoken(58), "Nurse") == 0, "sprite 58 is a nurse");
+    check(std::strcmp(a11y::sprite_spoken(11), "Little girl") != 0,
+          "sprite 11 is not a little girl");
+    check(std::strcmp(a11y::sprite_spoken(12), "Little girl") == 0,
+          "sprite 12 is a little girl");
+    check(a11y::sprite_spoken(0) == nullptr, "the player's own graphics are unnamed");
+    check(a11y::sprite_spoken(59) == nullptr, "the item ball stays an item, not a person");
+    check(a11y::sprite_spoken(255) == nullptr, "an unknown id is unnamed");
+    check(a11y::sprite_table_size() > 40, "the kind table covers the common sprites");
 
     // ── 1. The opening room is named ─────────────────────────────────────
     // The session's first map is InsideOfTruck (group 25, num 40 in the pinned
@@ -967,7 +984,9 @@ int main() {
             a11y::nav_frame(s, Mem::current());
             a11y::cues_frame();
         }
-        check(said_count("Person") == 1, "a person is spoken once");
+        // Graphics 4 is OBJ_EVENT_GFX_QUINTY_PLUMP: the sprite table names
+        // the kind, so the line says who the person is rather than "Person".
+        check(said_count("Plump man") == 1, "a person is spoken once, by sprite kind");
         check(asset_count("npc") >= 3, "the person sound keeps playing while adjacent");
     }
     {

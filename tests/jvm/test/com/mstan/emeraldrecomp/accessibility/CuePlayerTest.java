@@ -305,6 +305,29 @@ public final class CuePlayerTest {
         }
     }
 
+    /**
+     * A side reaches the pool as per-stream gains: west quieter on the right,
+     * east quieter on the left, centred equal. This is the only place the pan
+     * becomes audible, so it is checked at the SoundPool call.
+     */
+    private static void panReachesThePool() {
+        freshActivity();
+        SoundPool pool = SoundPool.last;
+        A11yCues.play("door", -650);
+        pool.complete(101, 0);
+        check("a west cue keeps the left channel and damps the right",
+              SoundPool.lastLeft == 1.0f && SoundPool.lastRight < 0.5f);
+        A11yCues.play("door", 650);
+        check("an east cue keeps the right channel and damps the left",
+              SoundPool.lastRight == 1.0f && SoundPool.lastLeft < 0.5f);
+        A11yCues.play("door", 0);
+        check("a centred cue is equal on both sides",
+              SoundPool.lastLeft == 1.0f && SoundPool.lastRight == 1.0f);
+        A11yCues.play("door", 4000);
+        check("an out-of-range pan is clamped rather than muting a channel",
+              SoundPool.lastRight == 1.0f && SoundPool.lastLeft == 0.0f);
+    }
+
     public static void main(String[] args) {
         decodeFailureStillSounds();
         decodedSamplePlays();
@@ -320,6 +343,7 @@ public final class CuePlayerTest {
         sustainedLoadDropsNothing();
         wavAssetIsTried();
         navigationWavAssetsAreTried();
+        panReachesThePool();
         A11yCues.shutdown();
         if (fails == 0) {
             System.out.println("cue player checks passed (" + checks + " checks)");
