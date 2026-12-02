@@ -2425,6 +2425,25 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
             m.u8(addr::sFieldMessageBoxMode) == 0)
             note_action(raw);   // A/B start an interaction; text resolves it
         const Action action = static_cast<Action>(raw);
+        // A click per cursor step, the way Pokemon Access plays indicator.wav on
+        // a menu move. The game has its own blip, but on a phone it sits under
+        // the music; this one rides the cue stream, and it says "the press
+        // landed" before the row is named.
+        if (s.menu.live || s.list.live) {
+            switch (action) {
+                case Action::Up:
+                case Action::Down:
+                case Action::Left:
+                case Action::Right:
+                case Action::NextItem:
+                case Action::PrevItem:
+                case Action::Start:
+                    play_cue(Cue::MenuClick, nullptr);
+                    break;
+                default:
+                    break;
+            }
+        }
         switch (action) {
             case Action::Up:
                 c.synth.tap(k::kGbaKeyUp, step_press_for(m, step, dir_press, 2), dir_release);

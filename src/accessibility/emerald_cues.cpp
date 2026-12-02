@@ -66,6 +66,12 @@ constexpr CueSpec kCueTable[] = {
     {"thin_ice",         "thin_ice",     120,  2,  "thin ice underfoot"},
     {"waterfall",        "waterfall",    180,  1,  "a waterfall underfoot or in front"},
     {"fall",             "fall",          90,  3,  "a hole or pit underfoot"},
+    // A click per menu step, short enough to survive fast paging; a boulder cue
+    // for the thing that does not move unless pushed; a switch cue for the tile
+    // that answered the press.
+    {"menu_click",       "menu_click",     6,  1,  "the menu cursor moved"},
+    {"boulder",          "boulder",       60,  2,  "a pushable boulder is in the way"},
+    {"switch",           "switch",        30,  2,  "a floor plate or switch was pressed"},
 };
 
 static_assert(static_cast<int>(Cue::Count) ==

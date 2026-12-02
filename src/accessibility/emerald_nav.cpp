@@ -1136,7 +1136,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
                     facing_step(n.facing, &fx, &fy);
                     const std::string say =
                         boulder_line(m, n, n.lookX, n.lookY, fx, fy);
-                    announced = play_cue(Cue::Object, say.c_str(), pan);
+                    announced = play_cue(Cue::Boulder, say.c_str(), pan);
                 } else if (n.lookGraphics == kBreakableRockGraphics) {
                     int fx = 0, fy = 0;
                     facing_step(n.facing, &fx, &fy);
@@ -1253,7 +1253,7 @@ void nav_frame(const emerald::touch::SceneState& scene, const Mem& m) {
         } else if (n.npcGraphics == kPushableBoulderGraphics) {
             const std::string say =
                 boulder_line(m, n, n.x + n.npcDx, n.y + n.npcDy, n.npcDx, n.npcDy);
-            if (play_cue(Cue::Object, say.c_str(), pan)) remember();
+            if (play_cue(Cue::Boulder, say.c_str(), pan)) remember();
         } else if (n.npcGraphics == kCutTreeGraphics) {
             const std::string say = cut_line(m, n.npcDx, n.npcDy);
             if (play_cue(Cue::Object, say.c_str(), pan)) remember();

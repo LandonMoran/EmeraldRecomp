@@ -66,6 +66,12 @@ enum class Cue : int {
     ThinIce,            // thin ice underfoot: it may break
     Waterfall,          // a waterfall underfoot or in front
     Fall,               // a hole or pit underfoot: the floor gives way
+    // Interaction feedback. Pokemon Access plays indicator.wav for a menu step,
+    // s_boulder when a boulder is the thing in the way and s_switch when a
+    // floor plate answers; separate sounds let these land without a sentence.
+    MenuClick,          // the menu cursor moved to another row
+    Boulder,            // a pushable boulder is in the way
+    Switch,             // a floor plate or switch was pressed
     Count
 };
 
