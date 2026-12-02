@@ -340,9 +340,17 @@ degrades a cue instead of silencing it:
 | `trainer` | `TONE_PROP_ACK` |
 | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` | `TONE_DTMF_1`, `_2`, `_3`, `_4`, `_5`, `_7` |
 | `wall` | `TONE_PROP_NACK` |
+| `ice_crack` / `thin_ice` | `TONE_DTMF_7` / `TONE_DTMF_8` |
+| `waterfall` | `TONE_DTMF_0` |
+| `fall` | `TONE_DTMF_S` |
+| `menu_click` | `TONE_DTMF_5` |
+| `boulder` | `TONE_DTMF_9` |
+| `switch` | `TONE_DTMF_P` |
 
 Missing assets are logged once per name (`no asset for cue '…'`) and the tone
-takes over from then on.
+takes over from then on. `tools/check_cue_coverage.py` walks `kCueTable` on
+every APK build and fails it if a row has neither a packaged file nor a row in
+this table, so the fallback list is enforced, not just described.
 
 ## Adding a cue
 
@@ -352,7 +360,9 @@ takes over from then on.
    the cue to `tools/make_a11y_cues.py` and generate it, which keeps the
    provenance trivially clean.
 3. Record its source, author, license, link and SHA-1 in the tables above.
-4. Give it a fallback tone in `A11yCues.java` so a missing asset stays audible.
+4. Give it a fallback tone in `A11yCues.java` and a row in the fallback table
+   above, so a missing asset stays audible and identifiable. CI runs
+   `tools/check_cue_coverage.py` and fails the build without both.
 5. Call `play_cue(Cue::YourName)` from whichever detector sees the event.
 
 Nothing else changes: the desktop/headless build logs

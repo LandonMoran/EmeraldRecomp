@@ -214,6 +214,14 @@ jobs:
               echo "::error::cue '$cue' is missing from the APK"; exit 1; }
           done
 
+      # The step above spot-checks the names a listener is most likely to miss.
+      # This one walks kCueTable itself: every row must resolve to a packaged
+      # file or to an explicit tone fallback documented in docs/a11y-sfx.md, so
+      # a cue added without either fails here instead of going silent on a
+      # phone. A row whose asset is packaged still needs no fallback row.
+      - name: Confirm every cue row has a sound or a documented fallback
+        run: python3 tools/check_cue_coverage.py --apk "$APK"
+
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
