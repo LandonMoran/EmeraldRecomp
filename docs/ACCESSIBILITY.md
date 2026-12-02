@@ -577,7 +577,6 @@ back on.
 | `src/accessibility/emerald_a11y.cpp` | State watching, text capture, speech content, navigation |
 | `src/accessibility/emerald_a11y_android.cpp` | JNI bridge to `TextToSpeech`, the activity and the cue player |
 | `src/accessibility/emerald_nav.cpp` | Exits, stairs, what the player faces, nearby people/items/objects, map transitions |
-| `docs/PLAYTEST.md` | What has been checked against the ROM, and where automated play stops |
 | `src/accessibility/emerald_cues.cpp` | Event → cue mapping, cooldowns, priorities |
 | `docs/a11y-sfx.md` | Cue assets: sources, licenses, hashes, fallbacks |
 | `android/app/src/main/java/com/mstan/emeraldrecomp/accessibility/A11yCues.java` | `SoundPool` playback and synthesized fallbacks |
@@ -648,9 +647,8 @@ buttons and touch still reach the game instead of moving accessibility focus.
 
 ## Verified against the game (headless session)
 
-`artifacts/playtest/run_session_v2.py` drives the real binary and records what
-reaches the speech sink; see `docs/PLAYTEST.md` for the beats. The run covers
-the whole spoken path: boot, title, intro, name entry, the truck, Littleroot,
+A headless session drives the real binary and records what reaches the speech
+sink. The run covers the whole spoken path: boot, title, intro, name entry, the truck, Littleroot,
 Route 101, the rescue, the starter battle, a wild encounter, the battle Bag, a
 Poké Ball throw, a catch, the Pokédex registration and the nickname keyboard.
 Fixes that session produced:

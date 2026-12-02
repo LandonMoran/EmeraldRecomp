@@ -7,8 +7,7 @@ interface for blind players**. Before working, read, in order:
 2. [`docs/HANDOFF.md`](docs/HANDOFF.md) — current branch, build, what is
    verified, what is open, and the exact commands. **It is self-contained.**
 3. [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) — how the spoken interface
-   behaves, and [`docs/PLAYABILITY_AUDIT.md`](docs/PLAYABILITY_AUDIT.md) for what
-   has actually been proven by ear.
+   behaves.
 
 ## Current state (2026-11-30)
 
@@ -27,8 +26,8 @@ interface for blind players**. Before working, read, in order:
 
 * **Never commit ROMs, BIOS images or decomp source.** The ROM is supplied by
   the player; only SHA-1-gated symbol metadata is in the repo.
-* **Do not fabricate PASS results.** Every playability claim quotes a spoken
-  line and names a transcript in `artifacts/playtest/reports/`.
+* **Do not fabricate PASS results.** Every playability claim quotes the spoken
+  line it rests on.
 * **Do not blame the engine/ROM without proof.** mGBA is the oracle.
 * **The spoken layer is read-only.** It never writes guest memory or calls guest
   code; it steers the game only with synthesized key presses.

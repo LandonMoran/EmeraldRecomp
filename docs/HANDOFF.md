@@ -1,4 +1,4 @@
-# Handoff: EmeraldRecomp spoken interface (Android + playtest)
+# Handoff: EmeraldRecomp spoken interface (Android)
 
 > **Read this first if you are taking over.** It is self-contained: branch,
 > current build, what is proven, what is not, the exact commands, and the rules
@@ -104,7 +104,7 @@ Four player-reported Android problems were addressed on
 | `0fdfbff` | **Launcher reachability.** `EmeraldSetupActivity` clears the engine's `skip_launcher_on_boot` preference before the engine reads it, so opening the app lands on the setup/settings screen; the engine's skip checkbox is hidden because the spoken settings only exist there. |
 | `0fdfbff` | **Controller on the launcher.** `dispatchKeyEvent` maps a gamepad's `KEYCODE_BUTTON_A`/`BUTTON_1` to `performClick()` on the focused control (Android does not do this itself); the game view is no longer made non-focusable (`setFocusable(false)` removed) because that routed pad input inconsistently. |
 | `0ddf4d3` | **Engine-restart race.** `SetupVoice` uses a generation counter so a previous engine finishing `onInit` after the player picks another engine cannot mark the new one ready. |
-| this pass | **Puzzle line gated to real puzzle rooms.** The read key treated *any* map with a coord event as a puzzle, so routes, towns and cutscene triggers read as "Puzzle. Plate five steps north." — the puzzle system announcing itself where there is no puzzle. A coord event is a plate only indoors (`MAP_TYPE_INDOOR`), the rule `puzzle_frame` already used; `PuzzleState.indoor` now carries it. See [AUDIT-2026-11-30.md](AUDIT-2026-11-30.md). |
+| this pass | **Puzzle line gated to real puzzle rooms.** The read key treated *any* map with a coord event as a puzzle, so routes, towns and cutscene triggers read as "Puzzle. Plate five steps north." — the puzzle system announcing itself where there is no puzzle. A coord event is a plate only indoors (`MAP_TYPE_INDOOR`), the rule `puzzle_frame` already used; `PuzzleState.indoor` now carries it. |
 | this pass | **Navigation speech interrupts.** Menu, list, bag, battle, naming and PC cursor moves flush the previous line instead of queueing behind it; a fast scroll used to leave the voice a second or more behind the pad, which is what made the menus feel sluggish. |
 | this pass | **The voice is the player's.** `EmeraldAccessibility` and `SetupVoice` no longer force `Locale.US`, which replaced the voice chosen inside the chosen engine with that engine's default; an English device keeps its locale, with US English as the fallback. |
 | this pass | **Voice engine is a list, not a cycle.** The launcher row opens the installed engines with the current one marked (TalkBack reads it; with TalkBack off the launcher's own voice reads the options), instead of showing one engine per tap. |
@@ -164,10 +164,9 @@ Compile checks performed in this workspace (not device tests):
 
 ## Current playability state
 
-The authoritative list is [PLAYABILITY_AUDIT.md](PLAYABILITY_AUDIT.md); this is
-the short form.
+The short form of the playability state:
 
-**Proven (evidence in `artifacts/playtest/reports/`):** the ordinary loop —
+**Proven:** the ordinary loop —
 dialogue, signs, NPCs, doors and map names, adjacency, trainer sight, battles
 (HP, moves, items, EXP), bag contents, shops, healing, saving, options, all
 eight Hoenn gyms, ledges/pits/ice/statues/warp panels, catching and party
@@ -184,10 +183,6 @@ Cave tides, Sootopolis ice gates, Mossdeep statue route (closed 2026-11-29).
 | Route knowledge between towns | Nothing describes which exit leads where; travel is exploration (known gap, not a bug). |
 | Cross-gym layout description | The read key describes one tile; there is no "describe the whole room" layout line (open audit item). |
 
-Historical room-by-room detail is in [PUZZLE_PLAYTEST.md](PUZZLE_PLAYTEST.md).
-That file is a chronological log: **later sections supersede earlier attempts**
-(it now carries a status banner; the room table was refreshed on 2026-11-30).
-
 ## Repository map for this work
 
 | Path | Role |
@@ -202,8 +197,7 @@ That file is a chronological log: **later sections supersede earlier attempts**
 | `src/mods/emerald_accessibility_plugin.cpp` | Mod activation: reads options, enables the layer, greeting |
 | `mods/preloaded/packages/pokemon-emerald.accessibility.spoken-ui/1.0.0/manifest.toml` | The shipped mod + option definitions |
 | `gbarecomp/` | Engine submodule (runtime, recompiler, Android shell, SDL); do not edit generated C |
-| `artifacts/playtest/` | Harness + 119 report files; `README.md` indexes what each transcript proves |
-| `docs/` | Accessibility reference, controls, audit, puzzle log, playtest harness, Android CI |
+| `docs/` | Accessibility reference, controls, Android CI |
 
 ## Build and verify
 
@@ -245,13 +239,12 @@ clone (the path in older notes, `gbarecomp/bios/bios.bin`, is wrong):
 ```sh
 ./build/EmeraldRecomp --bios gbarecomp/bios/gba_bios.bin \
   --rom variants/emerald/roms/emerald_usa.gba --tcp 19892 \
-  --frames 400000000 --save artifacts/playtest/emerald.sav \
+  --frames 400000000 --save emerald.sav \
   variants/emerald/game.toml
 ```
 
-The TCP debug port is **19892**; the harness drivers are in
-`artifacts/playtest/` (`README.md` explains them). Dev-only tools are compiled
-out unless the build enables them (`EMERALD_DEVTOOLS=ON`).
+The TCP debug port is **19892**. Dev-only tools are compiled out unless the
+build enables them (`EMERALD_DEVTOOLS=ON`).
 
 ### Java compile check (no Android SDK/Gradle needed)
 
@@ -311,12 +304,11 @@ print that value), recompiles the corpus, builds `:app:assembleDebug`, refuses t
 upload an APK containing `*.gba`/`*.sav`/`*.gbs`, and uploads
 `emeraldrecomp-debug-apk` + `gradle-log`.
 
-Dispatch it **on `feature/puzzle-playtest`**, not `main`. `gh` is **not
+Dispatch it **on `main`**. `gh` is **not
 installed** in this VM: use the GitHub integration tool
 `GITHUB_CREATE_A_WORKFLOW_DISPATCH_EVENT` (owner `LandonMoran`, repo
-`EmeraldRecomp`, workflow id `android-apk.yml`, ref
-`refs/heads/feature/puzzle-playtest`), or Actions → Android APK → Run workflow
-in a signed-in browser.
+`EmeraldRecomp`, workflow id `android-apk.yml`, ref `main`), or Actions →
+Android APK → Run workflow in a signed-in browser.
 
 CI runs are serialised (a second dispatch waits for the first), and a run takes
 roughly **17–25 minutes**. Run #10's artifact zip is 143.3 MB; the debug APK
@@ -431,12 +423,6 @@ If a voice change is silent, capture `adb logcat -s EmeraldA11y EmeraldSetupVoic
   recompiled corpus. A fresh chat also has **no `build/`**: `ninja`/`ctest`
   errors there are an environment gap, not a regression — say so instead of
   reporting a failed test.
-* `artifacts/apk/` (built APK + upload scripts) and `artifacts/playtest/p6_*.py`
-  (abandoned room-6 solvers) are **untracked**; `artifacts/playtest/trick_house.py`
-  has an uncommitted `to_overworld()` helper. They are not part of the build and
-  a fresh clone will not have them.
-* The Trick House room-2 search log in `PUZZLE_PLAYTEST.md` predates the final
-  solve; trust the status banner and the audit, not the older prose.
 * The spoken layer must never write guest memory. If a fix seems to need a
   memory write, the design is wrong — read the state and press keys instead.
 
@@ -458,14 +444,11 @@ gap (a new chat has no build products), not a failing test.
 
 ## Suggested first actions
 
-1. Read `CLAUDE.md`, this file, `docs/ACCESSIBILITY.md`, then the audit's
-   *Release readiness* section.
+1. Read `CLAUDE.md`, this file and `docs/ACCESSIBILITY.md`.
 2. Device-test the run #10 APK against the checklist above; fix what fails and
    rebuild via CI. With no device available, hand the APK and checklist to the
    player and record their answers instead of claiming it works.
 3. If the user asks for room 6/7: the cue module and arm/rotation tables are in
-   `src/accessibility/emerald_trick_house.cpp` and the abandoned solver notes in
-   `artifacts/playtest/p6_model.py`; the unresolved blockers are recorded in the
-   audit. Do not resume unprompted.
+   `src/accessibility/emerald_trick_house.cpp`. Do not resume unprompted.
 4. Keep docs evidence-backed: every behavioural claim needs a transcript or a
    build/test result behind it.

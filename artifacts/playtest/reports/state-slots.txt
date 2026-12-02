@@ -1,9 +1,0 @@
-# artifacts/playtest/reports/state-slots.txt - appended by each pad session
-# --- new pad session ---
-[save f0] Spoken interface on. Press L to read the screen, Select to repeat, and Select then L to stop speech. The spoken settings are in the Mods menu.
-[save f24] Starting Pokémon Emerald.
-[save f546] Title and main menu.
-[save f919] NEW GAME, OPTION
-[save f1349] Save states need the game window. They are not available in this session.
-[next f1469] Slot 2. Tap to save, swipe up to load.
-[menu f1529] Save state, slot 2. Tap to save, swipe up to load, swipe left or right to change slot, two-finger tap to close.

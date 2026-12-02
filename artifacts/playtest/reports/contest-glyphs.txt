@@ -1,2 +1,0 @@
-# artifacts/playtest/reports/contest-glyphs.txt - appended by each pad session
-# --- new pad session ---
