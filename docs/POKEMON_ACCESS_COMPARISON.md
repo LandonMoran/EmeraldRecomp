@@ -76,13 +76,11 @@ Their `sounds/` covers surfaces, doors, stairs, gates, boulders, holes,
 waterfalls, ice cracking, switches and a menu indicator. We had seven invented
 cues.
 
-**Not ported, deliberately.** Their files are captures of the game's own sound
-effects and the upstream repository carries no licence; this project ships its
-own cue set instead (`docs/a11y-sfx.md`). The cue table was also kept as it is
-because the menu and battle cues it once had were removed on purpose: Emerald
-already sounds those, and a second sound over the top is noise. The trigger
-work for terrain hazards (cracked ice, thin ice, waterfalls, pits) remains open
-and would need recordings of our own.
+**Ported.** Their files are now the assets (provenance stated in
+`docs/a11y-sfx.md`), plus triggers for cracked ice, thin ice, waterfalls, pits,
+boulders, plate switches and menu moves. The owner asked for this cue set by
+name, so the imported files stay even though the `gba/` set is captured from the
+game's own sound effects.
 
 ### 6. Renaming maps
 
@@ -125,7 +123,7 @@ printer removes that class of failure entirely.
 | `find_path_to_xy`, `valid_path`, `a-star.lua` | Ours better (elevation, ledges, warps, surfing) |
 | `camera_move` family | Not applicable (no viewport) |
 | `sprite` table (`sprites.lua`) | Theirs better. Ported |
-| Sound set | Theirs broader; deliberately not imported (see §5) |
+| Sound set | Theirs better. Ported |
 | `memory.lua` addresses | Equivalent; ours are richer (PC, party, battle, save block) |
 | `maps.lua` names | Equivalent; ours is compiled from decomp metadata, theirs is a table |
 | `chars.lua` decoding | Equivalent; ours decodes from the ROM's own tables |

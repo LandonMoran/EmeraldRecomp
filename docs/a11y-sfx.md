@@ -134,6 +134,27 @@ Their `s_stairup` / `s_stairdown` are also imported (`stairs_up`,
 `stairs_down`). The `gb/` folder (`menusel`, `s_cut`, `s_rod`, `s_fly`,
 `s_whirl`) belongs to the Game Boy games and has no GBA trigger.
 
+## Level and stream budget
+
+The imported cues are game-audio captures, not designed earcons, so two things
+had to be fixed before they could be heard over Emerald's own music:
+
+* **Loudness.** The captures arrived at whatever gain the recording had —
+  `door.wav` peaked at −6 dBFS, `wall.wav` and `switch.wav` the same, while
+  `menu_click.wav` peaked at 0 — so the door was half the loudness of a cursor
+  click. `tools/normalize_a11y_sfx.py` trims the silence off each WAV, caps its
+  length, fades the cut, and peak-normalises every cue to **−1.5 dBFS**.
+* **Stream budget.** The step cue fires every 100 ms (a 6-frame cooldown), and
+  `step_grass.wav` was 0.86 s long: footsteps alone needed nine `SoundPool`
+  streams while the pool had six, so every door, stairs and wall cue had its
+  stream stolen by the next footstep about 100 ms in. That is heard as "the door
+  sound is gone" and "all the cues are quiet". Footsteps are trimmed to 0.20 s
+  (shorter than the gap between steps) and the pool holds 24 streams, so no cue
+  that can legitimately overlap another is cut off.
+
+Run `python3 tools/normalize_a11y_sfx.py --check` to see what a re-import would
+change; it exits 1 when anything would.
+
 ## Anti-repetition
 
 * Each announcement has its own cooldown in `kCueTable` (in frames, 60 fps), so
@@ -202,8 +223,8 @@ public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
 
 | File | Shape | SHA-1 | Bytes |
 | --- | --- | --- | --- |
-| `step_sand.wav` | a longer, lower crunch, 100 ms | `c24320257cc14410699243b2ed61bba5eb495864` | 4454 |
-| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
+| `step_sand.wav` | a longer, lower crunch, 100 ms | `dedb2f44fcc71510a478c328bfc891d655bb64bd` | 4454 |
+| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `3f9e96a74e0c9a1b58763fcad2539a935cd8fccf` | 3572 |
 | `ladder.wav` | three short notes, 310 ms | `a4708aab3c0d26738f07cafd4372c22a475712e1` | 13716 |
 | `berry_tree.wav` | two bright notes, 250 ms | `5cbec2cfe2c6bd5fcfd6ba4bca8b6ba563e00d0c` | 11068 |
 | `stairs_ping.wav` | a clean short ping, 70 ms | `15f679a05b13f680e4bfc0a865f40e81dca69992` | 3132 |
@@ -229,20 +250,26 @@ Whether redistributing them is acceptable is the repository owner's decision,
 and it was made deliberately: the owner asked for this cue set by name. The
 `common/` files are the older pokecrystal-access tone set.
 
+Levels were matched by `tools/normalize_a11y_sfx.py` after import; the SHA-1s
+below are the committed, normalized files.
+
 | File | Upstream | SHA-1 | Bytes |
 | --- | --- | --- | --- |
-| `door.wav` | `gba/s_door.wav` | `2884f2ef64e433698f30f8f8c729430da1a0e448` | 117644 |
-| `stairs_up.wav` | `common/s_stairup.wav` | `3b6a5c160aa0be81b928d09b411b016d99af70ad` | 55168 |
-| `stairs_down.wav` | `common/s_stairdown.wav` | `2b45a131531ead0ca4db767bc675fe9dc634b8eb` | 55168 |
-| `step.wav` | `gba/s_default.wav` | `5f49d7523871aeba379add2558500c53b4fa551a` | 93584 |
-| `step_grass.wav` | `gba/s_grass.wav` | `8ea135ed1dbd3c8d742a4eddae16b26702fdd8f4` | 152044 |
-| `step_water.wav` | `common/s_water.wav` | `b2dab54eb51d5b6593b10d7ea3679d2e15aa022d` | 22272 |
-| `step_ice.wav` | `common/s_ice.wav` | `69638a364e643271b6cbb60818b90a232a253104` | 14708 |
-| `wall.wav` | `common/s_wall.wav` | `9b22c838e9bb27b87c3927e715f3db491b097b26` | 19772 |
-| `ice_crack.wav` | `gba/s_cracked_ice.wav` | `eb6a261a5e3674cf257588ac9a85428cc68c28f4` | 152044 |
-| `thin_ice.wav` | `gba/s_thin_ice.wav` | `368122a1a60c3256d20fe651d82b132f963438f6` | 152044 |
-| `waterfall.wav` | `common/s_waterfall.wav` | `66d0f101adca519cd71762b223f2f42a9a6cb682` | 22266 |
-| `fall.wav` | `common/s_hole.wav` | `b0047324fbdcc95374929cee4fb6d5ffe46af672` | 19888 |
+| `door.wav` | `gba/s_door.wav` | `dea82a0d60ed330ef175c35324e70762e40ad888` | 117644 |
+| `stairs_up.wav` | `common/s_stairup.wav` | `15c4afa532ce191d7b317056f12dfff342153c39` | 55168 |
+| `stairs_down.wav` | `common/s_stairdown.wav` | `b2dfd49ac812998e7d1042e4fd1edf5462b62650` | 55168 |
+| `step.wav` | `gba/s_default.wav` | `7fc63b1dc8c2ac6867aced47781720efc538f897` | 35324 |
+| `step_grass.wav` | `gba/s_grass.wav` | `40b7c6d11ea8d56c3802a15857746e16ddf1549d` | 35324 |
+| `step_water.wav` | `common/s_water.wav` | `bdfa29af2cc6dc808ba6b6c90ef6ed75186ee86c` | 17684 |
+| `step_ice.wav` | `common/s_ice.wav` | `57feab406c4661af1b40c710f810c3fcb60d0a58` | 14708 |
+| `wall.wav` | `common/s_wall.wav` | `cb11a18ec50f5c85e5b21b207d4f0eba86a2f9b0` | 19772 |
+| `ice_crack.wav` | `gba/s_cracked_ice.wav` | `c0dcb8b59bd801b100f3b43b40f335d0a4f324d8` | 141164 |
+| `thin_ice.wav` | `gba/s_thin_ice.wav` | `e87ad32bfe446fa9e302178787db859769b344af` | 141164 |
+| `waterfall.wav` | `common/s_waterfall.wav` | `00796076906dbe11a0c9bb915629bcc908720a49` | 22266 |
+| `fall.wav` | `common/s_hole.wav` | `9ef1428767379f39250421a674b1ac5b10f4716b` | 19888 |
+| `menu_click.wav` | `gba/indicator.wav` | `ae3bddaf78e6f23cb7603f10cad09d9d23a358c7` | 58844 |
+| `boulder.wav` | `gba/s_boulder.wav` | `3d247cb155d90643eb522941c534134a6834b458` | 72044 |
+| `switch.wav` | `common/s_switch.wav` | `db5a8346f408ea333e39c1e1ca2be609f46e0512` | 12512 |
 | `menu_click.wav` | `gba/indicator.wav` | `d4e281697db563ce5a248dc36764e3a44a8600e3` | 58844 |
 | `boulder.wav` | `gba/s_boulder.wav` | `e4923c1786582f4923ad02bda5ce5b1d42c70ea7` | 72044 |
 | `switch.wav` | `common/s_switch.wav` | `e78461543f9976ec1d5f7e2bbfb819d8a5ac11ca` | 12512 |
@@ -251,9 +278,9 @@ The layer prefers `.ogg` over `.wav`, so the old `door.ogg`, `stairs_up.ogg`
 and `stairs_down.ogg` were deleted when the imports landed; otherwise the
 Kenney files would have kept winning and the import would have been inaudible.
 
-### Kenney Interface Sounds (the original ten)
+### Kenney Interface Sounds (the remaining nine)
 
-All ten files come from one pack, **Kenney · Interface Sounds 1.0**
+The remaining nine files come from one pack, **Kenney · Interface Sounds 1.0**
 (<https://kenney.nl/assets/interface-sounds>), released under **CC0 1.0
 Universal** (<https://creativecommons.org/publicdomain/zero/1.0/>). CC0 places
 the work in the public domain: no attribution is required, and none of the
@@ -266,9 +293,6 @@ credit "Kenney (kenney.nl)" as a courtesy.
 
 | File | Original in pack | SHA-1 | Bytes |
 | --- | --- | --- | --- |
-| `door.ogg` | `open_001.ogg` | `3a6618eb9346042410a3081404d4696593539b5e` | 9834 |
-| `stairs_up.ogg` | `maximize_001.ogg` | `0b4b11b40ad04369fe6bb8fc4838c3e87f024a49` | 12111 |
-| `stairs_down.ogg` | `minimize_001.ogg` | `fff6d3e123067ecd6980b44430c9af7a26cd073c` | 11924 |
 | `map.ogg` | `switch_003.ogg` | `0a7fc8581201c09034c315d0898154b3e7e3e96f` | 9653 |
 | `npc.ogg` | `question_001.ogg` | `fcf5f69154431e52fc6a2250c3f40a6678853d89` | 11700 |
 | `object.ogg` | `click_002.ogg` | `7bc0eb2c71afe88c77d066b35a0bc75c5ef80fd4` | 4275 |
@@ -278,8 +302,9 @@ credit "Kenney (kenney.nl)" as a courtesy.
 | `fail.ogg` | `error_001.ogg` | `82b764e3bcaf2c0ae3b4d17e469f662e94aa9818` | 7373 |
 
 The originals are 44.1 kHz mono Ogg Vorbis, between half a second and a second
-and a half long, and are copied unmodified — only the names change. The four
-generated files are the same format, 0.26–0.30 s long. Whole directory: 128 KB.
+and a half long, and are copied unmodified — only the names change. The Kenney
+`door.ogg`, `stairs_up.ogg` and `stairs_down.ogg` were retired when the imported
+set replaced them. Whole directory: about 896 KB.
 
 ## Where the cues are played (audio stream)
 
