@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -204,7 +205,23 @@ static void check_fast_footsteps() {
     CHECK(count_asset("npc") == 1);
 }
 
+// The terrain cues exist as real rows with their own assets and limits: these
+// are the four events a footstep cannot carry (the ground giving way).
+static void check_terrain_cue_rows() {
+    reset_all();
+    CHECK(std::strcmp(a11y::cue_asset(a11y::Cue::IceCrack), "ice_crack") == 0);
+    CHECK(std::strcmp(a11y::cue_asset(a11y::Cue::ThinIce), "thin_ice") == 0);
+    CHECK(std::strcmp(a11y::cue_asset(a11y::Cue::Waterfall), "waterfall") == 0);
+    CHECK(std::strcmp(a11y::cue_asset(a11y::Cue::Fall), "fall") == 0);
+    // The waterfall has to be able to repeat while you stand at it, and a hole
+    // has to outrank a footstep in the same frame.
+    CHECK(a11y::cue_cooldown_frames(a11y::Cue::Waterfall) >= 120);
+    CHECK(a11y::cue_priority(a11y::Cue::Fall) > a11y::cue_priority(a11y::Cue::Step));
+    CHECK(a11y::cue_table_size() == static_cast<int>(a11y::Cue::Count));
+}
+
 int main() {
+    check_terrain_cue_rows();
     check_pan_reaches_platform();
     check_success_survives_gap();
     check_failure_survives_gap();

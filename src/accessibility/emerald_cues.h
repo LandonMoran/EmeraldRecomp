@@ -58,6 +58,14 @@ enum class Cue : int {
     // A short ping on a stair tile, and the sound that keeps playing while
     // stairs are in range.
     StepStairs,
+    // Terrain that answers back. Pokemon Access carries s_cracked_ice,
+    // s_thin_ice, s_hole and the waterfall for these, and a step alone cannot
+    // say them: the ground is about to give way, or water is roaring next to
+    // you, and both are worth knowing before you commit the next tile.
+    IceCrack,           // stepped onto cracked ice
+    ThinIce,            // thin ice underfoot: it may break
+    Waterfall,          // a waterfall underfoot or in front
+    Fall,               // a hole or pit underfoot: the floor gives way
     Count
 };
 

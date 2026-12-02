@@ -203,11 +203,15 @@ jobs:
           set -euo pipefail
           n=$(unzip -l "$APK" | grep -c 'assets/a11y/sfx/' || true)
           echo "cue files packaged: $n"
-          test "$n" -ge 10 || {
+          test "$n" -ge 20 || {
             echo "::error::the a11y cue sounds are missing from the APK"; exit 1; }
-          for cue in door npc sign stairs_up stairs_down; do
-            unzip -l "$APK" | grep -q "assets/a11y/sfx/$cue.ogg" || {
-              echo "::error::cue '$cue.ogg' is missing from the APK"; exit 1; }
+          # The imported set is .wav and the synthesized set is a mix, so the
+          # check is by cue name and accepts either extension.
+          for cue in door npc sign stairs_up stairs_down ladder berry_tree \
+                     step step_grass step_water wall ice_crack thin_ice \
+                     waterfall fall; do
+            unzip -l "$APK" | grep -qE "assets/a11y/sfx/$cue\\.(ogg|wav)" || {
+              echo "::error::cue '$cue' is missing from the APK"; exit 1; }
           done
 
       - name: Upload the APK

@@ -14,7 +14,8 @@ public class ToneGenerator {
     public static final int TONE_DTMF_7 = 27;
     public static final int TONE_DTMF_8 = 28;
     public static final int TONE_DTMF_9 = 29;
-    public static final int TONE_DTMF_0 = 30;
+    public static final int TONE_DTMF_0 = 20;
+    public static final int TONE_DTMF_S = 30;
     public static final int TONE_PROP_ACK = 32;
     public static final int TONE_PROP_BEEP = 36;
     public static final int TONE_PROP_BEEP2 = 37;

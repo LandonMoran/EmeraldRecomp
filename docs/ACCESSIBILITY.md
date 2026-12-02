@@ -375,6 +375,10 @@ short sound:
 | A press did nothing | nothing (the cue alone) | `fail` |
 | Every completed step | nothing (the cue alone) | `step`, `step_grass`, `step_sand`, `step_water`, `step_ice`, `step_ash` |
 | A step the game refused | "Blocked north." (puzzle layer) | `wall` |
+| Cracked ice underfoot | nothing (the cue alone) | `ice_crack` |
+| Thin ice underfoot | "Thin ice. It may break under you." (read key) | `thin_ice` |
+| Waterfall underfoot or faced | "A waterfall. You need Waterfall." / "Waterfall." | `waterfall` |
+| A pit or hole underfoot | "Hole underfoot. You will fall through." | `fall` |
 
 **Footsteps are the one continuous cue.** The game makes no sound when the
 player walks, so before this there was nothing to count tiles by, no way to hear

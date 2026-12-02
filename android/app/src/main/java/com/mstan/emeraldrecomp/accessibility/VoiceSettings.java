@@ -24,7 +24,9 @@
 package com.mstan.emeraldrecomp.accessibility;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 
@@ -135,6 +137,32 @@ final class VoiceSettings {
     static List<Choice> choices(Context context, TextToSpeech tts) {
         List<Choice> choices = new ArrayList<Choice>();
         choices.add(new Choice("", "System default"));
+        // PackageManager first, for two reasons. It answers even before the TTS
+        // engine has finished starting (getEngines() then reports almost
+        // nothing), and on some OEM builds getEngines() names only the engine
+        // in use rather than every installed one - which is how a phone with
+        // four installed engines showed two rows. The <queries> element the
+        // build writes into the manifest is what makes the other engines
+        // visible to this query on Android 11 and later.
+        if (context != null) {
+            try {
+                Intent probe = new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+                List<ResolveInfo> services = context.getPackageManager()
+                    .queryIntentServices(probe, 0);
+                if (services != null) {
+                    for (ResolveInfo info : services) {
+                        if (info == null || info.serviceInfo == null) continue;
+                        String pkg = info.serviceInfo.packageName;
+                        if (pkg == null || pkg.isEmpty()) continue;
+                        CharSequence label = info.serviceInfo.loadLabel(
+                            context.getPackageManager());
+                        addChoice(choices, pkg, label == null ? "" : label.toString());
+                    }
+                }
+            } catch (RuntimeException error) {
+                // No list from the platform: the engine's own answer is next.
+            }
+        }
         List<TextToSpeech.EngineInfo> engines = null;
         if (tts != null) {
             try {
@@ -146,17 +174,7 @@ final class VoiceSettings {
         if (engines != null) {
             for (TextToSpeech.EngineInfo engine : engines) {
                 if (engine == null || engine.name == null || engine.name.isEmpty()) continue;
-                boolean seen = false;
-                for (Choice choice : choices) {
-                    if (choice.packageName.equals(engine.name)) {
-                        seen = true;
-                        break;
-                    }
-                }
-                if (seen) continue;
-                String label = engine.label == null ? "" : engine.label.trim();
-                if (label.isEmpty()) label = engine.name;
-                choices.add(new Choice(engine.name, label));
+                addChoice(choices, engine.name, engine.label);
             }
         }
         String current = engine(context);
@@ -171,6 +189,16 @@ final class VoiceSettings {
             if (!found) choices.add(new Choice(current, storedLabel(context, current)));
         }
         return choices;
+    }
+
+    /** Appends one engine unless an earlier source already named it. */
+    private static void addChoice(List<Choice> choices, String packageName, String label) {
+        for (Choice choice : choices) {
+            if (choice.packageName.equals(packageName)) return;
+        }
+        String spoken = label == null ? "" : label.trim();
+        if (spoken.isEmpty()) spoken = packageName;
+        choices.add(new Choice(packageName, spoken));
     }
 
     /**

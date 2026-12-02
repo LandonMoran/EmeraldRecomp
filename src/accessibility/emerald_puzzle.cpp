@@ -928,16 +928,29 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
             // uses for the bike bits). The tile under a surfer is water
             // whatever the metatile says, and the step should sound like water.
             const bool surfing = (m.u8(addr::gPlayerAvatar) & 0x08) != 0;
+            const int underfoot = behavior_at(m, p.x, p.y);
             const StepSurface surface =
-                surfing ? StepSurface::Water
-                        : step_surface_of_behavior(behavior_at(m, p.x, p.y));
+                surfing ? StepSurface::Water : step_surface_of_behavior(underfoot);
             play_cue(step_cue_for(surface), nullptr);
+            // Ground that answers back. A footstep says "you moved"; it cannot
+            // say "this ice is already broken", "this ice is thin", or "there
+            // is a waterfall here", and those are the tiles a player has to
+            // decide about before taking the next step.
+            const Terrain ground = terrain_of_behavior(underfoot);
+            if (!surfing && ground == Terrain::CrackedIce) {
+                play_cue(Cue::IceCrack, nullptr);
+            } else if (!surfing && ground == Terrain::ThinIce) {
+                play_cue(Cue::ThinIce, nullptr);
+            } else if (ground == Terrain::Waterfall) {
+                play_cue(Cue::Waterfall, nullptr);
+            }
         }
     }
 
     int fx = 0, fy = 0;
     facing_step(p.facing, &fx, &fy);
     const Terrain facing = terrain_of_behavior(behavior_at(m, p.x + fx, p.y + fy));
+    if (facing == Terrain::Waterfall) play_cue(Cue::Waterfall, nullptr);
     const bool facing_changed = facing != Terrain::Plain &&
         (static_cast<int>(facing) != g_t.announced_facing ||
          p.x + fx != g_t.announced_facing_x || p.y + fy != g_t.announced_facing_y);
@@ -1508,6 +1521,9 @@ void puzzle_frame(const emerald::touch::SceneState& scene, const Mem& m,
                     // allow_repeat: falling into the same pit twice is two
                     // events, and the second must not be swallowed because the
                     // first said the same words.
+                    // A pit or a hole is the one square where the next step is
+                    // a fall: the sound is the floor giving way under the words.
+                    if (kind == 1 || kind == 3) play_cue(Cue::Fall, nullptr);
                     speak_now(kind == 1 ? "Pit underfoot."
                               : kind == 3 ? "Hole underfoot. You will fall through."
                                           : "Vent underfoot.",

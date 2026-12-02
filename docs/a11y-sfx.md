@@ -21,9 +21,9 @@ navigation code.
 
 | Cue | Event | Asset | Spoken alongside (optional) |
 | --- | --- | --- | --- |
-| `door` | A door or exit warp is within two tiles, or the player faces one | `door.ogg` | "Door ahead. Leads to Mauville City. Walk onto it." / "Door two steps north. Leads to … Walk onto it." |
-| `stairs_up` | A floor change upward is near (spoken once) | `stairs_up.ogg` | "Escalator up ahead. Walk onto it." |
-| `stairs_down` | A floor change downward is near (spoken once) | `stairs_down.ogg` | "Escalator down ahead. Walk onto it." |
+| `door` | A door or exit warp is within two tiles, or the player faces one | `door.wav` | "Door ahead. Leads to Mauville City. Walk onto it." / "Door two steps north. Leads to … Walk onto it." |
+| `stairs_up` | A floor change upward is near (spoken once) | `stairs_up.wav` | "Escalator up ahead. Walk onto it." |
+| `stairs_down` | A floor change downward is near (spoken once) | `stairs_down.wav` | "Escalator down ahead. Walk onto it." |
 | `ladder` | A ladder is near | `ladder.wav` | "Ladder ahead. Walk onto it." |
 | `berry_tree` | A berry tree is adjacent | `berry_tree.wav` | "Berry tree east. Press A." |
 | `step_stairs` | A step on stairs, and the ping while stairs are in range | `stairs_ping.wav` | "Stairs ahead. Walk onto them." when the data gives no direction |
@@ -40,9 +40,13 @@ navigation code.
 | `step_grass` | A step in tall, long or short grass | `step_grass.wav` | — |
 | `step_sand` | A step on sand or deep sand | `step_sand.wav` | — |
 | `step_water` | A step while surfing | `step_water.wav` | — |
-| `step_ice` | A step on ice, thin ice or cracked ice | `step_ice.wav` | — |
+| `step_ice` | A step on plain ice (`MB_ICE`) | `step_ice.wav` | — |
 | `step_ash` | A step in deep ash | `step_ash.wav` | — |
 | `wall` | A step the game refused (wall, closed door, fence) | `wall.wav` | "Blocked north." from the puzzle layer |
+| `ice_crack` | Stepped onto cracked ice (`MB_CRACKED_ICE`): it already broke once | `ice_crack.wav` | — |
+| `thin_ice` | Thin ice underfoot (`MB_THIN_ICE`): it may break now | `thin_ice.wav` | — |
+| `waterfall` | A waterfall underfoot or in front | `waterfall.wav` | — |
+| `fall` | A pit or hole underfoot, the square where the next step drops you | `fall.wav` | "Hole underfoot. You will fall through." |
 
 ### Footsteps
 
@@ -135,7 +139,10 @@ without a sentence.
 
 ## Assets
 
-There are two kinds of file here, and neither has any restriction on use.
+There are three kinds of file here. Two are original to this project and carry no
+restriction (CC0); the third set is imported from Pokémon Access, and its
+provenance is stated exactly in its own section rather than folded into the
+CC0 claim.
 
 ### Generated for this project (sign, trainer)
 
@@ -152,9 +159,10 @@ regenerate), so anyone can rebuild or retune them and check that the files match
 | `sign.ogg` | paper rustle under a soft two-note chime (C6, G6) | `d8a56352bb9a625b4d3d0b5f58488673b07d91d4` | 5182 |
 | `trainer.ogg` | two firm descending blips (G5, C5) | `7a10a593ad802c0430e53bf30691e49729457003` | 4371 |
 
-### Generated for this project (navigation cues)
+### Generated for this project (surfaces Pokémon Access has no sound for)
 
-The footstep, wall, ladder and berry-tree cues are synthesized by
+Sand, deep ash, the ladder, the berry tree and the stair ping stay synthesized;
+the imported set replaces the rest. The generator is
 `tools/make_a11y_cues_stdlib.py`, which uses **only the Python standard
 library** (`wave`, `math`, `random`). The sign/trainer generator above needs
 numpy and libsndfile, which are not available in every build environment, and
@@ -167,20 +175,51 @@ public domain under **CC0 1.0**. Output is 22.05 kHz mono 16-bit WAV, which
 
 | File | Shape | SHA-1 | Bytes |
 | --- | --- | --- | --- |
-| `step.wav` | a soft dull thud, 60 ms | `6ff609c44230d478ac4dbbed43d409b108f755a3` | 2690 |
-| `step_grass.wav` | a brighter rustle, 80 ms | `6fa85e31918c9956466a3d95b5288143c37b9e73` | 3352 |
-| `step_sand.wav` | a longer, lower crunch, 100 ms | `b83d3a92dc4043d670b1b6ec3586d35f23b0f194` | 4454 |
-| `step_water.wav` | a splash: noise that opens and closes, 120 ms | `51543ff5ea04e1a2b1033b18cc9cec9dcddf3984` | 5336 |
-| `step_ice.wav` | a bright tick under a short high ping, 70 ms | `7f6a365eeae1d1ad46568f253597a82d6b662941` | 3132 |
-| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `9a32c17c2d6d07c7981cdb962bf7f4005fad5211` | 3572 |
-| `wall.wav` | a dull double knock, 130 ms | `92ec67edc821a60b95118985bcb433a7ee50ff0c` | 5996 |
+| `step_sand.wav` | a longer, lower crunch, 100 ms | `c24320257cc14410699243b2ed61bba5eb495864` | 4454 |
+| `step_ash.wav` | a muffled thump, darker than sand, 80 ms | `845cbf3bd872a87714a0fc0f7f48f3b054effb6c` | 3572 |
 | `ladder.wav` | three short notes, 310 ms | `a4708aab3c0d26738f07cafd4372c22a475712e1` | 13716 |
 | `berry_tree.wav` | two bright notes, 250 ms | `5cbec2cfe2c6bd5fcfd6ba4bca8b6ba563e00d0c` | 11068 |
 | `stairs_ping.wav` | a clean short ping, 70 ms | `15f679a05b13f680e4bfc0a865f40e81dca69992` | 3132 |
 
-The surfaces differ in **timbre, not pitch**: at 60-130 ms a pitch difference
-reads as melody, which is confusing when it arrives several times a second.
-The wall cue repeats unlike the footsteps.
+The generator still builds all seven footstep/wall cues; the five that were
+replaced by imported sounds are simply overwritten by the import (see below).
+
+### Imported from Pokémon Access
+
+These files come from
+[nuive/pokemon-access](https://github.com/nuive/pokemon-access), `sounds/gba`
+and `sounds/common`. They are the clearest cue set anyone has made for these
+games, and the player asked for them by name after hearing the synthesised set.
+`tools/import_pokemon_access_sfx.py` fetches them and rewrites 8-bit sources as
+signed 16-bit PCM (Android's WAV decoder is dependable for 16-bit and not for
+unsigned 8-bit); sample rate and channel count are untouched.
+
+Provenance, stated plainly: the `gba/` files are captures of the game's own
+sound effects (44.1 kHz stereo, 0.5–0.9 s), and the upstream repository carries
+**no licence**. They are the game's audio, not that author's original work, so
+they are not CC0 and this project's CC0 dedication does not extend to them.
+Whether redistributing them is acceptable is the repository owner's decision,
+and it was made deliberately: the owner asked for this cue set by name. The
+`common/` files are the older pokecrystal-access tone set.
+
+| File | Upstream | SHA-1 | Bytes |
+| --- | --- | --- | --- |
+| `door.wav` | `gba/s_door.wav` | `2884f2ef64e433698f30f8f8c729430da1a0e448` | 117644 |
+| `stairs_up.wav` | `common/s_stairup.wav` | `3b6a5c160aa0be81b928d09b411b016d99af70ad` | 55168 |
+| `stairs_down.wav` | `common/s_stairdown.wav` | `2b45a131531ead0ca4db767bc675fe9dc634b8eb` | 55168 |
+| `step.wav` | `gba/s_default.wav` | `5f49d7523871aeba379add2558500c53b4fa551a` | 93584 |
+| `step_grass.wav` | `gba/s_grass.wav` | `8ea135ed1dbd3c8d742a4eddae16b26702fdd8f4` | 152044 |
+| `step_water.wav` | `common/s_water.wav` | `b2dab54eb51d5b6593b10d7ea3679d2e15aa022d` | 22272 |
+| `step_ice.wav` | `common/s_ice.wav` | `69638a364e643271b6cbb60818b90a232a253104` | 14708 |
+| `wall.wav` | `common/s_wall.wav` | `9b22c838e9bb27b87c3927e715f3db491b097b26` | 19772 |
+| `ice_crack.wav` | `gba/s_cracked_ice.wav` | `eb6a261a5e3674cf257588ac9a85428cc68c28f4` | 152044 |
+| `thin_ice.wav` | `gba/s_thin_ice.wav` | `368122a1a60c3256d20fe651d82b132f963438f6` | 152044 |
+| `waterfall.wav` | `common/s_waterfall.wav` | `66d0f101adca519cd71762b223f2f42a9a6cb682` | 22266 |
+| `fall.wav` | `common/s_hole.wav` | `b0047324fbdcc95374929cee4fb6d5ffe46af672` | 19888 |
+
+The layer prefers `.ogg` over `.wav`, so the old `door.ogg`, `stairs_up.ogg`
+and `stairs_down.ogg` were deleted when the imports landed; otherwise the
+Kenney files would have kept winning and the import would have been inaudible.
 
 ### Kenney Interface Sounds (the original ten)
 

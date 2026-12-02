@@ -30,6 +30,12 @@ public class TextToSpeech {
         void onInit(int status);
     }
 
+    /** The action an engine's service declares, as the platform defines it. */
+    public static class Engine {
+        public static final String INTENT_ACTION_TTS_SERVICE =
+            "android.intent.action.TTS_SERVICE";
+    }
+
     public static class EngineInfo {
         public final String name;
         public final String label;

@@ -58,6 +58,14 @@ constexpr CueSpec kCueTable[] = {
     {"ladder",           "ladder",       180,  3,  "a ladder is nearby"},
     {"berry_tree",       "berry_tree",   240,  2,  "a berry tree is nearby"},
     {"step_stairs",      "stairs_ping",    6,  0,  "a step on stairs, and the stair presence ping"},
+    // Terrain cues. Ice and holes re-trigger when you walk back over the same
+    // tile, so their cooldowns are long enough to be information rather than a
+    // rattle; the waterfall repeats while you stand at it, which is the point
+    // (it says "you are still at the edge").
+    {"ice_crack",        "ice_crack",     24,  2,  "stepped onto cracked ice"},
+    {"thin_ice",         "thin_ice",     120,  2,  "thin ice underfoot"},
+    {"waterfall",        "waterfall",    180,  1,  "a waterfall underfoot or in front"},
+    {"fall",             "fall",          90,  3,  "a hole or pit underfoot"},
 };
 
 static_assert(static_cast<int>(Cue::Count) ==
