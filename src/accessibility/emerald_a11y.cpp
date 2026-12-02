@@ -1519,6 +1519,15 @@ std::string status_text(const SceneState& s, const Mem& m) {
                 read_puzzle(m, &pz) ? puzzle_context_speech(pz) : std::string();
             std::string text = what.empty() ? "Overworld." : "Overworld. " + what;
             if (!context.empty()) text += " " + context;
+            // Every exit on the map, nearest first. The announcements only name
+            // the door the player is close to; asking to read the screen is the
+            // moment to hear the whole room, which is what a sighted player gets
+            // from one glance.
+            NavState nv;
+            if (read_nav(m, &nv)) {
+                const std::string exits = nav_exits_line(nv);
+                if (!exits.empty()) text += " " + exits;
+            }
             return text;
         }
         case SceneKind::Battle: {
@@ -2400,6 +2409,13 @@ void consume_actions(Core& c, const SceneState& s, const Mem& m) {
         // the keyboard felt laggy and a queued A could walk or talk long after
         // the key was released. An action older than half a second is dropped.
         if (g_tick > q.tick + 30) continue;
+        // A press is the player moving on. Stopping the voice here is what makes
+        // dialogue and menus playable: without it, every line the game printed
+        // stayed queued in front of the one the press was asking for, and a
+        // player mashing A through a conversation heard it several presses
+        // behind. Ports that read on demand never hit this; this layer speaks
+        // every printed line, so the flush has to come from the press itself.
+        if (g_stop_fn) g_stop_fn();
         // Only a press that can start an interaction is an interaction. A/B
         // pushed to advance a line or close a menu printed nothing, and each
         // one fired an "interaction failed" cue: 75 of them in one short

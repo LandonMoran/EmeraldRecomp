@@ -543,6 +543,28 @@ int main() {
     check(a11y::sprite_spoken(255) == nullptr, "an unknown id is unnamed");
     check(a11y::sprite_table_size() > 40, "the kind table covers the common sprites");
 
+    // ── 0b. The exits line ───────────────────────────────────────────────
+    // Pokemon Access lists every warp on the map; ours names only the nearest
+    // one while walking. This is the listing, nearest first and de-duplicated
+    // by direction, so "Exits north 2, east 4." is what a new room says.
+    {
+        a11y::NavState ns;
+        ns.ok = true;
+        ns.x = 10 + 7;   // warp events are plain map tiles, the player is +7
+        ns.y = 20 + 7;
+        ns.warpCount = 3;
+        ns.warps[0].x = 10; ns.warps[0].y = 18;   // north 2
+        ns.warps[1].x = 14; ns.warps[1].y = 20;   // east 4
+        ns.warps[2].x = 10; ns.warps[2].y = 8;    // north 12: same wall
+        const std::string line = a11y::nav_exits_line(ns);
+        check(line.find("Exits north 2") != std::string::npos, "nearest exit listed first");
+        check(line.find("east 4") != std::string::npos, "a second direction is listed");
+        check(line.find("north 12") == std::string::npos,
+              "a second door on the same wall is not repeated");
+        a11y::NavState none;
+        check(a11y::nav_exits_line(none).empty(), "a map with no warps adds nothing");
+    }
+
     // ── 1. The opening room is named ─────────────────────────────────────
     // The session's first map is InsideOfTruck (group 25, num 40 in the pinned
     // decomp's map_groups.json); before this fix the first map was skipped

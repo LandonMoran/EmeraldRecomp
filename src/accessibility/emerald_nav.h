@@ -115,6 +115,12 @@ void facing_step(int facing, int* dx, int* dy);
 // Full state as one JSON object (TCP `emerald_a11y_nav`, and the playtest bot).
 std::string nav_json(const NavState& n);
 
+// Every exit on this map, nearest first: "Exits north 4, east 7." Empty when
+// the map has no warp tiles. This is Pokemon Access's warp scan (get_warps) in
+// the shape our speech needs: answering "what does this room have" rather than
+// only "what is the closest thing", which is what a player asks on arrival.
+std::string nav_exits_line(const NavState& n);
+
 // Per-frame announcements: map changes, approaching a door or stairs, and
 // standing next to a person, item or interactive object.
 void nav_frame(const emerald::touch::SceneState& scene, const emerald::guest::Mem& m);
